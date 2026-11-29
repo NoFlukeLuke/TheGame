@@ -6404,3 +6404,18 @@ constant speed (`ANIM_FIXED_SPEED`, the shipped default), never read from the ro
 Focus already topped out there (the fly 1,200 -> 686ms at Focus x4, `focus2` 1.25 with Focus read to
 x4), and the tally at `TALLY_CFG.focusMax` 1.5x, so the cap only guards a raised `focus2`. Swaps,
 falls and discards keep Focus's lift (1.75x at x4). Fly 1,200ms at 0.5x, 2x and 8x, 1440x820 and 420x900.
+
+## r865 - a cleared challenge card is paid when the level ends; Flow keeps challenge cards out of the deck (owner's bug)
+- **The bug:** a card whose stage 1 was cleared but not yet taken (tap / double-tap, or the 6s
+  auto-take) was thrown away unpaid when the level ended first: the round-end sweep
+  (`showLevelUpScreen_fallOnly`, r568) took every card off the board before `crSettle` went looking
+  for it. Classic and the Schedule lost it every time; a challenge round's card the same.
+- **Now** `crLevelCleared()` (js/challenge-round.js) TAKES every cleared card the moment the level is
+  cleared (`captureGoalHand`, and again before the sweep as a net), on the board with its stamp,
+  plate and notice. `crCollect(cd, { live: false })`: seconds, stock and Focus wait for the next
+  level (`crPending`). A raised card that has not made its stage is not cleared; its rule is unchanged.
+- **Flow's redeal** (`survivalRecycleBoard`) pushed a challenge card into the played pile, so it was
+  shuffled into the deck and dealt again later. `crRedealKeeps(cd)`: a card still running keeps its
+  cell and clock across the level-up (r453); a finished one is gone.
+- Checked, no change: a challenge reward that upgrades an entity mid-level holds the clock for the
+  whole upgrade screen (r671's `improveAnimRunning` in the round tick), Classic and Flow.

@@ -1,4 +1,4 @@
-const BUILD = "2026-11-29 · r864 · merge: the fly to the preview ignores Scoring speed (r862) with main's r862-r863";
+const BUILD = "2026-11-29 · r865 · a cleared challenge card is paid when the level ends; Flow keeps challenge cards out of the deck";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

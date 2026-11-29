@@ -939,6 +939,7 @@ function captureGoalHand(cells) {
   goalHandCards = (cells || []).map(([r, c]) => gridData[r]?.[c]).filter(Boolean);
   if (typeof touchUpOnClear === 'function') touchUpOnClear(cells);   // r677: a level is cleared (js/touch-up.js)
   if (typeof moneyOnClear === 'function') moneyOnClear();             // r722: Bonus Structure, Hedge Fund (js/money.js)
+  if (typeof crLevelCleared === 'function') crLevelCleared();         // r865: a cleared challenge card is paid before the board goes
 }
 function liftGoalHand() {
   if (!goalHandCards || !goalHandCards.length) { goalHandCards = null; return 0; }

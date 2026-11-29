@@ -648,16 +648,17 @@ function crRaise(cd) {
 }
 // Take the banked stage's payout (r671: one reward, stage 1's tier or stage 2's).
 // In a challenge round the next card follows.
-function crCollect(cd) {
+function crCollect(cd, opts) {
   const q = cd.cr;
   if (q.done || q.banked < 0) return;
+  const live = opts && opts.live != null ? opts.live : !roundEnded;
   q.done = 'won';
   if (typeof ulBump === 'function') ulBump('challenges');   // r706
   crRepaint(cd); crFxSolve(cd);
   const cardEl = crCardEl(cd);
   // r677 'take': the plate leaves from the figure it pays.
   const src = (crFxOn('take') && cardEl && cardEl.querySelectorAll('.cr-pay b')[q.banked]) || cardEl;
-  const said = crrPayCard(q, q.banked, { el: src, live: !roundEnded, cd });   // r685: the challenge knacks (js/challenge-knacks.js)
+  const said = crrPayCard(q, q.banked, { el: src, live, cd });   // r685: the challenge knacks (js/challenge-knacks.js)
   if (q.src === 'seq' && crRound) {
     const left = CR_CARDS - crRound.solved;
     showMessage(left > 0 ? `⚑ Challenge ${crRound.solved}/${CR_CARDS} done · ${said}`
@@ -665,6 +666,25 @@ function crCollect(cd) {
   } else showMessage(`⚑ Challenge done · ${said}`, 'var(--gold)');
   crQueue.push(cd._id);
   setTimeout(crDrain, crFxOn('take') ? 900 : 700);   // r677: the stamp is read before it goes
+}
+// r865 (owner's bug): the level ends while a card sits cleared and untaken (the
+// hand that cleared it also met the goal, or a later one did). The round-end sweep
+// takes every card off the board before crSettle looks, so the card was thrown away
+// unpaid. Now it is TAKEN the moment the level is cleared, on the board, with its
+// stamp and plate. Paid off the clock: seconds, stock and Focus wait for the next
+// level (crPending). A raised card that has not made its stage is not cleared and
+// keeps today's rule. Called from captureGoalHand and before every board sweep.
+function crLevelCleared() {
+  for (const [, , cd] of crCards()) if (cd.cr && cd.cr.ladder && crCleared(cd.cr)) crCollect(cd, { live: false });
+}
+// survivalRecycleBoard (r865): does a challenge card stay in its cell through Flow's
+// redeal? Only one that is still running; a finished one leaves (Trophy Case's
+// Sleight, if it was still waiting for the cell, goes into the deck).
+function crRedealKeeps(cd) {
+  if (!cd || !cd._isChallenge || !cd.cr) return false;
+  if (!cd.cr.done) return true;
+  crReleaseBecomes(cd);
+  return false;
 }
 // The card's clock ran out short of its current stage. r671 (owner): it charges
 // stage 1's reward IN REVERSE (crrPenaltyPlan), and a raised card loses its banked
