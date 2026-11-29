@@ -6368,3 +6368,13 @@ default), so swaps, falls, discards, card looks, tray landings, screen changes, 
 reels run at today's default speed whatever the row says. r691's "one speed for everything" is superseded.
 Measured at 1440x820 and 420x900: a swap 1,393ms at 0.5x, 2x and 8x; the tally's norm 0.25 / 1 / 4.
 Focus still speeds the card looks (`caFocusPace('focus2')`, r474), as before.
+
+## r862 - the fly to the preview ignores Scoring speed; Focus lifts the fly 1.75x at most (owner)
+The dance's fly (`FLY_DUR` / `FLY_STAGGER` in js/score-dance.js) divides by `dncFlyPace()`
+(js/dance-clock.js: `dncPaceNoFocus()` without `dncSpeed`), so Settings -> Scoring speed no longer
+touches it; the queue, the wind-up and SPEED UP still do. Everything outside the tally runs at one
+constant speed (`ANIM_FIXED_SPEED`, the shipped default), never read from the row. `cardFlyMs` reads
+`caFlySlow()`: Focus lifts the fly to at most `CA_FLY_FOCUS_MAX` (1.75x). Measured: at the defaults
+Focus already topped out there (the fly 1,200 -> 686ms at Focus x4, `focus2` 1.25 with Focus read to
+x4), and the tally at `TALLY_CFG.focusMax` 1.5x, so the cap only guards a raised `focus2`. Swaps,
+falls and discards keep Focus's lift (1.75x at x4). Fly 1,200ms at 0.5x, 2x and 8x, 1440x820 and 420x900.

@@ -157,3 +157,6 @@ function dncBoost() { return Math.max(dncFocusPace || 1, typeof dncQueuePace ===
 function dncPace() { return (typeof dncSpeed === 'number' ? dncSpeed : 1) * dncAccel * dncBoost() * (typeof dncUserBoost === 'function' ? dncUserBoost() : 1); }
 // The pace without Focus: for lengths that already carry Focus (the card fly, cardFlyMs).
 function dncPaceNoFocus() { return dncPace() / (dncFocusPace || 1); }
+// r862 (owner): the cards' fly to the preview ignores Settings -> Scoring speed (dncSpeed);
+// the queue, the per-payout wind-up and SPEED UP still lift it.
+function dncFlyPace() { return dncPaceNoFocus() / ((typeof dncSpeed === 'number' && dncSpeed > 0) ? dncSpeed : 1); }

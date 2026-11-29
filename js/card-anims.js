@@ -282,7 +282,11 @@ const CARD_FLY_LOOKS = {
 // by this, so its beats wait for the landing. r746: pinball lost its 26% landing
 // bounce (1.2 x .74 = .89), so it is the hop and the flight only.
 const CARD_FLY_MUL = { pinball: 0.9 };
-function cardFlyMs(ms, id) { return caReduced() ? ms : ms * (CARD_FLY_MUL[id || cardAnimChoice('fly')] || 1) * caSlow(); }
+// r862 (owner): the fly to the preview is part of scoring, so Focus lifts it to at most
+// CA_FLY_FOCUS_MAX (1.75x), not the card looks' 2x. The speed setting never touches it.
+const CA_FLY_FOCUS_MAX = 1.75;
+function caFlySlow() { return 1 / (Math.max(0.05, caSpeedCfg.speed) * Math.min(CA_FLY_FOCUS_MAX, caFocusPace('focus2')) * (typeof animSpeedMult === 'function' ? animSpeedMult() : 1)); }
+function cardFlyMs(ms, id) { return caReduced() ? ms : ms * (CARD_FLY_MUL[id || cardAnimChoice('fly')] || 1) * caFlySlow(); }
 function cardFlyLook(dx, dy, sc, i, h, id) {
   const f = CARD_FLY_LOOKS[id || cardAnimChoice('fly')] || CARD_FLY_LOOKS.current;
   return document.body.classList.contains('reduced-motion') ? CARD_FLY_LOOKS.current(dx, dy, sc) : f(dx, dy, sc, i || 0, h || 75);

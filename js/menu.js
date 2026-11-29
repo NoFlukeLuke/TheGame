@@ -1,4 +1,4 @@
-const BUILD = "2026-11-26 · r861 · Scoring speed is the only speed setting; everything else is fixed";
+const BUILD = "2026-11-29 · r862 · the fly to the preview ignores Scoring speed; Focus lifts it 1.75x at most";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
