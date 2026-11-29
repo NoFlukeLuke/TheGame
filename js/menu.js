@@ -1,4 +1,4 @@
-const BUILD = "2026-11-29 · r862 · the fly to the preview ignores Scoring speed; Focus lifts it 1.75x at most";
+const BUILD = "2026-11-29 · r864 · merge: the fly to the preview ignores Scoring speed (r862) with main's r862-r863";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
