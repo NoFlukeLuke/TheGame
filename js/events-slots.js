@@ -85,14 +85,15 @@ function floorFaceHTML(c) {
 function floorPullPrice() { return slotPullPrice(eventState.floorPulls); }
 function renderFloor() {
   const s = eventState, body = evBodyEl();
-  s.floorPulls = 0; s.floorWins = 0; s.floorBusy = true;   // r807: PULL waits for the opening
+  s.floorPulls = 0; s.floorWins = 0; s.floorBusy = true;   // PULL waits for the machine's `ready`
   body.appendChild(evNote(floorFlushOn()
     ? 'Any row, column or diagonal holding a Set of 3, a Run of 3 or a Flush of 3 buffs those cards.'
     : 'Any row, column or diagonal holding a Set of 3 or a Run of 3 buffs those cards.'));
   const deal = evShuffle(floorCards().slice()), n = Math.ceil(deal.length / 3);
   s.floorStrips = [0, 1, 2].map(k => deal.slice(k * n, (k + 1) * n).map(c => ({ key: cardId(c), card: c, html: floorFaceHTML(c) })));
-  s.floorMachine = evSlotMachine(body, { reels: s.floorStrips, payRow: null, itemW: 56, itemH: 44,
-    fillFrom: () => [document.getElementById('btn-records')] });   // r807: the cards fly in from RECORDS as the event opens
+  // r866 (owner): the reels open holding their cards. r807's fly-in from RECORDS is off
+  // here until it reads as a deal (TODO.md); Entity Slots keeps its own.
+  s.floorMachine = evSlotMachine(body, { reels: s.floorStrips, payRow: null, itemW: 56, itemH: 44 });
   s.floorOut = document.createElement('div'); body.appendChild(s.floorOut);
   floorSync();
   const m = s.floorMachine;

@@ -6419,3 +6419,31 @@ falls and discards keep Focus's lift (1.75x at x4). Fly 1,200ms at 0.5x, 2x and 
   cell and clock across the level-up (r453); a finished one is gone.
 - Checked, no change: a challenge reward that upgrades an entity mid-level holds the clock for the
   whole upgrade screen (r671's `improveAnimRunning` in the round tick), Classic and Flow.
+
+## r866 - Stock Options replaces The Gamble; Card Slots opens with its cards (`js/events-monte.js`, owner)
+- **Stock Options** (event id `gamble`, frozen; `css/event-monte.css`). Three cards: two hold an entity
+  (a Trick, a Sleight or a Knack: `monteOffers`, the pick of three's type roll and `pickEntityByRarity`,
+  nothing you own, no Tricks with a full tray), one holds nothing. The screen opens on two blocks and
+  no explainer (owner: cryptic): **PICK BLIND** or **PAY FOR AN ADVANTAGE** (`BAL.gamble.price` 10
+  through `priceOf` = 20 credits, or all you have: `montePrice`). Blind: three cards face down, the
+  command line types MAKE YOUR CHOICE, a tap turns ONLY that card. Paid: the three are face up with a
+  line under them for each entity; PLAY reads SHUFFLE; they turn over and trade places for
+  `MONTE.totalMs` (5.4s, timed on the clock; a trade every 640ms at first, every 150ms at the end)
+  under a blinking command line, which then types MAKE YOUR CHOICE. A turned card shows the entity's
+  own tile; the entity is granted the ordinary way and flies to its tray from the card
+  (`trayLandFrom(el, id)`, js/tray-fx.js: a source named for one entity is that entity's alone). No
+  sound on the grant. PLAY then reads DONE.
+- **The shuffle is honest**: a card element keeps its prize and ends where it is drawn; trades roll
+  on `fxRandom`. **A face-down card has no face in the DOM** (`monteFace`). The pause menu and
+  Records hold the shuffle (`monteHeld`).
+- Gone: the three doors with a guaranteed legendary Trick, the -1 discard / -8s doors, and the
+  stake-a-Trick coin flip that opened half the time (r590). The door CSS is removed.
+- **Card Slots** no longer flies cards in from RECORDS (r807's `fillFrom`): the reels open holding
+  their cards and PULL is live at once. Entity Slots keeps its fly-in. TODO.md 0e says what a deal
+  would need.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap), console and Console
+mode off: both paths end to end; a Knack, a Sleight tile, a Trick (the floppy left its card for the
+tray) and the empty card; L¢20 taken, and L¢12 of 12 as "ALL YOU HAVE"; 18-20 trades in 5.5s; nothing
+traded places during a 1.5s pause; no entity tile in the DOM while the cards were down; Card Slots
+350ms after opening: 0 blank reels, PULL on. No page errors.
+

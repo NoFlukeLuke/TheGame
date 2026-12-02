@@ -230,6 +230,7 @@ const BAL = {
   },
   clean_slate:  { consolation_credits: 14 },
   // ── r218 events ──
+  gamble:       { price: 10 },   // r866 Stock Options: 20 credits through priceOf, or all you have (js/events-monte.js)
   reassignment: { consolation_credits: 12, price: 7.5 },   // r590: 15 credits through priceOf, or all you have
   the_draw:     { steps: 2, spin_ms: 3200, consolation_credits: 12 },
   // r775 (owner): both slot events. The first pull is free; a repull costs `first`, then

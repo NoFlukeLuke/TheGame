@@ -739,3 +739,13 @@ permaprimed (`_rank` + 1: every time it fires, it fires again, for good). In HR'
 Extra Rep's Echo upgrade grants the same thing and is now called Permaprime.
 **r708 (owner):** offered with any one Trick. Up to two others are cut: with one other Trick it
 goes, with none nothing is cut and the Trick is still permaprimed. The screen says which.
+
+## r866 - Stock Options (was The Gamble; js/events-monte.js)
+`gamble`, no explainer line. Two blocks: PICK BLIND, or PAY FOR AN ADVANTAGE (20 credits, or all you
+have). Three cards: two entities at the ordinary offer odds (Trick, Sleight or Knack), one nothing.
+Blind: face down, tap one, only that one turns. Paid: shown face up, SHUFFLE turns them over and
+trades their places for about 5.4s, slowly then fast, then "MAKE YOUR CHOICE". The shuffle is honest.
+A turned card shows the entity's own tile. Supersedes section 20 and its "Do": the doors, the
+guaranteed legendary and the stake-a-Trick coin flip are gone. Card Slots (r866): no fly-in from
+RECORDS.
+

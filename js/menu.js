@@ -1,4 +1,4 @@
-const BUILD = "2026-11-29 · r865 · a cleared challenge card is paid when the level ends; Flow keeps challenge cards out of the deck";
+const BUILD = "2026-12-02 · r866 · Stock Options (was The Gamble): pick blind or pay to watch the shuffle; Card Slots opens with its cards";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
