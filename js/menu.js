@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r877 · Personal Development trees read Wake Up, Diet, Self Discipline";
+const BUILD = "2026-12-03 · r878 · walkthrough: Trick Limit and stock wording";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -537,9 +537,9 @@ const TUTORIAL_STEPS = [
     id: 'tricks-cap', anchor: () => tutEl('#trick-tray-area', '#trick-tray-list'), side: 'left',
     hold: true, next: true,
     eyebrow: 'What you own',
-    title: '{Trick} slots',
+    title: '{Trick} Limit',
     body: () => `{Tricks} are scoring bonuses. They sit in this tray.<br><br>`
-      + (tutStockSquares() ? `The squares on its edge are your slots. ` : '')
+      + (tutStockSquares() ? `The squares on its edge count your {Trick} Limit. ` : '')
       + `When the tray is full, a new {trick} is refused. Tap one to sell it.`,
   },
   {
@@ -591,7 +591,7 @@ const TUTORIAL_STEPS = [
     when: () => !!document.querySelector('#po-valued.show'),
     eyebrow: 'Payout',
     title: 'End of level pay',
-    body: () => `<b>Interest</b>: 10% of your credits.<br><br><b>Early Finish Bonus</b>: 1 credit per <b>${(typeof efficiencySecondsPerCoin === 'function') ? efficiencySecondsPerCoin() : EFFICIENCY_SECONDS_PER_COIN} seconds</b> left.${(typeof unspentPays === 'function' && !unspentPays()) ? '' : '<br><br><b>Unspent</b>: swaps and discards you did not use.'}`,
+    body: () => `<b>Interest</b>: 10% of your credits.<br><br><b>Early Finish Bonus</b>: 1 credit per <b>${(typeof efficiencySecondsPerCoin === 'function') ? efficiencySecondsPerCoin() : EFFICIENCY_SECONDS_PER_COIN} seconds</b> left.${(typeof unspentPays === 'function' && !unspentPays()) ? '' : '<br><br><b>Unspent</b>: stock you did not use.'}`,
     until: () => !tutPayoutEl(),
   },
   {
@@ -623,7 +623,7 @@ const TUTORIAL_STEPS = [
     title: 'Take your pick',
     // r441: Flow's rerolls are the two keys, free up to the stock the round ended with.
     // r797: the same keys in Flow and on the Schedule.
-    body: `Tap an offer, then press <b>CONFIRM</b>.<br><br>The other two keys reroll. Swaps and discards left from the level make rerolls free.`,
+    body: `Tap an offer, then press <b>CONFIRM</b>.<br><br>The other two keys reroll. Stock left from the level makes rerolls free.`,
     until: () => !tutPickOpen(),
   },
   {
@@ -697,8 +697,8 @@ const TUTORIAL_STEPS = [
     only: 'rewardgrid',
     when: () => tutShopReady(),
     eyebrow: 'The shop',
-    title: 'Swaps and discards work here too',
-    body: `Swaps and discards left from the level work here.<br><br><b>Swap:</b> select a tile, press <b>SWAP</b>, tap the tile next to it. Two row labels swap whole rows.<br><br><b>Reroll:</b> select a row label, then press <b>REROLL</b>. 1 discard a row.`,
+    title: 'Your stock works here too',
+    body: `Swaps and discards left in stock from the level work here.<br><br><b>Swap:</b> select a tile, press <b>SWAP</b>, tap the tile next to it. Two row labels swap whole rows.<br><br><b>Reroll:</b> select a row label, then press <b>REROLL</b>. 1 discard a row.`,
     until: () => !tutShopOpen(),
   },
 

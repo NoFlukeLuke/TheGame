@@ -6697,3 +6697,9 @@ The r715 sheet's headers are back, in its order: `PD_TREES` (js/data/personal-de
 | DIET | shared | SELF DISCIPLINE (ids `wakeup`, `wd`, `diet`, `ds`, `discipline`; r876's Mental, Physical
 and Spiritual are gone, and the columns are mirrored so Wake Up is first). Node ids, needs, costs and
 effects are unchanged, so a stored selection still holds. Owner: the whole node list needs work.
+
+## r878 - the walkthrough uses the r875 words (owner)
+js/tutorial.js: the Trick tray step is titled {Trick} Limit ("The squares on its edge count your {Trick}
+Limit"), the pick step reads "Stock left from the level makes rerolls free", the payout's Unspent line
+"stock you did not use", the shop step "Your stock works here too". The Hand Limit and Limits steps were
+already converted in r875; no step named the removed Limit Break screen or typed the base 4.
