@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r868 · the -Luck penalty takes 5 or 10";
+const BUILD = "2026-12-03 · r869 · Cloud Nine upgrades alternate: six more 9s, +9, three more 9s, +9, then it stays";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

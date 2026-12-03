@@ -118,6 +118,11 @@ const IMPROVE_STEP = {
 // function of the tier returning the values to write over the pristine row;
 // an undefined value leaves that number alone. An entity listed here takes no
 // generic step at all. Index = tier 0..5.
+// r869: the 9s a Cloud Nine upgrade adds, by the tier just reached (one table for the
+// ladder's printed count and the cards the hook puts in the deck).
+const CLOUD_NINE_UP_NINES = { 1: 6, 3: 3 };
+function cloudNineUpTotal(t) { let n = 0; for (let i = 1; i <= t; i++) n += CLOUD_NINE_UP_NINES[i] || 0; return n; }
+
 const IMPROVE_PLAN = {
   // a second replay chance, rolled only after the first succeeds; the 5th sets both to 77%
   ripple:           t => ({ chance: t >= 5 ? 0.77 : undefined, chance2: [0, 0.33, 0.44, 0.55, 0.66, 0.77][t] }),
@@ -171,8 +176,10 @@ const IMPROVE_PLAN = {
   // +4 Focus, +4 credits, alternating; the 5th does both
   clean_sweep:      t => ({ focus: 8 + 4 * [0, 1, 1, 2, 2, 3][t], credits: 4 + 4 * [0, 0, 1, 1, 2, 3][t] }),
   // +2 mult per 9 and 3 more 9s a tier (the 9s land through IMPROVE_HOOKS); the 5th stops it deleting itself
-  nines_mult:       t => ({ mult_per_nine: 9 + 2 * t, added: 9 + 3 * t, no_delete: t >= 5 ? 1 : 0 }),
-  to_the_clouds:    t => ({ mult_per_nine: 9 + 2 * t, added: 9 + 3 * t, no_delete: t >= 5 ? 1 : 0, mult_per_milestone: 3 + 3 * t }),   // r708: Cloud Nine's ladder, and +3 a tier on the To The Nines half
+  // r869 (owner): Cloud Nine alternates. v2 six more 9s, v3 +9 a 9, v4 three more 9s, v5 +9 a 9,
+  // v6 it stays when its 9s run out. The added 9s are spent like the first nine (cloudNineUpNines).
+  nines_mult:       t => ({ mult_per_nine: 9 + 9 * ((t >= 2) + (t >= 4)), added: 9 + cloudNineUpTotal(t), no_delete: t >= 5 ? 1 : 0 }),
+  to_the_clouds:    t => ({ mult_per_nine: 9 + 9 * ((t >= 2) + (t >= 4)), added: 9 + cloudNineUpTotal(t), no_delete: t >= 5 ? 1 : 0, mult_per_milestone: 3 + 3 * t }),   // r708: Cloud Nine's ladder, and +3 a tier on the To The Nines half
   // clubs join at the 1st, x0.5 more time a tier from the 2nd, any club or spade at the 5th
   spade_flood:      t => ({ suits: t >= 5 ? 2 : t >= 1 ? 1 : 0, time_mult: [1, 1, 1.5, 2, 2.5, 2.5][t] }),
   // +3% a tier of a second force trigger per card
@@ -294,8 +301,8 @@ const IMPROVE_HOOKS = {
   free_range_t: tier => { if (tier <= 2 && typeof hasKnack === 'function' && hasKnack('free_range_t') && incrementLimit('swaps')) swaps = Math.min(99, swaps + 1); },
   shape_line: tier => (tier >= 1 && tier < 5) ? 5 : undefined,   // r767: one improvement, straight to v6 (buffs count from the start)
   undue_influence: tier => (tier >= 1 && tier < 5) ? 5 : undefined,
-  nines_mult: () => { if (typeof cloudNineAddNines === 'function') cloudNineAddNines(3); },
-  to_the_clouds: () => { if (typeof cloudNineAddNines === 'function') cloudNineAddNines(3); },
+  nines_mult: tier => { if (typeof cloudNineAddNines === 'function') cloudNineAddNines(CLOUD_NINE_UP_NINES[tier] || 0); },
+  to_the_clouds: tier => { if (typeof cloudNineAddNines === 'function') cloudNineAddNines(CLOUD_NINE_UP_NINES[tier] || 0); },
   wild_heart: (tier, t) => { if (t) rollExtraRanks(t, '_heartRanks', BAL.wild_heart.extra_ranks, rkSet('wild_heart')); },
   patient_rulers: (tier, t) => { if (t) rollExtraRanks(t, '_prRanks', BAL.patient_rulers.extra_ranks, rkSet('patient_rulers')); },
   critical: (tier, t) => { if (t && BAL.critical.extra_family && !t._critFamily) t._critFamily = Math.random() < 0.5 ? 'set' : 'run'; },

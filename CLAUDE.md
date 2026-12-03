@@ -6459,3 +6459,14 @@ by tap took the Trick 0 -> +27 mult, the tooltip led with "(now +27 mult)", five
 ## r868 - the -Luck penalty takes 5 or 10 (owner)
 `REWARD_LUCK_LOSSES` `[5, 10]` (js/reward-grid.js, `rewardLuckAmt`), equally likely; 15 is gone.
 Lucky Dice is left as it was (owner). Built as r856 while main shipped r856 to r867. r855's "penalty tile 5 / 10 / 15" is superseded.
+
+## r869 - Cloud Nine's upgrades alternate (owner)
+`IMPROVE_PLAN.nines_mult` (js/improve.js): v2 six more 9s, v3 +9 mult a 9 (18), v4 three more 9s,
+v5 +9 (27), v6 it no longer deletes itself when its 9s run out (`no_delete`). Was +2 mult and three
+9s every tier. `CLOUD_NINE_UP_NINES` ({ 1: 6, 3: 3 }, by the tier just reached) is the one table:
+`cloudNineUpTotal(t)` feeds the sentence's count and the hook (`IMPROVE_HOOKS`) puts that many 9s in
+the deck through `cloudNineAddNines`. The added 9s are ordinary Cloud Nine 9s: scored or discarded
+they are destroyed. To the Clouds takes the same ladder on its Cloud Nine half (its To The Nines
+half still adds +3 a tier). Measured at 1440x820 and 420x900 through `?lab` by real `improveEntity`:
+9s added 9 / 15 / 15 / 18 / 18 / 18, mult a 9 9 / 9 / 18 / 18 / 27 / 27, deck 74 / 74, and at v6 with
+every 9 spent the Trick stayed; no page errors. Golden: 838 match.
