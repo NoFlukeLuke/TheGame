@@ -285,6 +285,13 @@ Ideas raised and deliberately not built, kept because they are still good:
   of 3 locked Tricks (Builds). The meta shop may spend them too once it exists.
 - **The lore document:** the owner will supply it; `LORE_ANSWERS` in js/data/lore.js holds
   placeholders. `LORE_ORDER` is a guess at the order the legendaries are offered.
+- **How the story is told (owner, r875):** two channels. (1) Certain events offer a chance to
+  ask a question and get lore (the lore event today, UNLOCKS.md). (2) **Every node of the
+  Personal Development trees has a short message**, typed the first time the node is confirmed
+  (never again after a respec) and read again from the book icon beside the node. Built r875 as
+  `msg` on each row of `PD_NODES` (js/data/personal-dev.js); no message is written yet, so each
+  node types one stand-in line (`PD_MSG_DEFAULT`). The owner writes the 19 messages; the order
+  a player meets them in is the order they climb the trees, so each must stand alone.
 - **Money Tricks:** we need at least two or three more Tricks that pay or use credits.
 - **Selling:** we need at least three entities that interact with selling things (owner: "I love that").
   MONEY_AND_SELLING.md (r709) lists what exists and ten ideas for each, for the owner to pick.

@@ -167,7 +167,7 @@ function buildCrossroadsTrades() {
     const legends = TRICK_POOL.filter(b => !ownedTrick.has(b.id) && b.tier === 'legendary');
     if (legends.length > 0) {
       const pick = legends[Math.floor(Math.random()*legends.length)];
-      trades.push({ icon:'🍂', name:`${pick.name}, for a discard`, desc:`Lose 1 discard per level, permanently. Gain ${pick.name}. ${pick.desc}`, rarity:'legendary',
+      trades.push({ icon:'🍂', name:`${pick.name}, for a discard`, desc:`-1 Discard Limit. Gain ${pick.name}. ${pick.desc}`, rarity:'legendary',
         apply: () => {
           limits.discards.current = Math.max(1, limits.discards.current - 1);
           discards = Math.min(discards, limits.discards.current);
@@ -197,7 +197,7 @@ function buildCrossroadsTrades() {
   }
   // Always-available fallback
   if (trades.length === 0) {
-    trades.push({ icon:'⏱', name:'10 seconds for a swap and a discard', desc:'Lose 10s of level time, permanently. Gain +1 swap and +1 discard per level, permanently.', rarity:'rare',
+    trades.push({ icon:'⏱', name:'10 seconds for a swap and a discard', desc:'-10s Time Limit. +1 Swap Limit and +1 Discard Limit.', rarity:'rare',
       apply: () => {
         limits.round_time.current = Math.max(30, limits.round_time.current - 10);
         limits.swaps.current++;  limits.discards.current++;
@@ -480,7 +480,7 @@ function buildBargainTrades() {
   }
 
   trades.push({ icon:'\ud83d\udd6f\ufe0f', rarity:'rare', name:'Eight seconds for a copy',
-    desc:'Lose 8s of level time, permanently. A random card is copied into your deck, and that card scores 25 more pips from now on.',
+    desc:'-8s Time Limit. A random card is copied into your deck, and that card scores 25 more pips from now on.',
     apply:()=>{ limits.round_time.current=Math.max(30, limits.round_time.current-8); const t=randomDeckCard(); if(t){ copyCardToDeck(t); enhanceCardKey(cardId(t), {pips:25}); noteMessage(`Copied ${cardLabel(t)} \u00b7 +25 pips`, 'var(--gold)'); } } });
 
   // The credit trade was 10, which a mid-run wallet pays without noticing. It is
@@ -498,7 +498,7 @@ function buildBargainTrades() {
 
   if (buffed >= 3) {
     trades.push({ icon:'\ud83d\uddd1\ufe0f', rarity:'epic', name:'Three buffed cards for two swaps',
-      desc:'Three of your BUFFED cards leave your deck, with everything you put into them. Gain +2 swaps per level permanently, and a random card scores 40 more pips.',
+      desc:'Three of your BUFFED cards leave your deck, with everything you put into them. +2 Swap Limit, and a random card scores 40 more pips.',
       cost:'Costs 3 buffed cards',
       apply:()=>{ const take=pickBuffedCards(3); removeDeckCards(take);
                   limits.swaps.current+=2; swaps=Math.min(swaps+2, limits.swaps.current); knockOnLimit('swaps');
@@ -507,7 +507,7 @@ function buildBargainTrades() {
 
   // Always-available fallback
   if (trades.length === 0) {
-    trades.push({ icon:'\ud83d\udd6f\ufe0f', rarity:'common', name:'Five seconds for +25 pips', desc:'Lose 5s of level time, permanently. A random card scores 25 more pips from now on.',
+    trades.push({ icon:'\ud83d\udd6f\ufe0f', rarity:'common', name:'Five seconds for +25 pips', desc:'-5s Time Limit. A random card scores 25 more pips from now on.',
       apply:()=>{ limits.round_time.current=Math.max(30, limits.round_time.current-5); const t=randomDeckCard(); if(t){ enhanceCardKey(cardId(t), {pips:25}); noteMessage(`${cardLabel(t)} +25 pips`, 'var(--gold)'); } } });
   }
 
@@ -820,8 +820,8 @@ function renderTwinPath() {
   }
   const shadow = [
     { icon:'☁', name:'Five seconds', desc:'Five seconds come off the clock now.',     apply:()=>{roundSeconds=Math.max(1,roundSeconds-5);updateClockUI();showMessage('The catch: −5s','var(--red)');} },
-    { icon:'☠', name:'One less discard', desc:'Lose 1 discard per level, permanently.',      apply:()=>{limits.discards.current=Math.max(1,limits.discards.current-1);discards=Math.min(discards,limits.discards.current);render();showMessage('The catch: −1 discard','var(--red)');} },
-    { icon:'✖', name:'One less swap', desc:'Lose 1 swap per level, permanently.',         apply:()=>{limits.swaps.current=Math.max(0,limits.swaps.current-1);swaps=Math.min(swaps,limits.swaps.current);render();showMessage('The catch: −1 swap','var(--red)');} },
+    { icon:'☠', name:'One less discard', desc:'-1 Discard Limit.',      apply:()=>{limits.discards.current=Math.max(1,limits.discards.current-1);discards=Math.min(discards,limits.discards.current);render();showMessage('The catch: −1 Discard Limit','var(--red)');} },
+    { icon:'✖', name:'One less swap', desc:'-1 Swap Limit.',         apply:()=>{limits.swaps.current=Math.max(0,limits.swaps.current-1);swaps=Math.min(swaps,limits.swaps.current);render();showMessage('The catch: −1 Swap Limit','var(--red)');} },
     { icon:'🌑', name:'Goal +15%', desc:'This level needs 15% more score.', apply:()=>{roundGoal=Math.floor(roundGoal*1.15);showMessage('The catch: goal +15%','var(--red)');} },
   ];
   eventState.shadow = shadow[Math.floor(Math.random()*shadow.length)];

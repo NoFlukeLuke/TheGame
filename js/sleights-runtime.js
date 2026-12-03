@@ -950,7 +950,7 @@ function showSleightGridTooltip(r, c, card) {
   }
   if (def.id === 'entourage') uses = `+${entourageMult()} mult right now`;
   // Focus-spend sleights: show what they'll cost against what you have right now.
-  if (def.id === 'slow_burn') uses = `+${slowBurnEarned(card)} of ${BAL.slow_burn.cap} Focus limit`;
+  if (def.id === 'slow_burn') uses = `+${slowBurnEarned(card)} of ${BAL.slow_burn.cap} Focus Limit`;
   if (def.id === 'siphon')    uses = `needs ${BAL.siphon.focus_cost} Focus · you have ${focusNodes}`;
   if (def.secsPerCharge && typeof card._usesLeft === 'number') uses = `Remaining time: ${sleightSecsLeft(card)}s · ${card._usesLeft}/${_mxCh} charges`;
   const tip = document.createElement('div');

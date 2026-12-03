@@ -414,7 +414,7 @@ const MAP_KIND_META = {
   event:      { icon: '✧', name: 'EVENT',     full: 'Event',            cls: 'mk-event',
                 blurb: 'One screen, one decision. The tile names which.' },
   limitbreak: { icon: '▲', name: 'RAISE',     full: 'Raise Request',    cls: 'mk-limit',
-                blurb: 'Raise a limit, or trade one away for credits.' },
+                blurb: 'A Limit Break: pick 1 of 3 limits to raise.' },
   blank:      { icon: '',  name: '',          full: 'Not scheduled',    cls: 'mk-blank',
                 blurb: 'Nothing booked there, and no way through it.' },
   boss:       { icon: '☠\uFE0E', name: 'REVIEW',    full: 'Manager Review',   cls: 'mk-boss',
@@ -457,7 +457,7 @@ function _mapTileDesc(t, legalIds) {
     case 'shop':       return `The company store. Buy Tricks, Sleights, Knacks and upgrades. You hold ${coins} credits.`;
     case 'reward':     return `A ${limits.grid_rows.current}x${limits.grid_cols.current} ${gridName('reward')}. Take a connected path of up to ${mapRewardPath()} tiles.`;
     case 'event':      return (t.eventId && typeof eventShownDoes === 'function') ? eventShownDoes(t.eventId) : (t.eventFlavor || 'Something happens.');
-    case 'limitbreak': return 'Raise a limit, or trade one away for credits.';
+    case 'limitbreak': return 'A Limit Break: pick 1 of 3 limits to raise.';
     case 'boss': {
       const b = (t.hidden && !t.visited) ? null : mapBossPreset(t);
       return (b ? b.name + '. ' : '') + (b?.brief || 'The end of the schedule.') + ` ${G}: ${mapReviewGoalShown().toLocaleString()}.`
@@ -1709,7 +1709,7 @@ function mapConfirm() {
       return;
     case 'limitbreak':
       guidedAdvanceCurve();
-      mapFallOutAndClose(() => openLimitBreakEvent(() => mapAfterTile()));
+      mapFallOutAndClose(() => openLimitBreakPick(() => mapAfterTile()));
       return;
     case 'event':
     default:

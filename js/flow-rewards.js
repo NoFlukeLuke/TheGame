@@ -123,7 +123,7 @@ const FLOWR_KINDS = {
   cards:    { label: () => 'CARD PACK',  short: 'CARDS',    color: '#7fd45a' },
   deck:     { label: () => 'DECK EDIT',  short: 'DECK',     color: '#4aa3e0' },
   sleights: { label: () => flowrEntityWord('sleight', true),  short: () => flowrEntityWord('sleight', true), color: '#c07aee' },
-  limits:   { label: () => 'LIMITS',     short: 'LIMITS',   color: '#d4a017' },
+  limits:   { label: () => 'LIMIT BREAK', short: 'LIMIT BREAK',   color: '#d4a017' },
   improve:  { label: () => 'UPGRADE',    short: 'UPGRADE',  color: '#e0813a' },
   knacks:   { label: () => flowrEntityWord('knack', true),    short: () => flowrEntityWord('knack', true),   color: '#ff6fa5' },
   tricks:   { label: () => flowrEntityWord('trick', true),    short: () => flowrEntityWord('trick', true),   color: '#e8dd54' },

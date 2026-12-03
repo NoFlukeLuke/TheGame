@@ -1,0 +1,83 @@
+/* ══ THE EMPLOYEE MANUAL (r875) - js/manual.js ═══════════════════════════════
+   The hub is drawn on the monitor glass beside the main menu (the run screen's
+   amber console, css/run-select.css: .rs-screen / .rs-head / .rs-body / .rs-keys
+   are reused). The Company Calendar is a body-level screen in the same material.
+   Sizes are plain px, as on the run screen. */
+.menu-sub-overlay {
+  display: none; position: fixed; inset: 0; z-index: 10000;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 10px; overflow: hidden; background: #050704;
+}
+.menu-sub-overlay.show { display: flex; }
+#cab-screen > .menu-sub-overlay { position: absolute; inset: 12px; z-index: 50; border-radius: 8px; padding: 10px; }
+.mn-inner { position: relative; width: 100%; max-width: 860px; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
+
+.mn-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: center; padding-top: 14px; }
+.mn-item {
+  box-sizing: border-box; min-width: 0; text-align: left; padding: 12px 12px 10px; border: 1px solid var(--am-dim); border-radius: 2px;
+  display: flex; flex-direction: column; gap: 8px; align-self: stretch;
+}
+.mn-item > b { font-weight: normal; font-size: 26px; line-height: 1; letter-spacing: 2px; color: var(--am-hi); }
+.mn-item > b::before { content: '> '; white-space: pre; color: var(--am); }
+.mn-item > span { font-size: 18px; line-height: 1.1; color: var(--am); opacity: .9; }
+.mn-item > i { margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--am-dim); font-style: normal; font-size: 16px; line-height: 1; letter-spacing: 1px; color: var(--am-dim); }
+@media (hover: hover) { .mn-item:hover { background: rgba(255,176,46,.1); border-color: var(--am); } }
+.mn-item:is(:active, .key-dn) { background: var(--am); border-color: var(--am-hi); color: var(--am-ink); text-shadow: none; }
+.mn-item:is(:active, .key-dn) > * { color: var(--am-ink); opacity: 1; }
+.mn-item:is(:active, .key-dn) > b::before { color: var(--am-ink); }
+/* A narrow glass (a phone, portrait) stacks the three. */
+@media (max-width: 620px) {
+  .menu-sub-overlay { padding: 6px; }
+  .mn-body { grid-template-columns: 1fr; gap: 10px; align-content: start; padding-top: 10px; }
+  .mn-item > b { font-size: 24px; }
+  .mn-item > span { font-size: 17px; }
+}
+/* The landscape monitor is short (about 420 design px): set a size down. */
+@container (max-height: 440px) {
+  .mn-body { gap: 9px; padding-top: 8px; }
+  .mn-item { padding: 9px 9px 8px; gap: 6px; }
+  .mn-item > b { font-size: 21px; letter-spacing: 1px; }
+  .mn-item > span { font-size: 16px; line-height: 1.06; }
+  .mn-item > i { font-size: 14px; }
+}
+
+/* ── the Company Calendar ─────────────────────────────────────────────────── */
+#cal-overlay {
+  position: fixed; inset: 0; z-index: 10002; display: flex; align-items: center; justify-content: center;
+  padding: 4vh 3vw; background: rgba(3,5,2,0.94);
+}
+.cal-panel {
+  zoom: var(--menu-z, 1);
+  width: calc(min(980px, 94vw) / var(--menu-z, 1)); height: calc(var(--menu-h, 85vh) / var(--menu-z, 1));
+  flex: 0 0 auto; overflow: hidden; container-type: normal;
+}
+.cal-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 14px; }
+.cal-head .rs-head { padding-bottom: 8px; }
+.cal-sum { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 6px 14px 8px; border-top: 3px double var(--am-dim); border-bottom: 1px solid rgba(154,111,42,.45);
+  font-size: 17px; line-height: 1; letter-spacing: 1px; color: var(--am); }
+.cal-sum b { font-weight: normal; color: var(--am-hi); }
+.cal-earned { color: #94ecb0; text-shadow: 0 0 6px rgba(148,236,176,.4); }
+.cal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 14px 16px; scrollbar-color: var(--am-dim) transparent; }
+.cal-note { font-size: 16px; line-height: 1.1; color: var(--am-dim); margin-bottom: 4px; }
+.cal-group { font-size: 18px; line-height: 1; letter-spacing: 3px; color: var(--am-hi); margin: 14px 0 8px; padding-bottom: 5px; border-bottom: 1px dashed var(--am-dim); }
+.cal-group i { font-style: normal; color: var(--am-dim); letter-spacing: 1px; margin-left: 6px; }
+.cal-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.cal-ev { border: 1px solid var(--am-dim); border-radius: 2px; padding: 8px 9px 7px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cal-ev > b { font-weight: normal; font-size: 20px; line-height: 1; letter-spacing: 1px; color: var(--am-hi); }
+.cal-ev > p { margin: 0; font-size: 16px; line-height: 1.1; color: var(--am); }
+.cal-ev.shown { border-color: #5f9a70; }
+.cal-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; line-height: 1.05; color: var(--am-dim); }
+.cal-foot > span { flex: 1 1 120px; }
+.cal-foot > em { font-style: normal; letter-spacing: 1px; white-space: nowrap; }
+.cal-ev.shown .cal-foot > span { color: #94ecb0; }
+.cal-pips { display: flex; gap: 3px; }
+.cal-pips i { width: 8px; height: 8px; border: 1px solid var(--am-dim); }
+.cal-pips i.on { background: var(--am); border-color: var(--am); }
+.cal-unseen { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+.cal-q { opacity: .5; align-items: center; padding: 6px; }
+.cal-q > b { color: var(--am-dim); }
+.cal-none { font-size: 18px; color: var(--am-dim); padding: 18px 0 6px; }
+@media (max-width: 620px) {
+  #cal-overlay { padding: 8px; }
+  .cal-panel { width: 100%; height: 100%; }
+}

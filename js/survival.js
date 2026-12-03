@@ -336,7 +336,7 @@ function _survivalMakeOption(type, data) {
   // and a card reading only 'Starting Time' promised the same as a +1. See
   // limitDeltaText in js/limits.js, which also handles the clamp near the cap.
   if (type === 'event')   return { type, data, id: data.id, name: eventPickName(data.id), icon: '🎲', desc: eventPickDesc(data.id), tag: 'EVENT', rar: 'rare' };
-  if (type === 'limit')   return { type, data, id: data.id, name: `${data.label} ${limitDeltaText(data.id, 1)}`, icon: data.icon || '⬆', desc: data.desc, tag: 'LIMIT', rar: limitRarity(data) };
+  if (type === 'limit')   return { type, data, id: data.id, name: `${limitDeltaText(data.id, 1)} ${data.label}`, icon: data.icon || '⬆', desc: data.desc, tag: 'LIMIT BREAK', rar: limitRarity(data) };
   return null;
 }
 
@@ -706,7 +706,7 @@ function survivalGrant(opt) {
                     return ok; }
     case 'sleight': grantSleight(opt.data); noteMessage(`${opt.icon} ${opt.name}!`, '#c07aee'); break;
     case 'knack':   acquiredKnacks.push({ ...opt.data }); updateKnackList?.(); noteMessage(`${opt.icon} ${opt.name}!`, '#d4a017'); break;
-    case 'limit': { const _say = `${opt.icon} ${limitDeltaText(opt.data.id, 1)} ${opt.data.label}`;   // before the increment moves it
+    case 'limit': { const _say = limitBreakSay(opt.data.id);   // before the increment moves it
                     incrementLimit(opt.data.id); noteMessage(_say, '#5ad4c0'); break; }
   }
 }

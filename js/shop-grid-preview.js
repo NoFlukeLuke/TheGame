@@ -959,7 +959,7 @@ const SHOP_LABEL_WEIGHT = 2;
 function shopRowSwapOK() {
   const need = 2 * SHOP_LABEL_WEIGHT;
   if (limits.selection.current >= need) return true;
-  refuse(`Insufficient hand size, ${limits.selection.current}/${need}`);
+  refuse(`Hand Limit too low, ${limits.selection.current}/${need}`);
   return false;
 }
 function shopgKeyWeight(key) {
@@ -1058,7 +1058,7 @@ function onShopGridClick(r, c) {
     if (typeof rewardTipKey !== 'undefined') rewardTipKey = null;
   }
   if (shopgSelWeight() + shopgKeyWeight(key) > limits.selection.current) {   // capped by Selection Size
-    if (isLabel) refuse(`Insufficient hand size, ${limits.selection.current}/${shopgSelWeight() + SHOP_LABEL_WEIGHT}`);
+    if (isLabel) refuse(`Hand Limit too low, ${limits.selection.current}/${shopgSelWeight() + SHOP_LABEL_WEIGHT}`);
     return;
   }
   if (shopGridSel.size > 0) {

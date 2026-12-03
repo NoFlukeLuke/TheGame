@@ -797,7 +797,7 @@ function devOpenShopGridPreview() {
 function devTriggerEvent(eventId) {
   closeDevPanel();
   if (eventId === 'limit_break') {
-    openLimitBreakEvent();
+    gameTimerPaused = true; openLimitBreakPick(() => { gameTimerPaused = false; if (typeof render === 'function') render(); });
   } else if (eventId === 'shop') {
     openShopGrid();
   } else {

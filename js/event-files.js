@@ -39,7 +39,7 @@ function eventVisitNote(id) {
   try { localStorage.setItem(EVENT_VISIT_KEY, JSON.stringify(v)); } catch (e) {}
   if (typeof showMessage !== 'function') return;
   if (!wasSeen)
-    setTimeout(() => showMessage(`EVENT FILE OPENED: ${EVENT_META[id].name} · Builds › Events`, 'var(--gold)', { svgIcon: 'unlock', icon: '\u{1F513}' }), 600);
+    setTimeout(() => showMessage(`EVENT FILE OPENED: ${EVENT_META[id].name} · Employee Manual › Company Calendar`, 'var(--gold)', { svgIcon: 'unlock', icon: '\u{1F513}' }), 600);
   if (!wasKnown && eventKnown(id))
     setTimeout(() => showMessage(`EVENT REVEALED: ${EVENT_META[id].name}`, 'var(--gold)', { svgIcon: 'unlock', icon: '\u{1F513}' }), 600);
   if (!wasMember && rewardsMemberEarned())

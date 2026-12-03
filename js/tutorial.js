@@ -431,10 +431,10 @@ const TUTORIAL_STEPS = [
     hold: true, next: true,
     when: () => tutRoundLive(),
     eyebrow: 'Basics',
-    title: 'Selection Size',
+    title: 'Hand Limit',
     body: () => {
       const cap = tutSelCap();
-      return `Your Selection Size is <b>${cap}</b>: the most cards in one hand.<br><br>`
+      return `Your Hand Limit is <b>${cap}</b>: the most cards in one hand.<br><br>`
            + (tutStockSquares() ? `The squares on <b>PLAY</b> count it.` : `The count beside the board shows it.`);
     },
   },
@@ -531,15 +531,15 @@ const TUTORIAL_STEPS = [
     hold: true, next: true,
     eyebrow: 'What you own',
     title: 'Limits',
-    body: `Limits are your caps for the run. Upgrades raise them:<br><br><b>Selection Size</b>: cards per hand<br><b>Grid Rows</b> and <b>Grid Columns</b>: the size of the board<br><b>Swaps</b> and <b>Discards</b>: your stock each level<br><b>Starting Time</b>: seconds on the clock<br><b>{Trick} Slots</b>: how many you can hold<br><b>{FOCUS} Cap</b>: how high {FOCUS} goes<br><b>Luck</b>: how often rarer things are offered<br><br>RECORDS &rsaquo; Limits lists them all.`,
+    body: `Limits hold for the run. Raising one is a Limit Break:<br><br><b>Hand Limit</b>: cards per hand<br><b>Row Limit</b> and <b>Column Limit</b>: the size of the board<br><b>Swap Limit</b> and <b>Discard Limit</b>: your stock each level<br><b>Time Limit</b>: seconds on the clock<br><b>{Trick} Limit</b>: how many you can hold<br><b>{FOCUS} Limit</b>: how high {FOCUS} goes<br><b>Luck</b>: how often rarer things are offered<br><br>RECORDS &rsaquo; Limits lists them all.`,
   },
   {
     id: 'tricks-cap', anchor: () => tutEl('#trick-tray-area', '#trick-tray-list'), side: 'left',
     hold: true, next: true,
     eyebrow: 'What you own',
-    title: '{Trick} slots',
+    title: '{Trick} Limit',
     body: () => `{Tricks} are scoring bonuses. They sit in this tray.<br><br>`
-      + (tutStockSquares() ? `The squares on its edge are your slots. ` : '')
+      + (tutStockSquares() ? `The squares on its edge count your {Trick} Limit. ` : '')
       + `When the tray is full, a new {trick} is refused. Tap one to sell it.`,
   },
   {
@@ -556,7 +556,7 @@ const TUTORIAL_STEPS = [
     hold: true, next: true,
     eyebrow: 'Records',
     title: 'Six tabs',
-    body: `<b>Deck</b>: every card and where it is.<br><b>Hands</b>: how each hand scores.<br><b>Owned</b>: your {tricks}, {sleights} and {knacks}.<br><b>Limits</b>, <b>Time</b>, <b>Performance</b>: your caps, where the clock went, how the run is going.`,
+    body: `<b>Deck</b>: every card and where it is.<br><b>Hands</b>: how each hand scores.<br><b>Owned</b>: your {tricks}, {sleights} and {knacks}.<br><b>Limits</b>, <b>Time</b>, <b>Performance</b>: your limits, where the clock went, how the run is going.`,
     onExit: () => { if (recordsOpen) closeRecords(); },
   },
   {
@@ -591,7 +591,7 @@ const TUTORIAL_STEPS = [
     when: () => !!document.querySelector('#po-valued.show'),
     eyebrow: 'Payout',
     title: 'End of level pay',
-    body: () => `<b>Interest</b>: 10% of your credits.<br><br><b>Early Finish Bonus</b>: 1 credit per <b>${(typeof efficiencySecondsPerCoin === 'function') ? efficiencySecondsPerCoin() : EFFICIENCY_SECONDS_PER_COIN} seconds</b> left.${(typeof unspentPays === 'function' && !unspentPays()) ? '' : '<br><br><b>Unspent</b>: swaps and discards you did not use.'}`,
+    body: () => `<b>Interest</b>: 10% of your credits.<br><br><b>Early Finish Bonus</b>: 1 credit per <b>${(typeof efficiencySecondsPerCoin === 'function') ? efficiencySecondsPerCoin() : EFFICIENCY_SECONDS_PER_COIN} seconds</b> left.${(typeof unspentPays === 'function' && !unspentPays()) ? '' : '<br><br><b>Unspent</b>: stock you did not use.'}`,
     until: () => !tutPayoutEl(),
   },
   {
@@ -623,7 +623,7 @@ const TUTORIAL_STEPS = [
     title: 'Take your pick',
     // r441: Flow's rerolls are the two keys, free up to the stock the round ended with.
     // r797: the same keys in Flow and on the Schedule.
-    body: `Tap an offer, then press <b>CONFIRM</b>.<br><br>The other two keys reroll. Swaps and discards left from the level make rerolls free.`,
+    body: `Tap an offer, then press <b>CONFIRM</b>.<br><br>The other two keys reroll. Stock left from the level makes rerolls free.`,
     until: () => !tutPickOpen(),
   },
   {
@@ -664,7 +664,7 @@ const TUTORIAL_STEPS = [
     only: 'rewardgrid',
     eyebrow: gridName('reward', { bare: true }),
     title: 'Where you go next',
-    body: `This tile sends you to the <b>shop</b>. <b>Tap it.</b><br><br>Selection Size caps the path's length.`,
+    body: `This tile sends you to the <b>shop</b>. <b>Tap it.</b><br><br>Your Hand Limit caps the path's length.`,
     until: () => tutRewardPicked(tutorialRewardPlan?.dest),
   },
   {
@@ -697,8 +697,8 @@ const TUTORIAL_STEPS = [
     only: 'rewardgrid',
     when: () => tutShopReady(),
     eyebrow: 'The shop',
-    title: 'Swaps and discards work here too',
-    body: `Swaps and discards left from the level work here.<br><br><b>Swap:</b> select a tile, press <b>SWAP</b>, tap the tile next to it. Two row labels swap whole rows.<br><br><b>Reroll:</b> select a row label, then press <b>REROLL</b>. 1 discard a row.`,
+    title: 'Your stock works here too',
+    body: `Swaps and discards left in stock from the level work here.<br><br><b>Swap:</b> select a tile, press <b>SWAP</b>, tap the tile next to it. Two row labels swap whole rows.<br><br><b>Reroll:</b> select a row label, then press <b>REROLL</b>. 1 discard a row.`,
     until: () => !tutShopOpen(),
   },
 

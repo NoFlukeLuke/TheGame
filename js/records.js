@@ -477,7 +477,7 @@ function recordsRenderLimits() {
         <span class="rec-lim-v">${def.id === 'round_time' ? recLimTime(shown) : shown}${dlStr}${def.hideMax ? '' : `<span class="rec-lim-max">/${def.id === 'round_time' ? recLimTime(l.max) : l.max}</span>`}${maxed ? ' <b>MAX</b>' : ''}</span></div>
       <div class="rec-lim-desc">${extra}</div></div>`;
   }).join('');
-  return `<div class="rec-note">Operating allowances for this run. Raised at the Mart, by a Limit Break, or as a reward.</div>
+  return `<div class="rec-note">Your limits for this run. Raising one is a Limit Break.</div>
     <div class="rec-lims">${rows}</div>`;
 }
 
@@ -494,7 +494,7 @@ function recordsRenderTime() {
   ].map(([k, v, d]) => `<div class="rec-lim"><div class="rec-lim-top"><span>${k}</span><span class="rec-lim-v">${v}</span></div><div class="rec-lim-desc">${d}</div></div>`).join('');
   const facts = [
     ['Time remaining', fmt(roundSeconds)],
-    ['Starting Time',  fmt(cap)],
+    ['Time Limit',     fmt(cap)],
     ['Clock paused',   `${pausesThisRound || 0}×`],
     ['Clock rewound',  `${rewindsThisRound || 0}×`],
   ].map(([k, v]) => `<div class="rec-stat"><span class="rec-stat-v">${v}</span><span class="rec-stat-l">${k}</span></div>`).join('');
@@ -595,7 +595,7 @@ function recordsRenderHandsTable() {
   const all  = listed;
   const live = all.filter(playable).length;
   const sel  = (typeof limits !== 'undefined' && limits.selection) ? limits.selection.current : 5;
-  const more = sel < 7 ? `<div class="rec-foot">${sel < 6 ? '6- and 7-card hands' : '7-card hands'} are listed once Hand Size reaches ${sel < 6 ? 6 : 7}.</div>` : '';
+  const more = sel < 7 ? `<div class="rec-foot">${sel < 6 ? '6- and 7-card hands' : '7-card hands'} are listed once your Hand Limit reaches ${sel < 6 ? 6 : 7}.</div>` : '';
   return `<div class="rec-h">Hand values
       <span class="rec-h-note">${live} of ${all.length} score in this mode</span></div>
     <div class="rec-hand rec-hand-head">
@@ -691,7 +691,7 @@ function recordsHandsScore() {
         <div class="rh-next-row">${recProgress(plays, ns2.pipsEvery)}<span><b>+${ns2.pipsPer}</b> PIP IN <b>${pLeft}</b></span></div>
       </div></div>`;
   }).join('');
-  const dim = n > sel ? ` Dim cards are past your Hand Size (${sel}).` : '';
+  const dim = n > sel ? ` Dim cards are past your Hand Limit (${sel}).` : '';
   return `<div class="rec-note">Each card pays its place in the hand as mult (the first card you pick is 1), again every time it replays. Playing a family moves all of its hands up.${dim}</div>
     <div class="rh-fams">${rows}</div>
     <div class="rec-note">A same-suit run is a run and a flush at once: every card scores twice, both families count the play, and it scores with the better family's bonus.</div>`;
@@ -715,7 +715,7 @@ function recordsHandsFocus() {
       if (!(h in HAND_FOCUS) || !HAND_CARD_COUNT[h]) return;
       const size = HAND_CARD_COUNT[h];
       if (!handIsActive(h)) b.push(recFocusRow(h, 'not unlocked'));
-      else if (size > sel) b.push(recFocusRow(h, `needs Hand Size ${size}`));
+      else if (size > sel) b.push(recFocusRow(h, `needs Hand Limit ${size}`));
       else a.push(recFocusRow(h));
     });
     if (a.length) now.push(`<div class="rh-fgroup"><div class="rh-fam-word">${g.word}</div>${a.join('')}</div>`);
@@ -723,7 +723,7 @@ function recordsHandsFocus() {
   });
   return `<div class="rec-note">Focus belongs to the hand, not its cards. A hand adds this much to the meter, plus a bonus for playing it fast. A same-suit run adds the run's Focus only.</div>
     <div class="rh-focus">${now.join('') || '<div class="rec-empty">None.</div>'}</div>
-    ${later.length ? `<details class="rec-fold"><summary>BIGGER AND LOCKED HANDS <span>need a larger Hand Size, or an unlock</span></summary><div class="rh-focus">${later.join('')}</div></details>` : ''}`;
+    ${later.length ? `<details class="rec-fold"><summary>BIGGER AND LOCKED HANDS <span>need a higher Hand Limit, or an unlock</span></summary><div class="rh-focus">${later.join('')}</div></details>` : ''}`;
 }
 
 // The owned Tricks and Knacks whose words name this hand. Longer names are taken
@@ -760,7 +760,7 @@ function recordsHandFiles() {
     if (!handIsActive(h)) {
       const u = (typeof UNLOCK_PROGRESS !== 'undefined') ? UNLOCK_PROGRESS.find(x => x.key === nameToKey[h]) : null;
       lines.push(u ? 'Unlocks with ' + u.paths.map(p => `${p.label} ${typeof p.cur === 'function' ? p.cur() : p.cur}/${p.goal}`).join(', or ') : 'Not unlocked yet');
-    } else if (size > sel) lines.push(`Needs Hand Size ${size} (you have ${sel})`);
+    } else if (size > sel) lines.push(`Needs Hand Limit ${size} (you have ${sel})`);
     const m = recHandMentions(h);
     if (m.length) lines.push(`Named by ${m.join(', ')}`);
     return `<details class="rec-hf${handIsActive(h) && size <= sel ? '' : ' off'}"><summary>${recHandWord(h)}<span>${plays[h] || 0}</span></summary>

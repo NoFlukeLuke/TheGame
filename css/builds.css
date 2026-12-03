@@ -195,3 +195,31 @@
 .requisitioned::before { content: '\2605'; position: absolute; top: -5px; left: -5px; z-index: 8; font-size: 13px;
   color: var(--c-mint); text-shadow: 0 0 7px var(--c-mint), 0 1px 2px #000; animation: reqPulse 1.7s ease-in-out infinite; }
 @keyframes reqPulse { 0%, 100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.22); opacity: 1; } }
+
+/* ── r875 (owner): the status row and what an unauthorized record needs ─────────
+   STATUS is the first thing on the filter bar, on a row of its own: four big keys,
+   one lit, each with its count. An UNAUTHORIZED record leads with its requirement
+   and a progress bar. */
+#builds-overlay .bv-status { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 5px; margin-bottom: 1px;
+  border-bottom: 1px dashed var(--bv-rule); }
+#builds-overlay .bv-st { font-family: var(--bv-font); font-size: 18px; line-height: 1; letter-spacing: 2px; padding: 7px 12px 6px; border-radius: 3px;
+  background: transparent; border: 1px solid #6b5120; color: var(--bv-amber); cursor: var(--cur-pointer, pointer); white-space: nowrap;
+  display: inline-flex; align-items: baseline; gap: 8px; }
+#builds-overlay .bv-st i { font-style: normal; font-size: 15px; letter-spacing: 1px; color: var(--bv-dim); }
+#builds-overlay .bv-st-classified { color: #ff8a6c; border-color: #6a3226; }
+@media (hover: hover) { #builds-overlay .bv-st:hover { background: rgba(255,176,46,.1); } }
+#builds-overlay .bv-st.on { background: var(--bv-amber); border-color: #ffd98a; color: #1d1405; }
+#builds-overlay .bv-st.on i { color: #1d1405; opacity: .75; }
+#builds-overlay .bv-st-classified.on { background: #ff8a6c; border-color: #ffc0ae; }
+
+#builds-overlay .bv-req { margin: 2px 0; padding: 7px 8px 8px; border: 1px solid #6a3226; border-radius: 3px; background: rgba(255,118,86,.05); }
+#builds-overlay .bv-req-h { font-size: 13px; letter-spacing: 3px; color: #ff8a6c; margin-bottom: 3px; }
+#builds-overlay .bv-req-t { font-size: 15px; line-height: 1.15; color: var(--bv-cream); }
+#builds-overlay .bv-req-t em { font-style: normal; font-size: 12px; letter-spacing: 2px; color: var(--bv-dim); margin-right: 4px; }
+#builds-overlay .bv-req-bar { margin-top: 6px; height: 7px; border: 1px solid #6b5120; background: rgba(0,0,0,.45); }
+#builds-overlay .bv-req-bar i { display: block; height: 100%; background: var(--bv-amber); }
+#builds-overlay .bv-req-n { margin-top: 2px; font-size: 13px; letter-spacing: 1px; color: var(--bv-dim); text-align: right; }
+@media (max-width: 760px) {
+  #builds-overlay .bv-st { font-size: 15px; letter-spacing: 1px; padding: 6px 8px 5px; gap: 5px; }
+  #builds-overlay .bv-st i { font-size: 13px; }
+}

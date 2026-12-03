@@ -336,7 +336,7 @@ const BOSS_PRESETS = [
     id: 'the_swell',
     name: 'THE SWELL',
     flavor: 'It fills fast and it empties faster',
-    brief: 'Focus decays three times as fast, and the Focus ceiling is halved.',
+    brief: 'Focus decays three times as fast, and the Focus Limit is halved.',
     objective: { type: 'score' },
     modifiers: ['focus_squeeze'],
     params: { decayMult: 3 }

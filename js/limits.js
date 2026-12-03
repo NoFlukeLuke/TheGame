@@ -12,14 +12,14 @@
 // Survival pick as well. An old save carrying limits.reroll is harmless - the
 // contents are copied key by key and nothing reads it.
 const LIMITS_DEF = [
-  { id: 'selection',   label: 'Selection Size',  icon: '🎴', desc: `Cards selectable at once (play grid AND ${gridName('reward')}).`, base: 3, max: 9, min: 3, hideMax: true },
-  { id: 'grid_rows',   label: 'Grid Rows',       icon: '⬍', desc: `Rows in the playing grid (and ${gridName('reward')})`,    base: 4,   max: 7, min: 3 },
-  { id: 'grid_cols',   label: 'Grid Columns',    icon: '⬌', desc: `Columns in the playing grid (and ${gridName('reward')})`, base: 4,   max: 7, min: 3 },
-  { id: 'swaps',       label: 'Swaps/Round',      icon: '🔄', desc: 'Swaps granted at level start',      base: 3,   max: 8 },
-  { id: 'discards',    label: 'Discards/Round',   icon: '🗑', desc: 'Discards granted at level start',   base: 3,   max: 8 },
-  { id: 'round_time',  label: 'Starting Time',    icon: '⏱', desc: 'Seconds you START each level with', base: 180, max: 300, min: 60, step: 15 },
-  { id: 'trick_slots', label: 'Trick Slots',      icon: '💾', desc: 'Max Tricks you can keep at once',   base: 5,   max: 10, min: 1, weight: 0.4 },
-  { id: 'focus_cap',   label: 'Focus Cap',        icon: '⚡', desc: 'Maximum Focus (nodes)',            base: 30,  max: 60, min: 10, step: 3, weight: 0.5 },
+  { id: 'selection',   label: 'Hand Limit',      icon: '🎴', desc: `Most cards you can select at once, on the board and on the ${gridName('reward')}.`, base: 3, max: 9, min: 3, hideMax: true },
+  { id: 'grid_rows',   label: 'Row Limit',       icon: '⬍', desc: `Rows on the board and the ${gridName('reward')}.`,    base: 4,   max: 7, min: 3 },
+  { id: 'grid_cols',   label: 'Column Limit',    icon: '⬌', desc: `Columns on the board and the ${gridName('reward')}.`, base: 4,   max: 7, min: 3 },
+  { id: 'swaps',       label: 'Swap Limit',       icon: '🔄', desc: 'Your stock of swaps at the start of each level.',      base: 4,   max: 8 },
+  { id: 'discards',    label: 'Discard Limit',    icon: '🗑', desc: 'Your stock of discards at the start of each level.',   base: 4,   max: 8 },
+  { id: 'round_time',  label: 'Time Limit',       icon: '⏱', desc: 'Seconds on the clock at the start of each level.', base: 180, max: 300, min: 60, step: 15 },
+  { id: 'trick_slots', label: 'Trick Limit',      icon: '💾', desc: 'Most Tricks you can hold.',   base: 5,   max: 10, min: 1, weight: 0.4 },
+  { id: 'focus_cap',   label: 'Focus Limit',      icon: '⚡', desc: 'Most Focus you can hold.',            base: 30,  max: 60, min: 10, step: 3, weight: 0.5 },
   // Luck 10 is a nudge, 100 doubles every chance effect. Step 5 so a single pick
   // is felt without one upgrade being the whole stat, and weight 0.6 because it
   // touches every entity offer in the game - it should be a chase, not a staple.
@@ -198,7 +198,7 @@ function knockOnLimit(id) {
   const pool = LIMITS_DEF.filter(d => d.id !== id && d.id !== 'focus_cap' && limits[d.id] && limits[d.id].current < limits[d.id].max);
   const pick = pool.length ? pickWeightedLimits(1, pool)[0] : null;
   if (!pick) return;
-  const say = `🔗 Knock-On: ${limitDeltaText(pick.id, 1)} ${pick.label}`;
+  const say = `🔗 Knock-On: ${limitBreakSay(pick.id)}`;
   _knockOnBusy = true;
   try { incrementLimit(pick.id); } finally { _knockOnBusy = false; }
   knackNotice('knock_on', say);
@@ -358,9 +358,9 @@ function trickCapacity() {
 // TBD: tuned per mode later (owner).
 const KNACK_BOSS_GROW_PCT = 60;
 const KNACK_BOSS_GROW = [
-  { id: 'extra_swaps',    say: 'swap per level' },
-  { id: 'extra_discards', say: 'discard per level' },
-  { id: 'curator',        say: 'Trick slot' },
+  { id: 'extra_swaps',    say: 'swap at each level start' },
+  { id: 'extra_discards', say: 'discard at each level start' },
+  { id: 'curator',        say: 'Trick Limit' },
 ];
 let knackBossGrowth = { extra_swaps: 0, extra_discards: 0, curator: 0 };
 function knackBossGrowRoll() {
@@ -377,12 +377,12 @@ function knackBossGrowRoll() {
 // picker so rare limits (trick_slots, focus_cap) show up proportionally less often.
 function grantRandomLimit(label) {
   const pool = LIMITS_DEF.filter(d => limits[d.id].current < limits[d.id].max);
-  if (pool.length === 0) { showMessage(`${label || 'Limit up'} - all limits maxed!`, 'var(--cream-dim)'); return; }
+  if (pool.length === 0) { showMessage(`${label || 'Limit Break'} - every limit is at its max`, 'var(--cream-dim)'); return; }
   const pick = pickWeightedLimits(1, pool)[0];
   if (!pick) return;
-  const step = pick.step || 1;
+  const say = limitBreakSay(pick.id);
   incrementLimit(pick.id);
-  showMessage(`${label || 'Limit up'} - ${pick.label} +${step}`, 'var(--gold)');
+  showMessage(`${label ? label + ' - ' : ''}${say}`, 'var(--gold)');
 }
 
 // Rank value with Ace HIGH (=14). Shared by knacks that care about the grid's

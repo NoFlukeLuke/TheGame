@@ -304,7 +304,6 @@
 #cabinet.landscape #menu-brand { font-size: 56px; }
 #cabinet.landscape #menu-tagline { text-align: left; max-width: 360px; margin-top: 2px; }
 #cabinet.landscape #menu-stripe  { width: 100%; }
-#cabinet.landscape #menu-build-stamp { text-align: left; margin-top: 4px; }
 /* The keys carry max-width:300px from style.css, which fights a fixed-width column. */
 #cabinet.landscape #menu-right > button,
 #cabinet.landscape #menu-right > #ios-fullscreen-hint { max-width: none; }

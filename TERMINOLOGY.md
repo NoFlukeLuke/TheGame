@@ -272,3 +272,20 @@ any distance.
 
 Nothing else should need touching. If it does, that site is printing an id, and
 the fix is to route it through `js/labels.js` rather than to edit it in place.
+
+## Limits, stock and Limit Break (r875, owner)
+
+Three words, one meaning each.
+
+- **Limit**: a number that holds for the run. Every limit is named "X Limit" (ids frozen):
+  Hand Limit (`selection`), Row Limit (`grid_rows`), Column Limit (`grid_cols`), Swap Limit
+  (`swaps`), Discard Limit (`discards`), Time Limit (`round_time`), Trick Limit
+  (`trick_slots`), Focus Limit (`focus_cap`). Luck (`luck`) keeps its name.
+- **Stock**: the swaps and discards you have left this level. A level starts with stock
+  equal to the Swap Limit and the Discard Limit.
+- **Limit Break**: any raise of a limit, from anywhere.
+
+Gone: Selection Size, Hand Size (as the limit), Grid Rows / Columns, Swaps/Round,
+Discards/Round, Starting Time, Max Time, Level Cap, Trick Slots, Focus Cap, Focus ceiling,
+"caps", "allowances", "per level, permanently". "Hand size" still means the size of the hand
+just played (Coin and the Sword, Burn the Books). A tray "slot" is still a position (slot 3).

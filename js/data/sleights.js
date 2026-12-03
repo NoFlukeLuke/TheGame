@@ -81,7 +81,7 @@ const SLEIGHT_POOL = [
   // r676 (owner; CHALLENGE_REWARDS.md section 7): becomes a random Sleight each round (js/changing.js). Working name.
   { id:'floater',    name:'Floater',      emoji:'🌀', rarity:'epic',   activation:'passive', durability:6, defaultRank:null, defaultSuit:null, tags:['other','chance'], desc:'' },
   // ── Focus-capacity sleights (r104) ──
-  { id:'power_cell',  name:'Power Cell',  emoji:'🔋', rarity:'rare',   activation:'on_draw', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['focus','other'], desc:'When it enters the grid: +10 Focus. While it remains on the grid: +10 to your Focus limit.' },
+  { id:'power_cell',  name:'Power Cell',  emoji:'🔋', rarity:'rare',   activation:'on_draw', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['focus','other'], desc:'When it enters the grid: +10 Focus. While it remains on the grid: +10 to your Focus Limit.' },
   { id:'slow_burn',   name:'Slow Burn',   emoji:'🕯️', rarity:'rare',   activation:'passive', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['focus','other','clock'], desc:'' },
   // ── Focus-rate sleights (r180) - passive, read by focusRateMods() ──
   { id:'governor', name:'Governor', emoji:'🎚️', rarity:'epic', activation:'passive', durability:'infinite', defaultRank:null, defaultSuit:null, retired:true, tags:['focus','other'], desc:'While on the grid, you have 1.5× as long to earn the same Focus speed bonus.' },

@@ -155,9 +155,9 @@ document.addEventListener('webkitfullscreenchange', onFsChange);
   }
 })();
 
-// Stamp build string into both visible locations
+// Stamp the build string (the dev panel's bar; the main menu no longer prints it, r875)
 (function() {
-  const els = ['build-stamp', 'menu-build-stamp'];
+  const els = ['build-stamp'];
   els.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = BUILD; });
 })();
 

@@ -76,8 +76,45 @@ const INFO_GROUPS = [
   ['schedule','The schedule'],
   ['pressure','Pressure'],
   ['modes',   'Modes'],
+  ['terms',   'Terminology'],
   ['credits', 'Credits'],
 ];
+
+// TERMINOLOGY (r875, owner): every word the game colours in a description, read
+// from KEYWORD_DEFS (js/keywords.js) so the page cannot drift from the tooltips.
+// A row is [topic id, title, keyword keys]. A keyword with no row here is listed
+// under "Other terms", so a new keyword shows up without an edit.
+const INFO_TERM_SETS = [
+  ['terms_scoring', 'Scoring words',        ['pips', 'mult', 'xpips', 'xmult', 'focus', 'speed_bonus', 'score', 'goal']],
+  ['terms_clock',   'The clock and credits', ['level', 'time', 'pause', 'rewind', 'credits']],
+  ['terms_actions', 'Actions',              ['play', 'swap', 'discard', 'draw', 'buy', 'sell']],
+  ['terms_fire',    'Triggers',             ['prime', 'force', 'retrigger', 'streak', 'dragging']],
+  ['terms_hands',   'Hands',                ['hand', 'pair', 'set', 'run', 'straight', 'flush', 'selection', 'wild']],
+  ['terms_board',   'The board and the deck', ['grid', 'row', 'column', 'corner', 'adjacent', 'deck', 'suit', 'rank']],
+  ['terms_owned',   'What you own',         ['trick', 'sleight', 'knack', 'limit']],
+  ['terms_run',     'In a run',             ['boss', 'reward', 'shop', 'curse', 'stone']],
+];
+const INFO_TERM_SKIP = ['common', 'rare', 'epic', 'legendary'];   // rarity has its own entry below
+function infoTermRows(keys) {
+  if (typeof KEYWORD_DEFS === 'undefined') return [];
+  return keys.map(k => KEYWORD_DEFS.find(d => d.key === k)).filter(Boolean)
+    .map(d => [d.name, d.def]);   // the definition alone: a keyword's live line ("You are on level 3") is the tooltip's
+}
+function infoTermTopics() {
+  const used = new Set(INFO_TERM_SKIP);
+  const out = INFO_TERM_SETS.map(([id, title, keys]) => {
+    keys.forEach(k => used.add(k));
+    return { id, group: 'terms', title, body: [{ terms: () => infoTermRows(keys) }] };
+  });
+  const rest = (typeof KEYWORD_DEFS !== 'undefined') ? KEYWORD_DEFS.filter(d => !used.has(d.key)).map(d => d.key) : [];
+  if (rest.length) out.push({ id: 'terms_other', group: 'terms', title: 'Other terms', body: [{ terms: () => infoTermRows(rest) }] });
+  out.push({ id: 'terms_rarity', group: 'terms', title: 'Rarity', body: [
+    'Colour means rarity. Shape means type.',
+    { terms: () => ['common', 'rare', 'epic', 'legendary'].map((t, i) =>
+        [(typeof tierLabel === 'function') ? tierLabel(null, t) : t, ['The most often offered.', 'Offered less often.', 'Seldom offered.', 'The rarest.'][i]]) },
+  ] });
+  return out;
+}
 
 const INFO_TOPICS = [
   // ── The basics ────────────────────────────────────────────────────────────
@@ -95,7 +132,7 @@ const INFO_TOPICS = [
       ['A run needs consecutive ranks. 4-6-7-5-9 is not a Straight, it is a Run of 4 carrying the 9 as a kicker.',
        'A hand can be several shapes at once, so a spare card is often not spare. 2, 2, J, Q, K is a Pair and a Run of 3, and every card is used.',
        () => `The hard cap is ${typeof HAND_MAX_CARDS !== 'undefined' ? HAND_MAX_CARDS : 7} cards in a hand.`],
-      'There is no minimum. Any hand of two cards or more is legal at any Selection Size.',
+      'There is no minimum. Any hand of two cards or more is legal at any Hand Limit.',
       'The Tagalong {knack} lets a hand carry any number of kickers, and makes them free.',
       'The Pip In {knack} makes kickers free, and they score their pips and fire their {Tricks} as though they were in the hand. They still do not change what the hand is: a Run of 4 with a kicker is a four-card hand.',
     ] },
@@ -177,7 +214,7 @@ const INFO_TOPICS = [
     body: [
       '{FOCUS} is a multiplier on the whole hand. You earn it by playing complicated hands and by playing them fast, and it DECAYS while you sit still.',
       'The {FOCUS} a hand earns is applied to that same hand.',
-      'The {FOCUS} Cap limit sets the ceiling.',
+      'The {FOCUS} Limit is the most you can hold.',
     ] },
 
   { id: 'speed_bonus', group: 'scoring', title: 'The speed bonus',
@@ -202,7 +239,7 @@ const INFO_TOPICS = [
     ] },
 
   // ── What you own ──────────────────────────────────────────────────────────
-  { id: 'tricks', group: 'owned', title: '{Tricks} and the slot cap',
+  { id: 'tricks', group: 'owned', title: '{Tricks} and the {Trick} Limit',
     body: [
       'A {trick} is a scoring buff that sits in your tray, never on the board. It works by itself whenever its condition is met.',
       'When the tray is full a new {trick} is refused. Sell one first: tap it in the tray and choose Sell.',
@@ -249,7 +286,7 @@ const INFO_TOPICS = [
     body: [
       'A board of rewards and penalties. Pick a connected path and take everything on it.',
       'Tapping a tile you cannot reach shows its description. Tapping one you can reach picks it and shows its description.',
-      'The path can be as long as your Selection Size. SKIP takes nothing.',
+      'The path can be as long as your Hand Limit. SKIP takes nothing.',
     ] },
 
   { id: 'pick_three', group: 'between', title: 'Take your pick',
@@ -272,20 +309,21 @@ const INFO_TOPICS = [
     body: [
       'An event is a decision: a trade, a gamble, an upgrade, a clean-up. Most can be skipped free. A few price the skip, and the key says so.',
       'An event you could not use is never offered. An event does not repeat straight away.',
-      () => `Visiting an event opens its file in Builds, EVENTS. After ${EVENT_KNOW_NEED} visits the Schedule names it before you open it.`,
+      () => `Visiting an event opens its file in the Employee Manual, Company Calendar. After ${EVENT_KNOW_NEED} visits the Schedule names it before you open it.`,
     ] },
 
   { id: 'limits', group: 'between', title: 'Limits',
     body: [
-      'Limits are the caps on everything: board size, selection size, starting time, swaps, discards, {trick} slots, {FOCUS} ceiling, luck.',
-      'They have floors as well as ceilings. The number shown is what you actually get: at 295 of 300 seconds, a +15s upgrade shows +5s.',
+      'A limit is a number that holds for the run: Hand Limit, Row Limit, Column Limit, Swap Limit, Discard Limit, Time Limit, {Trick} Limit, {FOCUS} Limit, and Luck.',
+      'Stock is what you have left this level. Each level starts with swaps and discards equal to their limits.',
+      'Each has a lowest and a highest value. The number shown is what you get: at 4:55 of 5:00, a +15s Limit Break shows +5s.',
       'RECORDS -> Limits lists every one with where it currently stands.',
     ] },
 
   { id: 'limit_break', group: 'between', title: 'Limit Break',
     body: [
-      'Two stages. First a FREE pick of three limits: lock one in and it applies immediately. A blind offer is revealed once it is locked in.',
-      'Then an optional SECOND pick, which costs you something off a short list drawn at that moment. JUST THE ONE keeps the free pick and takes no second.',
+      'A Limit Break is any raise of a limit: a reward tile, a pick, a shop purchase, an event.',
+      () => `The Limit Break tile on the ${gridName('reward', { bare: true })} and the Schedule\u2019s Raise Request each open a pick of 1 of 3 limits.`,
     ] },
 
   { id: 'prize_grid', group: 'between', title: `The ${gridName('prize')}`,
@@ -405,7 +443,7 @@ const INFO_TOPICS = [
   { id: 'mode_precision', group: 'modes', title: 'Precision',
     body: [
       () => `A protocol of Flow and the Schedule. The {FOCUS} speed bonus is half as strong, but the same for the first ${PRECISION.speedFlat} seconds after a hand, then it fades over ${PRECISION.speedFade} seconds.`,
-      () => `Every hand but a Pair makes ${PRECISION.focusAdd} more {FOCUS}. A hand loses ${PRECISION.sizeStep} {FOCUS} for every card it is short of your Hand Size, so a short hand can lose {FOCUS}, ${PRECISION.lossCap} at most. Kickers do not count toward a hand's length.`,
+      () => `Every hand but a Pair makes ${PRECISION.focusAdd} more {FOCUS}. A hand loses ${PRECISION.sizeStep} {FOCUS} for every card it is short of your Hand Limit, so a short hand can lose {FOCUS}, ${PRECISION.lossCap} at most. Kickers do not count toward a hand's length.`,
       'Attention to Detail: Tricks that pay for a card\'s rank, suit, buffs or position pay 50% more.',
       () => `You start with ${knackName('meditation')}, ${knackName('attention_to_detail')}, +${PRECISION.swaps} swaps, +${PRECISION.discards} discards and +${PRECISION.cols} column. Flow's quarters are ${PRECISION.flowSeconds / 60} minutes longer; the Schedule's levels are ${PRECISION.mapSeconds / 60} minute longer.`,
     ] },
@@ -437,7 +475,7 @@ const INFO_TOPICS = [
       () => `Line hands played one after another with nothing done in between are a chain. The 2nd and 3rd of a chain apply {FOCUS} ${1 + agenticChainExtra(2)} times, the 4th and 5th ${1 + agenticChainExtra(4)} times, and so on. A hand you play, a swap, a discard or a cancelled wait starts the chain over.`,
       'A hand that plays itself earns no speed bonus.',
       'Winning a run of Agentic unlocks a {trick}.',
-      () => `A found hand smaller than your Selection Size waits ${AGENTIC.waitMs / 1000}s first. A click or tap anywhere cancels it. Settings, Controls, Protocol: Agentic turns the wait off.`,
+      () => `A found hand smaller than your Hand Limit waits ${AGENTIC.waitMs / 1000}s first. A click or tap anywhere cancels it. Settings, Controls, Protocol: Agentic turns the wait off.`,
       'Every other hand is played as usual.',
     ] },
   { id: 'mode_flow', group: 'modes', title: 'Flow',
@@ -447,7 +485,7 @@ const INFO_TOPICS = [
       () => `The review starts at the skull on the timer and has its own {GOAL}. Pass it and the clock refills. Fail it and the run ends. Pass ${typeof SURVIVAL_BOSS_COUNT !== 'undefined' ? SURVIVAL_BOSS_COUNT : 4} to win. ENDLESS on the win screen carries the run on with faster-rising goals.`,
       () => `A review asks the {GOAL} of level ${typeof FLOW_BOSS_GOAL_LEVELS !== 'undefined' ? FLOW_BOSS_GOAL_LEVELS.join(' / ') : '8 / 14 / 20 / 24'}, or of your own level when you are past it. Every level you are past pays ${typeof FLOW_AHEAD_PAY !== 'undefined' ? FLOW_AHEAD_PAY : 10} credits.`,
       () => `Pick of three weights per offer: ${typeof SURVIVAL_PICK_WEIGHTS !== 'undefined' ? `{trick} ${SURVIVAL_PICK_WEIGHTS.trick}, {sleight} ${SURVIVAL_PICK_WEIGHTS.sleight}, {knack} ${SURVIVAL_PICK_WEIGHTS.knack}, limit ${SURVIVAL_PICK_WEIGHTS.limit}, event ${SURVIVAL_PICK_WEIGHTS.event}` : ''}. With adaptive odds on, a limit and a {knack} are each offered at least every four levels.`,
-      () => `The Shop tile on a reward screen opens the store for ${creditsTxt(typeof SURVIVAL_SHOP_COST !== 'undefined' ? SURVIVAL_SHOP_COST : 5)}. The {FOCUS} ceiling starts at ${typeof FLOW_FOCUS_CAP !== 'undefined' ? FLOW_FOCUS_CAP : 20}.`,
+      () => `The Shop tile on a reward screen opens the store for ${creditsTxt(typeof SURVIVAL_SHOP_COST !== 'undefined' ? SURVIVAL_SHOP_COST : 5)}. The {FOCUS} Limit starts at ${typeof FLOW_FOCUS_CAP !== 'undefined' ? FLOW_FOCUS_CAP : 20}.`,
     ] },
   { id: 'mode_guided', dev: true, group: 'modes', title: 'Guided',
     body: [
@@ -495,6 +533,15 @@ const INFO_TOPICS = [
     ] },
 ];
 
+// r875: where things are kept, since the main menu's BUILDS key became the manual.
+INFO_TOPICS.unshift({ id: 'manual', group: 'basics', title: 'The Employee Manual', body: [
+  'The main menu opens it. It has three parts.',
+  ['HANDBOOK: this page.',
+   'STRATEGIZE: every {trick}, {sleight} and {knack}. STATUS shows the ones you have encountered, the ones you have not, and the unauthorized ones with what each requires. Builds are drafted, saved and compared here.',
+   'COMPANY CALENDAR: the events you have encountered and what each does.'],
+] });
+// The generated Terminology entries go in once, in front of Credits' own rows.
+INFO_TOPICS.push(...infoTermTopics());
 function infoTopic(id) { return INFO_TOPICS.find(t => t.id === id) || null; }
 
 // ── the panel ───────────────────────────────────────────────────────────────
@@ -504,6 +551,7 @@ function infoTopic(id) { return INFO_TOPICS.find(t => t.id === id) || null; }
 let infoHubOpen = false;
 let infoHubQuery = '';
 let infoHubFromSettings = false;
+let infoHubFromManual = false;      // r875: opened from the Employee Manual (js/manual.js); BACK returns there
 
 function infoHubOverlay() {
   let el = document.getElementById('info-overlay');
@@ -514,7 +562,7 @@ function infoHubOverlay() {
         <div id="info-head">
           <div class="info-brand"><span class="rec-dot"></span>HANDBOOK</div>
           <input id="info-search" type="text" placeholder="Search" autocomplete="off" spellcheck="false">
-          <button id="info-close" onclick="closeInfoHub()">✕</button>
+          <button id="info-close" onclick="closeInfoHub()">BACK</button>
         </div>
         <div id="info-nav"></div>
         <div id="info-body"></div>
@@ -533,6 +581,7 @@ function infoHubOverlay() {
 // tip's READ MORE calls, and why tips and topics share their ids.
 function openInfoHub(topicId, opts = {}) {
   infoHubFromSettings = !!opts.fromSettings;
+  infoHubFromManual = !!opts.fromManual;
   const el = infoHubOverlay();   // must exist BEFORE render looks up #info-body
   infoHubQuery = '';
   const search = el.querySelector('#info-search');
@@ -549,6 +598,10 @@ function closeInfoHub() {
   if (infoHubFromSettings) {
     infoHubFromSettings = false;
     document.getElementById('settings-overlay')?.classList.add('show');
+  }
+  if (infoHubFromManual) {
+    infoHubFromManual = false;
+    if (typeof manualShow === 'function') manualShow();
   }
 }
 
@@ -577,6 +630,11 @@ function infoHubMatch(t, q) {
 // that states a number reads it from the code that charges it.
 function _mapPickOn() { return typeof mapPickRule !== 'function' || mapPickRule(); }
 function infoBlockHTML(b) {
+  // r875: { terms: fn } is a list of [word, what it means] rows (Terminology).
+  if (b && typeof b === 'object' && !Array.isArray(b) && b.terms) {
+    const rows = _infoSafe(b.terms) || [];
+    return `<div class="info-terms">${rows.map(([w, d]) => `<b>${infoText(w)}</b><span>${infoText(d)}</span>`).join('')}</div>`;
+  }
   const v = (typeof b === 'function') ? _infoSafe(b) : b;
   if (Array.isArray(v)) return `<ul class="info-list">${v.map(x => `<li>${infoText(typeof x === 'function' ? _infoSafe(x) : x)}</li>`).join('')}</ul>`;
   return `<p>${infoText(v)}</p>`;
@@ -585,6 +643,7 @@ function infoBlockHTML(b) {
 // there yet - the handbook opens from the MENU, before a run exists.
 function _infoSafe(fn) { try { return fn(); } catch (e) { return ''; } }
 function infoBlockText(b) {
+  if (b && typeof b === 'object' && !Array.isArray(b) && b.terms) return (_infoSafe(b.terms) || []).map(r => r.join(' ')).join(' ');
   const v = (typeof b === 'function') ? _infoSafe(b) : b;
   return Array.isArray(v) ? v.map(x => (typeof x === 'function') ? _infoSafe(x) : x).join(' ')
                           : String(v == null ? '' : v);

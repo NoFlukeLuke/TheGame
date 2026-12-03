@@ -330,7 +330,7 @@ let lastCalcPips   = 0;   // set by calcScore for animation
 let leaves = 0;
 let handsPlayed = 0;
 let discards = 4;
-let swaps = 3;
+let swaps = 4;
 
 // ── LIMITS SYSTEM ──
 // Each limit has a current value, a base (starting) value, and a max cap.

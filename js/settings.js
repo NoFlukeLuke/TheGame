@@ -203,7 +203,7 @@ const SETTINGS_DEF = [
     apply: v => { if (typeof ctlSetLeftHanded === 'function') ctlSetLeftHanded(v); } },
   // r801 (owner): a subsection of Controls. `sub` prints a small title above the first row that carries it.
   { group: 'Controls', sub: 'Protocol: Agentic', id: 'agenticWait', label: 'Wait before a short hand',
-    hint: 'A hand it finds that is smaller than your Selection Size waits 1.5 seconds before it plays. Click or tap anywhere in that time to cancel it. Off: every hand it finds plays at once.',
+    hint: 'A hand it finds that is smaller than your Hand Limit waits 1.5 seconds before it plays. Click or tap anywhere in that time to cancel it. Off: every hand it finds plays at once.',
     type: 'toggle', default: true },
   { group: 'Keys', id: 'keysInfo', type: 'action', label: 'Rebinding',
     hint: 'Click a key, then press the new one. Backspace removes the key. If the new key was already used, the other action loses it.',
@@ -254,7 +254,7 @@ const SETTINGS_DEF = [
     get: () => (typeof pxArtCards !== 'undefined') ? pxArtCards : 'paper',
     apply: v => { if (typeof setPixelArtCards === 'function') setPixelArtCards(v); } },
   { group: 'Display', id: 'stockBulbs', label: 'Stock display',
-    hint: 'How swaps, discards, hand size and Trick slots left are shown. Squares: lit is free, hollow is used, faint is not unlocked yet.',
+    hint: 'How your stock of swaps and discards, your Hand Limit and your Trick Limit are shown. Squares: lit is free, hollow is used, faint is not unlocked yet.',
     type: 'select', default: 'numbers', options: [['numbers','Numbers'], ['bulbs','Squares']],
     get: () => (typeof sbCfg !== 'undefined' && sbCfg.on) ? 'bulbs' : 'numbers',
     apply: v => { if (typeof sbSet === 'function') sbSet('on', v === 'bulbs' ? 1 : 0); } },

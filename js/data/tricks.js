@@ -35,7 +35,7 @@ const TRICK_POOL = [
   { id:'deluge',         name:'Company Time',              tier:'rare',      desc:'A 5-card Flush rewinds the clock 5s', tags:['time','hand','flush'] },
   { id:'summit',     name:'The Go-to Gal',   tier:'common', desc:'The highest-ranking card in each hand scores +(level x 2) pips.', tags:['pips','card','scores','scaling','rank'] },
   { id:'light_touch',    name:'Agile',              tier:'common',    desc:'2-card hands score +30 mult', tags:['mult','hand','size','scores'] },
-  { id:'release_valve',  name:'Release Valve',       tier:'common',    desc:'Each time you hit your Focus limit, gain +1 swap and +1 discard and lose 16 Focus.', tags:['stock','other','cost'] },
+  { id:'release_valve',  name:'Release Valve',       tier:'common',    desc:'Each time you hit your Focus Limit, gain +1 swap and +1 discard and lose 16 Focus.', tags:['stock','other','cost'] },
   { id:'heavy_hand',     name:'Full Load',           tier:'rare',      desc:'5-card hands score +20 pips per card', tags:['pips','card','size','scores'] },
   { id:'blackjack_bonus', name:'Blackjack',         tier:'legendary', desc:'If the face values of your cards total exactly 21, score ×5 pips', tags:['xpips','hand','rank','scores'] },
   // ── Rank-specific pips / mult ──
@@ -55,7 +55,7 @@ const TRICK_POOL = [
   { id:'early_bird',     name:'Early Bird',          tier:'common',    desc:'Hands played in the first third of the level score +15 pips per card', tags:['pips','card','clock','scores'] },
   { id:'night_owl',      name:'Night Owl',           tier:'common',    desc:'Hands played in the last third of the level score +16 mult per card', tags:['mult','card','clock','scores'] },
   { id:'closing_time',   name:'Crunch',     tier:'common',    desc:'In the last third of a level, each scored card replays', tags:['replay','card','clock','scores'] },
-  { id:'quick_draw',     name:'Quick Draw',          tier:'common',    desc:"Hands played within 3 seconds of the previous hand remove 25% of your Focus and add +1 to your Focus limit (max +10). When max bonus is reached, +6 to sell value. If sold, keep half the bonus you've reached", tags:['focus','hand','clock','scaling','cost'] },
+  { id:'quick_draw',     name:'Quick Draw',          tier:'common',    desc:"Hands played within 3 seconds of the previous hand remove 25% of your Focus and add +1 to your Focus Limit (max +10). When max bonus is reached, +6 to sell value. If sold, keep half the bonus you've reached", tags:['focus','hand','clock','scaling','cost'] },
   { id:'patience_reward', name:'The Heron',          tier:'rare',      desc:'Adds mult equal to 3x the seconds passed since the last hand was played', tags:['mult','hand','clock','scores'] },
   { id:'first_play',     name:'Head Start',          tier:'rare',    desc:"The level's first hand adds +5 Focus; each hand after adds 1 less, down to 0", tags:['focus','hand'] },
   { id:'still_water',    name:'Eagle Eye',           tier:'rare',      desc:'Score +10 mult for every 5 seconds elapsed without using a swap', tags:['mult','hand','clock','scores'] },
@@ -202,7 +202,7 @@ const TRICK_POOL = [
   { id:'first_wind',     name:'First Wind',          tier:'common',    tags:['focus','other','clock'], desc:'Focus does not decay for the first 45 seconds of a level' },
   { id:'rhythm',         name:'Rhythm',              tier:'common',    retired:true, tags:['focus','hand'], desc:'Each hand played adds 2 additional Focus' },
   { id:'cull',           name:'Downsizing',                tier:'common',    tags:['focus','other','discard','swap'], desc:'Discarding or swapping adds +2 Focus per 2 remaining swaps and discards' },
-  { id:'expanse',        name:'Expansion',             tier:'common',    tags:['focus','other','scaling','cost'], desc:"Each time you hit your Focus limit, increase it by 1 (max +10), then lose half your Focus. When max bonus is reached, +6 to sell value. If sold, keep half the bonus you've reached" },
+  { id:'expanse',        name:'Expansion',             tier:'common',    tags:['focus','other','scaling','cost'], desc:"Each time you hit your Focus Limit, increase it by 1 (max +10), then lose half your Focus. When max bonus is reached, +6 to sell value. If sold, keep half the bonus you've reached" },
   { id:'kaleidoscope',   name:'Kaleidoscope',        tier:'epic',      tags:['focus','hand','suit','scores'], desc:'Apply the Focus multiplier a number of times equal to the number of suits in the hand' },
   { id:'flow_state',     name:'Flow State',          tier:'rare',      tags:['pips','card','scores','held'], desc:'While focus is ×1.5 or higher, score +20 pips per card' },
   { id:'hyper_focus',    name:'Hyper Focus',         tier:'rare',      tags:['focus','hand','scores','held'], desc:'While your Focus is over 50% of its limit, the Focus multiplier applies a second time' },
@@ -216,11 +216,11 @@ const TRICK_POOL = [
   { id:'scalper',        name:'Scalper',             tier:'rare',      tags:['xmult','hand','sleights','scores'],  desc:'Score ×1 mult, +×0.25 per charge your Sleights are missing' },
   // ── 5-card-hand family (r103) ──
   { id:'five_stack',     name:'Five Stack',          tier:'legendary',    tags:['pips','mult','focus','card','size','scores'], desc:'Each card in a 5-card hand scores +25 pips, +20 mult, and +1 Focus' },
-  { id:'little_guys',    name:'the little guys',     tier:'rare',      tags:['focus','hand','size','rank','scaling'],           desc:'A 5-card hand with no face cards increases your Focus limit by 1 (max +15)' },
+  { id:'little_guys',    name:'the little guys',     tier:'rare',      tags:['focus','hand','size','rank','scaling'],           desc:'A 5-card hand with no face cards increases your Focus Limit by 1 (max +15)' },
   { id:'five_fodder',    name:'Five for Fodder',     tier:'common',    retired:true, tags:['credits','other','discard'], desc:'Discarding a valid hand grants the hand size in credits' },
   { id:'five_second',    name:'Five Second Rule',    tier:'rare',      tags:['time','hand','size'],            desc:'5-card hands pause the clock for 5s' },
   // ── Focus-capacity & generation (r104) ──
-  { id:'life_lessons',   name:'Life Lessons',        tier:'rare',      retired:true, tags:['focus','other','level','scaling'],           desc:'Each level you complete increases your Focus limit by 1' },
+  { id:'life_lessons',   name:'Life Lessons',        tier:'rare',      retired:true, tags:['focus','other','level','scaling'],           desc:'Each level you complete increases your Focus Limit by 1' },
   { id:'wellspring',     name:'生きがい',          tier:'common',      tags:['mult','hand','scores','scaling'], desc:'Scales +1 mult for every 10 Focus made this run' },
   // ── 3-card-hand family (r113) ──
   { id:'third_down',     name:'3rd Down',            tier:'rare',      tags:['focus','hand','size'],           desc:'3-card hands add +5 Focus' },

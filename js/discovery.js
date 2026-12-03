@@ -62,12 +62,42 @@ function completeTask(taskId) {
 }
 function isLocked(id) {
   if (typeof trickLocked === 'function' && trickLocked(id)) return true;   // r706: Trick unlock goals (js/unlocks.js)
+  if (knackLockInfo(id)) return true;                                      // r875: locked Knacks are listed too
   const task = ENTITY_LOCKS[id];
   return !!task && !unlockedTasks.has(task);
 }
+// r875 (owner): what a locked Knack needs. { text, have, need }; text '' = a
+// requirement the game never prints (Undersight). null = not a locked Knack.
+function knackLockInfo(id) {
+  if (typeof PROTO_KNACKS !== 'undefined' && typeof protoKnackUnlocked === 'function') {
+    const k = PROTO_KNACKS.find(x => x.id === id);
+    if (k && !protoKnackUnlocked(id)) {
+      const p = (typeof protocolDef === 'function') ? protocolDef(k.protocol) : null;
+      return { text: `Win a run of the ${p ? p.name : k.protocol} protocol`, have: 0, need: 1 };
+    }
+  }
+  if (id === 'undersight' && typeof undersightEarned === 'function' && !undersightEarned()) return { text: '' };
+  if (id === 'rewards_member' && typeof rewardsMemberEarned === 'function' && !rewardsMemberEarned())
+    return { text: `Reveal ${REWARDS_MEMBER_NEED} events on the Schedule`, have: Math.min(eventsKnownCount(), REWARDS_MEMBER_NEED), need: REWARDS_MEMBER_NEED };
+  return null;
+}
+// What a locked entity needs, for the Employee Manual's Strategize screen (js/builds.js):
+// { text, have, need }. have / need are absent when there is no count to show.
+function entityLockInfo(id) {
+  if (typeof trickLocked === 'function' && trickLocked(id)) {
+    const rule = trickUnlockRule(id) || {};
+    if (rule.buy) return { text: rule.text || 'Buy its license at the Licensing event' };
+    const text = rule.text || ((rule.s && typeof unlockStatPhrase === 'function') ? unlockStatPhrase(rule).replace(/^Win 1 run\b/, 'Win a run') : '');
+    return (rule.s && rule.n) ? { text, have: Math.min(rule.n, Math.floor(ulValue(rule))), need: rule.n } : { text };
+  }
+  const k = knackLockInfo(id);
+  if (k) return k;
+  return ENTITY_LOCKS[id] ? { text: ENTITY_LOCKS[id] } : null;
+}
 function lockTaskFor(id) {
-  if (typeof trickLocked === 'function' && trickLocked(id)) return unlockGoalText(id, true);
-  return ENTITY_LOCKS[id] || null;
+  const info = entityLockInfo(id);
+  if (!info) return null;
+  return info.text + (info.need ? ` · ${info.have.toLocaleString()} / ${info.need.toLocaleString()}` : '');
 }
 
 // The archive's view of one entity. 'open' | 'missing' | 'classified'.

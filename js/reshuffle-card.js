@@ -85,7 +85,7 @@ function reshuffleTap(r, c) {
   updateClockUI();
   const n = playedPile.length;
   flushPlayedDeck();
-  showMessage(`Reshuffled ${n} cards · −${RESHUFFLE_CAP_CUT}s${!boss && cut ? ` · Starting Time −${cut}s` : ''}`, 'var(--c-mint)');
+  showMessage(`Reshuffled ${n} cards · −${RESHUFFLE_CAP_CUT}s${!boss && cut ? ` · Time Limit −${cut}s` : ''}`, 'var(--c-mint)');
   selected = []; swapPending = null;
   removeAndFall([[r, c]], 'discard');   // the card leaves; every hole refills from the new deck
 }

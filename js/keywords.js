@@ -57,11 +57,11 @@ const KEYWORD_DEFS = [
 
   // ── actions ──
   { key:'swap',      cls:'kw-swap',    terms:['swaps','swap','swapped','swapping'],
-    name:'Swap',     def:'Trade two adjacent cards’ positions. Limited per level by the Swaps limit.',
-    live:() => `Current max: ${limits.swaps.current}.` },
+    name:'Swap',     def:'Trade two adjacent cards’ positions. Each one spends a swap from your stock.',
+    live:() => `Stock: ${typeof swaps !== 'undefined' ? swaps : 0}. Swap Limit: ${limits.swaps.current}.` },
   { key:'discard',   cls:'kw-discard', terms:['discards','discard','discarded','discarding'],
-    name:'Discard',  def:'Throw selected cards away and draw replacements. Limited per level by the Discards limit.',
-    live:() => `Current max: ${limits.discards.current}.` },
+    name:'Discard',  def:'Throw selected cards away and draw replacements. Each one spends a discard from your stock.',
+    live:() => `Stock: ${typeof discards !== 'undefined' ? discards : 0}. Discard Limit: ${limits.discards.current}.` },
   { key:'play',      cls:'kw-play',    terms:['played','plays','play'], broad:true, basic:true,
     name:'Play',     def:'Submitting a selected hand to score it.' },
   { key:'sell',      cls:'kw-sell',    terms:['sell','sold','sells'],
@@ -101,8 +101,8 @@ const KEYWORD_DEFS = [
     name:'Hand',     def:'The set of connected cards you select and play together.' },
 
   // ── board ──
-  { key:'selection', cls:'kw-limit',   terms:['selection size'],
-    name:'Selection Size', def:'How many cards you can select at once. Upgradeable; also caps the shop bundle discount.' },
+  { key:'selection', cls:'kw-limit',   terms:['hand limit','selection size'],
+    name:'Hand Limit', def:'The most cards you can select at once, on the board, the Balance Sheet and in the shop.' },
   { key:'adjacent',  cls:'kw-board',   terms:['adjacent','adjacency','orthogonally'],
     name:'Adjacent', def:'Sharing an edge on the grid - up, down, left or right (not diagonal).' },
   { key:'row',       cls:'kw-board',   terms:['rows','row'], basic:true,
@@ -124,13 +124,18 @@ const KEYWORD_DEFS = [
 
   // ── entities ──
   { key:'trick',     cls:'kw-trick',   terms:['tricks','trick'],
-    name:'Trick',    def:'A scoring buff kept in your side tray. Capped by the Trick Slots limit.' },
+    name:'Trick',    def:'A scoring buff kept in your side tray. You can hold as many as your Trick Limit.' },
   { key:'sleight',   cls:'kw-sleight', terms:['sleights','sleight'],
     name:'Sleight',  def:'A special card that lives in your deck and fires on a condition. Has limited charges.' },
   { key:'knack',     cls:'kw-knack',   terms:['knacks','knack'],
     name:'Knack',    def:'A permanent rule-changer. Always on once owned, never takes a slot on the grid.' },
   { key:'limit',     cls:'kw-limit',   terms:['limits','limit'],
-    name:'Limit',    def:'An upgradeable cap - grid size, swaps, discards, selection size, trick slots and so on.' },
+    name:'Limit',    def:'A number that holds for the run: Hand, Row, Column, Swap, Discard, Time, Trick and Focus Limit, and Luck. Raising one is a Limit Break.' },
+  { key:'limitbreak', cls:'kw-limit',  terms:['limit breaks','limit break'],
+    name:'Limit Break', def:'Any raise of a limit.' },
+  { key:'stock',     cls:'kw-limit',   terms:['stock'],
+    name:'Stock',    def:'The swaps and discards you have left this level. Each level starts with stock equal to the Swap Limit and the Discard Limit.',
+    live:() => `Now: ${typeof swaps !== 'undefined' ? swaps : 0} swaps, ${typeof discards !== 'undefined' ? discards : 0} discards.` },
   { key:'curse',     cls:'kw-bad',     terms:['curse','cursed'],
     name:'Curse',    def:'A penalty attached to a card in your deck until it is cleansed.' },
   { key:'stone',     cls:'kw-bad',     terms:['stone','stones'],

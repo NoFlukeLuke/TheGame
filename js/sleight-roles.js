@@ -181,14 +181,14 @@ function naturalistBonusBuff(card) {
 function slowBurnEarned(card) {
   return Math.min(BAL.slow_burn.cap, Math.floor(((card && card._slowBurnSecs) || 0) / BAL.slow_burn.seconds_per) * (BAL.slow_burn.per || 1));
 }
-// Sold at its 5th improvement, the Focus limit it had earned stays for the run.
+// Sold at its 5th improvement, the Focus Limit it had earned stays for the run.
 function slowBurnSold(card) {
   if (!card || card.sleightId !== 'slow_burn' || !BAL.slow_burn.keep) return;
   const n = slowBurnEarned(card);
   if (!n) return;
   focusCapPerm += n;
   if (typeof buildFocusMeter === 'function') { buildFocusMeter(); syncFocusMeterState(); }
-  showMessage(`🕯️ Slow Burn: +${n} Focus limit kept`, '#cc88ff');
+  showMessage(`🕯️ Slow Burn: +${n} Focus Limit kept`, '#cc88ff');
 }
 
 // ── FIGHT THE POWER: curses discard themselves when drawn ──────────────────

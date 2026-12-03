@@ -207,7 +207,7 @@ function stkOpenStart() {
   ];
   const paint = () => {
     body.innerHTML = `<div class="pk-q">Is there a clock?</div>` +
-      `<div class="pk-note">Hand size 5, four swaps, four discards, a 5x5 board. Nothing falls: the card beneath comes up. No Focus.</div>` +
+      `<div class="pk-note">Hand Limit 5, Swap Limit 4, Discard Limit 4, a 5x5 board. Nothing falls: the card beneath comes up. No Focus.</div>` +
       `<div class="pk-opts">` + opts.map(o => `<button class="pk-opt${(stkTimed ? 'timed' : 'untimed') === o.id ? ' on' : ''}" data-opt="${o.id}">` +
         `<div class="pk-opt-head"><span class="pk-opt-name">${o.name}</span><span class="pk-opt-tag">${o.tag}</span></div><div class="pk-opt-desc">${o.desc}</div></button>`).join('') + `</div>`;
     body.querySelectorAll('.pk-opt').forEach(b => { b.onclick = () => { stkTimed = b.dataset.opt === 'timed'; paint(); }; });

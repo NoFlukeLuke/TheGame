@@ -6606,7 +6606,8 @@ and FULLSCREEN: no text wider than its key, nothing outside the glass, no scroll
 by real taps: three 9s discarded +54; the last three 9s played took +45 / +108 to +90 / +216 (now
 +306); three more 9s played and three discarded added nothing. Golden: 838 match. No page errors.
 
-## r875 - a card buff lands 50% a card (owner)
+## r879 - a card buff lands 50% a card (owner)
+Built as r875 while main shipped r875 to r878.
 `cardBuffLandChance()` (js/flow-rewards.js: `luckChance(FLOWR_DUAL_CHANCE)`, 0.5, Luck raises it) is the
 one landing chance for every card buff the player aims: the deck editor's buff ops (`flowrBuffConfirm`)
 and Second Suit / Second Rank (`flowrDualConfirm`). Each selected card rolls on its own; nothing is
@@ -6616,3 +6617,100 @@ take it." like the dual ops. Not changed: Fodder (no roll), the adjacency ops (S
 Cut, Stamp still roll a count with `flowrQtyRoll`), the Balance Sheet's buff tile (its count is printed).
 PROB_TABLES row `dual` is "Card buff landing chance". Measured at 1440x820 and 420x900 on the deck edit
 screen: six +25 pips edits of 3 cards landed 1 2 1 2 1 0; 20,000 rolls 12 / 38 / 37 / 12%. Golden: 838 match.
+## r875 - swaps and discards start at 4; limits, stock, Limit Break; Stacked is a protocol (owner)
+- **Base Swap Limit and Discard Limit are 4** (`LIMITS_DEF`, were 3; max still 8).
+- **Wording (TERMINOLOGY.md's last section).** A LIMIT is a number that holds for the run, STOCK is
+  the swaps and discards left this level, a LIMIT BREAK is any raise of a limit. Every limit's label is
+  "X Limit": Hand, Row, Column, Swap, Discard, Time, Trick, Focus (Luck stays). Ids are unchanged.
+  Selection Size, Hand Size, Starting Time, Trick Slots, Focus Cap, Grid Rows / Columns, Swaps/Round and
+  Level Cap are gone from player-facing text (79 strings; dev panel, labs and tours left alone).
+  Keywords `stock` and `limit break` are new. **A new line uses these words**, and reads a limit's
+  name from `LIMITS_DEF` where it can. Older notes above still say the old names.
+- **The Limit Break screen is gone** (r227's two stages, the sacrifice, the blind offer; js/limit-break.js
+  is now 30 lines, its overlay markup and tip removed). `openLimitBreakPick(done)` opens a pick of 1 of 3
+  limits through `openGridPick`, weighted by `pickWeightedLimits`; the Balance Sheet's Limit Break tile
+  (`pendingLimitBreak`) and the Schedule's Raise Request open it. `limitBreakSay(id, steps)` is the one
+  notice wording ("Limit Break: +1 Swap Limit"; call it BEFORE the raise), used by the pick, the reward
+  tiles, Knock-On and `grantRandomLimit`. Flow's LIMITS step and the offer tag read LIMIT BREAK.
+- **Stacked is a protocol row** (`PROTOCOLS` id `stacks`, `open`, `launch: 'stacks'`), listed under Flow and
+  the Schedule. A `launch` row plays its own mode whichever base is chosen: `protocolMode` returns
+  `MODES.stacks`, `protoStart` opens its clock question (`stkOpenStart`). Its id is the mode's, so the
+  difficulty key is the mode's.
+Measured in headless Chromium at 1440x820 (click) and 420x900 (tap): a Classic run dealt 4 swaps and 4
+discards; the pick showed three limits, the taken one rose by its step and printed "Limit Break: +1 Column
+Limit"; a Schedule Raise Request opened the pick and returned to the schedule; the Balance Sheet's
+hand-off opened the pick and then dealt the next level (the flag was set by hand: the dev grid had not
+drawn the tile); Stacked started from Flow's run screen as a 5x5 with 4 and 4. Golden: 838 match. No
+page errors.
+
+## r876 - the Employee Manual and Personal Development on the home menu (`js/manual.js`, `js/personal-dev.js`, owner)
+Built as r875 while main shipped its own r875 (above).
+- **Home menu:** BUILDS is **EMPLOYEE MANUAL** (`openManual()`), **PERSONAL DEVELOPMENT** is new
+  (`openPersonalDev()`), and the build stamp under the keys is gone (`#menu-build-stamp`; the dev
+  panel's bar and the bug report still carry `BUILD`).
+- **The manual's hub** (`#manual-overlay.menu-sub-overlay`, created beside `#main-menu-overlay`, so it is
+  drawn on the same glass; css/manual.css reuses the run screen's `.rs-screen` / `.rs-head` / `.rs-keys`):
+  three boxes from `MANUAL_ITEMS`, each with its sentence and a count. **A new place in the manual is a
+  row there.** Each opens over the hub and its back key returns to it (`manualShow`). On a portrait phone
+  it leaves the office photo first, as the run screen does. `mnType(el, text)` is the small typer the
+  manual and Personal Development share.
+- **HANDBOOK** (js/info-hub.js, css/info-hub.css rewritten): the amber console glass in the terminal
+  font; every topic is a wireframe box with its title on the border; BACK returns to whichever opened it
+  (`infoHubFromManual` / `infoHubFromSettings`). **Terminology** is a new group generated from
+  `KEYWORD_DEFS` (`INFO_TERM_SETS`: eight topics by subject, "Other terms" for any keyword not listed, so
+  a new keyword shows without an edit, and Rarity). A body entry may be `{ terms: fn }` returning
+  `[word, meaning]` rows; it prints `d.def`, never a keyword's live line. "The Employee Manual" is the
+  first entry of The basics.
+- **STRATEGIZE is Builds** (js/builds.js; the title reads STRATEGIZE, "Builds" stays the name of the
+  draft / save / compare tool). `openBuilds({ fromManual })`: the back key reads MANUAL and returns to
+  the hub; the finale's BACK TO BUILDS boot path still returns to the menu. **STATUS** is the first row
+  of the filter bar: ALL / ENCOUNTERED / NOT YET ENCOUNTERED / UNAUTHORIZED, one lit, each with a count
+  taken over what the other filters leave (`bv.f.file`; the FILE dropdown and the rail's "Show unfound
+  and locked files" toggle are gone). A NOT YET ENCOUNTERED record reads "Authorized. Take it in a run
+  to read its file." **An UNAUTHORIZED record leads with what it needs** (`bvReqHTML`): REQUIRES, the
+  goal in words, a progress bar and count; "No requirement on file." where the game never prints one.
+  `entityLockInfo(id)` (js/discovery.js) is the one read: `{ text, have, need }` for a locked Trick
+  (`trickUnlockRule`; a license reads "Buy its license at the Licensing event") or a locked Knack
+  (`knackLockInfo`: a protocol Knack "Win a run of the X protocol", Rewards Member its revealed-event
+  count, Undersight none: its condition is never printed, r783). **Locked Knacks are listed** now
+  (`bvBuildCatalogue` no longer filters by `knackOfferable`; `isLocked` asks `knackLockInfo`).
+- **COMPANY CALENDAR** (`calendarOpen()`, js/manual.js): the event files (r795 / r797) as their own
+  body-level console screen: encountered events first with what each does, visit pips and "Visit N more
+  times to reveal it on the Schedule", then the rest as ????. Strategize's CALENDAR key opens the same
+  screen; `bvEventsOpen` and its CSS are gone. Escape closes the calendar alone (capture phase).
+- **PERSONAL DEVELOPMENT** (js/personal-dev.js, css/personal-dev.css, content in
+  js/data/personal-dev.js; SELF_IMPROVEMENT.md is the write-up). Three trees as columns, MENTAL |
+  PHYSICAL | SPIRITUAL, with a column of shared nodes between each pair (`PD_TREES`, `PD_NODES`: col,
+  row, cost, does, needs, msg). Thin amber SVG lines run from a node up to what it needs
+  (`pdDrawLines`: dim, dashed while pending, bright when both ends are selected; rects divided by the
+  panel's zoom). **A node opens when ANY ONE of its `needs` is selected**, so a shared node is a way
+  into the next tree. Tap selects (pending; a pending node whose way in is let go is let go too,
+  `pdPrune`), CONFIRM commits, RESPEC (two presses) clears. **The first time a node is ever confirmed
+  its message is typed** (`pdReadMsg`; `PD_NODES[].msg`, else `PD_MSG_DEFAULT`), never after a respec;
+  a book icon beside any node whose message has been read reads it again. Store
+  `lethe.personalDev.v1` `{ own, seen }`. **It is a preview: a selection costs nothing and changes
+  nothing in a run** (the screen says so). The 19 nodes, their costs and effects are the r715 sheet's;
+  `pdOwned(id)` is the read a future effect uses, and the cost would be charged in `pdConfirm`.
+- The lore note (owner): TODO.md "How the story is told" and UNLOCKS.md. Event file notices read
+  "Employee Manual › Company Calendar".
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap): the menu's keys fit
+(PERSONAL DEVELOPMENT 263 of 263); the hub opened each part and every BACK returned to it, then to the
+menu; Settings, Help still returns to Settings; Terminology printed 10 topics and 56 terms, and a search
+for "rewind" found its entries; Strategize read ALL 336 / ENCOUNTERED 0 / NOT YET ENCOUNTERED 191 /
+UNAUTHORIZED 145 on a new browser, 144 of the 145 printed a requirement (Undersight the one without),
+the six locked Knacks among them; the calendar with six visited events; the tree: four nodes selected
+across Mental, the shared column and Physical, CONFIRM typed 4 messages in row order, 4 books, the
+store written, a book reread its message, RESPEC cleared, and a node confirmed again typed nothing; no
+text past its box, no scroll on the tree at either size. Golden: 838 match. No page errors.
+
+## r877 - Personal Development's trees are Wake Up, Diet, Self Discipline (owner)
+The r715 sheet's headers are back, in its order: `PD_TREES` (js/data/personal-dev.js) is WAKE UP | shared
+| DIET | shared | SELF DISCIPLINE (ids `wakeup`, `wd`, `diet`, `ds`, `discipline`; r876's Mental, Physical
+and Spiritual are gone, and the columns are mirrored so Wake Up is first). Node ids, needs, costs and
+effects are unchanged, so a stored selection still holds. Owner: the whole node list needs work.
+
+## r878 - the walkthrough uses the r875 words (owner)
+js/tutorial.js: the Trick tray step is titled {Trick} Limit ("The squares on its edge count your {Trick}
+Limit"), the pick step reads "Stock left from the level makes rerolls free", the payout's Unspent line
+"stock you did not use", the shop step "Your stock works here too". The Hand Limit and Limits steps were
+already converted in r875; no step named the removed Limit Break screen or typed the base 4.
