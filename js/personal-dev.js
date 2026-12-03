@@ -2,7 +2,7 @@
 // PERSONAL DEVELOPMENT (r875, owner) - css/personal-dev.css, js/data/personal-dev.js
 // ══════════════════════════════════════════════════════════════════════════
 // The main menu's PERSONAL DEVELOPMENT key: where the meta progression is being
-// built. Three skill trees (Mental, Physical, Spiritual) as columns, with a
+// built. Three skill trees (Wake Up, Diet, Self Discipline) as columns, with a
 // column of SHARED nodes between each pair. Thin amber lines join a node to
 // what it needs; a node opens when ANY ONE of its `needs` is selected, so a
 // shared node is a way into the tree beside it without that tree's first nodes.

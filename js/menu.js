@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r876 · the Employee Manual (Handbook, Strategize, Company Calendar) and Personal Development";
+const BUILD = "2026-12-03 · r877 · Personal Development trees read Wake Up, Diet, Self Discipline";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

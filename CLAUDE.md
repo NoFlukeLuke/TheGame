@@ -6691,3 +6691,9 @@ the six locked Knacks among them; the calendar with six visited events; the tree
 across Mental, the shared column and Physical, CONFIRM typed 4 messages in row order, 4 books, the
 store written, a book reread its message, RESPEC cleared, and a node confirmed again typed nothing; no
 text past its box, no scroll on the tree at either size. Golden: 838 match. No page errors.
+
+## r877 - Personal Development's trees are Wake Up, Diet, Self Discipline (owner)
+The r715 sheet's headers are back, in its order: `PD_TREES` (js/data/personal-dev.js) is WAKE UP | shared
+| DIET | shared | SELF DISCIPLINE (ids `wakeup`, `wd`, `diet`, `ds`, `discipline`; r876's Mental, Physical
+and Spiritual are gone, and the columns are mirrored so Wake Up is first). Node ids, needs, costs and
+effects are unchanged, so a stored selection still holds. Owner: the whole node list needs work.

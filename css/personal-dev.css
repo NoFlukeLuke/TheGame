@@ -28,7 +28,7 @@
 .pd-lines line { stroke: var(--am-dim); stroke-width: 1; opacity: .7; }
 .pd-lines line.pend { stroke: var(--am); stroke-dasharray: 4 3; opacity: .95; }
 .pd-lines line.on { stroke: var(--am-hi); opacity: 1; filter: drop-shadow(0 0 3px rgba(255,176,46,.8)); }
-.pd-th { grid-row: 1; text-align: center; font-size: 20px; line-height: 1; letter-spacing: 3px; color: var(--am-hi); padding: 2px 0 6px; border-bottom: 1px dashed var(--am-dim); }
+.pd-th { grid-row: 1; align-self: end; text-align: center; font-size: 20px; line-height: 1; letter-spacing: 3px; color: var(--am-hi); padding: 2px 0 6px; border-bottom: 1px dashed var(--am-dim); }
 .pd-th-s { font-size: 14px; letter-spacing: 2px; color: var(--am-dim); border-bottom-color: transparent; align-self: end; }
 
 .pd-cell { position: relative; z-index: 1; display: flex; justify-content: center; min-width: 0; }
@@ -82,7 +82,7 @@
   .pd-th { font-size: 15px; letter-spacing: 1px; }
   .pd-th-s { font-size: 11px; letter-spacing: 0; }
   .pd-screen .pd-node { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 4px 4px 3px; font-size: 14px; letter-spacing: 0; min-height: 44px; }
-  .pd-screen .pd-node.pd-shared { padding: 2px 2px 1px; }
+  .pd-screen .pd-node.pd-shared { padding: 2px 2px 1px; font-size: 13px; }
   .pd-node > i { font-size: 12px; }
   .pd-info { margin: 0 6px; min-height: 84px; }
   .pd-i-top em { margin-left: 0; }
