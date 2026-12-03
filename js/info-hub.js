@@ -76,8 +76,45 @@ const INFO_GROUPS = [
   ['schedule','The schedule'],
   ['pressure','Pressure'],
   ['modes',   'Modes'],
+  ['terms',   'Terminology'],
   ['credits', 'Credits'],
 ];
+
+// TERMINOLOGY (r875, owner): every word the game colours in a description, read
+// from KEYWORD_DEFS (js/keywords.js) so the page cannot drift from the tooltips.
+// A row is [topic id, title, keyword keys]. A keyword with no row here is listed
+// under "Other terms", so a new keyword shows up without an edit.
+const INFO_TERM_SETS = [
+  ['terms_scoring', 'Scoring words',        ['pips', 'mult', 'xpips', 'xmult', 'focus', 'speed_bonus', 'score', 'goal']],
+  ['terms_clock',   'The clock and credits', ['level', 'time', 'pause', 'rewind', 'credits']],
+  ['terms_actions', 'Actions',              ['play', 'swap', 'discard', 'draw', 'buy', 'sell']],
+  ['terms_fire',    'Triggers',             ['prime', 'force', 'retrigger', 'streak', 'dragging']],
+  ['terms_hands',   'Hands',                ['hand', 'pair', 'set', 'run', 'straight', 'flush', 'selection', 'wild']],
+  ['terms_board',   'The board and the deck', ['grid', 'row', 'column', 'corner', 'adjacent', 'deck', 'suit', 'rank']],
+  ['terms_owned',   'What you own',         ['trick', 'sleight', 'knack', 'limit']],
+  ['terms_run',     'In a run',             ['boss', 'reward', 'shop', 'curse', 'stone']],
+];
+const INFO_TERM_SKIP = ['common', 'rare', 'epic', 'legendary'];   // rarity has its own entry below
+function infoTermRows(keys) {
+  if (typeof KEYWORD_DEFS === 'undefined') return [];
+  return keys.map(k => KEYWORD_DEFS.find(d => d.key === k)).filter(Boolean)
+    .map(d => [d.name, d.def]);   // the definition alone: a keyword's live line ("You are on level 3") is the tooltip's
+}
+function infoTermTopics() {
+  const used = new Set(INFO_TERM_SKIP);
+  const out = INFO_TERM_SETS.map(([id, title, keys]) => {
+    keys.forEach(k => used.add(k));
+    return { id, group: 'terms', title, body: [{ terms: () => infoTermRows(keys) }] };
+  });
+  const rest = (typeof KEYWORD_DEFS !== 'undefined') ? KEYWORD_DEFS.filter(d => !used.has(d.key)).map(d => d.key) : [];
+  if (rest.length) out.push({ id: 'terms_other', group: 'terms', title: 'Other terms', body: [{ terms: () => infoTermRows(rest) }] });
+  out.push({ id: 'terms_rarity', group: 'terms', title: 'Rarity', body: [
+    'Colour means rarity. Shape means type.',
+    { terms: () => ['common', 'rare', 'epic', 'legendary'].map((t, i) =>
+        [(typeof tierLabel === 'function') ? tierLabel(null, t) : t, ['The most often offered.', 'Offered less often.', 'Seldom offered.', 'The rarest.'][i]]) },
+  ] });
+  return out;
+}
 
 const INFO_TOPICS = [
   // ── The basics ────────────────────────────────────────────────────────────
@@ -272,7 +309,7 @@ const INFO_TOPICS = [
     body: [
       'An event is a decision: a trade, a gamble, an upgrade, a clean-up. Most can be skipped free. A few price the skip, and the key says so.',
       'An event you could not use is never offered. An event does not repeat straight away.',
-      () => `Visiting an event opens its file in Builds, EVENTS. After ${EVENT_KNOW_NEED} visits the Schedule names it before you open it.`,
+      () => `Visiting an event opens its file in the Employee Manual, Company Calendar. After ${EVENT_KNOW_NEED} visits the Schedule names it before you open it.`,
     ] },
 
   { id: 'limits', group: 'between', title: 'Limits',
@@ -496,6 +533,15 @@ const INFO_TOPICS = [
     ] },
 ];
 
+// r875: where things are kept, since the main menu's BUILDS key became the manual.
+INFO_TOPICS.unshift({ id: 'manual', group: 'basics', title: 'The Employee Manual', body: [
+  'The main menu opens it. It has three parts.',
+  ['HANDBOOK: this page.',
+   'STRATEGIZE: every {trick}, {sleight} and {knack}. STATUS shows the ones you have encountered, the ones you have not, and the unauthorized ones with what each requires. Builds are drafted, saved and compared here.',
+   'COMPANY CALENDAR: the events you have encountered and what each does.'],
+] });
+// The generated Terminology entries go in once, in front of Credits' own rows.
+INFO_TOPICS.push(...infoTermTopics());
 function infoTopic(id) { return INFO_TOPICS.find(t => t.id === id) || null; }
 
 // ── the panel ───────────────────────────────────────────────────────────────
@@ -505,6 +551,7 @@ function infoTopic(id) { return INFO_TOPICS.find(t => t.id === id) || null; }
 let infoHubOpen = false;
 let infoHubQuery = '';
 let infoHubFromSettings = false;
+let infoHubFromManual = false;      // r875: opened from the Employee Manual (js/manual.js); BACK returns there
 
 function infoHubOverlay() {
   let el = document.getElementById('info-overlay');
@@ -515,7 +562,7 @@ function infoHubOverlay() {
         <div id="info-head">
           <div class="info-brand"><span class="rec-dot"></span>HANDBOOK</div>
           <input id="info-search" type="text" placeholder="Search" autocomplete="off" spellcheck="false">
-          <button id="info-close" onclick="closeInfoHub()">✕</button>
+          <button id="info-close" onclick="closeInfoHub()">BACK</button>
         </div>
         <div id="info-nav"></div>
         <div id="info-body"></div>
@@ -534,6 +581,7 @@ function infoHubOverlay() {
 // tip's READ MORE calls, and why tips and topics share their ids.
 function openInfoHub(topicId, opts = {}) {
   infoHubFromSettings = !!opts.fromSettings;
+  infoHubFromManual = !!opts.fromManual;
   const el = infoHubOverlay();   // must exist BEFORE render looks up #info-body
   infoHubQuery = '';
   const search = el.querySelector('#info-search');
@@ -550,6 +598,10 @@ function closeInfoHub() {
   if (infoHubFromSettings) {
     infoHubFromSettings = false;
     document.getElementById('settings-overlay')?.classList.add('show');
+  }
+  if (infoHubFromManual) {
+    infoHubFromManual = false;
+    if (typeof manualShow === 'function') manualShow();
   }
 }
 
@@ -578,6 +630,11 @@ function infoHubMatch(t, q) {
 // that states a number reads it from the code that charges it.
 function _mapPickOn() { return typeof mapPickRule !== 'function' || mapPickRule(); }
 function infoBlockHTML(b) {
+  // r875: { terms: fn } is a list of [word, what it means] rows (Terminology).
+  if (b && typeof b === 'object' && !Array.isArray(b) && b.terms) {
+    const rows = _infoSafe(b.terms) || [];
+    return `<div class="info-terms">${rows.map(([w, d]) => `<b>${infoText(w)}</b><span>${infoText(d)}</span>`).join('')}</div>`;
+  }
   const v = (typeof b === 'function') ? _infoSafe(b) : b;
   if (Array.isArray(v)) return `<ul class="info-list">${v.map(x => `<li>${infoText(typeof x === 'function' ? _infoSafe(x) : x)}</li>`).join('')}</ul>`;
   return `<p>${infoText(v)}</p>`;
@@ -586,6 +643,7 @@ function infoBlockHTML(b) {
 // there yet - the handbook opens from the MENU, before a run exists.
 function _infoSafe(fn) { try { return fn(); } catch (e) { return ''; } }
 function infoBlockText(b) {
+  if (b && typeof b === 'object' && !Array.isArray(b) && b.terms) return (_infoSafe(b.terms) || []).map(r => r.join(' ')).join(' ');
   const v = (typeof b === 'function') ? _infoSafe(b) : b;
   return Array.isArray(v) ? v.map(x => (typeof x === 'function') ? _infoSafe(x) : x).join(' ')
                           : String(v == null ? '' : v);

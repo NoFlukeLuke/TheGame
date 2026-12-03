@@ -1,0 +1,93 @@
+/* ══ PERSONAL DEVELOPMENT (r875) - js/personal-dev.js ════════════════════════
+   A body-level amber console screen (the run screen's glass, css/run-select.css):
+   three trees as columns, a column of shared nodes between each pair, thin amber
+   lines from a node up to what it needs. Sizes are plain px; the panel takes the
+   menus' content zoom (--menu-z, css/menu-size.css). */
+#pd-overlay {
+  display: none; position: fixed; inset: 0; z-index: 10001;
+  align-items: center; justify-content: center; padding: 3vh 2vw; background: rgba(3,5,2,0.95);
+}
+#pd-overlay.show { display: flex; }
+@media (min-width: 621px) { #pd-overlay { padding: 2vh 2vw; } }
+.pd-screen {
+  position: relative; zoom: var(--menu-z, 1);
+  width: calc(min(1060px, 96vw) / var(--menu-z, 1)); height: calc(min(800px, 96vh) / var(--menu-z, 1));
+  flex: 0 0 auto; overflow: hidden; container-type: normal;
+}
+.pd-head { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 14px; padding-right: 14px; border-bottom: 3px double var(--am-dim); }
+.pd-head .rs-head { padding-bottom: 8px; }
+.pd-draft { font-size: 16px; line-height: 1.05; letter-spacing: .5px; color: var(--am-dim); padding: 0 0 6px 14px; }
+
+.pd-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 14px 10px; scrollbar-color: var(--am-dim) transparent; }
+.pd-tree {
+  position: relative; min-height: 100%; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) minmax(0, 1fr) minmax(0, .92fr) minmax(0, 1fr);
+  grid-template-rows: auto; grid-auto-rows: minmax(42px, 1fr); column-gap: 10px; row-gap: 5px; align-items: center;
+}
+.pd-lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+.pd-lines line { stroke: var(--am-dim); stroke-width: 1; opacity: .7; }
+.pd-lines line.pend { stroke: var(--am); stroke-dasharray: 4 3; opacity: .95; }
+.pd-lines line.on { stroke: var(--am-hi); opacity: 1; filter: drop-shadow(0 0 3px rgba(255,176,46,.8)); }
+.pd-th { grid-row: 1; text-align: center; font-size: 20px; line-height: 1; letter-spacing: 3px; color: var(--am-hi); padding: 2px 0 6px; border-bottom: 1px dashed var(--am-dim); }
+.pd-th-s { font-size: 14px; letter-spacing: 2px; color: var(--am-dim); border-bottom-color: transparent; align-self: end; }
+
+.pd-cell { position: relative; z-index: 1; display: flex; justify-content: center; min-width: 0; }
+.pd-screen .pd-node {
+  box-sizing: border-box; width: 100%; max-width: 190px; min-height: 38px; padding: 4px 8px 3px;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left;
+  border: 1px solid var(--am-dim); border-radius: 2px; background: #0e150a;
+  font-size: 18px; line-height: 1; letter-spacing: .5px; color: var(--am);
+}
+.pd-node > span { min-width: 0; overflow-wrap: break-word; }
+.pd-node > i { flex: 0 0 auto; font-style: normal; font-size: 15px; letter-spacing: 1px; color: var(--am-dim); }
+.pd-screen .pd-node.pd-shared { border-style: double; border-width: 3px; padding: 3px 6px 2px; }
+.pd-screen .pd-node.st-locked { color: var(--am-dim); border-color: rgba(154,111,42,.5); }
+.pd-screen .pd-node.st-locked > i { opacity: .6; }
+.pd-screen .pd-node.st-open { border-color: var(--am); color: var(--am-hi); }
+.pd-screen .pd-node.st-pend { border-color: var(--am-hi); border-style: dashed; border-width: 1px; padding: 5px 8px 4px; color: var(--am-hi); background: #2a2109; }
+.pd-screen .pd-node.st-own { background: var(--am); border-color: var(--am-hi); border-style: solid; color: var(--am-ink); text-shadow: none; }
+.pd-screen .pd-node.st-own > i { color: var(--am-ink); opacity: .7; }
+.pd-screen .pd-node.pd-focus { box-shadow: 0 0 0 2px #0e150a, 0 0 0 3px var(--am-hi); }
+@media (hover: hover) { .pd-screen .pd-node:not(.st-own):hover { background: #241c08; } }
+.pd-screen .pd-book {
+  position: absolute; right: -4px; top: -9px; z-index: 2; width: 24px; height: 20px; padding: 1px 2px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--am-dim); border-radius: 2px; background: #0e150a; color: var(--am-hi);
+}
+@media (hover: hover) { .pd-screen .pd-book:hover { background: var(--am); color: var(--am-ink); } }
+
+.pd-info { flex: 0 0 auto; min-height: 66px; box-sizing: border-box; margin: 0 14px; padding: 7px 9px 6px; border: 3px double var(--am-dim); }
+.pd-i-none { font-size: 17px; line-height: 1.1; color: var(--am-dim); }
+.pd-i-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 15px; letter-spacing: 1px; color: var(--am-dim); }
+.pd-i-top b { font-weight: normal; font-size: 21px; letter-spacing: 1px; color: var(--am-hi); }
+.pd-i-top em { font-style: normal; margin-left: auto; color: var(--am); }
+.pd-i-top em.pd-i-own { color: #94ecb0; }
+.pd-i-top em.pd-i-locked { color: #ff8a6c; }
+.pd-i-does { font-size: 18px; line-height: 1.1; color: var(--am); margin-top: 2px; }
+.pd-i-req { font-size: 15px; line-height: 1.1; letter-spacing: .5px; color: var(--am-dim); margin-top: 2px; }
+.pd-keys .rs-off { opacity: .45; }
+.pd-screen .pd-armed { border-color: #ff8a6c; color: #ff8a6c; }
+
+.pd-msg { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(3,5,2,.86); }
+.pd-msg-box { box-sizing: border-box; width: 100%; max-width: 520px; padding: 12px 14px; border: 3px double var(--am); background: #0e150a; }
+.pd-msg-h { font-size: 22px; line-height: 1; letter-spacing: 2px; color: var(--am-hi); margin-bottom: 8px; }
+.pd-msg-h i { font-style: normal; font-size: 15px; color: var(--am-dim); margin-left: 8px; }
+.pd-msg-t { min-height: 3.4em; font-size: 20px; line-height: 1.12; color: var(--am); }
+.pd-msg-k { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+@media (max-width: 620px) {
+  #pd-overlay { padding: 6px; }
+  .pd-screen { width: 100%; height: 100%; }
+  .pd-body { padding: 6px 6px 8px; }
+  .pd-tree { column-gap: 4px; row-gap: 12px; grid-auto-rows: minmax(52px, auto); }
+  .pd-th { font-size: 15px; letter-spacing: 1px; }
+  .pd-th-s { font-size: 11px; letter-spacing: 0; }
+  .pd-screen .pd-node { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 4px 4px 3px; font-size: 14px; letter-spacing: 0; min-height: 44px; }
+  .pd-screen .pd-node.pd-shared { padding: 2px 2px 1px; }
+  .pd-node > i { font-size: 12px; }
+  .pd-info { margin: 0 6px; min-height: 84px; }
+  .pd-i-top em { margin-left: 0; }
+  .pd-keys { flex-wrap: wrap; }
+  .pd-keys .rs-sum { order: 5; flex: 1 0 100%; white-space: normal; font-size: 14px; }
+  .pd-keys .pd-confirm { margin-left: auto; }
+  .pd-draft { font-size: 14px; }
+}

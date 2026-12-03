@@ -6631,3 +6631,63 @@ Limit"; a Schedule Raise Request opened the pick and returned to the schedule; t
 hand-off opened the pick and then dealt the next level (the flag was set by hand: the dev grid had not
 drawn the tile); Stacked started from Flow's run screen as a 5x5 with 4 and 4. Golden: 838 match. No
 page errors.
+
+## r876 - the Employee Manual and Personal Development on the home menu (`js/manual.js`, `js/personal-dev.js`, owner)
+Built as r875 while main shipped its own r875 (above).
+- **Home menu:** BUILDS is **EMPLOYEE MANUAL** (`openManual()`), **PERSONAL DEVELOPMENT** is new
+  (`openPersonalDev()`), and the build stamp under the keys is gone (`#menu-build-stamp`; the dev
+  panel's bar and the bug report still carry `BUILD`).
+- **The manual's hub** (`#manual-overlay.menu-sub-overlay`, created beside `#main-menu-overlay`, so it is
+  drawn on the same glass; css/manual.css reuses the run screen's `.rs-screen` / `.rs-head` / `.rs-keys`):
+  three boxes from `MANUAL_ITEMS`, each with its sentence and a count. **A new place in the manual is a
+  row there.** Each opens over the hub and its back key returns to it (`manualShow`). On a portrait phone
+  it leaves the office photo first, as the run screen does. `mnType(el, text)` is the small typer the
+  manual and Personal Development share.
+- **HANDBOOK** (js/info-hub.js, css/info-hub.css rewritten): the amber console glass in the terminal
+  font; every topic is a wireframe box with its title on the border; BACK returns to whichever opened it
+  (`infoHubFromManual` / `infoHubFromSettings`). **Terminology** is a new group generated from
+  `KEYWORD_DEFS` (`INFO_TERM_SETS`: eight topics by subject, "Other terms" for any keyword not listed, so
+  a new keyword shows without an edit, and Rarity). A body entry may be `{ terms: fn }` returning
+  `[word, meaning]` rows; it prints `d.def`, never a keyword's live line. "The Employee Manual" is the
+  first entry of The basics.
+- **STRATEGIZE is Builds** (js/builds.js; the title reads STRATEGIZE, "Builds" stays the name of the
+  draft / save / compare tool). `openBuilds({ fromManual })`: the back key reads MANUAL and returns to
+  the hub; the finale's BACK TO BUILDS boot path still returns to the menu. **STATUS** is the first row
+  of the filter bar: ALL / ENCOUNTERED / NOT YET ENCOUNTERED / UNAUTHORIZED, one lit, each with a count
+  taken over what the other filters leave (`bv.f.file`; the FILE dropdown and the rail's "Show unfound
+  and locked files" toggle are gone). A NOT YET ENCOUNTERED record reads "Authorized. Take it in a run
+  to read its file." **An UNAUTHORIZED record leads with what it needs** (`bvReqHTML`): REQUIRES, the
+  goal in words, a progress bar and count; "No requirement on file." where the game never prints one.
+  `entityLockInfo(id)` (js/discovery.js) is the one read: `{ text, have, need }` for a locked Trick
+  (`trickUnlockRule`; a license reads "Buy its license at the Licensing event") or a locked Knack
+  (`knackLockInfo`: a protocol Knack "Win a run of the X protocol", Rewards Member its revealed-event
+  count, Undersight none: its condition is never printed, r783). **Locked Knacks are listed** now
+  (`bvBuildCatalogue` no longer filters by `knackOfferable`; `isLocked` asks `knackLockInfo`).
+- **COMPANY CALENDAR** (`calendarOpen()`, js/manual.js): the event files (r795 / r797) as their own
+  body-level console screen: encountered events first with what each does, visit pips and "Visit N more
+  times to reveal it on the Schedule", then the rest as ????. Strategize's CALENDAR key opens the same
+  screen; `bvEventsOpen` and its CSS are gone. Escape closes the calendar alone (capture phase).
+- **PERSONAL DEVELOPMENT** (js/personal-dev.js, css/personal-dev.css, content in
+  js/data/personal-dev.js; SELF_IMPROVEMENT.md is the write-up). Three trees as columns, MENTAL |
+  PHYSICAL | SPIRITUAL, with a column of shared nodes between each pair (`PD_TREES`, `PD_NODES`: col,
+  row, cost, does, needs, msg). Thin amber SVG lines run from a node up to what it needs
+  (`pdDrawLines`: dim, dashed while pending, bright when both ends are selected; rects divided by the
+  panel's zoom). **A node opens when ANY ONE of its `needs` is selected**, so a shared node is a way
+  into the next tree. Tap selects (pending; a pending node whose way in is let go is let go too,
+  `pdPrune`), CONFIRM commits, RESPEC (two presses) clears. **The first time a node is ever confirmed
+  its message is typed** (`pdReadMsg`; `PD_NODES[].msg`, else `PD_MSG_DEFAULT`), never after a respec;
+  a book icon beside any node whose message has been read reads it again. Store
+  `lethe.personalDev.v1` `{ own, seen }`. **It is a preview: a selection costs nothing and changes
+  nothing in a run** (the screen says so). The 19 nodes, their costs and effects are the r715 sheet's;
+  `pdOwned(id)` is the read a future effect uses, and the cost would be charged in `pdConfirm`.
+- The lore note (owner): TODO.md "How the story is told" and UNLOCKS.md. Event file notices read
+  "Employee Manual › Company Calendar".
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap): the menu's keys fit
+(PERSONAL DEVELOPMENT 263 of 263); the hub opened each part and every BACK returned to it, then to the
+menu; Settings, Help still returns to Settings; Terminology printed 10 topics and 56 terms, and a search
+for "rewind" found its entries; Strategize read ALL 336 / ENCOUNTERED 0 / NOT YET ENCOUNTERED 191 /
+UNAUTHORIZED 145 on a new browser, 144 of the 145 printed a requirement (Undersight the one without),
+the six locked Knacks among them; the calendar with six visited events; the tree: four nodes selected
+across Mental, the shared column and Physical, CONFIRM typed 4 messages in row order, 4 books, the
+store written, a book reread its message, RESPEC cleared, and a node confirmed again typed nothing; no
+text past its box, no scroll on the tree at either size. Golden: 838 match. No page errors.

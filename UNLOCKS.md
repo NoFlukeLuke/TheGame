@@ -58,6 +58,10 @@ document); then that visit's legendary is offered, Take or Leave. Either way the
 offers the next one. After all twelve, any event has a 1% chance to be it, offering a legendary
 you do not hold.
 
+**Lore outside events (r875):** each Personal Development node carries a message, typed at its
+first confirmation and kept behind a book icon (`PD_NODES[].msg`, js/data/personal-dev.js; TODO.md
+has the note). Unwritten today.
+
 **Flow's event step:** a Flow reward chain can roll an EVENT screen (`FLOWR_DEF.odds.event` 5,
 dev -> Flow). Events that take the board for grids of their own are left out
 (`FLOWR_EVENT_OUT`: Hot Streak, Prize Ladder, Call It, Overtime).

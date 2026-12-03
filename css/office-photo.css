@@ -88,7 +88,8 @@ body.office-photo #cab-screen {
    red DISCARD and yellow PLAY down the right of the monitor. Measured: menu
    418x278 inside a 432x296 stage, against 666x374 on 666x374 in the r180 cabinet. */
 body.office-photo #cab-screen > #main-menu-overlay,
-body.office-photo #cab-screen > #mode-select-overlay { inset: 0 !important; }
+body.office-photo #cab-screen > #mode-select-overlay,
+body.office-photo #cab-screen > .menu-sub-overlay { inset: 0 !important; }   /* r875: the Employee Manual's hub */
 
 /* The scanlines and the glare are the one piece of bezel worth keeping - they
    are what makes the board read as something a screen is displaying rather than

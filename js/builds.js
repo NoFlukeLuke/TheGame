@@ -28,7 +28,10 @@
 const BV_KEY = 'lethe.builds.v2';
 const BV_GROUPS = ['rarity', 'type', 'alpha', 'pays', 'scope', 'when', 'how', 'act'];
 const BV_RARITIES = ['common', 'rare', 'epic', 'legendary'];
-const BV_FILE = [['open', 'Found'], ['missing', 'Not found yet'], ['classified', 'Locked']];
+// r875 (owner): the status row at the head of the filters. One is lit at a time.
+//   ENCOUNTERED = taken in a run ('open'); NOT YET ENCOUNTERED = authorized, never
+//   taken ('missing'); UNAUTHORIZED = locked ('classified').
+const BV_FILE = [['open', 'ENCOUNTERED'], ['missing', 'NOT YET ENCOUNTERED'], ['classified', 'UNAUTHORIZED']];
 const BV_ACTS = [['double_tap', 'Double-tap'], ['on_play', 'On play'], ['on_discard', 'On discard'], ['on_swap', 'On swap'],
   ['passive', 'Passive'], ['adjacent', 'Adjacent'], ['wildcard', 'Wild'], ['aim', 'Aim'], ['on_draw', 'On draw'], ['round_end', 'Level end']];
 const BV_ACT_LABEL = Object.fromEntries(BV_ACTS);
@@ -74,7 +77,7 @@ function bvBuildCatalogue() {
   bvAll = [
     ...TRICK_POOL_ALL.filter(t => !t.retired && (!t.fused || (typeof anyPairDiscovered === 'function' && anyPairDiscovered()))).map(t => wrap(t, 'trick')),
     ...SLEIGHT_POOL.filter(s => !s.retired).map(s => wrap(s, 'sleight')),
-    ...KNACK_POOL.filter(k => knackOfferable(k)).map(k => wrap(k, 'knack')),
+    ...KNACK_POOL.filter(k => !k.roleOnly && !k.startOnly && !k.retired).map(k => wrap(k, 'knack')),   // r875: a locked Knack is listed, UNAUTHORIZED, with what it needs
   ];
 }
 function bvFind(type, id) { return bvAll.find(x => x.type === type && x.id === id) || null; }
@@ -98,7 +101,6 @@ function bvPassGroup(x, g) {
 }
 function bvPassAll(x, except) {
   for (const g in bv.f) if (g !== except && !bvPassGroup(x, g)) return false;
-  if (!bv.hidden && x.state !== 'open') return false;
   return bvSearchHit(x);
 }
 function bvShown() { return bvAll.filter(x => bvPassAll(x)); }
@@ -211,7 +213,12 @@ function bvStatsFor(x) {
 }
 
 // ── open / close ────────────────────────────────────────────────────────────
-function openBuilds() {
+// r875: the Employee Manual's STRATEGIZE (js/manual.js) is this screen. Opened
+// from the manual, the back key returns there; the finale's BACK TO BUILDS boot
+// path and anything else returns to the main menu.
+let bvFromManual = false;
+function openBuilds(opts) {
+  bvFromManual = !!(opts && opts.fromManual);
   buildsOpen = true;
   syncDiscoveredFromOwned();
   _bvStats = null;
@@ -219,12 +226,14 @@ function openBuilds() {
   ensureBuildsOverlay();
   document.getElementById('main-menu-overlay')?.classList.remove('show');
   document.getElementById('builds-overlay').classList.add('show');
+  const back = document.querySelector('#builds-overlay .bv-back'); if (back) back.innerHTML = bvFromManual ? '&#9664; MANUAL' : '&#9664; MENU';
   renderBuilds();
 }
 function closeBuilds() {
   buildsOpen = false;
   bvSave();
   document.getElementById('builds-overlay')?.classList.remove('show');
+  if (bvFromManual && typeof manualShow === 'function') { bvFromManual = false; manualShow(); return; }
   document.getElementById('main-menu-overlay')?.classList.add('show');
 }
 
@@ -236,13 +245,13 @@ function ensureBuildsOverlay() {
   el.innerHTML = `
     <div class="bv-bar">
       <button class="bv-key bv-back" onclick="closeBuilds()">&#9664; MENU</button>
-      <span class="bv-title">BUILDS</span>
+      <span class="bv-title">STRATEGIZE</span>
       <span class="bv-sub" id="bv-count"></span>
       <span class="bv-coll" id="bv-coll"></span>
       <label class="bv-search"><span>&#9906;</span><input id="bv-q" type="search" placeholder="search by name or words" autocomplete="off" spellcheck="false"></label>
       <button class="bv-key bv-rail-btn" id="bv-rail-btn">DRAFT</button>
       <button class="bv-key bv-compare-btn" id="bv-compare-btn" title="Score one hand with several builds">COMPARE</button>
-      <button class="bv-key bv-events-btn" id="bv-events-btn" title="Event files">EVENTS</button>
+      <button class="bv-key bv-events-btn" id="bv-events-btn" title="Company Calendar: the events you have encountered">CALENDAR</button>
       <button class="bv-key" id="bv-zoom-out" title="smaller">&minus;</button>
       <button class="bv-key" id="bv-zoom-in" title="bigger">+</button>
     </div>
@@ -261,7 +270,7 @@ function ensureBuildsOverlay() {
   el.querySelector('#bv-zoom-out').onclick = () => bvZoom(1 / 1.15);
   el.querySelector('#bv-rail-btn').onclick = () => el.classList.toggle('rail-open');
   el.querySelector('#bv-compare-btn').onclick = () => { if (typeof bcOpen === 'function') bcOpen(); };
-  el.querySelector('#bv-events-btn').onclick = () => bvEventsOpen();
+  el.querySelector('#bv-events-btn').onclick = () => { if (typeof calendarOpen === 'function') calendarOpen(); };
   // The jump strip follows the scroll: the section in view is lit.
   el.querySelector('#bv-scroll').addEventListener('scroll', bvJumpSync, { passive: true });
   // A click anywhere but a dropdown closes the open one.
@@ -301,7 +310,6 @@ function renderBuildsFilters() {
   const groups = [
     { g: 'type', label: 'TYPE', opts: ['trick', ...((typeof anyPairDiscovered === 'function' && anyPairDiscovered()) ? ['inseparable'] : []), 'sleight', 'knack'].map(t => [t, entityLabel(t, true)]) },   // r651: INSEPARABLE once a pair has been made
     { g: 'rar',  label: 'RARITY', opts: BV_RARITIES.map(r => [r, tierLabel('trick', r), 'r-' + r]) },
-    { g: 'file', label: 'FILE', opts: BV_FILE },
     ...TAG_GROUPS.map(tg => ({ g: tg.id, label: tg.label, note: tg.note, opts: tagsInGroup(tg.id).map(d => [d.id, d.label, d.cls]) })),
     { g: 'act',  label: 'SLEIGHT', note: 'how a Sleight fires', opts: BV_ACTS },
   ];
@@ -320,12 +328,21 @@ function renderBuildsFilters() {
         ${on.length ? `<button class="bv-dd-clear" data-g="${G.g}">clear</button>` : ''}</div></div>`;
   }).join('');
   const groupOpts = [['rarity', 'Rarity'], ['type', 'Type'], ['alpha', 'A to Z'], ['pays', 'Pays'], ['scope', 'Scope'], ['when', 'When'], ['how', 'How'], ['act', 'Sleight']];
-  bar.innerHTML = `<span class="bv-f-word">SHOW</span>${dd}
+  // r875: the status row. Counts are taken over what every other filter leaves.
+  const stBase = bvAll.filter(x => bvPassAll(x, 'file'));
+  const stN = v => stBase.filter(x => x.state === v).length;
+  const stOn = (bv.f.file || [])[0] || '';
+  const status = `<div class="bv-status"><span class="bv-f-word">STATUS</span>`
+    + [['', 'ALL', stBase.length], ...BV_FILE.map(([v, l]) => [v, l, stN(v)])].map(([v, l, n]) =>
+        `<button class="bv-st ${v ? 'bv-st-' + v : ''} ${stOn === v ? 'on' : ''}" data-v="${v}">${l}<i>${n}</i></button>`).join('')
+    + `</div>`;
+  bar.innerHTML = `${status}<span class="bv-f-word">SHOW</span>${dd}
     <span class="bv-f-word bv-f-group">GROUP BY</span>
     <div class="bv-dd" id="bv-group-dd"><button class="bv-dd-btn">${groupOpts.find(o => o[0] === bv.group)[1].toUpperCase()}<em>&#9662;</em></button>
       <div class="bv-dd-menu">${groupOpts.map(([v, l]) => `<label class="bv-opt ${bv.group === v ? 'on' : ''}"><input type="radio" name="bv-group" value="${v}" ${bv.group === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
     <button class="bv-key bv-clear-all" id="bv-clear-all" ${Object.values(bv.f).some(a => a.length) || bv.q ? '' : 'disabled'}>CLEAR</button>
     <div class="bv-active">${groups.flatMap(G => (bv.f[G.g] || []).map(v => { const o = G.opts.find(x => x[0] === v); return `<button class="bv-achip ${o && o[2] ? 'kw ' + o[2] : ''}" data-g="${G.g}" data-v="${v}">${o ? o[1] : v}<i>&#10005;</i></button>`; })).join('')}</div>`;
+  bar.querySelectorAll('.bv-st').forEach(b => b.onclick = () => { bv.f.file = b.dataset.v ? [b.dataset.v] : []; bvSave(); renderBuildsFilters(); renderBuildsCanvas(); });
   bar.querySelectorAll('.bv-achip').forEach(b => b.onclick = () => { const l = bv.f[b.dataset.g]; const i = l.indexOf(b.dataset.v); if (i >= 0) l.splice(i, 1); bvSave(); renderBuildsFilters(); renderBuildsCanvas(); });
 
   bar.querySelectorAll('.bv-dd-btn').forEach(b => b.onclick = e => {
@@ -413,10 +430,9 @@ function bvRecordHTML(x) {
       <span class="bv-rar">${tierLabel(x.type, x.rar)} ${entityLabel(x.type, false)}${x.act ? ' · ' + BV_ACT_LABEL[x.act] : ''}</span></span></div>`;
   if (x.state === 'missing')
     return `<div class="${cls}" data-type="${x.type}" data-id="${x.id}">${head}
-      <div class="bv-note">FILE MISSING<small>take it in a run to read it</small></div>${bvPairHTML(x)}</div>`;
+      <div class="bv-note">NOT YET ENCOUNTERED<small>Authorized. Take it in a run to read its file.</small></div>${bvPairHTML(x)}</div>`;
   if (x.state === 'classified')
-    return `<div class="${cls}" data-type="${x.type}" data-id="${x.id}">${head}
-      <div class="bv-note bv-note-red">LOCKED<small>${lockTaskFor(x.id) || 'clearance pending'}</small></div>${bvGoalKeyHTML(x)}</div>`;
+    return `<div class="${cls}" data-type="${x.type}" data-id="${x.id}">${head}${bvReqHTML(x)}${bvGoalKeyHTML(x)}</div>`;
   let extra = '';
   if (bv.odds) { const o = bvOdds(x); extra += `<div class="bv-line bv-odds">1 in ${o.oneIn} ${entityLabel(x.type, false)} offers <i>(${tierLabel(x.type, x.rar)} ${o.tierPct}% over ${o.peers})</i></div>`; }
   if (bv.stats) { const s = bvStatsFor(x); extra += `<div class="bv-line bv-stats">${s ? `taken in ${s.runs} run${s.runs === 1 ? '' : 's'} · ${s.wins} won · best ${s.best.toLocaleString()}` : 'never taken'}</div>`; }
@@ -430,6 +446,17 @@ function bvRecordHTML(x) {
     </div></div>`;
 }
 
+// r875 (owner): what an UNAUTHORIZED record needs, easy to see: the requirement in
+// words, then how far along it is as a bar and a count (js/discovery.js entityLockInfo).
+// Some requirements are never printed (the lore Tricks, Undersight): those say so.
+function bvReqHTML(x) {
+  const info = (typeof entityLockInfo === 'function') ? entityLockInfo(x.id) : null;
+  const text = info && info.text;
+  const bar = (info && info.need) ? `<div class="bv-req-bar"><i style="width:${Math.round(100 * Math.min(1, info.have / info.need))}%"></i></div>
+      <div class="bv-req-n">${info.have.toLocaleString()} / ${info.need.toLocaleString()}</div>` : '';
+  return `<div class="bv-req"><div class="bv-req-h">UNAUTHORIZED</div>
+      <div class="bv-req-t">${text ? `<em>REQUIRES</em> ${text}` : 'No requirement on file.'}</div>${bar}</div>`;
+}
 // r709 (owner): a locked Trick with a goal can be TRACKED: its goal and progress
 // show on the printer during a run (js/unlocks.js goalTrackLine, js/print-toast.js).
 function bvGoalKeyHTML(x) {
@@ -445,39 +472,14 @@ function bvUnlocksHTML() {
   const goal = goalTrackLine();
   return `<div class="bv-screen">
       <div class="bv-pt">UNLOCKS</div>
-      <div class="bv-ul-line">${goal ? `GOAL · ${goal}` : 'No goal tracked. Track one on a locked Trick.'}</div>
+      <div class="bv-ul-line">${goal ? `GOAL · ${goal}` : 'No goal tracked. Track one on an unauthorized Trick.'}</div>
       ${goal ? '<button class="bv-key" id="bv-goal-off">STOP TRACKING</button>' : ''}
       <div class="bv-ul-line">TOKENS <b>${left}</b> · ${per}</div>
       <div class="bv-ul-sub">A won run pays a token, ${TOKENS_PER_MODE} a mode. A token unlocks one of ${TOKEN_PICK} locked Tricks.</div>
       <button class="bv-key bv-drive" id="bv-token" ${left > 0 ? '' : 'disabled'}>SPEND A TOKEN</button>
     </div>`;
 }
-// r795 / r797 (owner): EVENT FILES, apart from the catalogue. One visit lists an event by name
-// with what it does; EVENT_KNOW_NEED visits reveal it on the Schedule (js/event-files.js). The Rewards Member line is the Knack the filed count unlocks.
-function bvEventsOpen() {
-  if (typeof eventFileIds !== 'function') return;
-  document.getElementById('bv-events')?.remove();
-  const ids = eventFileIds().slice().sort((a, b) => (eventSeen(b) - eventSeen(a)) || eventVisitCount(b) - eventVisitCount(a) || EVENT_META[a].name.localeCompare(EVENT_META[b].name));
-  const seen = ids.filter(eventSeen).length, known = eventsKnownCount(), earned = rewardsMemberEarned();
-  const pips = id => `<div class="bv-ev-pips">${Array.from({ length: EVENT_KNOW_NEED }, (_, i) => `<i class="${i < eventVisitCount(id) ? 'on' : ''}"></i>`).join('')}</div>`;
-  // One visit opens the file; EVENT_KNOW_NEED reveal the event on the Schedule.
-  const rec = id => {
-    if (!eventSeen(id)) return `<div class="bv-ev"><div class="bv-name">????</div>${pips(id)}<div class="bv-ev-n">not visited</div></div>`;
-    const left = EVENT_KNOW_NEED - eventVisitCount(id);
-    return `<div class="bv-ev on ${left > 0 ? '' : 'shown'}"><div class="bv-name">${EVENT_META[id].name}</div><div class="bv-desc">${highlightKeywords(eventDoes(id))}</div>${left > 0 ? pips(id) : ''}
-      <div class="bv-ev-n">${left > 0 ? `visit ${left} more time${left === 1 ? '' : 's'} to reveal it on the Schedule` : 'revealed on the Schedule'}</div></div>`;
-  };
-  const el = document.createElement('div');
-  el.id = 'bv-events';
-  el.innerHTML = `<div class="bv-ev-panel">
-      <div class="bv-ev-head"><div class="bv-pt">EVENT FILES &nbsp;<span>${seen} / ${ids.length}</span></div><button class="bv-key" id="bv-ev-close">CLOSE</button></div>
-      <div class="bv-ul-sub">Visiting an event opens its file. ${EVENT_KNOW_NEED} visits reveal it on the Schedule.</div>
-      <div class="bv-ul-line ${earned ? 'bv-ev-earned' : ''}">${earned ? `&#10003; ${knackName('rewards_member')} unlocked` : `REVEALED ${Math.min(known, REWARDS_MEMBER_NEED)} / ${REWARDS_MEMBER_NEED} · unlocks a Knack`}</div>
-      <div class="bv-ev-list">${ids.map(rec).join('')}</div></div>`;
-  document.getElementById('builds-overlay').appendChild(el);
-  el.querySelector('#bv-ev-close').onclick = () => el.remove();
-  el.addEventListener('click', e => { if (e.target === el) el.remove(); });
-}
+// r875: the event files moved to the Company Calendar (calendarOpen, js/manual.js).
 // The pick: three locked Tricks, take one.
 function bvTokenPick() {
   const offers = tokenOffers();
@@ -609,7 +611,6 @@ function renderBuildsRail() {
       <label class="bv-tog ${bv.syn ? 'on' : ''}"><input type="checkbox" id="bv-syn" ${bv.syn ? 'checked' : ''}><span>Highlight potential synergies</span><small>tap a record; what shares its conditions lights up</small></label>
       <label class="bv-tog ${bv.odds ? 'on' : ''}"><input type="checkbox" id="bv-odds" ${bv.odds ? 'checked' : ''}><span>Show offer odds</span><small>how often one offer of its type is this, with no Luck</small></label>
       <label class="bv-tog ${bv.stats ? 'on' : ''}"><input type="checkbox" id="bv-stats" ${bv.stats ? 'checked' : ''}><span>Show my run stats</span><small>runs taken and won, from your history</small></label>
-      <label class="bv-tog ${bv.hidden ? 'on' : ''}"><input type="checkbox" id="bv-hidden" ${bv.hidden ? 'checked' : ''}><span>Show unfound and locked files</span></label>
     </div>`;
   el.querySelectorAll('.bv-mini').forEach(m => m.onclick = () => toggleDraftEntity(m.dataset.type, m.dataset.id));
   el.querySelector('#bv-name').oninput = e => { draftBuild.name = e.target.value; };
@@ -626,7 +627,6 @@ function renderBuildsRail() {
   tog('bv-syn', 'syn', bvPaintSynergy);
   tog('bv-odds', 'odds', renderBuildsCanvas);
   tog('bv-stats', 'stats', renderBuildsCanvas);
-  tog('bv-hidden', 'hidden', () => { renderBuildsFilters(); renderBuildsCanvas(); });
   renderSavedBuilds();
 }
 

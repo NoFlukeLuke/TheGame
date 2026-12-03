@@ -392,7 +392,7 @@ function ptDrawerClose() {
 // The corner is for a run: the main menu and the mode picker hide it (r650).
 function ptTabAllowed() {
   const on = id => document.getElementById(id)?.classList.contains('show');
-  return !on('main-menu-overlay') && !on('mode-select-overlay') && !document.body.classList.contains('office-scene');
+  return !on('main-menu-overlay') && !on('mode-select-overlay') && !on('manual-overlay') && !document.body.classList.contains('office-scene');
 }
 function ptTabSync() {
   if (!_ptLayer) return;

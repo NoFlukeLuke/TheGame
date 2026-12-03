@@ -4299,13 +4299,9 @@
     border: 1px dashed var(--am-dim); border-radius: 3px; padding: 7px 10px;
   }
   #ios-fullscreen-hint strong { font-weight: normal; color: var(--am-hi); }
-  #menu-build-stamp {
-    margin-top: 4px; font-size: 14px; letter-spacing: 1px;
-    color: var(--am-dim); opacity: .85;
-    /* The stamp is a free-text line that grows every build; let it wrap rather
-       than push the menu wider than the phone. */
-    max-width: 100%; overflow-wrap: anywhere; line-height: 1.05;
-  }
+  /* PERSONAL DEVELOPMENT is the longest word on the menu (r875): set tighter so it
+     stays on one line in the 264px column. */
+  #menu-container #menu-pd-btn { letter-spacing: 2px; }
 
   /* ═══════════════ MODE SELECT (scroll-sideways carousel) ═══════════════ */
   /* THE CAROUSEL HAS TO FIT THE SCREEN IT IS DRAWN ON (r258). It is centred with

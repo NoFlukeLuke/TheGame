@@ -292,6 +292,7 @@ function insightsBlocked() {
   if (document.body.classList.contains('office-scene')) return true;
   if (document.querySelector('#main-menu-overlay.show')) return true;
   if (document.querySelector('#mode-select-overlay.show')) return true;
+  if (document.querySelector('#manual-overlay.show, #pd-overlay.show, #cal-overlay')) return true;   // r875
   // Reading surfaces and modals.
   for (const s of ['#settings-overlay.show', '#records-overlay.show', '#info-overlay.show',
                    '#dev-panel.show', '#end-overlay.show', '#pause-overlay.show',

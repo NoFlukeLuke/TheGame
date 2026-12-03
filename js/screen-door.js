@@ -22,7 +22,7 @@ const SD_SCREENS = [
   '.ia-screen', '.bs-screen', '#grid .map-term', '#grid .shop-title-tile',
   'html.skin-machine #limitbreak-overlay.lb-console #lb-panel',
   // panels and menus
-  '#countdown-321-number', '#pause-overlay', '#lb-panel', '#main-menu-overlay', '#mode-select-overlay',
+  '#countdown-321-number', '#pause-overlay', '#lb-panel', '#main-menu-overlay', '#mode-select-overlay', '#manual-overlay', '#cal-overlay .cal-panel', '#pd-overlay .pd-screen',
   '#picker-overlay', '#settings-overlay', '#records-overlay', '.audio-overlay', '#info-overlay',
   '#finale .fn-panel', '#builds-overlay .bv-scroll', '.sq-panel', '#event-panel', '#blp-panel',
   '#stage.landscape #payout-overlay:not(.po-tiled)',
