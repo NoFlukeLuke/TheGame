@@ -567,7 +567,7 @@ function toggleDraftEntity(type, id) {
 function draftWarnings() {
   const w = [];
   const slots = (typeof LIMITS_DEF !== 'undefined' && LIMITS_DEF.find(d => d.id === 'trick_slots')) || { base: 5, max: 10 };
-  if (draftBuild.tricks.length > slots.base) w.push(`${draftBuild.tricks.length} Tricks need ${draftBuild.tricks.length} Trick Slots; a run starts with ${slots.base}${draftBuild.tricks.length > slots.max ? ', the most is ' + slots.max : ''}.`);
+  if (draftBuild.tricks.length > slots.base) w.push(`${draftBuild.tricks.length} Tricks need a Trick Limit of ${draftBuild.tricks.length}; a run starts with ${slots.base}${draftBuild.tricks.length > slots.max ? ', the most is ' + slots.max : ''}.`);
   if (typeof FOCUS_TAP_KNACKS !== 'undefined') {
     const fk = draftBuild.knacks.filter(id => FOCUS_TAP_KNACKS[id]);
     if (fk.length > 1) w.push(`Focus knacks come one at a time: ${fk.map(id => KNACK_POOL.find(k => k.id === id)?.name).join(', ')}.`);

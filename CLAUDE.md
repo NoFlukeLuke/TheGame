@@ -6419,3 +6419,29 @@ falls and discards keep Focus's lift (1.75x at x4). Fly 1,200ms at 0.5x, 2x and 
   cell and clock across the level-up (r453); a finished one is gone.
 - Checked, no change: a challenge reward that upgrades an entity mid-level holds the clock for the
   whole upgrade screen (r671's `improveAnimRunning` in the round tick), Classic and Flow.
+
+## r866 - swaps and discards start at 4; limits, stock, Limit Break; Stacked is a protocol (owner)
+- **Base Swap Limit and Discard Limit are 4** (`LIMITS_DEF`, were 3; max still 8).
+- **Wording (TERMINOLOGY.md's last section).** A LIMIT is a number that holds for the run, STOCK is
+  the swaps and discards left this level, a LIMIT BREAK is any raise of a limit. Every limit's label is
+  "X Limit": Hand, Row, Column, Swap, Discard, Time, Trick, Focus (Luck stays). Ids are unchanged.
+  Selection Size, Hand Size, Starting Time, Trick Slots, Focus Cap, Grid Rows / Columns, Swaps/Round and
+  Level Cap are gone from player-facing text (79 strings; dev panel, labs and tours left alone).
+  Keywords `stock` and `limit break` are new. **A new line uses these words**, and reads a limit's
+  name from `LIMITS_DEF` where it can. Older notes above still say the old names.
+- **The Limit Break screen is gone** (r227's two stages, the sacrifice, the blind offer; js/limit-break.js
+  is now 30 lines, its overlay markup and tip removed). `openLimitBreakPick(done)` opens a pick of 1 of 3
+  limits through `openGridPick`, weighted by `pickWeightedLimits`; the Balance Sheet's Limit Break tile
+  (`pendingLimitBreak`) and the Schedule's Raise Request open it. `limitBreakSay(id, steps)` is the one
+  notice wording ("Limit Break: +1 Swap Limit"; call it BEFORE the raise), used by the pick, the reward
+  tiles, Knock-On and `grantRandomLimit`. Flow's LIMITS step and the offer tag read LIMIT BREAK.
+- **Stacked is a protocol row** (`PROTOCOLS` id `stacks`, `open`, `launch: 'stacks'`), listed under Flow and
+  the Schedule. A `launch` row plays its own mode whichever base is chosen: `protocolMode` returns
+  `MODES.stacks`, `protoStart` opens its clock question (`stkOpenStart`). Its id is the mode's, so the
+  difficulty key is the mode's.
+Measured in headless Chromium at 1440x820 (click) and 420x900 (tap): a Classic run dealt 4 swaps and 4
+discards; the pick showed three limits, the taken one rose by its step and printed "Limit Break: +1 Column
+Limit"; a Schedule Raise Request opened the pick and returned to the schedule; the Balance Sheet's
+hand-off opened the pick and then dealt the next level (the flag was set by hand: the dev grid had not
+drawn the tile); Stacked started from Flow's run screen as a 5x5 with 4 and 4. Golden: 838 match. No
+page errors.

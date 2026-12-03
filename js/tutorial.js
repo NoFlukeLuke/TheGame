@@ -431,10 +431,10 @@ const TUTORIAL_STEPS = [
     hold: true, next: true,
     when: () => tutRoundLive(),
     eyebrow: 'Basics',
-    title: 'Selection Size',
+    title: 'Hand Limit',
     body: () => {
       const cap = tutSelCap();
-      return `Your Selection Size is <b>${cap}</b>: the most cards in one hand.<br><br>`
+      return `Your Hand Limit is <b>${cap}</b>: the most cards in one hand.<br><br>`
            + (tutStockSquares() ? `The squares on <b>PLAY</b> count it.` : `The count beside the board shows it.`);
     },
   },
@@ -531,7 +531,7 @@ const TUTORIAL_STEPS = [
     hold: true, next: true,
     eyebrow: 'What you own',
     title: 'Limits',
-    body: `Limits are your caps for the run. Upgrades raise them:<br><br><b>Selection Size</b>: cards per hand<br><b>Grid Rows</b> and <b>Grid Columns</b>: the size of the board<br><b>Swaps</b> and <b>Discards</b>: your stock each level<br><b>Starting Time</b>: seconds on the clock<br><b>{Trick} Slots</b>: how many you can hold<br><b>{FOCUS} Cap</b>: how high {FOCUS} goes<br><b>Luck</b>: how often rarer things are offered<br><br>RECORDS &rsaquo; Limits lists them all.`,
+    body: `Limits hold for the run. Raising one is a Limit Break:<br><br><b>Hand Limit</b>: cards per hand<br><b>Row Limit</b> and <b>Column Limit</b>: the size of the board<br><b>Swap Limit</b> and <b>Discard Limit</b>: your stock each level<br><b>Time Limit</b>: seconds on the clock<br><b>{Trick} Limit</b>: how many you can hold<br><b>{FOCUS} Limit</b>: how high {FOCUS} goes<br><b>Luck</b>: how often rarer things are offered<br><br>RECORDS &rsaquo; Limits lists them all.`,
   },
   {
     id: 'tricks-cap', anchor: () => tutEl('#trick-tray-area', '#trick-tray-list'), side: 'left',
@@ -556,7 +556,7 @@ const TUTORIAL_STEPS = [
     hold: true, next: true,
     eyebrow: 'Records',
     title: 'Six tabs',
-    body: `<b>Deck</b>: every card and where it is.<br><b>Hands</b>: how each hand scores.<br><b>Owned</b>: your {tricks}, {sleights} and {knacks}.<br><b>Limits</b>, <b>Time</b>, <b>Performance</b>: your caps, where the clock went, how the run is going.`,
+    body: `<b>Deck</b>: every card and where it is.<br><b>Hands</b>: how each hand scores.<br><b>Owned</b>: your {tricks}, {sleights} and {knacks}.<br><b>Limits</b>, <b>Time</b>, <b>Performance</b>: your limits, where the clock went, how the run is going.`,
     onExit: () => { if (recordsOpen) closeRecords(); },
   },
   {
@@ -664,7 +664,7 @@ const TUTORIAL_STEPS = [
     only: 'rewardgrid',
     eyebrow: gridName('reward', { bare: true }),
     title: 'Where you go next',
-    body: `This tile sends you to the <b>shop</b>. <b>Tap it.</b><br><br>Selection Size caps the path's length.`,
+    body: `This tile sends you to the <b>shop</b>. <b>Tap it.</b><br><br>Your Hand Limit caps the path's length.`,
     until: () => tutRewardPicked(tutorialRewardPlan?.dest),
   },
   {

@@ -211,9 +211,9 @@ function rewardDebuffList() {
   // resolves instantly and is then over (Pickpocket) is NOT permanent: it costs
   // you once.
   const debuffs = [
-    { weight: 8, perm: true, icon: '☁', label: '-5s Level Cap', tier: 'penalty',
-      desc: `Level cap: ${formatTime(_capNow)} → ${formatTime(Math.max(10, _capNow - 5))} · permanent, stacks`,
-      apply: () => { roundPenaltySeconds += 5; noteMessage('Level cap -5s (permanent)', 'var(--red)'); } },
+    { weight: 8, perm: true, icon: '☁', label: '-5s Time Limit', tier: 'penalty',
+      desc: `Time Limit: ${formatTime(_capNow)} → ${formatTime(Math.max(10, _capNow - 5))} · permanent, stacks`,
+      apply: () => { roundPenaltySeconds += 5; noteMessage('Time Limit -5s (permanent)', 'var(--red)'); } },
     { weight: 8, perm: false, icon: '☠', label: '-1 Discard', tier: 'penalty',
       desc: `Next level discards: ${_proj.discards} → ${Math.max(0, _proj.discards - 1)} · next level only`,
       apply: () => { nextRoundDiscardDelta -= 1; noteMessage('-1 discard next level', 'var(--red)'); } },
@@ -674,8 +674,8 @@ function _generateRewardContent() {
     const _tx = limitDeltaText(dl.id, 1);
     const _ch = limitChangeText(dl.id, 1);
     return { icon: '⬆️', label: `${_tx} ${dl.label}`, tier: 'epic', _limitId: dl.id,
-      desc: `${_ch} · permanent`,
-      apply: () => { incrementLimit(dl.id); noteMessage(`${_tx} ${dl.label}!`, 'var(--gold)'); } };
+      desc: `Limit Break. ${_ch}`,
+      apply: () => { const _say = limitBreakSay(dl.id); incrementLimit(dl.id); noteMessage(_say, 'var(--gold)'); } };
   }
 
   // At most this many limit tiles on a prize grid, INCLUDING the guaranteed Limit
@@ -762,8 +762,8 @@ function _generateRewardContent() {
     const gain = next - cur;
     return {
       icon: '⬆️', label: `+${gain}${u} ${def.label}`, tier: 'epic', rarity: 'legendary', _guaranteed: true, _limitId: id, _limitSteps: steps,
-      desc: `${def.label}: ${cur}${u} → ${next}${u} · permanent`,
-      apply: () => { for (let k = 0; k < steps; k++) incrementLimit(id, { noKnockOn: k > 0 }); onLimitChanged?.(id); noteMessage(`+${gain}${u} ${def.label}!`, 'var(--gold)'); }
+      desc: `Limit Break. ${def.label}: ${cur}${u} → ${next}${u}`,
+      apply: () => { const _say = limitBreakSay(id, steps); for (let k = 0; k < steps; k++) incrementLimit(id, { noKnockOn: k > 0 }); onLimitChanged?.(id); noteMessage(_say, 'var(--gold)'); }
     };
   }
   function makeGrowthTile()      { const o = Math.random()<0.5 ? ['grid_rows','grid_cols'] : ['grid_cols','grid_rows']; for (const id of o) { const t = makeLimitUpgradeTile(id, 1); if (t) return t; } return null; }
@@ -771,7 +771,7 @@ function _generateRewardContent() {
   function makeLimitBreakPayload() {
     return {
       icon: '💥', label: 'Limit Break', tier: 'legendary', rarity: 'legendary', _guaranteed: true,
-      desc: 'Break a limit for free - raise any one limit permanently (opens the Limit Break screen; a second break is available for a sacrifice).',
+      desc: 'Pick 1 of 3 limits to raise.',
       apply: () => { pendingLimitBreak = true; }
     };
   }
@@ -1999,7 +1999,7 @@ async function confirmRewardPath() {
   // Hard guard: a queued tap or a keyboard path reaches here without passing the
   // button's disabled state, the same reason playHand re-checks the play grid's floor.
   if (rewardSelected.size < rewardMinPicks()) { refuse(`Take ${rewardMinPicks() - rewardSelected.size} more to confirm`); return; }
-  if (rewardTrickRoom(rewardSelected) < 0) { pulseTrickCount(); refuse('Trick slots full. Take the Trick Slot tile too, or drop a Trick.'); return; }
+  if (rewardTrickRoom(rewardSelected) < 0) { pulseTrickCount(); refuse('Trick Limit reached. Take the Trick Limit tile too, or drop a Trick.'); return; }
   rewardConfirmed = true;
   const play = document.getElementById('btn-play');
   const disc = document.getElementById('btn-discard');
@@ -2045,7 +2045,7 @@ async function confirmRewardPath() {
     negativeTilesTakenRun += _negThisGrid;
     if (hasKnack('shady_stimulants')) {
       focusCapPerm += _negThisGrid;
-      showMessage(`Shady Stimulants - +${_negThisGrid} Focus limit`, '#a25cd8');
+      showMessage(`Shady Stimulants - +${_negThisGrid} Focus Limit`, '#a25cd8');
     }
   }
   closeRewardGrid();
@@ -2199,14 +2199,14 @@ function closeRewardGrid() {
   // The penalty and mini grids hand control back to whoever opened them (crSettle).
   if (rewardGridContext === 'penalty' || rewardGridContext === 'mini' || rewardGridContext === 'callit') {
     const done = _penaltyDone; _penaltyDone = null;
-    if (pendingLimitBreak) { pendingLimitBreak = false; openLimitBreakEvent(() => { if (typeof done === 'function') done(); }); return; }
+    if (pendingLimitBreak) { pendingLimitBreak = false; openLimitBreakPick(() => { if (typeof done === 'function') done(); }); return; }
     if (typeof done === 'function') done();
     return;
   }
   const proceed = rewardGridContext === 'survival' ? finishSurvival
                 : rewardGridContext === 'interlude' ? finishInterlude
                 : finishTimer;
-  if (pendingLimitBreak) { pendingLimitBreak = false; openLimitBreakEvent(proceed); }
+  if (pendingLimitBreak) { pendingLimitBreak = false; openLimitBreakPick(proceed); }
   else proceed();
 }
 
@@ -2232,20 +2232,5 @@ function resumeAfterNodeFlowShop() {
   nodeFlowAfterShop = null;
   (fn || drainLevelUpQueue)();
 }
-let pendingLimitBreak   = false;  // a claimed Limit Break reward tile → open the LB screen on close
-
-// ── LIMIT BREAK EVENT ──
-// Offers 3 curated limits (2 known + 1 blind). Stage 1: break one for free.
-// Stage 2: optionally break a second against one of THREE rolled sacrifices.
-// See the header of js/limit-break.js for why it is two stages.
-
-let lbOffers = [];          // [{ id, blind, revealed }]
-let lbPrimaryPick = null;   // offer index chosen as free pick
-let lbSecondPick = null;    // offer index chosen as the traded-for pick
-let lbSacrifice = null;     // the chosen entry of lbSacPool, plus _i
-let lbConfirmed = false;
-let lbStage = 1;            // 1 = free pick, 2 = trade for a second
-let lbSacPool = null;       // the 3 rolled sacrifices, fixed for the whole of stage 2
-let lbRevealing = false;    // the beat that shows what a blind SECOND pick turned out to be
-let lbOnClose = null;       // continuation to run after the LB screen closes (reward-grid flow)
+let pendingLimitBreak   = false;  // a claimed Limit Break tile: the pick of 1 of 3 limits opens on close (js/limit-break.js)
 

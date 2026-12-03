@@ -391,13 +391,13 @@ function onFocusMaxed() {
   // Immediate grants; any Focus DROP or cap change is deferred ~260ms so the fill-to-max
   // animation plays first and we never mutate focusNodes while addFocus's queue is in flight.
   let keepFrac = null; // smallest "fraction of cap to keep" across active droppers (min wins)
-  // Expanse: raise the Focus limit by 1 (max +10 for the run), then lose half your
+  // Expanse: raise the Focus Limit by 1 (max +10 for the run), then lose half your
   // Focus. The drop is the price of the raise, so a maxed-out Expanse neither raises
   // nor drops - and the under-cap test runs BEFORE trickFires (no prime spent on a no-op).
   if (hasTrick('expanse') && (focusCapGains['expanse'] || 0) < BAL.expanse.cap) {
     const _ex = gainFocusCap('expanse', BAL.expanse.cap_gain * trickFires('expanse'), BAL.expanse.cap);
     if (_ex > 0) {
-      showMessage(`🌌 ${trickNameOf('expanse')} - Focus limit +${_ex}`, 'var(--gold)');
+      showMessage(`🌌 ${trickNameOf('expanse')} - Focus Limit +${_ex}`, 'var(--gold)');
       keepFrac = Math.min(keepFrac ?? 1, BAL.expanse.keep_fraction);
     }
   }
@@ -418,7 +418,7 @@ function onFocusMaxed() {
     // Each max lowers the ceiling by 5 (permanent, floored in focusCapNodes); the random
     // limit is banked once and granted at round end (triggerLevelUp) if you maxed at all.
     growthSpurtMaxedThisRound = true;
-    knackNotice('growth_spurt', `${knackName('growth_spurt')}: max Focus −${BAL.growth_spurt.cap_reduction}`);
+    knackNotice('growth_spurt', `${knackName('growth_spurt')}: Focus Limit −${BAL.growth_spurt.cap_reduction}`);
   }
   if (keepFrac !== null || dropFlat > 0 || _gs) setTimeout(() => {
     if (_gs) growthSpurtCapPenalty += BAL.growth_spurt.cap_reduction;

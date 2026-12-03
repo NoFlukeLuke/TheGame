@@ -61,12 +61,12 @@ function reshuffleTap(r, c) {
   lastTapTime = 0; lastTapCell = null;
   if (animating || falling || roundEnded) return;
   const lt = limits.round_time, cut = Math.min(RESHUFFLE_CAP_CUT, lt.current - (lt.min || 0));
-  if (cut <= 0) { refuse('Starting Time is at its lowest'); return; }
+  if (cut <= 0) { refuse('Time Limit is at its lowest'); return; }
   lt.current -= cut;   // no clamp of the live clock: this is a later round's starting time (js/limits.js)
   updateClockUI();
   const n = playedPile.length;
   flushPlayedDeck();
-  showMessage(`Reshuffled ${n} cards · Starting Time −${cut}s`, 'var(--c-mint)');
+  showMessage(`Reshuffled ${n} cards · Time Limit −${cut}s`, 'var(--c-mint)');
   selected = []; swapPending = null;
   removeAndFall([[r, c]], 'discard');   // the card leaves; every hole refills from the new deck
 }

@@ -5,7 +5,7 @@ const KNACK_POOL = [
   { id:'wait_for_it',   emoji:'🎲',  name:'Wait For Iiiit',   rarity:'epic',   desc:'Each negative reward tile taken this run gives every scored card a +3% chance to replay. In Flow: each level-up that pays a single reward gives +5% instead, Luck aside', tags:['replay','card','reward','level','scores','scaling','chance'] },
   // ── r708 (owner): four more. Same ids; the retired Trick rows stay so a saved run keeps them. ──
   { id:'five_fodder',   emoji:'🗑️',  name:'Burn the Books',       rarity:'common', desc:'Discarding a valid hand grants the hand size in credits', tags:['credits','other','discard'] },
-  { id:'life_lessons',  emoji:'🎯',  name:'改善',     rarity:'rare',   desc:'Each level you complete increases your Focus limit by 1', tags:['focus','other','level','scaling'] },
+  { id:'life_lessons',  emoji:'🎯',  name:'改善',     rarity:'rare',   desc:'Each level you complete increases your Focus Limit by 1', tags:['focus','other','level','scaling'] },
   { id:'meditation',    emoji:'🕊️',  name:'ध्यान',       rarity:'rare',   desc:'Focus decays 2 seconds slower', tags:['focus','other'] },
   // r767 (owner): The Vulture is a Knack. Same id; the retired Trick row stays so a saved run keeps it.
   { id:'vulture',       emoji:'🐦',  name:'The Vulture',      rarity:'epic',   desc:'Cards discarded during a level’s first pause permanently gain a 3s pause (cannot stack from this source)', tags:['deck','time','card','discard','pause','scaling'] },
@@ -17,11 +17,11 @@ const KNACK_POOL = [
   { id:'contingency',     emoji:'🛡️',  name:'Contingency Plan', rarity:'rare',   desc:'Boss effects are 10% weaker - timed effects tick 10% less often, and everything else is 10% smaller.', tags:['shield','other','boss'] },
   { id:'free_swaps',      emoji:'🕊️',  name:'Politicians',       rarity:'common', desc:'Swapping cards costs no time.', tags:['stock','other','swap'] },
   { id:'free_discards',   emoji:'🪶',  name:'Decisiveness',    rarity:'common', desc:'Discarding costs no time.', tags:['stock','other','discard'] },
-  { id:'steady_hand',     emoji:'♾️',  name:'Steady Hand',      rarity:'common', desc:'Swaps no longer count against the swap limit, but cost 2x the time.', tags:['stock','other','swap','cost'] },
-  { id:'hoarder',         emoji:'🗑️',  name:'Spoiled',          rarity:'common', desc:'Discards no longer count against the discard limit, but cost 2x the time.', tags:['stock','other','discard','cost'] },
+  { id:'steady_hand',     emoji:'♾️',  name:'Steady Hand',      rarity:'common', desc:'Swaps no longer count against the Swap Limit, but cost 2x the time.', tags:['stock','other','swap','cost'] },
+  { id:'hoarder',         emoji:'🗑️',  name:'Spoiled',          rarity:'common', desc:'Discards no longer count against the Discard Limit, but cost 2x the time.', tags:['stock','other','discard','cost'] },
   { id:'time_bank',       emoji:'⏳',  name:'Punctuality',        rarity:'rare',   desc:'Every level starts with +30s.', tags:['time','other','start'] },
   { id:'inheritance',     emoji:'💰',  name:'Inheritance',      rarity:'rare',   desc:'Start each level with +5 credits.', tags:['credits','other','start'] },
-  { id:'short_change',    emoji:'🤏',  name:'Frugality',     rarity:'common', desc:'Each hand you play with fewer cards than your hand size earns 1 credit.', tags:['credits','hand','size'] },
+  { id:'short_change',    emoji:'🤏',  name:'Frugality',     rarity:'common', desc:'Each hand you play with fewer cards than your Hand Limit earns 1 credit.', tags:['credits','hand','size'] },
   { id:'bulk_buyer',      emoji:'🛒',  name:'Bulk Buyer',       rarity:'rare',   desc:'The shop multi-buy discount is 5% per extra item instead of 3%.', tags:['credits','other','shop'] },
   { id:'haggler',         emoji:'🤝',  name:'Haggler',          rarity:'rare',   desc:'Shop prices are 5% lower.', tags:['credits','other','shop'] },
   { id:'time_and_a_half', emoji:'🕰️',  name:'Time and a Half',  rarity:'rare',   desc:'', tags:['credits','card','clock'] },   // r722: late hands pay (js/money.js)
@@ -36,7 +36,7 @@ const KNACK_POOL = [
   { id:'carry_time',      emoji:'🕰️',  name:'Comp Time',      rarity:'rare',   desc:'The next level starts with the seconds this level ends with (max 60s).', tags:['time','other','level','clock'] },
   { id:'safety_net',      emoji:'🪢',  name:'Safety Net',       rarity:'rare',   desc:'Once per game: if you miss the level goal, the level goes on with 30s on the clock instead of failing.', tags:['shield','time','other','level'] },
   { id:'last_swap',       emoji:'🔀',  name:'Last Swap',        rarity:'rare',   desc:'End a level with exactly one swap left and you can trade two touching tiles on the ' + gridName('reward') + '. Double-tap a tile, then tap its neighbour. Uses the swap.', tags:['other','reward','level','cost'] },
-  { id:'free_range_t',    emoji:'🦅',  name:'Jeitinho',       rarity:'rare',   desc:'Can swap any two non-adjacent cards. When taken, sets your swap limit to 2.', tags:['stock','other','swap','cost'] },
+  { id:'free_range_t',    emoji:'🦅',  name:'Jeitinho',       rarity:'rare',   desc:'Can swap any two non-adjacent cards. When taken, sets your Swap Limit to 2.', tags:['stock','other','swap','cost'] },
   { id:'understudy',      emoji:'🎭',  name:'Understudy',       rarity:'rare',   desc:'Every 30 seconds one of your Tricks is primed.', tags:['retrigger','other','clock','tricks'] },
   { id:'hallmark',        emoji:'🔖',  name:'Hallmark',         rarity:'rare',   desc:'Once a level a card on the board is marked. Score it and it takes a random buff: +25 mult, +25 pips, an extra replay, rewind the clock 3s, pause the clock for 3s, or a trick primed or forced.', tags:['deck','card','position','scaling','chance'] },
   { id:'turnover',        emoji:'♻️',  name:'Turnover',         rarity:'rare',   desc:'Any card you leave alone for 45 seconds becomes Fodder until it leaves the board: swapping or discarding it, or a card beside it, costs no time and no stock.', tags:['stock','other','clock','swap','discard'] },
@@ -65,7 +65,7 @@ const KNACK_POOL = [
   { id:'undersight',      emoji:'🚫',  name:'Undersight',       rarity:'epic',   desc:'Removes all QRLs.', tags:['limit','other'] },   // r783 (owner): a Knack; locked until 20 QRL notices (undersightEarned, js/qrl.js)
   { id:'standing_order',  emoji:'🔁',  name:'Standing Order',   rarity:'legendary', desc:'Primes go off every time their Trick triggers in the hand, not only the first.', tags:['retrigger','other','tricks'] },   // r781 (owner; working name)
   { id:'muscle_memory',   emoji:'🤝',  name:'Buddy System',     rarity:'common', desc:'Whenever a Trick is primed, a different Trick is primed too.', tags:['retrigger','other','tricks'] },
-  { id:'curator',         emoji:'✦',   name:'Curator',          rarity:'rare',   desc:`+1 Trick Slot. After each boss you beat, ${KNACK_BOSS_GROW_PCT}% chance it gives 1 more.`, tags:['limit','other','boss','scaling','chance'] },
+  { id:'curator',         emoji:'✦',   name:'Curator',          rarity:'rare',   desc:`+1 Trick Limit. After each boss you beat, ${KNACK_BOSS_GROW_PCT}% chance it gives 1 more.`, tags:['limit','other','boss','scaling','chance'] },
   { id:'short_suit',      emoji:'🃏',  name:'Short Suit',       rarity:'rare',   desc:'Flush of 3 and Flush of 4 become scorable hands.', tags:['other','flush','size'] },
   // ── Natural Scaling knack (r198) ──
   // Natural Scaling is per HAND TYPE now, so a family's growth sits in whichever
@@ -80,8 +80,8 @@ const KNACK_POOL = [
   { id:'stand_in',       emoji:'🃏',  name:'Stand-In',       rarity:'rare',   desc:'Wilds score as the card they stand in for: in a set, that rank; in a run, the lowest card; in a flush alone, a 2 of the flush suit.', tags:['card','wild','scores'] },
   { id:'kick_in',        emoji:'🪙',  name:'Pip In',         rarity:'rare',   desc:'Kickers cost nothing, and score their pips and fire Tricks as though they were in the hand. They do not change the hand type.', tags:['pips','card','scores'] },
   // ── Reward-grid / risk knacks (r129) ──
-  { id:'shady_stimulants',emoji:'💊',  name:'Shady Stimulants', rarity:'rare',   desc:'Every negative reward tile you take raises your Focus limit by 1.', tags:['focus','other','reward','scaling'] },
-  { id:'greedy_boi',      emoji:'🤑',  name:'Greedy Boi',       rarity:'rare',   desc:`+2 selection size in the ${gridName('reward')} - grab more tiles at once.`, tags:['other','reward'] },
+  { id:'shady_stimulants',emoji:'💊',  name:'Shady Stimulants', rarity:'rare',   desc:'Every negative reward tile you take raises your Focus Limit by 1.', tags:['focus','other','reward','scaling'] },
+  { id:'greedy_boi',      emoji:'🤑',  name:'Greedy Boi',       rarity:'rare',   desc:`+2 Hand Limit on the ${gridName('reward')} - grab more tiles at once.`, tags:['other','reward'] },
   { id:'scavenger',       emoji:'🦴',  name:'Scavenger',        rarity:'common', desc:'Whenever a curse lifts, gain +10 coins and +1 discard next level.', tags:['credits','stock','other'] },
   { id:'coin_toss',       emoji:'🪙',  name:'Coin Toss',        rarity:'common', desc:'At the start of each level, every Sleight has a 50% chance to restore 1 charge.', tags:['other','sleights','chance','charges','start'] },
   // r677 (owner; named r685): buffs cards on the grid when a level is cleared (js/touch-up.js)
@@ -101,7 +101,7 @@ const KNACK_POOL = [
   { id:'separation_anxiety', emoji:'🔗', name:'Separation Anxiety', rarity:'rare', desc:'When an inseparable Trick triggers, 10% chance to prime the Tricks beside it.', tags:['retrigger','other','tricks','chance'] },   // r651: offered only with a fused Trick in the tray
   { id:'district',        emoji:'🏙️',  name:'Undistricted',          rarity:'common', desc:'Position Tricks may share a row or column instead of spreading onto separate lines.', tags:['other','tricks','position','line'] },
   // ── Tempo / repair knacks (r120) ──
-  { id:'tempo',           emoji:'⏲️',  name:'Tempo',            rarity:'rare', desc:'When acquired, sets your swap and discard limits to 2. Every 15 seconds, gain 1 back - alternating swap, then discard.', tags:['stock','other','clock','cost'] },
+  { id:'tempo',           emoji:'⏲️',  name:'Tempo',            rarity:'rare', desc:'When acquired, sets your Swap Limit and Discard Limit to 2. Every 15 seconds, gain 1 back - alternating swap, then discard.', tags:['stock','other','clock','cost'] },
   { id:'jury_rig',        emoji:'🔧',  name:'जुगाड़',         rarity:'rare', desc:'Swapping or discarding a card adjacent to a Sleight has a 50% chance to restore 1 charge to it. Rolls separately for each adjacent Sleight.', tags:['other','sleights','position','swap','discard','chance','charges'] },
   // ── Focus-payout knacks (r123): fire when you reach max Focus ──
   // r722 (owner): money and selling Knacks. Descriptions from DESC_TEMPLATES.
@@ -109,18 +109,18 @@ const KNACK_POOL = [
   { id:'hedge_fund',     emoji:'⚖️', name:'Hedge Fund',     rarity:'rare',   desc:'', tags:['credits','other','level','swap','held'] },
   { id:'king_pawn',      emoji:'🤝', name:'King Pawn',      rarity:'rare',   desc:'', tags:['credits','other','shop'] },
   { id:'buyback',        emoji:'🛒', name:'Buyback',        rarity:'rare',   desc:'', tags:['tricks','other','shop'] },
-  { id:'dividend',     emoji:'🏦',  name:'Dividend',      rarity:'rare', desc:'Each time you hit your Focus limit, gain 8 credits, then Focus resets to a third of the limit.', tags:['credits','other','cost'] },
-  { id:'trade_winds',  emoji:'⛵',  name:'Trade Winds',   rarity:'rare', desc:'Your Focus limit is 10 lower. At the end of each level, gain credits equal to half your current Focus.', tags:['credits','focus','other','level','cost'] },
-  { id:'knock_on',     emoji:'🔗',  name:'Knock-On',      rarity:'rare', desc:'Whenever a limit other than Focus Cap goes up, another random limit goes up too.', tags:['limit','other'] },
+  { id:'dividend',     emoji:'🏦',  name:'Dividend',      rarity:'rare', desc:'Each time you hit your Focus Limit, gain 8 credits, then Focus resets to a third of the limit.', tags:['credits','other','cost'] },
+  { id:'trade_winds',  emoji:'⛵',  name:'Trade Winds',   rarity:'rare', desc:'Your Focus Limit is 10 lower. At the end of each level, gain credits equal to half your current Focus.', tags:['credits','focus','other','level','cost'] },
+  { id:'knock_on',     emoji:'🔗',  name:'Knock-On',      rarity:'rare', desc:'Whenever a limit other than the Focus Limit goes up, another random limit goes up too.', tags:['limit','other'] },
   { id:'four_by_four', emoji:'4️⃣',  name:'4x4',           rarity:'rare', desc:'Scored 4s have a 44% chance to force trigger the Trick in slot 4', tags:['retrigger','card','rank','chance','tricks'] },
-  { id:'growth_spurt', emoji:'🌱',  name:'Stretch Goal',  rarity:'rare', desc:'Each time you hit your Focus limit, the limit drops by 5. If you hit it during a level, a random limit rises by 1 at the end of that level.', tags:['limit','focus','other','level','cost'] },
+  { id:'growth_spurt', emoji:'🌱',  name:'Stretch Goal',  rarity:'rare', desc:'Each time you hit your Focus Limit, the limit drops by 5. If you hit it during a level, a random limit rises by 1 at the end of that level.', tags:['limit','focus','other','level','cost'] },
   // ── Focus-capacity knacks (r104) ──
-  { id:'stimulants',      emoji:'💊',  name:'Stimulants',       rarity:'rare', desc:'+10 to your Focus limit.', tags:['focus','other'] },
+  { id:'stimulants',      emoji:'💊',  name:'Stimulants',       rarity:'rare', desc:'+10 to your Focus Limit.', tags:['focus','other'] },
   // ── Focus RATE batch (r180) - these scale how fast Focus ACCRUES. Every knack
   // above raises the ceiling; nothing raised the rate. See focusRateMods().
   { id:'long_fuse',       emoji:'🧨',  name:'Long Fuse',        rarity:'rare', desc:'You have 2× as long to earn the same Focus speed bonus.', tags:['focus','other'] },
   { id:'shorthand',       emoji:'✍️',  name:'Shorthand',        rarity:'rare', desc:'Hands generate 1.5× their listed Focus.', tags:['focus','other'] },
-  { id:'core_memories',   emoji:'🧠',  name:'Core Memories',    rarity:'rare', desc:'Each Event you attend raises your Focus limit by 2.', tags:['focus','other','scaling'] },
+  { id:'core_memories',   emoji:'🧠',  name:'Core Memories',    rarity:'rare', desc:'Each Event you attend raises your Focus Limit by 2.', tags:['focus','other','scaling'] },
   // ── r739 (owner's Sleight triage). Syncopation is a Knack now (same id; the retired Sleight row stays for saved runs).
   // Trickle Charge and Perpetual Motion are working names. Descriptions from DESC_TEMPLATES (js/sleight-roles.js runs them). ──
   { id:'syncopation',      emoji:'🎼', name:'Syncopation',      rarity:'rare', desc:'', tags:['time','hand','streak','pause'] },
@@ -141,7 +141,7 @@ const KNACK_POOL = [
   { id:'rule_faces_k',  emoji:'🫅', name:'In Your Face',    rarity:'rare',      roleOnly:true, desc:'', tags:['time','card','rank','scores'] },
   { id:'fight_power_k', emoji:'⚔️', name:'Fight the Power', rarity:'legendary', roleOnly:true, desc:'Boss effects are nullified, and curses discard themselves when drawn.', tags:['shield','other','boss'] },
   { id:'the_wanderer_k',emoji:'🧭', name:'Wanderer',        rarity:'rare',      roleOnly:true, desc:'You may swap any two cards regardless of position.', tags:['stock','other','swap'] },
-  { id:'the_ringer_k',  emoji:'🎩', name:'The Ringer',      rarity:'epic',      roleOnly:true, desc:'A hand you submit pulls up to two more cards off the grid (from anywhere) when that makes a better hand. Ignores your selection size.', tags:['board','hand','scores'] },
+  { id:'the_ringer_k',  emoji:'🎩', name:'The Ringer',      rarity:'epic',      roleOnly:true, desc:'A hand you submit pulls up to two more cards off the grid (from anywhere) when that makes a better hand. Ignores your Hand Limit.', tags:['board','hand','scores'] },
 ];
 // r739: a role-change Knack exists only through its Sleight's 5th improvement.
 // r748: a protocol Knack is not offered (nor listed in Builds) while locked.

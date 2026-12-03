@@ -56,6 +56,11 @@ const PROTOCOLS = [
   // r801 (owner): AGENTIC, js/agentic.js. Hands in a straight line play themselves.
   { id: 'agentic', name: 'Agentic', accent: '#5ad1c6', flag: 'agentic', open: true, short: 'Hands in a straight line play themselves.',
     say: { any: () => agenticSay() } },
+  // r866 (owner): Stacked, listed under both modes for convenience. `launch` rows
+  // play a mode of their own (MODES.stacks, Classic's progression) whichever base
+  // is chosen. The id is the mode's, so its difficulty key is the mode's too.
+  { id: 'stacks', name: 'Stacked', accent: '#9fb4ff', open: true, launch: 'stacks', short: 'The whole deck on the board, in stacks. Its own rules.',
+    say: { any: () => `${MODES.stacks.desc} It plays by its own rules, not this mode's.` } },
 ];
 // The protocols a mode offers (a row with `bases` is offered only there).
 function protocolsFor(base) { return PROTOCOLS.filter(p => !p.bases || p.bases.includes(base)); }
@@ -83,6 +88,7 @@ function activeProtocol() { return (typeof ACTIVE_MODE !== 'undefined' && ACTIVE
 function protocolMode(baseId, protoId) {
   const base = MODES[baseId] || MODES.flow;
   const p = protocolDef(protoId);
+  if (p.launch && MODES[p.launch]) return MODES[p.launch];
   if (p.id === 'standard' || (p.bases && !p.bases.includes(base.id))) return base;
   const m = { ...base, protocol: p.id, name: `${base.name} · ${p.name}`, noWalkthrough: true };
   if (p.flag) m[p.flag] = true;
@@ -196,6 +202,7 @@ function protoClose() {
 function protoStart(baseId, protoId, seed) {
   ACTIVE_MODE = protocolMode(baseId, protoId);
   if (seed !== undefined && typeof setPendingRunSeed === 'function') setPendingRunSeed(seed || null);
+  if (protocolDef(protoId).launch === 'stacks' && typeof stkOpenStart === 'function') { stkOpenStart(); return; }   // r866: its clock question first
   document.getElementById('main-menu-overlay')?.classList.remove('show');
   document.getElementById('mode-select-overlay')?.classList.remove('show');
   startGame();
@@ -251,7 +258,7 @@ function precisionClockBonus() {
 }
 function precisionSay(base) {
   const clock = base === 'flow' ? `Every quarter's clock is ${PRECISION.flowSeconds / 60} minutes longer.` : `Every level is ${PRECISION.mapSeconds / 60} minute longer.`;
-  return `The speed bonus is half as strong but the same for the first ${PRECISION.speedFlat} seconds, then fades slowly. Every hand but a Pair makes ${PRECISION.focusAdd} more Focus, and loses ${PRECISION.sizeStep} for every card it is short of your Hand Size, ${PRECISION.lossCap} at most. Start with ${knackName('meditation')}, ${knackName('attention_to_detail')}, +${PRECISION.swaps} swaps, +${PRECISION.discards} discards and +${PRECISION.cols} column. ${clock}`;
+  return `The speed bonus is half as strong but the same for the first ${PRECISION.speedFlat} seconds, then fades slowly. Every hand but a Pair makes ${PRECISION.focusAdd} more Focus, and loses ${PRECISION.sizeStep} for every card it is short of your Hand Limit, ${PRECISION.lossCap} at most. Start with ${knackName('meditation')}, ${knackName('attention_to_detail')}, +${PRECISION.swaps} swaps, +${PRECISION.discards} discards and +${PRECISION.cols} column. ${clock}`;
 }
 
 // ── Run start (startGame) ──

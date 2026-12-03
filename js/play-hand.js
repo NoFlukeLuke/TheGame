@@ -131,18 +131,18 @@ function generateHandFocus(hand, handCells, vultureSec) {
     if (realHandOfSize(handCells, 5)) {
       totalFocus += _rsum() * BAL.five_stack.focus_per_card * trickFires('five_stack'); // +Focus/card (pips+mult handled in calcScore)
       pauseRound(BAL.five_second.pause_seconds * trickFires('five_second'), 'five_second', 'trick');                       // Five Second Rule → pause 5s
-      // no face cards → +1 Focus limit, this Trick's gains capped at +15 for the run.
+      // no face cards → +1 Focus Limit, this Trick's gains capped at +15 for the run.
       // The under-cap test runs BEFORE trickFires so a prime is never spent on a gain
       // that cannot land (r296's "ask only when about to pay").
       if (hasTrick('little_guys') && (focusCapGains['little_guys'] || 0) < BAL.little_guys.cap
           && !handCells.some(cl => ['J','Q','K'].includes(cellCard(cl)?.rank))) {
         const _lgf = gainFocusCap('little_guys', BAL.little_guys.cap_gain * trickFires('little_guys'), BAL.little_guys.cap);
-        if (_lgf > 0) showMessage('the little guys! +' + _lgf + ' Focus limit', '#a25cd8');
+        if (_lgf > 0) showMessage('the little guys! +' + _lgf + ' Focus Limit', '#a25cd8');
       }
     }
     if (totalFocus > 0) addFocus(totalFocus);
     else if (totalFocus < 0) removeFocus(-totalFocus);   // r748: only Precision's short hands go below 0
-    // Quick Draw: hands played within BAL.quick_draw.window_ms of the previous add +1 Focus limit (max +10)
+    // Quick Draw: hands played within BAL.quick_draw.window_ms of the previous add +1 Focus Limit (max +10)
     if (lastHandTime > 0 && secondsSinceLast * 1000 < BAL.quick_draw.window_ms
         && hasTrick('quick_draw') && (focusCapGains['quick_draw'] || 0) < BAL.quick_draw.cap) {
       const _qd = gainFocusCap('quick_draw', BAL.quick_draw.cap_gain * trickFires('quick_draw'), BAL.quick_draw.cap);
@@ -150,7 +150,7 @@ function generateHandFocus(hand, handCells, vultureSec) {
         // r708 owner: the raise costs a quarter of your Focus (like Expanse, nothing at the max).
         const _qdCut = Math.floor(focusNodes * BAL.quick_draw.focus_cut);
         if (_qdCut > 0) setTimeout(() => removeFocus(_qdCut), 300);
-        showMessage('Quick Draw! +' + _qd + ' Focus limit' + (_qdCut > 0 ? ', -' + _qdCut + ' Focus' : ''), '#a25cd8');
+        showMessage('Quick Draw! +' + _qd + ' Focus Limit' + (_qdCut > 0 ? ', -' + _qdCut + ' Focus' : ''), '#a25cd8');
       }
     }
     // Collapsing Columns (Full House) / Richter (Four of a Kind): +10 Focus (was a
@@ -469,7 +469,7 @@ function playHand() {
   if (typeof soulMirrorCharge === 'function') soulMirrorCharge(_scoredCells);
   if (typeof feedWhetstones === 'function') feedWhetstones(playedCells.filter(([r, c]) => !gridData[r]?.[c]?._isSleight || gridData[r][c].sleightId !== 'whetstone'));
 
-  // Short Change (r483): a hand that used fewer cards than your hand size pays
+  // Short Change (r483): a hand that used fewer cards than your Hand Limit pays
   // credits. It counts `playedCells` - everything this hand CONSUMED, which is
   // what "hand size" means and is the one array captured before any path clears
   // the selection - so the Ringer's and Roll Call's extra cards count too. Both

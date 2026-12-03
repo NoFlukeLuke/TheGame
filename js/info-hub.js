@@ -95,7 +95,7 @@ const INFO_TOPICS = [
       ['A run needs consecutive ranks. 4-6-7-5-9 is not a Straight, it is a Run of 4 carrying the 9 as a kicker.',
        'A hand can be several shapes at once, so a spare card is often not spare. 2, 2, J, Q, K is a Pair and a Run of 3, and every card is used.',
        () => `The hard cap is ${typeof HAND_MAX_CARDS !== 'undefined' ? HAND_MAX_CARDS : 7} cards in a hand.`],
-      'There is no minimum. Any hand of two cards or more is legal at any Selection Size.',
+      'There is no minimum. Any hand of two cards or more is legal at any Hand Limit.',
       'The Tagalong {knack} lets a hand carry any number of kickers, and makes them free.',
       'The Pip In {knack} makes kickers free, and they score their pips and fire their {Tricks} as though they were in the hand. They still do not change what the hand is: a Run of 4 with a kicker is a four-card hand.',
     ] },
@@ -177,7 +177,7 @@ const INFO_TOPICS = [
     body: [
       '{FOCUS} is a multiplier on the whole hand. You earn it by playing complicated hands and by playing them fast, and it DECAYS while you sit still.',
       'The {FOCUS} a hand earns is applied to that same hand.',
-      'The {FOCUS} Cap limit sets the ceiling.',
+      'The {FOCUS} Limit is the most you can hold.',
     ] },
 
   { id: 'speed_bonus', group: 'scoring', title: 'The speed bonus',
@@ -202,7 +202,7 @@ const INFO_TOPICS = [
     ] },
 
   // ── What you own ──────────────────────────────────────────────────────────
-  { id: 'tricks', group: 'owned', title: '{Tricks} and the slot cap',
+  { id: 'tricks', group: 'owned', title: '{Tricks} and the {Trick} Limit',
     body: [
       'A {trick} is a scoring buff that sits in your tray, never on the board. It works by itself whenever its condition is met.',
       'When the tray is full a new {trick} is refused. Sell one first: tap it in the tray and choose Sell.',
@@ -249,7 +249,7 @@ const INFO_TOPICS = [
     body: [
       'A board of rewards and penalties. Pick a connected path and take everything on it.',
       'Tapping a tile you cannot reach shows its description. Tapping one you can reach picks it and shows its description.',
-      'The path can be as long as your Selection Size. SKIP takes nothing.',
+      'The path can be as long as your Hand Limit. SKIP takes nothing.',
     ] },
 
   { id: 'pick_three', group: 'between', title: 'Take your pick',
@@ -277,15 +277,16 @@ const INFO_TOPICS = [
 
   { id: 'limits', group: 'between', title: 'Limits',
     body: [
-      'Limits are the caps on everything: board size, selection size, starting time, swaps, discards, {trick} slots, {FOCUS} ceiling, luck.',
-      'They have floors as well as ceilings. The number shown is what you actually get: at 295 of 300 seconds, a +15s upgrade shows +5s.',
+      'A limit is a number that holds for the run: Hand Limit, Row Limit, Column Limit, Swap Limit, Discard Limit, Time Limit, {Trick} Limit, {FOCUS} Limit, and Luck.',
+      'Stock is what you have left this level. Each level starts with swaps and discards equal to their limits.',
+      'Each has a lowest and a highest value. The number shown is what you get: at 4:55 of 5:00, a +15s Limit Break shows +5s.',
       'RECORDS -> Limits lists every one with where it currently stands.',
     ] },
 
   { id: 'limit_break', group: 'between', title: 'Limit Break',
     body: [
-      'Two stages. First a FREE pick of three limits: lock one in and it applies immediately. A blind offer is revealed once it is locked in.',
-      'Then an optional SECOND pick, which costs you something off a short list drawn at that moment. JUST THE ONE keeps the free pick and takes no second.',
+      'A Limit Break is any raise of a limit: a reward tile, a pick, a shop purchase, an event.',
+      () => `The Limit Break tile on the ${gridName('reward', { bare: true })} and the Schedule\u2019s Raise Request each open a pick of 1 of 3 limits.`,
     ] },
 
   { id: 'prize_grid', group: 'between', title: `The ${gridName('prize')}`,
@@ -405,7 +406,7 @@ const INFO_TOPICS = [
   { id: 'mode_precision', group: 'modes', title: 'Precision',
     body: [
       () => `A protocol of Flow and the Schedule. The {FOCUS} speed bonus is half as strong, but the same for the first ${PRECISION.speedFlat} seconds after a hand, then it fades over ${PRECISION.speedFade} seconds.`,
-      () => `Every hand but a Pair makes ${PRECISION.focusAdd} more {FOCUS}. A hand loses ${PRECISION.sizeStep} {FOCUS} for every card it is short of your Hand Size, so a short hand can lose {FOCUS}, ${PRECISION.lossCap} at most. Kickers do not count toward a hand's length.`,
+      () => `Every hand but a Pair makes ${PRECISION.focusAdd} more {FOCUS}. A hand loses ${PRECISION.sizeStep} {FOCUS} for every card it is short of your Hand Limit, so a short hand can lose {FOCUS}, ${PRECISION.lossCap} at most. Kickers do not count toward a hand's length.`,
       'Attention to Detail: Tricks that pay for a card\'s rank, suit, buffs or position pay 50% more.',
       () => `You start with ${knackName('meditation')}, ${knackName('attention_to_detail')}, +${PRECISION.swaps} swaps, +${PRECISION.discards} discards and +${PRECISION.cols} column. Flow's quarters are ${PRECISION.flowSeconds / 60} minutes longer; the Schedule's levels are ${PRECISION.mapSeconds / 60} minute longer.`,
     ] },
@@ -437,7 +438,7 @@ const INFO_TOPICS = [
       () => `Line hands played one after another with nothing done in between are a chain. The 2nd and 3rd of a chain apply {FOCUS} ${1 + agenticChainExtra(2)} times, the 4th and 5th ${1 + agenticChainExtra(4)} times, and so on. A hand you play, a swap, a discard or a cancelled wait starts the chain over.`,
       'A hand that plays itself earns no speed bonus.',
       'Winning a run of Agentic unlocks a {trick}.',
-      () => `A found hand smaller than your Selection Size waits ${AGENTIC.waitMs / 1000}s first. A click or tap anywhere cancels it. Settings, Controls, Protocol: Agentic turns the wait off.`,
+      () => `A found hand smaller than your Hand Limit waits ${AGENTIC.waitMs / 1000}s first. A click or tap anywhere cancels it. Settings, Controls, Protocol: Agentic turns the wait off.`,
       'Every other hand is played as usual.',
     ] },
   { id: 'mode_flow', group: 'modes', title: 'Flow',
@@ -447,7 +448,7 @@ const INFO_TOPICS = [
       () => `When the clock reaches zero the review starts. It has its own ${typeof FLOW_BOSS_WINDOW !== 'undefined' ? FLOW_BOSS_WINDOW : 120}-second clock and its own {GOAL}. Pass it and the clock refills. Fail it and the run ends. Pass ${typeof SURVIVAL_BOSS_COUNT !== 'undefined' ? SURVIVAL_BOSS_COUNT : 4} to win. ENDLESS on the win screen carries the run on with faster-rising goals.`,
       () => `A review asks the {GOAL} of level ${typeof FLOW_BOSS_GOAL_LEVELS !== 'undefined' ? FLOW_BOSS_GOAL_LEVELS.join(' / ') : '8 / 14 / 20 / 24'}, or of your own level when you are past it. Every level you are past pays ${typeof FLOW_AHEAD_PAY !== 'undefined' ? FLOW_AHEAD_PAY : 10} credits.`,
       () => `Pick of three weights per offer: ${typeof SURVIVAL_PICK_WEIGHTS !== 'undefined' ? `{trick} ${SURVIVAL_PICK_WEIGHTS.trick}, {sleight} ${SURVIVAL_PICK_WEIGHTS.sleight}, {knack} ${SURVIVAL_PICK_WEIGHTS.knack}, limit ${SURVIVAL_PICK_WEIGHTS.limit}, event ${SURVIVAL_PICK_WEIGHTS.event}` : ''}. With adaptive odds on, a limit and a {knack} are each offered at least every four levels.`,
-      () => `The Shop tile on a reward screen opens the store for ${creditsTxt(typeof SURVIVAL_SHOP_COST !== 'undefined' ? SURVIVAL_SHOP_COST : 5)}. The {FOCUS} ceiling starts at ${typeof FLOW_FOCUS_CAP !== 'undefined' ? FLOW_FOCUS_CAP : 20}.`,
+      () => `The Shop tile on a reward screen opens the store for ${creditsTxt(typeof SURVIVAL_SHOP_COST !== 'undefined' ? SURVIVAL_SHOP_COST : 5)}. The {FOCUS} Limit starts at ${typeof FLOW_FOCUS_CAP !== 'undefined' ? FLOW_FOCUS_CAP : 20}.`,
     ] },
   { id: 'mode_guided', dev: true, group: 'modes', title: 'Guided',
     body: [

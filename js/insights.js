@@ -179,7 +179,7 @@ const INSIGHTS = [
     body: 'A {knack} changes a rule for the rest of the run. Tap it to read or sell it.',
     when: () => typeof acquiredKnacks !== 'undefined' && acquiredKnacks.length > 0 },
 
-  { id: 'tricks', screen: 'any', title: 'Your {trick} slots are full',
+  { id: 'tricks', screen: 'any', title: 'Your {Trick} Limit is reached',
     anchor: ['#trick-tray-list', '#trick-tray-area'],
     body: 'A new {trick} will be refused until you make room. Tap one in the tray and sell it.',
     when: () => typeof trickTrayFull === 'function' && trickTrayFull() },
@@ -218,11 +218,6 @@ const INSIGHTS = [
     anchor: ['#po-valued'],
     body: () => 'Interest on your credits and the Early Finish Bonus.' + ((typeof unspentPays === 'function' && !unspentPays()) ? '' : ' Unused swaps and discards pay too.'),
     when: () => !!document.querySelector('#po-valued.show') },
-
-  { id: 'limit_break', screen: 'any', title: 'The first pick is free',
-    anchor: ['#lb-panel', '#limitbreak-overlay'],
-    body: 'Lock one in and it applies at once. You are then offered a second, and that one has a price. Taking just the free one is allowed.',
-    when: () => !!document.querySelector('#limitbreak-overlay.show') },
 
   { id: 'events', screen: 'any', title: 'Skipping is an option',
     anchor: ['#event-panel', '#event-overlay'],

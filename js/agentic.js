@@ -46,7 +46,7 @@ function agenticSay() {
   const a = n => 1 + agenticChainExtra(n);
   return `${AGENTIC.minLen} or more cards side by side in a row or column that make a hand play themselves. In a chain the 2nd and 3rd apply Focus ${a(2)} times, the 4th and 5th ${a(4)} times. A hand smaller than your ${agenticSizeWord()} waits ${AGENTIC.waitMs / 1000}s: tap to cancel.`;
 }
-function agenticSizeWord() { const d = (typeof LIMITS_DEF !== 'undefined') && LIMITS_DEF.find(x => x.id === 'selection'); return (d && d.label) || 'Selection Size'; }
+function agenticSizeWord() { const d = (typeof LIMITS_DEF !== 'undefined') && LIMITS_DEF.find(x => x.id === 'selection'); return (d && d.label) || 'Hand Limit'; }
 
 let _agPlaying = false;         // inside playHand for a line's hand
 let _agWait = null;             // { cells, ids, key, left, el } while a line waits

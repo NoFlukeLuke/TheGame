@@ -35,7 +35,7 @@ const SIDE_COSTS = {
   goal:  { short: 'GOAL +15%',    say: () => 'the two levels ask 15% more' },
   time:  { short: '-20s',         say: () => `the two levels start ${SIDE_SECS} seconds short` },
   stock: { short: 'STOCK -1', say: () => 'one swap and one discard fewer in the two levels' },
-  hand:  { short: 'HAND -1',      say: () => 'Selection Size is one smaller in the two levels' },
+  hand:  { short: 'HAND -1',      say: () => 'Hand Limit is one lower in the two levels' },
   focus: { short: 'FOCUS ½',      say: () => 'Focus builds half as fast in the two levels' },
   boss:  { short: 'HALF BOSS',  say: s => `a boss effect at half strength in the two levels: ${(spMiniDef(s) || {}).label || 'a handicap'}` },
   war:   { short: `+${SIDE_WAR} WAR`, say: () => `${SIDE_WAR} War cards go in the deck until it ends` },
@@ -46,7 +46,7 @@ const SIDE_PAYS = {
   tiers:      { short: '+2 TIERS',      say: () => 'upgrade something you pick, twice', can: () => typeof evImprovables === 'function' && evImprovables().length > 0 },
   knacks:     { short: 'RARE KNACK',    say: () => 'pick 1 of 3 Knacks, rare or better', can: () => true },
   credits:    { short: creditsTxt(SIDE_CREDITS), say: () => `${SIDE_CREDITS} credits`, can: () => true },
-  slot:       { short: 'TRICK SLOT', say: () => 'one more Trick slot', can: () => limits.trick_slots.current < limits.trick_slots.max },
+  slot:       { short: 'TRICKS +1',  say: () => '+1 Trick Limit', can: () => limits.trick_slots.current < limits.trick_slots.max },
 };
 const SIDE_PENS = {
   review:  { short: 'REVIEW +10%', say: () => 'this quarter’s review asks 10% more' },

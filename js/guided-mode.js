@@ -144,7 +144,7 @@ function guidedMakeOffer(kind) {
   if (kind === 'reward') return { kind, icon:'▦', name:gridName('reward', { bare: true }),
     desc:'Pick a path across the board and take everything on it.', price:P('reward') };
   if (kind === 'shop')   return { kind, icon:'🛒', name:'The Shop',
-    desc:'Buy Tricks, Sleights, Knacks and limit upgrades.', price:P('shop') };
+    desc:'Buy Tricks, Sleights, Knacks and Limit Breaks.', price:P('shop') };
   if (kind === 'pick3')  return { kind, icon:'✦', name:'Take your pick',
     desc:'Three rewards on the table. Take one, no charge.', price:0 };
   if (kind === 'elite') {

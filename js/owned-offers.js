@@ -33,7 +33,7 @@ function ownedCopyBlock(type, id) {
   if (type === 'sleight') return null;
   if (type === 'knack') return 'a Knack cannot be held twice';
   if (!ownedTrickCopyable(id)) return 'a second copy of this Trick would do nothing';
-  if (typeof trickTrayFull === 'function' && trickTrayFull()) return 'no free Trick slot';
+  if (typeof trickTrayFull === 'function' && trickTrayFull()) return 'Trick Limit reached';
   return null;
 }
 function ownedImproveBlock(id) { return (typeof canImprove === 'function' && canImprove(id)) ? null : 'it cannot be upgraded further'; }

@@ -306,12 +306,12 @@ function renderPrizeLadder() {
   evLadder({
     secure: 2,
     note: 'Each heads adds the next prize. Get two heads and secure the first two rewards. Getting tails loses any unsecured rewards.',
-    rungs: [`+${f} Focus limit`, 'A limit, then a pick of three', 'A random upgrade', 'All three again'],
+    rungs: [`+${f} Focus Limit`, 'A limit, then a pick of three', 'A random upgrade', 'All three again'],
     cash: (n, lines) => {
       const twice = n >= 4 ? 2 : 1;
       focusCapPerm += f * twice;
       if (typeof syncFocusMeterState === 'function') try { syncFocusMeterState(); } catch (e) {}
-      lines.push(`+${f * twice} Focus limit.`);
+      lines.push(`+${f * twice} Focus Limit.`);
       const steps = [];
       if (n >= 2) for (let k = 0; k < twice; k++) steps.push('limits', 'pick3');
       if (n >= 3) for (let k = 0; k < twice; k++) steps.push('improve_random');

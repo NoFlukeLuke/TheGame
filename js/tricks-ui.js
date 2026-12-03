@@ -63,9 +63,9 @@ function trickLiveDesc(trick) {
       case 'magician':       return now(magicianNoSleights() ? `+${B.magician?.solo_pips ?? 50} pips, no Sleights` : `+${ownedSleightCount() * (B.magician?.mult_per_sleight ?? 3)} mult`);
       case 'scalper':        return now(`×${(1 + (B.scalper?.mult_mult_per_missing ?? 0.25) * sleightChargeInfo().missing).toFixed(2)} mult`);
       // ── capped Focus-limit growers (r340): current earned of max ──
-      case 'quick_draw':     return now(`+${focusCapGains['quick_draw'] || 0} of ${B.quick_draw?.cap ?? 10} Focus limit`);
-      case 'expanse':        return now(`+${focusCapGains['expanse'] || 0} of ${B.expanse?.cap ?? 10} Focus limit`);
-      case 'little_guys':    return now(`+${focusCapGains['little_guys'] || 0} of ${B.little_guys?.cap ?? 15} Focus limit`);
+      case 'quick_draw':     return now(`+${focusCapGains['quick_draw'] || 0} of ${B.quick_draw?.cap ?? 10} Focus Limit`);
+      case 'expanse':        return now(`+${focusCapGains['expanse'] || 0} of ${B.expanse?.cap ?? 10} Focus Limit`);
+      case 'little_guys':    return now(`+${focusCapGains['little_guys'] || 0} of ${B.little_guys?.cap ?? 15} Focus Limit`);
       case 'first_play':     return roundNow(`next hand +${Math.max(0, (B.first_play?.focus ?? 5) - (handsPlayedRound || 0))} Focus`);
       // ── position-line accumulators (reset each round) ──
       case 'groove':         return roundNow(`+${Math.floor((markCount_groove || 0) / 2)} Focus/hand`);
@@ -152,7 +152,7 @@ function refuseTrickCapacity() {
   // own toast because the count chip's pulse below is part of the same answer.
   pulseTrickCount();
   if (typeof portraitShowTricks === 'function') portraitShowTricks();   // portrait hides the tray behind a swap
-  refuse(`Trick slots full (${trickTray.length}/${trickCapacity()}). Sell one first.`);
+  refuse(`Trick Limit reached (${trickTray.length}/${trickCapacity()}). Sell one first.`);
   return false;
 }
 

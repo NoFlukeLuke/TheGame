@@ -1,4 +1,4 @@
-const BUILD = "2026-11-29 · r865 · a cleared challenge card is paid when the level ends; Flow keeps challenge cards out of the deck";
+const BUILD = "2026-12-03 · r866 · swaps and discards start at 4; every limit is an X Limit; a Limit Break is any raise; Stacked is a protocol";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
@@ -118,7 +118,7 @@ const MODES = {
   // Flow: Survival with the ROUND clock removed. No per-round time limit and no way
   // to fail a round - clear a goal, take a pick-of-three, get the next goal, repeat.
   // The only clock is a 5-minute SESSION clock counting down to a boss with a real
-  // objective and score bar. Max Focus is 20, so decay is the mode's pressure.
+  // objective and score bar. The Focus Limit is 20, so decay is the mode's pressure.
   // survivalActive() is true here, so it runs on the Survival engine in
   // js/survival.js (the pick-of-three, grants, bosses, endless). The Survival
   // MODE entry itself was removed in r416; the engine stays because Flow is it.
@@ -126,7 +126,7 @@ const MODES = {
   flow: {
     id: 'flow',
     name: 'Flow',
-    desc: 'No level clock. Clear goals back to back for as many level-ups as you can, then a boss arrives every five minutes. Swaps and discards cost half the usual time off that clock. Max Focus is 20.',
+    desc: 'No level clock. Clear goals back to back for as many level-ups as you can, then a boss arrives every five minutes. Swaps and discards cost half the usual time off that clock. The Focus Limit is 20.',
     winCondition: 'endless',
     enableBosses: true,
     enableShops: true,
@@ -157,7 +157,7 @@ const MODES = {
   stacks: {
     id: 'stacks',
     name: 'Stacked',
-    desc: 'The whole deck on a 5x5 board, in stacks. Nothing falls: play a card and the one beneath comes up. Hand size 5, four swaps, four discards, no Focus. Reach each goal before the cards run out.',
+    desc: 'The whole deck on a 5x5 board, in stacks. Nothing falls: play a card and the one beneath comes up. Hand Limit 5, Swap Limit 4, Discard Limit 4, no Focus. Reach each goal before the cards run out.',
     winCondition: 'boss_defeat',
     enableBosses: true,
     enableShops: true,
@@ -317,7 +317,7 @@ const MODE_META = {
   climb:    { accent: '#f2c14e',        suits: '1 → 15',
               blurb: 'Four suits, values 1 to 13, no face cards. Every card that scores goes up one rank, up to 15. A 15 that scores pays +75 pips, then goes back to the rank it started at. Otherwise plays like Classic.' },
   stacks:   { accent: '#e0b07a',        suits: '5 × 5 · IN STACKS',
-              blurb: 'The whole deck dealt onto the board in stacks. Nothing falls: when a card is played the one beneath it comes up. Hover a stack to see what is under it, tap a card there to bring it up. Swaps move whole stacks. Hand size 5, four swaps, four discards, no Focus. With or without a clock.' },
+              blurb: 'The whole deck dealt onto the board in stacks. Nothing falls: when a card is played the one beneath it comes up. Hover a stack to see what is under it, tap a card there to bring it up. Swaps move whole stacks. Hand Limit 5, Swap Limit 4, Discard Limit 4, no Focus. With or without a clock.' },
   squares:  { accent: '#7fb2ff',        suits: '5 × 5 · 10 LINES',
               blurb: 'Poker Squares. Three cards at a time, placed one by one on a 5x5 board, with a trick pick between every other deal. The best hand of 3+ cards in every row and column pays, once mid-grid and once at the end, times your Focus. Two grids, five minutes each, one score. The 3x3 and 4x4 are quick daily puzzles.' },
   match3:   { accent: '#ff7ad0',         suits: '5 × 5',
