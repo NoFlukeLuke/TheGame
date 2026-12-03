@@ -253,6 +253,14 @@ document.addEventListener('pointerdown', e => {
   const r = t.getBoundingClientRect(); if (!r.width) return;
   _trayLandSrc = { r, at: performance.now() };
 }, true);
+// r866: a screen whose tile was not there to be tapped (a card turned over after
+// the tap) names it, so the landing still leaves from it.
+// With `id`, only that entity's chip may leave from it (another chip landing in the
+// same render keeps its own drop-in and leaves the source alone).
+function trayLandFrom(el, id) {
+  const r = el && el.getBoundingClientRect && el.getBoundingClientRect();
+  if (r && r.width) _trayLandSrc = { r, at: performance.now(), id: id || null };
+}
 // r753 (owner: "they appear there before they should"). A landing chip is HELD
 // hidden until its copy lands. The tray re-renders often (a payout, a sale, the
 // marquee's copies), and every render built a fresh, visible chip under a copy
@@ -275,7 +283,9 @@ function trayEntityLand(chip) {
   if (!chip || !chip.animate || document.body.classList.contains('reduced-motion')) return;
   const _tid = chip.dataset && chip.dataset.trickId;
   if (_tid && trayRevealPending(_tid)) { _trayLandSrc = null; return; }   // held by revealNote; the reveal lands it
-  const src = (_trayLandSrc && (performance.now() - _trayLandSrc.at) < TRAY_LAND_FROM_MS) ? _trayLandSrc.r : null;
+  const _cid = chip.dataset && (chip.dataset.trickId || chip.dataset.knackId);
+  const src = (_trayLandSrc && (performance.now() - _trayLandSrc.at) < TRAY_LAND_FROM_MS
+    && (!_trayLandSrc.id || _trayLandSrc.id === _cid)) ? _trayLandSrc.r : null;   // r866: a named source is that entity's alone
   const dst = chip.getBoundingClientRect();
   if (!src || !dst.width || !chip.offsetWidth) {
     chip.animate([

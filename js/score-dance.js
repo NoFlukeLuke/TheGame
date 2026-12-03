@@ -659,7 +659,7 @@ function ptLaunch(a, b, kind, label, color, dur, opts){
   anim(el, frames, tw);
   anim(el, fades, fw);
   // r853 (owner): a chip bound for PIPS or MULT ends as squares flowing onto the figure.
-  if(o.pixTo && typeof pxfPlate === 'function' && !pxfReduced()){
+  if(o.pixTo && typeof pxfPlate === 'function'){   // r863: Reduce Motion keeps the squares (the plain chip moves as much)
     const tail = (dur - (o.hold || 0)) * PXF_CFG.tail;
     if(tail >= PXF_CFG.minTail) later(()=>pxfPlate(el, o.pixTo, tail), dur - tail);
   }
@@ -1748,7 +1748,7 @@ async function playPreviewDance(result, toRemove, isGoalHand = false){
     if(typeof sfxFlipShuffle==='function') sfxFlipShuffle();
   } else {
     // ── Normal hand: the selected grid cards physically fly into their preview slots. ──
-    const FLY_STAGGER=95/dncPace(), FLY_DUR=(typeof cardFlyMs==='function' ? cardFlyMs(400) : 400)/dncPaceNoFocus();   // r491: cardFlyMs already holds Focus   // r468: the fly look may take longer
+    const FLY_STAGGER=95/(dncFlyPace()*(dncFocusPace||1)), FLY_DUR=(typeof cardFlyMs==='function' ? cardFlyMs(400) : 400)/dncFlyPace();   // r862: not the Scoring speed setting   // r491: cardFlyMs already holds Focus   // r468: the fly look may take longer
     cardEls.forEach(d=>{ const o=d.parentElement; if(o) o.style.opacity='0'; });
     // r661: every copy is made now and the board lets the cards go NOW (they are out of
     // gridData before the first copy lands; the columns fall under the flight). The

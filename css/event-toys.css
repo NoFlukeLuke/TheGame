@@ -151,16 +151,6 @@
 .evt-rank { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 24px; color: #1a1622; }
 #rs-list.evt-fresh { animation: evt-land .4s ease-out; }
 
-/* r590: the Gamble's chosen door is unmistakable: raised, gold, tagged, the others dimmed */
-.door-pick { display: none; position: absolute; top: 6px; left: 0; right: 0; text-align: center; z-index: 3;
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 8px; letter-spacing: 1.5px; color: #1a1408; }
-.door-pick::before { content: ''; position: absolute; inset: -3px 10px; background: var(--c-yellow, #f0c040); border-radius: 3px; z-index: -1; }
-.event-door.chosen .door-pick { display: block; }
-.event-door.chosen { transform: translateY(-6px) scale(1.06); }
-.event-door.chosen:not(.revealed) { border-color: var(--c-yellow, #f0c040);
-  box-shadow: 0 0 0 2px var(--plastic-lo), 0 0 22px -2px var(--c-yellow, #f0c040), inset 0 0 16px -6px var(--c-yellow, #f0c040); }
-.door-row.has-pick .event-door:not(.chosen) { opacity: .5; }
-.door-row.has-pick .event-door.revealed:not(.chosen) { opacity: .75; }
 .evt-die-faces b { font-family: 'Share Tech Mono', monospace; font-size: 9px; font-weight: 400; color: var(--cream-dim); margin-right: 2px; align-self: center; }
 
 /* ── r590: the deck picker (js/event-picker.js): one column per suit, a rank to a row ── */

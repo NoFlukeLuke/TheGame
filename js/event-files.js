@@ -56,6 +56,7 @@ const EVENT_DOES = {
   clean_slate:  'Undo one downside you have taken.',
   the_payline:  'Slot reels of what you own. Three alike in a line upgrades it.',
   pairs:        'Sixteen cards face down. Match pairs for cards and deck edits. A matched penalty pair costs you.',
+  gamble:       'Three cards face down. Pick blind, or pay to see them shuffled.',
   keep_it:      'Choose one of three rewards, then flip a coin for it.',
   hot_streak:   'Up to four coin flips. Each heads adds a pick of three. A tails loses them all.',
   prize_ladder: 'Coin flips up a ladder of prizes. A tails loses what is not secured.',

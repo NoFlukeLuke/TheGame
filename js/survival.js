@@ -751,6 +751,10 @@ function survivalRecycleBoard() {
     for (let c = 0; c < gridCols; c++) {
       const card = gridData[r]?.[c];
       if (!card) continue;
+      // r865: a challenge card is never shuffled into the deck (it was, and came back
+      // dealt in a later level). One still running keeps its cell and its clock
+      // (r453: a Flow card lasts across level-ups); a finished one is gone.
+      if (card._isChallenge) { if (typeof crRedealKeeps === 'function' && crRedealKeeps(card)) continue; gridData[r][c] = null; continue; }
       if (card._isSleight || card._isStone) playedPile.push(card);      // preserve identity/charges
       else if (card.rank) playedPile.push(recycleCard(card));
       gridData[r][c] = null;

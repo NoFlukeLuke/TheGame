@@ -685,7 +685,7 @@ function flowrArm(queue, counterOpts) {
   flowrWhenBoardStill(() => {
     if (!flowrQueue) { _release(); return; }   // the run was abandoned while we waited
     // The first step comes in through the machine's screen change (r532).
-    const first = () => (typeof screenChange === 'function' ? screenChange(flowrShowStep) : flowrShowStep());
+    const first = () => (typeof screenChange === 'function' ? screenChange(flowrShowStep, { cmd: 'OPEN REWARDS' }) : flowrShowStep());
     if (n > 1 || counterOpts) flowrPlayCounter(n, () => { first(); _release(); }, counterOpts);
     else { first(); _release(); }
   });
@@ -998,7 +998,7 @@ function flowrFinish() {
     if (gameStartTime !== run || document.getElementById('main-menu-overlay')?.classList.contains('show')) return;
     flowrFinishSwap(_boss);
   };
-  if (typeof screenChange === 'function') screenChange(swap); else swap();
+  if (typeof screenChange === 'function') screenChange(swap, { cmd: 'DEAL' }); else swap();
 }
 function flowrFinishSwap(_boss) {
   if (typeof gridSlotPin === 'function') gridSlotPin(false);
@@ -2037,8 +2037,8 @@ const FLOWR_DECK_OPS = [
     desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards score +25 mult.' },
   { id: 'focus',  buff: { key: 'focus',  range: [1, 2, 1],      word: 'Focus'  }, icon: '◉', name: 'Focus Buff',
     desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards grant +1 to +2 Focus when they score.' },
-  { id: 'time',   buff: { key: 'time',   range: [1, 5, 1],      word: 's'      }, icon: '⏱', name: 'Time Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards rewind the clock 1s to 5s when scored.' },
+  { id: 'time',   buff: { key: 'time',   range: [1, 2, 1],      word: 's'      }, icon: '⏱', name: 'Time Buff',
+    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards rewind the clock 1s or 2s when scored.' },
   { id: 'replay', buff: { key: 'retrig', range: [1, 2, 1],      word: 'replay' }, icon: '↻', name: 'Replay Buff',
     desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards replay +1 to +2 times.' },
   // r576 (owner): x1.5 flat on every card editor surface. An EVENT buffs harder

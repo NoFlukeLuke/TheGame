@@ -26,14 +26,15 @@
 //
 // ── LUCK NEVER TOUCHES A ROLL AGAINST YOU ────────────────────────────────────
 // Owner's call, and it is a rule rather than a default: Luck only makes good
-// things happen MORE, never bad things happen LESS. The five rolls in the game
+// things happen MORE, never bad things happen LESS. The rolls in the game
 // that go against the player are deliberately NOT wired to this file:
 //
 //   1. The Blight muting a card's Tricks       (js/scoring.js, 20%)
 //   2. The Hand of Famine swapping a draw low  (js/boss.js, 70%)
 //   3. Dark Mystery resolving badly            (js/reward-grid.js, 70%)
-//   4. The Gamble event's doors                (js/events.js, 60% win)
-//   5. The Gamble event's stake                (js/events.js, variable)
+//   (r866: the Gamble's doors and stake, once 4 and 5, are gone. Stock Options,
+//   js/events-monte.js, has no such roll: which card holds nothing is the
+//   player's pick. Its two entities are ordinary Luck-tilted offer draws.)
 //
 // If you are adding luck to a new roll, ask which way it points first. A roll
 // that decides WHICH bad thing happens rather than WHETHER one does (the

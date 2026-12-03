@@ -6310,7 +6310,152 @@ Perk Package once a hand. Golden: 838 match. No page errors, no timeline drift.
   (5 / 10 / 15, a loss) and Lucky Dice (a gamble that goes both ways; owner to say).
 Measured at 1440x820 and 420x900: Grid Spinner drew 16 cells and no wheel, a tap stopped the light
 and offered the rows / columns; Luck's step read 5, the tile rolled 3 / 5 / 8. Golden: 838 match.
+## r854-r856 numbering
+Two sessions shipped r854 and r855 in parallel: the spinners pass and the Grid Spinner / legendaries pass (above, on main) and Hybrid Approach +8 with its r855 baseline (below). The merge that joined them is r856.
+## r854 (balance branch) - Hybrid Approach +8 a hand type (owner)
+`BAL.combo_score.mult_per_type` 6 -> 8. Measured with the sim bot (Classic, 9s a hand, 30 runs, 11,089
+hands): a hand sees 3.15 distinct hand types played earlier in its level on average (about 2.5 in levels
+1-10, 4 by level 18; the first hand of a level sees none), so it paid about 19 mult a hand and now about
+25, against the common mult-per-hand average of 22. The bot does not steer toward new types; a player who
+does gets more. The Trick Triage page now filters by scope (per card / per hand / other, from the scope
+tag) as well as rarity, with r854's numbers.
 
-## r856 - the -Luck penalty takes 5 or 10 (owner)
+## r855 (balance branch) - golden baseline rewritten for r854
+Only the Hybrid Approach cases moved.
+
+## r858 - the Investment's credits option says less; the report shows the return (owner)
+The CREDITS option reads "Invest all your credits until the start of the next quarter to make a
+return. No one can predict the market." (the odds are no longer printed; owner kept the quarter
+payout). The report (`investmentReportMaybe`) prints INITIAL INVESTMENT L¢N, GAINED +L¢N or
+LOST -L¢N, and > RETURN +N% (gain over the stake, rounded). The Trick option is unchanged.
+
+## r859 - the rewind cap; Time Theft; the ↑ upgrade ladder; the rewind pass (owner)
+- **The rewind cap** (`rewindCeiling`, js/discard.js): a rewind cannot take the clock past where it stood
+  when the level started (a boss window is its own level). `rewindCapMark()` runs from `startRoundTimer`
+  (not on a resume) and marks `rewindCapSecs` only at a NEW level (`level` + boss), so a screen that
+  restarts the timer mid-level keeps it; `roundTimeLimitGained` and a level-start bonus
+  (`rewindTime(..., { raiseCap: true })`: pending challenge seconds) raise it. A rewind that comes up
+  short counts `rewindCapHits`; one that gains nothing floats "⏪ MAX". Pauses are not capped.
+  **Time Theft** (epic Knack `time_theft`) lifts it. Tips `rewind_cap_flow` / `rewind_cap` (one a mode)
+  fire once something in the run rewinds (`rewindRuleRelevant`). Rain Check in Flow is capped (owner to decide).
+- **A rewind buff is 2s at most, once per source** (`permTimeGain`, js/deck-grid.js; `permTimeSrc` in
+  SAVE_VARS). Every grant goes through it (enhanceCardKey, Naturalist). An entity names itself
+  (`withBuffSource(id, fn)`: Charged Card, Crescents, Naturalist); everything else is source 'other'.
+  Yoked's upgrades no longer scale permTime. Time Buff op 1-2s, Dealer's Choice 2s.
+- **The ↑ in every entity tooltip** (js/keywords.js: `kwMoreHTML(text, cls, id)` now returns a
+  `.tip-chips` box with `upMoreHTML(id)` beside the +; `upDefsShell(id)`; `wireKwMore` wires both, one
+  rail open at a time, `.up-open`). `upLadderHTML(id)` lists v1-v6: a version reads if it is v1 or v2,
+  held now (NOW), or `improveTierSeen`; the rest read "Not reached yet". Built on open only. Wired in
+  the entity tooltip (payload carries `id`), the Trick tray, the Knack strip and the reward grid
+  (`_sleightId` added to Sleight tiles). Builds' ladder also always reads v2.
+- **Numbers (owner):** Déjà Vu rare, 5s +1s a tier; eeruh eeruh 10% / 2s, alternating +2% / +1s, v6 both;
+  Time Slip 5% +2%; Company Time 5s +2s, v6 any Flush (a Flush layer counts); Overtime 1s per 5 cards
+  (`seconds_per_5`); Last Call 15s; In Your Face 1s, 15 charges, a charge per face card played
+  (`ruleFacesSpend`, replays free), leaves the grid after 60 live seconds or at 0 charges
+  (`ruleFacesTick`, round tick, a still board), ladder +3 charges / +15s alternating (mine), v6 the
+  Knack at 3s. Threepeat never rewinds-only twice in a row (`ninesongPick`, `ninesongLastRewind`, silent).
+
+## r860 - Waste Specialist pays +4 in Flow too (owner)
+`discard_pips` counts `cardsDiscardedRound`, which resets at every level-up in Flow as well (js/level-up.js),
+so r651's Flow half rate (`mult_per_flow` 2) is gone: +4 mult per card discarded this level everywhere.
+Measured in Flow: 3 cards discarded paid +12 mult. Golden: 838 match.
+
+## r861 - the speed setting is scoring only (owner)
+Settings -> Motion -> **Scoring speed** (was Animation speed, same `animSpeed` key and options) sets only
+`DANCE_CFG.norm`: the tally, the cards' fly to the preview (the dance divides it by `dncPace`), triggers,
+chips, the fuse, the rising score. `animSpeedMult()` is fixed at `ANIM_FIXED_SPEED` (2, the row's
+default), so swaps, falls, discards, card looks, tray landings, screen changes, fly-ins and the slot
+reels run at today's default speed whatever the row says. r691's "one speed for everything" is superseded.
+Measured at 1440x820 and 420x900: a swap 1,393ms at 0.5x, 2x and 8x; the tally's norm 0.25 / 1 / 4.
+Focus still speeds the card looks (`caFocusPace('focus2')`, r474), as before.
+
+## r862 numbering
+The Investment's Trick option was built as r859 while main shipped its own r859 to r861 (above). The merge that joined them is r862.
+
+## r862 - the Investment's Trick option: each upgrade costs 20% of what is still invested (owner)
+The TRICK option reads "Invest a Trick and some credits. The Trick goes away until next quarter. Until
+then, the Trick has a 2% chance per credit invested of upgrading every level. When the Trick upgrades,
+it costs 20% of your invested credits." (the owner's words, "improving" read as "upgrading" per r831).
+`investment.left` is the credits still invested: each level's chance is left x 2%, and each upgrade
+takes `investUpCost(left)` (`INVEST.upCost` 20% of left, rounded, at least 1), so the chance drops as
+it is spent. When the quarter opens what is left comes back (`investmentSettle`) and the report adds
+"L¢N RETURNED". A pre-r862 save has no `left`: its whole stake counts if it never upgraded, else 0.
+Measured: L¢40 with four upgrades in a row went 32, 26, 21, 17 and L¢17 came back.
+
+## r863 - phone: the reward chain's closing line; Reduce Motion keeps the LED flow (owner's bugs)
+- **"> OPEN REWARDS" after every chain** (console screen change): `scConsole` guessed open or close from
+  the board, but by the time `flowrFinish` runs the last pick has left it, so the closing change read
+  OPEN REWARDS instead of DEAL. `screenChange(swap, { cmd })` now takes the word from the caller
+  (`flowrArm`'s first step OPEN REWARDS, `flowrFinish` DEAL); the guess is only a fallback.
+- **The score flew as a plain chip** when the phone's own Reduce Motion is on: `pmfFlyToScore` and the
+  chips' `pixTo` flow asked `pxfReduced()` and fell back to the ghost chip, which moves just as much.
+  Both keep the LED squares now; `pxfReduced` has no reader in the scoring path.
+Measured in headless Chromium at 390x844 (DPR 3, reduced motion) and 1440x820: the score and every chip
+flowed as squares, no ghost; a Flow chain read OPEN REWARDS at its start and DEAL at its end; no page errors.
+
+## r862-r864 numbering
+Two sessions shipped r862 in parallel: the Investment Trick-cost merge (above, on main, with r863) and the fly / Scoring speed pass (below). The merge that joined them is r864.
+## r862 - the fly to the preview ignores Scoring speed; Focus lifts the fly 1.75x at most (owner)
+The dance's fly (`FLY_DUR` / `FLY_STAGGER` in js/score-dance.js) divides by `dncFlyPace()`
+(js/dance-clock.js: `dncPaceNoFocus()` without `dncSpeed`), so Settings -> Scoring speed no longer
+touches it; the queue, the wind-up and SPEED UP still do. Everything outside the tally runs at one
+constant speed (`ANIM_FIXED_SPEED`, the shipped default), never read from the row. `cardFlyMs` reads
+`caFlySlow()`: Focus lifts the fly to at most `CA_FLY_FOCUS_MAX` (1.75x). Measured: at the defaults
+Focus already topped out there (the fly 1,200 -> 686ms at Focus x4, `focus2` 1.25 with Focus read to
+x4), and the tally at `TALLY_CFG.focusMax` 1.5x, so the cap only guards a raised `focus2`. Swaps,
+falls and discards keep Focus's lift (1.75x at x4). Fly 1,200ms at 0.5x, 2x and 8x, 1440x820 and 420x900.
+
+## r865 - a cleared challenge card is paid when the level ends; Flow keeps challenge cards out of the deck (owner's bug)
+- **The bug:** a card whose stage 1 was cleared but not yet taken (tap / double-tap, or the 6s
+  auto-take) was thrown away unpaid when the level ended first: the round-end sweep
+  (`showLevelUpScreen_fallOnly`, r568) took every card off the board before `crSettle` went looking
+  for it. Classic and the Schedule lost it every time; a challenge round's card the same.
+- **Now** `crLevelCleared()` (js/challenge-round.js) TAKES every cleared card the moment the level is
+  cleared (`captureGoalHand`, and again before the sweep as a net), on the board with its stamp,
+  plate and notice. `crCollect(cd, { live: false })`: seconds, stock and Focus wait for the next
+  level (`crPending`). A raised card that has not made its stage is not cleared; its rule is unchanged.
+- **Flow's redeal** (`survivalRecycleBoard`) pushed a challenge card into the played pile, so it was
+  shuffled into the deck and dealt again later. `crRedealKeeps(cd)`: a card still running keeps its
+  cell and clock across the level-up (r453); a finished one is gone.
+- Checked, no change: a challenge reward that upgrades an entity mid-level holds the clock for the
+  whole upgrade screen (r671's `improveAnimRunning` in the round tick), Classic and Flow.
+
+## r866 - Stock Options replaces The Gamble; Card Slots opens with its cards (`js/events-monte.js`, owner)
+- **Stock Options** (event id `gamble`, frozen; `css/event-monte.css`). Three cards: two hold an entity
+  (a Trick, a Sleight or a Knack: `monteOffers`, the pick of three's type roll and `pickEntityByRarity`,
+  nothing you own, no Tricks with a full tray), one holds nothing. The screen opens on two blocks and
+  no explainer (owner: cryptic): **PICK BLIND** or **PAY FOR AN ADVANTAGE** (`BAL.gamble.price` 10
+  through `priceOf` = 20 credits, or all you have: `montePrice`). Blind: three cards face down, the
+  command line types MAKE YOUR CHOICE, a tap turns ONLY that card. Paid: the three are face up with a
+  line under them for each entity; PLAY reads SHUFFLE; they turn over and trade places for
+  `MONTE.totalMs` (5.4s, timed on the clock; a trade every 640ms at first, every 150ms at the end)
+  under a blinking command line, which then types MAKE YOUR CHOICE. A turned card shows the entity's
+  own tile; the entity is granted the ordinary way and flies to its tray from the card
+  (`trayLandFrom(el, id)`, js/tray-fx.js: a source named for one entity is that entity's alone). No
+  sound on the grant. PLAY then reads DONE.
+- **The shuffle is honest**: a card element keeps its prize and ends where it is drawn; trades roll
+  on `fxRandom`. **A face-down card has no face in the DOM** (`monteFace`). The pause menu and
+  Records hold the shuffle (`monteHeld`).
+- Gone: the three doors with a guaranteed legendary Trick, the -1 discard / -8s doors, and the
+  stake-a-Trick coin flip that opened half the time (r590). The door CSS is removed.
+- **Card Slots** no longer flies cards in from RECORDS (r807's `fillFrom`): the reels open holding
+  their cards and PULL is live at once. Entity Slots keeps its fly-in. TODO.md 0e says what a deal
+  would need.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap), console and Console
+mode off: both paths end to end; a Knack, a Sleight tile, a Trick (the floppy left its card for the
+tray) and the empty card; L¢20 taken, and L¢12 of 12 as "ALL YOU HAVE"; 18-20 trades in 5.5s; nothing
+traded places during a 1.5s pause; no entity tile in the DOM while the cards were down; Card Slots
+350ms after opening: 0 blank reels, PULL on. No page errors.
+
+
+## r867 - Cloud Nine scales +9 mult a 9 (owner)
+`BAL.nines_mult.mult_per_nine` 2 -> 9. The ladder keeps its +2 a tier from the new base
+(`IMPROVE_PLAN`: 9 11 13 15 17 19; +3 9s a tier as before). To the Clouds (the fusion that stands in
+for Cloud Nine) takes the same 9 on that half and the same ladder, so fusing never lowers it; its To
+The Nines half is unchanged (+3). Measured at 1440x820 and 420x900 through `?lab`: three 9s played
+by tap took the Trick 0 -> +27 mult, the tooltip led with "(now +27 mult)", five upgrades read
+11 / 13 / 15 / 17 / 19; no drift, no page errors. Golden: 838 match (the test holds no scored 9s).
+
+## r868 - the -Luck penalty takes 5 or 10 (owner)
 `REWARD_LUCK_LOSSES` `[5, 10]` (js/reward-grid.js, `rewardLuckAmt`), equally likely; 15 is gone.
-Lucky Dice is left as it was (owner). r855's "penalty tile 5 / 10 / 15" is superseded.
+Lucky Dice is left as it was (owner). Built as r856 while main shipped r856 to r867. r855's "penalty tile 5 / 10 / 15" is superseded.

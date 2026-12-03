@@ -32,7 +32,7 @@ const TRICK_POOL = [
   // ── Flush / special hand types ──
   { id:'enriched',       name:'Enriched',            tier:'common',    desc:'Flushes score +100 pips', tags:['pips','hand','flush','scores'] },
   { id:'tidal_force',    name:'Vestir a Camisa',        tier:'common',    desc:'Flushes score +15 mult per card', tags:['mult','card','flush','scores'] },
-  { id:'deluge',         name:'Company Time',              tier:'rare',      desc:'A 5-card Flush rewinds the clock 8s', tags:['time','hand','flush'] },
+  { id:'deluge',         name:'Company Time',              tier:'rare',      desc:'A 5-card Flush rewinds the clock 5s', tags:['time','hand','flush'] },
   { id:'summit',     name:'The Go-to Gal',   tier:'common', desc:'The highest-ranking card in each hand scores +(level x 2) pips.', tags:['pips','card','scores','scaling','rank'] },
   { id:'light_touch',    name:'Agile',              tier:'common',    desc:'2-card hands score +30 mult', tags:['mult','hand','size','scores'] },
   { id:'release_valve',  name:'Release Valve',       tier:'common',    desc:'Each time you hit your Focus limit, gain +1 swap and +1 discard and lose 16 Focus.', tags:['stock','other','cost'] },
@@ -131,7 +131,7 @@ const TRICK_POOL = [
   { id:'advanced_interrogation', name:'Advanced Interrogation', tier:'epic', fused:true, acts:['line_xmult','obligatory'], tags:['xmult','retrigger','card','position','tricks','chance','scores','line'], desc:"Cards scored in a marked row or column score ×1.2 mult and have a 25% chance to force-trigger the Trick in the tray slot of that line's number" },
   { id:'love_of_money',  name:'Love of Money',       tier:'epic',      fused:true, acts:['obsessed','interest'], tags:['xmult','xpips','card','suit','held','scores'], desc:'Each heart applies x mult equal to 1 + (credits / 100); score ×1 pips, +0.1 for every 10 credits you hold, up to ×3' },
   { id:'penny_perfect',  name:'Penny Perfect',       tier:'epic',      fused:true, retired:true, tags:['pips','mult','hand','discard','scaling','scores'], desc:'Every 9 cards discarded or played permanently adds +5 pips and +3 mult to this trick' },
-  { id:'to_the_clouds',  name:'To the Clouds',       tier:'epic',      fused:true, acts:['tens_mult','nines_mult'], tags:['deck','mult','hand','rank','discard','scores','scaling','cost'], desc:'Scales +2 mult every time a 9 scores, and +3 more every time you discard or play a 9. Adds 9 9s to your deck. A 9 that scores or is discarded is destroyed; when none are left, this trick deletes itself' },
+  { id:'to_the_clouds',  name:'To the Clouds',       tier:'epic',      fused:true, acts:['tens_mult','nines_mult'], tags:['deck','mult','hand','rank','discard','scores','scaling','cost'], desc:'Scales +9 mult every time a 9 scores, and +3 more every time you discard or play a 9. Adds 9 9s to your deck. A 9 that scores or is discarded is destroyed; when none are left, this trick deletes itself' },
   { id:'cornery',        name:'Cornery',             tier:'epic',      fused:true, acts:['two_corners','corner_retrigger'], tags:['xmult','xpips','card','position','clock','scores'], desc:'Corner cards score ×2 mult and ×pips equal to the whole minutes left on the clock' },
   { id:'hurricane',      name:'Hurricane',           tier:'epic',      fused:true, acts:['overgrowth','long_road'], tags:['pips','mult','card','run','scores'], desc:'Runs score +20 pips and +10 mult per card' },
   { id:'riptide',        name:'Riptide',             tier:'epic',      fused:true, acts:['tide_table','undertow'], tags:['xmult','xpips','hand','run','scores'], desc:'Runs score ×1.25 mult, +×0.5 per Run scored this level, and ×2 pips, +×0.5 per card beyond 3' },
@@ -148,7 +148,7 @@ const TRICK_POOL = [
   { id:'inferno',        name:'Inferno',             tier:'epic',      fused:true, acts:['kindling','wildfire'], tags:['mult','focus','hand','streak','scores'], desc:'Same-hand streaks score +8 mult × the streak count; reaching a streak of 3 adds +5 Focus' },
   { id:'serenity',       name:'Serenity',            tier:'epic',      fused:true, tags:['mult','focus','hand','position','scores'], desc:'A hand that is not a straight line scores +50 mult and adds +25 Focus' },
   { id:'working_class',  name:'Working Class',       tier:'epic',      fused:true, acts:['club_double','landfill'], tags:['pips','mult','card','suit','discard','swap','scaling','scores'], desc:'Each club scored this level adds more and more pips: doubles each time, starting at 1; score +4 mult for every swapped or discarded card this game' },
-  { id:'overtime',       name:'Overtime',            tier:'rare',      tags:['time','hand','position','line'],  desc:'Every hand rewinds the clock 1s for every 3 cards you have scored from its marked row or column this level. The count resets each level.' },
+  { id:'overtime',       name:'Overtime',            tier:'rare',      tags:['time','hand','position','line'],  desc:'Every hand rewinds the clock 1s for every 5 cards you have scored from its marked row or column this level. The count resets each level.' },
   { id:'feng_shui',      name:'Feng Shui',           tier:'epic',      tags:['pips','hand','position','scores','scaling'],  desc:'Scales +3 pips every time you score a hand with a row or column effect' },
   { id:'clean_sweep',    name:'Clean Sweep',         tier:'rare',      tags:['focus','credits','hand','position'],           desc:'Use every cell of any row or column within two hands to add +8 Focus and +4 credits' },
   // ── Level scaling ──
@@ -170,7 +170,7 @@ const TRICK_POOL = [
   { id:'acorns',         name:'Pé-de-Meia',              tier:'rare',      tags:['focus','hand','scaling'], desc:'Scales +0.025 Focus every time a card scores, starting at +0; adds its whole-number Focus each hand' },
   { id:'plan_ahead',     name:'Plan Ahead',          tier:'rare',      tags:['focus','hand'], desc:'Every 3rd hand adds Focus equal to 2x your average hands per level' },
   { id:'fives_discard',  name:'Nickel Saved',        tier:'rare',      tags:['pips','hand','rank','discard','scores','scaling'], desc:'Scales +5 pips every time you discard or play a 5' },
-  { id:'nines_mult',     name:'Cloud Nine',          tier:'epic',      tags:['deck','mult','hand','rank','discard','scores','scaling','cost'], desc:'Scales +2 mult every time a 9 scores. Adds 9 9s to your deck. A 9 that scores or is discarded is destroyed; when none are left, this trick deletes itself' },
+  { id:'nines_mult',     name:'Cloud Nine',          tier:'epic',      tags:['deck','mult','hand','rank','discard','scores','scaling','cost'], desc:'Scales +9 mult every time a 9 scores. Adds 9 9s to your deck. A 9 that scores or is discarded is destroyed; when none are left, this trick deletes itself' },
   { id:'tens_mult',      name:'To The Nines',        tier:'rare',      tags:['mult','hand','rank','discard','scores','scaling'], desc:'Scales +3 mult every time you discard or play a 9' },
   { id:'sixes_perm',     name:'D6',                  tier:'epic',      tags:['deck','pips','mult','card','scaling','scores','chance'], desc:'Every 6th card scored permanently gains a random +6–18 pips or mult' },
   { id:'fours_perm',     name:'Middle Management',   tier:'common',    tags:['deck','pips','card','size','scaling','scores'], desc:'4-card hands permanently give the 4th card +16 pips' },
@@ -182,11 +182,11 @@ const TRICK_POOL = [
   { id:'monopoly',       name:'Monopoly',            tier:'legendary', tags:['deck','card','rank','position','scaling','cost'], modes:['spectrum'], desc:'When a 15 or a 20 scores, one random adjacent card is forgotten and its bonuses added to it (once per hand)' },
   // ── Situational pip ──
   { id:'sands_of_time',  name:'El Tiempo es Oro',       tier:'rare',      desc:'Score +pips equal to time remaining ÷ 2', tags:['pips','hand','clock','scores'] },
-  { id:'discard_pips',   name:'Waste Specialist',             tier:'common',    tags:['mult','hand','discard','scores'], desc:'+4 mult per card discarded this level (+2 in Flow)' },
+  { id:'discard_pips',   name:'Waste Specialist',             tier:'common',    tags:['mult','hand','discard','scores'], desc:'+4 mult per card discarded this level' },
   { id:'spade_flood',    name:'In the Black',         tier:'rare',      tags:['pips','hand','suit','clock','scores'], desc:'All-Spade hands add the remaining level time as pips' },
   { id:'mirror',         name:'Mirror',              tier:'rare',      tags:['retrigger','hand','tricks'], desc:'Tap to tilt left or right; mimics the effect of the Trick it reflects.' },
   // ── Diverse conditions ──
-  { id:'combo_score',    name:'Hybrid Approach',         tier:'common',    desc:'+6 mult for every distinct hand type played this level', tags:['mult','hand','scores'] },
+  { id:'combo_score',    name:'Hybrid Approach',         tier:'common',    desc:'+8 mult for every distinct hand type played this level', tags:['mult','hand','scores'] },
   { id:'move_as_one',    name:'Move as One',         tier:'epic',      retired:true, tags:['retrigger','hand','tricks'], desc:'If 2+ of your Tricks share a keyword, a random Trick sharing that keyword scores its effect a second time each time all of them are triggered' },
   // ── Reward-grid meta (r128) ──
   { id:'more_better',    name:'More Better',         tier:'rare',      tags:['mult','hand','reward','scores','scaling'], desc:'Scales +12 mult every time you select 3+ tiles on a Balance Sheet' },
