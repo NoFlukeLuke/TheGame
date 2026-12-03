@@ -6447,3 +6447,11 @@ tray) and the empty card; L¢20 taken, and L¢12 of 12 as "ALL YOU HAVE"; 18-20 
 traded places during a 1.5s pause; no entity tile in the DOM while the cards were down; Card Slots
 350ms after opening: 0 blank reels, PULL on. No page errors.
 
+
+## r867 - Cloud Nine scales +9 mult a 9 (owner)
+`BAL.nines_mult.mult_per_nine` 2 -> 9. The ladder keeps its +2 a tier from the new base
+(`IMPROVE_PLAN`: 9 11 13 15 17 19; +3 9s a tier as before). To the Clouds (the fusion that stands in
+for Cloud Nine) takes the same 9 on that half and the same ladder, so fusing never lowers it; its To
+The Nines half is unchanged (+3). Measured at 1440x820 and 420x900 through `?lab`: three 9s played
+by tap took the Trick 0 -> +27 mult, the tooltip led with "(now +27 mult)", five upgrades read
+11 / 13 / 15 / 17 / 19; no drift, no page errors. Golden: 838 match (the test holds no scored 9s).

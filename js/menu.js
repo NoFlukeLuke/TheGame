@@ -1,4 +1,4 @@
-const BUILD = "2026-12-02 · r866 · Stock Options (was The Gamble): pick blind or pay to watch the shuffle; Card Slots opens with its cards";
+const BUILD = "2026-12-03 · r867 · Cloud Nine scales +9 mult a 9 (was +2); To the Clouds too";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

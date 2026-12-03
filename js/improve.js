@@ -171,8 +171,8 @@ const IMPROVE_PLAN = {
   // +4 Focus, +4 credits, alternating; the 5th does both
   clean_sweep:      t => ({ focus: 8 + 4 * [0, 1, 1, 2, 2, 3][t], credits: 4 + 4 * [0, 0, 1, 1, 2, 3][t] }),
   // +2 mult per 9 and 3 more 9s a tier (the 9s land through IMPROVE_HOOKS); the 5th stops it deleting itself
-  nines_mult:       t => ({ mult_per_nine: 2 + 2 * t, added: 9 + 3 * t, no_delete: t >= 5 ? 1 : 0 }),
-  to_the_clouds:    t => ({ mult_per_nine: 2 + 2 * t, added: 9 + 3 * t, no_delete: t >= 5 ? 1 : 0, mult_per_milestone: 3 + 3 * t }),   // r708: Cloud Nine's ladder, and +3 a tier on the To The Nines half
+  nines_mult:       t => ({ mult_per_nine: 9 + 2 * t, added: 9 + 3 * t, no_delete: t >= 5 ? 1 : 0 }),
+  to_the_clouds:    t => ({ mult_per_nine: 9 + 2 * t, added: 9 + 3 * t, no_delete: t >= 5 ? 1 : 0, mult_per_milestone: 3 + 3 * t }),   // r708: Cloud Nine's ladder, and +3 a tier on the To The Nines half
   // clubs join at the 1st, x0.5 more time a tier from the 2nd, any club or spade at the 5th
   spade_flood:      t => ({ suits: t >= 5 ? 2 : t >= 1 ? 1 : 0, time_mult: [1, 1, 1.5, 2, 2.5, 2.5][t] }),
   // +3% a tier of a second force trigger per card

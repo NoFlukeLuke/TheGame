@@ -29,7 +29,7 @@ const BAL = {
   advanced_interrogation: { mult_mult: 1.2, line2: 0, chance: 0.25, chance2: 0 },
   love_of_money: { per_credits: 100, pip_mult_per_10_credits: 0.1, max_pip_mult: 3 },
   penny_perfect: { every: 9, pips: 5, mult: 3 },   // retired r708, kept for saved runs
-  to_the_clouds: { mult_per_nine: 2, added: 9, no_delete: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
+  to_the_clouds: { mult_per_nine: 9, added: 9, no_delete: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
   cornery: { mult_mult: 2 },                                                       // r708: Ornery + Cornered
   hurricane: { pips_per_card: 20, mult_per_card: 10 },
   riptide: { mult_base: 1.25, mult_step: 0.5, pip_mult_base: 2, pip_mult_step: 0.5 },
@@ -249,7 +249,7 @@ const BAL = {
   heartwood: { pips: 10, mult: 10, cells: 1 },   // r817 (owner, the averages pass): was 5 / 5
   fours_perm: { pips: 16 },   // r817 (owner, the averages pass): was 8
   fives_discard: { pips_per_five: 5 },
-  nines_mult: { mult_per_nine: 2, added: 9, no_delete: 0 },   // r539 owner's rework: brings its own 9s; r625: no_delete at the 5th improvement
+  nines_mult: { mult_per_nine: 9, added: 9, no_delete: 0 },   // r539 owner's rework: brings its own 9s; r625: no_delete at the 5th improvement
   tens_mult: { mult_per_milestone: 3 },   // r708 owner: To The Nines, +3 mult per 9 discarded or played
   sixes_perm: { roll_min: 6, roll_max: 18, interval: 6 },   // r831 (owner): 6-18 (was 1-6, r817 2-12)
   compound_mult: { mult_per_hand: 0.3 },   // r817 (owner, the averages pass): was 0.1
