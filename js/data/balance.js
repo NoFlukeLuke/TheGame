@@ -446,13 +446,16 @@ const IMPROVE_TIER_W = [40, 30, 20, 10];
 const _C9_SC = 'every time a 3/9 scores, then destroys those cards';
 const _C9_SC3 = 'every time a 3/6/9 scores, then destroys those cards';
 const _C9_END = 'When no scalers are left, this trick deletes itself';
-const CLOUD_NINE_DESC =
-  '[[s1:Scales +{mult_per_nine} mult every time a 9 scores, then destroys that card. When acquired, adds {added} 9s to your deck. When no 9s are left, this trick deletes itself]]' +
-  '[[s2:Scales +{mult_per_3}/+{mult_per_nine} mult ' + _C9_SC + '. Add {add3} 3s and {add9} 9s to your deck. ' + _C9_END + ']]' +
-  '[[s3:Scales +{mult_per_3}/+{mult_per_nine} mult ' + _C9_SC + '. ' + _C9_END + ']]' +
-  '[[s4:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. Add {add3} 3s, {add6} 6s, and {add9} 9s to your deck. ' + _C9_END + ']]' +
-  '[[s5:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. ' + _C9_END + ']]' +
-  '[[s6:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. When no scalers remain the +mult bonus doubles, then can no longer scale]]';
+function cloudNineDescT(mid) {   // mid: a sentence set before each version's last one (To the Clouds, r873)
+  const m = mid ? mid + '. ' : '';
+  return '[[s1:Scales +{mult_per_nine} mult every time a 9 scores, then destroys that card. When acquired, adds {added} 9s to your deck. ' + m + 'When no 9s are left, this trick deletes itself]]' +
+  '[[s2:Scales +{mult_per_3}/+{mult_per_nine} mult ' + _C9_SC + '. Add {add3} 3s and {add9} 9s to your deck. ' + m + _C9_END + ']]' +
+  '[[s3:Scales +{mult_per_3}/+{mult_per_nine} mult ' + _C9_SC + '. ' + m + _C9_END + ']]' +
+  '[[s4:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. Add {add3} 3s, {add6} 6s, and {add9} 9s to your deck. ' + m + _C9_END + ']]' +
+  '[[s5:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. ' + m + _C9_END + ']]' +
+  '[[s6:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. ' + m + 'When no scalers remain the +mult bonus doubles, then can no longer scale]]';
+}
+const CLOUD_NINE_DESC = cloudNineDescT('');
 const DESC_TEMPLATES = {
   understudy: 'Every {interval_seconds} seconds one of your Tricks is primed.',
   hallmark:   'Once a level a card on the board is marked. Score it and it takes a random buff: +{mult} mult, +{pips} pips, an extra replay, rewind the clock {seconds}s, pause the clock for {seconds}s, or a trick primed or forced.',
@@ -673,7 +676,7 @@ const DESC_TEMPLATES = {
   advanced_interrogation: "Cards scored in a marked row or column score ×{mult_mult} mult and have a {chance_pct}% chance to force-trigger the Trick in the tray slot of that line's number",
   love_of_money: 'Each heart applies x mult equal to 1 + (credits / {per_credits}); score ×1 pips, +{pip_mult_per_10_credits} for every 10 credits you hold, up to ×{max_pip_mult}',
   penny_perfect: 'Every {every} cards discarded or played permanently adds +{pips} pips and +{mult} mult to this trick',
-  to_the_clouds: CLOUD_NINE_DESC + '. Scales +{mult_per_milestone} more mult every time you discard or play a 9',
+  to_the_clouds: cloudNineDescT('Scales +{mult_per_milestone} more mult every time you discard or play a 9'),
   cornery: 'Corner cards score ×{mult_mult} mult and ×pips equal to the whole minutes left on the clock',
   hurricane: 'Runs score +{pips_per_card} pips and +{mult_per_card} mult per card',
   riptide: 'Runs score ×{mult_base} mult, +×{mult_step} per Run scored this level, and ×{pip_mult_base} pips, +×{pip_mult_step} per card beyond 3',

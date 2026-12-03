@@ -6546,3 +6546,28 @@ Measured at 1440x820 (click) and 420x900 (tap) through `?lab`: the six sentences
 three 6s +36, three 9s +45, each hand's three cards gone from the deck (audit matched); v5 with no
 scalers left deleted itself; v6 +153 became +306, the Trick stayed and later 9s added nothing. No page
 errors, no timeline drift. Golden: all match.
+
+## r873 - the home menu is the amber console screen; To the Clouds stops for good at v6 (owner)
+- **Home menu** (css/style.css "MAIN MENU OVERLAY", css/room.css): the run screen's amber glass
+  (css/run-select.css). `#menu-container` is the green-black screen with the inset rings and fills the
+  monitor; every word is `'VT323 Local'` (the console's terminal font: Orbitron, Share Tech Mono and
+  Crimson Pro are gone from the menu). "> OBLIVISCORE" with a blinking block cursor (`::before` /
+  `::after`, `bsBlink`), a double amber rule for the rainbow stripe, every button a wireframe key
+  (`#menu-container button`, so HISTORY's own rule in css/history.css is gone), the run action lit
+  solid: PLAY, or CONTINUE when a saved run exists, and PLAY is then a wireframe key. The FULLSCREEN
+  key lost its ⛶ glyph (it fell back to another font). The dead `#menu-match3-btn` / `#menu-zen-btn`
+  rules are removed.
+- **Fixed, older:** the "CONTINUE is showing" rule matched `[style*="display: none"]` with a space,
+  but the markup's own inline style has none, so PLAY wore its smaller secondary size whenever the
+  page had not yet run `updateContinueBtn`. It matches `[style*="none"]` now.
+- **To the Clouds** (the Cloud Nine + To The Nines fusion): at v6, once no scalers are left, BOTH
+  halves' mult doubles and neither scales again. `toTheNinesOpen()` (js/play-hand.js) gates the three
+  To The Nines sites (scalingCount, doDiscard, magnet discards); a plain To The Nines is never
+  stopped. The To The Nines block in scalingCount now runs before Cloud Nine's, so the hand that
+  scores the last scaler still pays both. Its sentence puts "Scales +N more mult every time you
+  discard or play a 9" before the ending (`cloudNineDescT(mid)`, js/data/balance.js). Below v6 the
+  fused Trick still deletes itself when no scalers are left, both halves' mult with it.
+Measured in headless Chromium at 1440x820 and 420x900: the menu with and without CONTINUE, HISTORY
+and FULLSCREEN: no text wider than its key, nothing outside the glass, no scroll. To the Clouds at v6
+by real taps: three 9s discarded +54; the last three 9s played took +45 / +108 to +90 / +216 (now
++306); three more 9s played and three discarded added nothing. Golden: 838 match. No page errors.

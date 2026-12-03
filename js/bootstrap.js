@@ -125,7 +125,7 @@ function maybeAutoFullscreen() {
 }
 function updateFullscreenBtn() {
   const btn = document.getElementById('menu-fullscreen-btn');
-  if (btn) btn.textContent = fsElement() ? '⛶ EXIT FULLSCREEN' : '⛶ FULLSCREEN';
+  if (btn) btn.textContent = fsElement() ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
 }
 // Sync the dev/settings-panel Display controls to reality (label + checkbox).
 // Lives here so all fullscreen logic stays together; called on panel open and

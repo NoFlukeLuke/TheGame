@@ -176,7 +176,7 @@ function doDiscard() {
     bonusMult_fives += fivesCount * BAL.fives_discard.pips_per_five;
   }
   // To The Nines (was Perfect Ten; r708 owner): each 9 discarded or played adds mult
-  if (hasTrick('tens_mult')) bonusMult_tens += discardedCards.filter(c => rkHas('tens_mult', c.rank)).length * TB('tens_mult').mult_per_milestone;
+  if (hasTrick('tens_mult') && toTheNinesOpen()) bonusMult_tens += discardedCards.filter(c => rkHas('tens_mult', c.rank)).length * TB('tens_mult').mult_per_milestone;
   // Down and Back In: discarding ANY card of the grid's top rank (r635, owner: it used to
   // need every card of that rank) grants BAL.grant swaps or discards, alternating, + coins.
   // gridData still holds the discarded cards here (removeAndFall runs last), so the "top

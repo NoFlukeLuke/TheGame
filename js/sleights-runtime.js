@@ -752,7 +752,7 @@ function magnetCountDiscards(cards) {
   cardsDiscardedRound += count;
   discardsUsedRound += count;
   if (hasTrick('fives_discard')) bonusMult_fives += cards.filter(c => rkHas('fives_discard', c.rank)).length * BAL.fives_discard.pips_per_five;
-  if (hasTrick('tens_mult')) bonusMult_tens += cards.filter(c => rkHas('tens_mult', c.rank)).length * TB('tens_mult').mult_per_milestone;   // To The Nines (r708)
+  if (hasTrick('tens_mult') && toTheNinesOpen()) bonusMult_tens += cards.filter(c => rkHas('tens_mult', c.rank)).length * TB('tens_mult').mult_per_milestone;   // To The Nines (r708)
 }
 
 function applySleightGridEffect(id, r, c) {

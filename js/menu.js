@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r872 · Cloud Nine: v5 scales +9 / +12 / +15, v6 is the doubling version";
+const BUILD = "2026-12-03 · r873 · the home menu is the amber console screen; To the Clouds stops scaling once it has doubled";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
