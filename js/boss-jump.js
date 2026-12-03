@@ -46,9 +46,10 @@ function bossJumpStart() {
   selected = []; swapPending = null;
   render();
   const warn = BOSS_APPROACH_CFG.warnSeconds;
-  const left = Math.max(0, roundSeconds);
+  const mark = typeof flowBossMark === 'function' ? flowBossMark() : 0;   // r872: the clock drains to the review's mark
+  const left = Math.max(0, roundSeconds - mark);
   const fastRate = Math.max(BOSS_JUMP_SPEED, (left - warn) / (BOSS_JUMP_FAST_MS / 1000));
-  _bjRun = { left, fastRate, last: performance.now(), raf: 0, anims: new Map(), stopSfx: null };
+  _bjRun = { left, mark, fastRate, last: performance.now(), raf: 0, anims: new Map(), stopSfx: null };
   dbgEvent('info', `boss jump: ${left}s skipped`);
   document.getElementById('stage')?.classList.add('boss-jump');
   bossJumpOsd(true);
@@ -91,8 +92,8 @@ function bossJumpFrame(now) {
     if (j.left > warn && next < warn) next = warn;
     j.left = Math.max(0, next);
     const secs = Math.ceil(j.left);
-    if (secs !== roundSeconds) {
-      roundSeconds = secs;
+    if (secs + (j.mark || 0) !== roundSeconds) {
+      roundSeconds = secs + (j.mark || 0);
       updateClockUI();
       if (typeof tickBossApproach === 'function') tickBossApproach();
     }
@@ -144,8 +145,9 @@ function bossJumpEnd() {
 }
 
 function bossJumpFinish() {
+  const _mk = (_bjRun && _bjRun.mark) || (typeof flowBossMark === 'function' ? flowBossMark() : 0);
   bossJumpEnd();
-  roundSeconds = 0;
+  roundSeconds = _mk;
   updateClockUI();
   // The same call the round tick makes at 0:00 (onRoundEnd's Flow branch).
   if (typeof flowActive === 'function' && flowActive() && !bossActive) flowTriggerBoss();

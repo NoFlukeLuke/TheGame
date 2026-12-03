@@ -6535,3 +6535,38 @@ stayed; v4 added 6 / 6 / 6, three 6s +27; the 4th upgrade read v6 and no further
 no scaler left +117 became +234, the Trick stayed and three more 9s added nothing; below the last
 version it stayed while 3s were left and deleted itself after. No page errors, no timeline drift.
 Golden: 838 match.
+
+## r874 - Flow is one clock a quarter; time penalties by mode; a suspended Sleight does nothing; Bogart (owner)
+- **Flow: one clock a quarter, the review included** (js/flow-mode.js). `FLOW_SESSION_SECONDS` is 480 (the
+  whole quarter; `flowSessionSeconds()` / `flowQuarterSeconds()` with Overtime) and the review starts when
+  `FLOW_BOSS_SHARE` (35%) of it is left (`flowBossMark()`, 2:48 of 8:00), fought on what remains
+  (`triggerBoss(_, roundSeconds)`), so anything that shortens the quarter shortens the review. A passed
+  review refills the clock as before. **`clockDeadline()` / `clockToGo()`** are where the live clock's next
+  deadline is and the seconds to it (the mark in Flow before the review, else 0:00): the round tick, the
+  boss warning, the skip to the boss, the urgent colour, the music's ramp and edge, the challenge planner,
+  `clockLeftSecs` and `roundFractionRemaining` read them. **A new reader of "time left" asks `clockToGo()`.**
+  The bar is one track for the whole quarter (`currentRoundDuration()` is the quarter in Flow, review
+  included; `clockTrackFills()` is true throughout) and the skull sits ON it at the mark (placed in
+  `renderClockTrack`, again on a resize). Turbo's quarter is 4:00 with a 1:24 review. The walkthrough and
+  handbook say "a quarter is 8 minutes, 35% of it reserved for the review". tools/sim plays the stretch
+  to the mark, then the review on the rest. A Flow save from before this resumes on the new clock.
+- **Time penalties** (`rewardDebuffList`). Flow: **-30s Quarter** (permanent: `roundPenaltySeconds`, now
+  read by `flowSessionSeconds`; 30s off the live clock too) and **Fast Track** (permanent, stacks: every
+  level-up inside a quarter takes `flowLevelAdvance` +10s, in `flowNextRoundSeconds`; SAVE_VARS). Elsewhere:
+  **-15s Time Limits** (levels AND reviews, `triggerBoss` subtracts it; was -5s Level Cap) and **Slow
+  Start** at 30s (was 20). Flow no longer offers Slow Start or the level cap tile (neither did anything there).
+- **A suspended Sleight stays in the deck and does nothing** (`sleightSuspApply` / `sleightSuspLift`,
+  js/combos-aim.js): every copy's `sleightId` becomes the `suspended` row (retired, never offered, no
+  effect anywhere) with its own id kept in `_suspId` (durable); `levelSuspSync` (each level's start) lifts
+  it after `SUSPENSION.levels` and prints "<Name> is back". A Floater is never picked. Knacks unchanged.
+- **Centre blanks** are on the Benefits Package and the bonus grid only, not the Balance Sheet.
+- **Bogart, Corporate Ladder**: they work from the card below them as the fall starts (`fallSleightSnap`
+  reads it), and the sentences say "the suit / rank of the card that was below it", not "reads when it lands".
+- Checked for the owner: plain card buffs DO gamble. `flowrQtyRoll(3)`: of up to 3 chosen cards 1 lands
+  43%, 2 36%, 3 21% (Luck leans it up), about 59% a card.
+Measured in a served headless Chromium at 1440x820 and 420x900: Flow opened at 8:00 with the skull at 65%
+of the bar; the warning counted from 10s before the mark; the review started at 2:48 with a 168s window and
+the bar carried on; -30s Quarter 480 to 450 (mark 158), Fast Track took 10s at a level-up; Classic read
+-15s Time Limits (3:00 to 2:45) and Slow Start 30; a suspended Amplifier read Suspended on the board and in
+the played pile and came back two levels on; Bogart with a stale read took the suit of the card under it.
+Golden: 838 match. No page errors.

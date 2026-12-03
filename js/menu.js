@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r871 · the penalty pass: Suspension, Expiration, Hiring Freeze; Flow pays for speed";
+const BUILD = "2026-12-03 · r874 · Flow is one 8:00 clock a quarter, review included";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

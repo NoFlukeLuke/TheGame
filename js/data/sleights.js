@@ -72,6 +72,8 @@ const SLEIGHT_POOL = [
   { id:'bogo',       name:'BOGO',       emoji:'🎁', rarity:'epic', activation:'double_tap', durability:3,          defaultRank:null, defaultSuit:null, tags:['board','other','position','buffed','credits'], desc:'' },
   // r841 (owner): five Sleights (js/fall-sleights.js). Bogart and Corporate Ladder are DRAGGING: never in a level's opening deal.
   { id:'franchised', name:'Franchised', emoji:'🏪', rarity:'rare', activation:'on_play', durability:4, defaultRank:null, defaultSuit:null, tags:['deck','hand','chance'], desc:'' },
+  // r872: what a suspended Sleight is while its suspension lasts (js/combos-aim.js). Never offered.
+  { id:'suspended', name:'Suspended', emoji:'⛔', rarity:'common', activation:'passive', durability:'infinite', defaultRank:null, defaultSuit:null, retired:true, tags:['board','other'], desc:'Suspended. It does nothing until its suspension ends.' },
   { id:'bogart', name:'Bogart', emoji:'🚬', rarity:'common', activation:'passive', durability:4, defaultRank:null, defaultSuit:null, dragging:true, tags:['board','other','suit','position','chance'], desc:'' },
   { id:'corp_ladder', name:'Corporate Ladder', emoji:'🧗', rarity:'common', activation:'passive', durability:4, defaultRank:null, defaultSuit:null, dragging:true, tags:['board','other','run','position','buffed'], desc:'' },
   { id:'identity_crisis', name:'Identity Crisis', emoji:'🎭', rarity:'rare', activation:'on_swap', durability:5, defaultRank:null, defaultSuit:null, tags:['deck','other','swap','chance'], desc:'' },

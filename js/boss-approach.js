@@ -43,7 +43,7 @@ function bossApproachSecondsLeft() {
   if (typeof bossActive !== 'undefined' && bossActive) return null;
   if (typeof flowActive === 'function' && flowActive()) {
     if (typeof flowBossFighting !== 'undefined' && flowBossFighting) return null;
-    return Math.max(0, roundSeconds);          // the session clock IS the countdown
+    return typeof clockToGo === 'function' ? clockToGo() : Math.max(0, roundSeconds);   // r872: seconds to the review's mark
   }
   return null;
 }

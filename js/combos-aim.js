@@ -476,6 +476,27 @@ function resolveEntityLockout() {
 function entityLockoutOpen() {
   return !!entityLockout && roundSeconds > entityLockout.until;
 }
+// r872 (owner): a suspended Sleight stays in the deck and on the grid and does nothing.
+// Every Sleight effect is keyed on the card's sleightId, so the card becomes the
+// 'suspended' row (no effect anywhere) and keeps its own id in _suspId (durable).
+function sleightSuspApply(id) {
+  if (typeof allOwnedSleightCards !== 'function') return;
+  allOwnedSleightCards().forEach(c => { if (c.sleightId === id && !c._floater) { c._suspId = id; c.sleightId = 'suspended'; } });
+}
+function sleightSuspLift() {
+  if (typeof allOwnedSleightCards !== 'function') return;
+  allOwnedSleightCards().forEach(c => { if (c._suspId) { c.sleightId = c._suspId; delete c._suspId; } });
+}
+// Each level's start: a suspension that has run out ends, and a copy gained since joins it.
+function levelSuspSync() {
+  if (!levelSusp) { return; }
+  if (level >= levelSusp.until) {
+    const was = levelSusp; levelSusp = null;
+    if (was.type === 'sleight') sleightSuspLift();
+    showMessage(`${was.name} is back`, 'var(--c-mint)');
+    if (typeof updateKnackList === 'function') updateKnackList();
+  } else if (levelSusp.type === 'sleight') sleightSuspApply(levelSusp.id);
+}
 function entitySuspended(type, id) {
   if (levelSusp && levelSusp.type === type && levelSusp.id === id) { if (level < levelSusp.until) return true; levelSusp = null; }
   return entityLockoutOpen() && entityLockout.type === type && entityLockout.id === id;

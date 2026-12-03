@@ -27,8 +27,24 @@
 function flowActive() { return !!ACTIVE_MODE && ACTIVE_MODE.flow === true; }
 
 // ── Tunables ──
-const FLOW_SESSION_SECONDS = 300;  // live play between inspections (the visible clock)
-const FLOW_BOSS_WINDOW     = 120;  // the boss's own clock - Flow banks no leftover time
+// r872 (owner): ONE clock a quarter, the review included. The quarter is 8:00 and the
+// review starts when FLOW_BOSS_SHARE (35%) of it is left; it is fought on what remains.
+// So anything that shortens the quarter shortens the review with it.
+const FLOW_SESSION_SECONDS = 480;  // the whole quarter, review included
+const FLOW_BOSS_SHARE      = 0.35; // the share of the quarter kept for the review
+function flowQuarterSeconds() {
+  const ot = (typeof overtimeLenMult === 'function') ? overtimeLenMult() : 1;
+  return ot === 1 ? flowSessionSeconds() : Math.round(flowSessionSeconds() * ot);
+}
+function flowBossMark() { return Math.round(flowQuarterSeconds() * FLOW_BOSS_SHARE); }
+const FLOW_BOSS_WINDOW = Math.round(FLOW_SESSION_SECONDS * FLOW_BOSS_SHARE);   // the base figure, for text and the sim
+// Where the live clock's next deadline sits: the review's mark in Flow before it, else 0:00.
+// clockToGo() is the seconds until it. Warnings, the skip, the music and the challenge
+// planner read these, never roundSeconds alone.
+function clockDeadline() { return (flowActive() && !bossActive && !flowBossFighting) ? flowBossMark() : 0; }
+function clockToGo() { return Math.max(0, roundSeconds - clockDeadline()); }
+// r872 (owner): a permanent penalty. Every level-up inside a quarter takes this many seconds.
+let flowLevelAdvance = 0;
 // Max Focus in Flow. With no round clock, Focus DECAY is the only pressure in the
 // mode, so the bar is deliberately short: 20 nodes = a ×2.0 ceiling that has to be
 // actively held. This is the BASE cap, not a hard ceiling - Expanse, Power Cell,
@@ -247,7 +263,12 @@ function flowTriggerBoss() {
   } catch (e) {}
   // r727: at the top difficulty the fourth boss is THE FOUR HORSEMEN.
   const _final = (typeof difficultyFinalBossDue === 'function' && difficultyFinalBossDue(survivalBossesBeaten + 1)) ? difficultyFinalBossPreset() : null;
-  const _go = () => triggerBoss(_final, FLOW_BOSS_WINDOW);
+  // r872: the review is fought on what the quarter has left. Overtime's Short reviews
+  // cost (its boss figure against its level figure) still shortens it.
+  let _win = Math.max(10, roundSeconds);
+  if (typeof overtimeBossMult === 'function' && typeof overtimeLenMult === 'function' && overtimeBossMult() < overtimeLenMult())
+    _win = Math.max(10, Math.round(_win * overtimeBossMult() / overtimeLenMult()));
+  const _go = () => triggerBoss(_final, _win);
   if (typeof bossApproachWipe === 'function') bossApproachWipe(_wiped).then(_go);
   else { suppressScoreDisplay = false; updateScoreUI(); _go(); }
 }
@@ -264,7 +285,11 @@ function flowEndBoss() {
 // many goals as the player can clear. It refills only at the start of a run and
 // after an inspection. triggerLevelUp calls this to decide.
 function flowNextRoundSeconds(currentSeconds) {
-  if (!flowRefillClock) return Math.max(1, currentSeconds);
+  if (!flowRefillClock) {
+    // r872: the Fast Track penalty takes seconds at every level-up inside a quarter.
+    if (flowLevelAdvance > 0 && !bossActive) { if (typeof showTimeCost === 'function') showTimeCost(`-${flowLevelAdvance}s`); return Math.max(1, currentSeconds - flowLevelAdvance); }
+    return Math.max(1, currentSeconds);
+  }
   flowRefillClock = false;
   if (typeof clockMarksReset === 'function') clockMarksReset();   // r771: a new session, so no lines from the last
   return flowSessionSeconds();
@@ -282,7 +307,7 @@ function flowSessionSeconds() {
   const _pr = (typeof precisionClockBonus === 'function') ? precisionClockBonus() : 0;
   // r792: Turbo starts the quarter at half the base clock (js/protocols.js).
   const _base = (typeof turboOn === 'function' && turboOn()) ? Math.round(FLOW_SESSION_SECONDS * TURBO.clock) : FLOW_SESSION_SECONDS;
-  return Math.max(30, _base + bonus + _pr - difficultyTimeCut());
+  return Math.max(60, _base + bonus + _pr - difficultyTimeCut() - (typeof roundPenaltySeconds === 'number' ? roundPenaltySeconds : 0));
 }
 
 // r399: Survival and Flow pay a Starting Time pick NOW as well as later. Owner:

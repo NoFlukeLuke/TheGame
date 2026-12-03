@@ -214,9 +214,20 @@ function rewardDebuffList() {
   // resolves instantly and is then over (Pickpocket) is NOT permanent: it costs
   // you once.
   const debuffs = [
-    { weight: 8, perm: true, icon: '☁', label: '-5s Level Cap', tier: 'penalty',
-      desc: `Level cap: ${formatTime(_capNow)} → ${formatTime(Math.max(10, _capNow - 5))} · permanent, stacks`,
-      apply: () => { roundPenaltySeconds += 5; noteMessage('Level cap -5s (permanent)', 'var(--red)'); } },
+    // r872 (owner): Flow has one clock a quarter, review included, so its two time penalties
+    // are on that clock; elsewhere levels and reviews both lose 15s.
+    ...((typeof flowActive === 'function' && flowActive()) ? [
+      { weight: 8, perm: true, serious: true, icon: '☁', label: '-30s Quarter', tier: 'penalty',
+        desc: 'Every quarter is 30s shorter, this one included. Permanent, stacks.',
+        apply: () => { roundPenaltySeconds += 30; if (!bossActive) roundSeconds = Math.max(1, roundSeconds - 30); if (typeof updateClockUI === 'function') updateClockUI(); noteMessage('Quarters -30s (permanent)', 'var(--red)'); } },
+      { weight: 8, perm: true, serious: true, icon: '⏩', label: 'Fast Track', tier: 'penalty',
+        desc: `Every level-up takes ${flowLevelAdvance + 10}s off the clock. Permanent, stacks.`,
+        apply: () => { flowLevelAdvance += 10; noteMessage(`Level-ups take ${flowLevelAdvance}s (permanent)`, 'var(--red)'); } },
+    ] : [
+      { weight: 8, perm: true, icon: '☁', label: '-15s Time Limits', tier: 'penalty',
+        desc: `Levels and reviews are 15s shorter. Level: ${formatTime(_capNow)} → ${formatTime(Math.max(10, _capNow - 15))}. Permanent, stacks.`,
+        apply: () => { roundPenaltySeconds += 15; noteMessage('Levels and reviews -15s (permanent)', 'var(--red)'); } },
+    ]),
     // r869 (owner): each takes 1 or 2, rolled when the tile is made.
     (() => { const n = 1 + Math.floor(Math.random() * 2);
       return { weight: 8, perm: false, icon: '☠', label: `-${n} Discard${n > 1 ? 's' : ''}`, tier: 'penalty',
@@ -250,9 +261,9 @@ function rewardDebuffList() {
     { weight: 8, perm: true, serious: true, icon: '🗡', label: 'War', tier: 'penalty',
       desc: 'Two War cards are shuffled into your deck until the next boss is over.',
       apply: () => { injectStonesIntoDeck(2); noteMessage('2 War cards added to deck', 'var(--red)'); } },
-    { weight: 8, perm: false, icon: '⏳', label: 'Slow Start', tier: 'penalty',
-      desc: 'Next level starts with 20 fewer seconds.',
-      apply: () => { nextRoundSecondsDelta -= 20; noteMessage('-20s next level', 'var(--red)'); } },
+    ...((typeof flowActive === 'function' && flowActive()) ? [] : [{ weight: 8, perm: false, icon: '⏳', label: 'Slow Start', tier: 'penalty',
+      desc: 'Next level starts with 30 fewer seconds.',
+      apply: () => { nextRoundSecondsDelta -= 30; noteMessage('-30s next level', 'var(--red)'); } }]),
     // ── r193 penalties: four that cost something other than seconds ──────────
     // Every penalty before these took time, resources or a card. The grid needed
     // costs aimed at the other three things a run runs on - the goal you are
@@ -272,7 +283,7 @@ function rewardDebuffList() {
       const pools = {
         trick:   (trickTray || []).filter(t => t && t.id && !(trickSusp && trickSusp.id === t.id)).map(t => ({ id: t.id, name: t.name })),
         knack:   (acquiredKnacks || []).filter(k => k && k.id).map(k => ({ id: k.id, name: k.name })),
-        sleight: (typeof allOwnedSleightCards === 'function' ? allOwnedSleightCards() : []).map(c => sleightDef(c)).filter(Boolean)
+        sleight: (levelSusp && levelSusp.type === 'sleight') ? [] : (typeof allOwnedSleightCards === 'function' ? allOwnedSleightCards() : []).filter(c => !c._floater && c.sleightId !== 'suspended').map(c => sleightDef(c)).filter(Boolean)
                    .filter((d, i, a) => a.findIndex(x => x.id === d.id) === i).map(d => ({ id: d.id, name: d.name })),
       };
       const types = Object.keys(pools).filter(t => pools[t].length);
@@ -283,6 +294,7 @@ function rewardDebuffList() {
       const fixed = rnd ? null : pools[t][Math.floor(Math.random() * pools[t].length)];
       const who = fixed ? fixed.name : `A random ${noun}`;
       const does = t === 'trick' ? `does not give its bonus the next ${SUSPENSION.triggers} times it is triggered`
+                                 : t === 'sleight' ? `stays in your deck and does nothing for the next ${SUSPENSION.levels} levels`
                                  : `does nothing for the next ${SUSPENSION.levels} levels`;
       return [{ weight: 7, perm: false, icon: '⛔', label: 'Suspension', tier: 'penalty', desc: `${who} ${does}.`,
         apply: () => {
@@ -290,7 +302,7 @@ function rewardDebuffList() {
           const pick = (fixed && live.find(e => e.id === fixed.id)) || live[Math.floor(Math.random() * live.length)];
           if (!pick) return;
           if (t === 'trick') trickSusp = { id: pick.id, name: pick.name, left: SUSPENSION.triggers };
-          else levelSusp = { type: t, id: pick.id, name: pick.name, until: level + 1 + SUSPENSION.levels };
+          else { levelSusp = { type: t, id: pick.id, name: pick.name, until: level + 1 + SUSPENSION.levels }; if (t === 'sleight') sleightSuspApply(pick.id); }
           showMessage(`Suspended: ${pick.name}`, 'var(--red)');
           if (typeof renderTrickTray === 'function') renderTrickTray();
           if (typeof updateKnackList === 'function') updateKnackList();
@@ -1178,7 +1190,8 @@ function rewardCentreCells(R, C) {
   return [all[Math.floor(Math.random() * all.length)]];
 }
 function rewardCentreBlanks(cells) {
-  if (!(rewardGridMode === 'normal' || rewardGridMode === 'prize' || rewardGridMode === 'mini')) return;
+  // r872 (owner): the Benefits Package and the bonus grid, not the Balance Sheet.
+  if (!(rewardGridMode === 'prize' || rewardGridMode === 'mini')) return;
   const R = cells.length, C = (cells[0] || []).length;
   if (R < 3 || C < 3) return;
   const blanks = rewardCentreCells(R, C), isBlank = (r, c) => blanks.some(b => b[0] === r && b[1] === c);

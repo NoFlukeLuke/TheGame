@@ -9,7 +9,7 @@
    which sits inside it. In portrait the mark is a sibling AFTER the bar, so
    the track wants the whole bar - insetting it there would open a gap that is
    a third of the bar's own length. */
-#stage.flow-mode.landscape #vclock .clk-track { right: 24px; }
+#stage.flow-mode.landscape #vclock .clk-track { right: 0; }   /* r872: the skull sits ON the track at the review's mark */
 
 /* Layer order, bottom to top: the 30s bands, the fill, the Trick windows, the
    level-up marks. The fill is a real child moved in here by the JS, so it
@@ -159,7 +159,7 @@ body.reduced-motion .clk-mark { box-shadow: none; }
 #stage:not(.landscape) #clock-bar-wrap .clk-win-g { display: block; font-size: 10px; }
 /* r771 (owner): the mark sits INSIDE the bar at its right end (it is a child of
    #clock-bar-wrap now), and the track stops short of it, as landscape's does. */
-#stage.flow-mode:not(.landscape) #clock-bar-wrap .clk-track { right: calc(var(--pclk-thick, 18px) - 1px); }
+#stage.flow-mode:not(.landscape) #clock-bar-wrap .clk-track { right: 0; }
 #stage.flow-mode:not(.landscape) #clock-boss {
   right: 2px; width: calc(var(--pclk-thick, 18px) - 4px); height: calc(var(--pclk-thick, 18px) - 4px);
   font-size: 9px; border-radius: 3px;

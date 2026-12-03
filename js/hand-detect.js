@@ -208,7 +208,7 @@ function _withinOneRank(a, b) {
 // `roundStartSeconds - roundSeconds`, in anything a Trick or Knack pays from.
 function clockQuarterOn() { return typeof flowSessionRunning === 'function' && flowSessionRunning(); }
 function clockStartSecs() {
-  if (clockQuarterOn() && typeof flowSessionSeconds === 'function') return flowSessionSeconds();
+  if (clockQuarterOn() && typeof flowQuarterSeconds === 'function') return flowQuarterSeconds();
   return roundStartSeconds;
 }
 function clockElapsed() { return Math.max(0, clockStartSecs() - roundSeconds); }
@@ -216,7 +216,7 @@ function clockElapsed() { return Math.max(0, clockStartSecs() - roundSeconds); }
 // in Flow capped at a Classic level's length, so a 5:00 quarter (or a rewind past it)
 // does not pay more than a Classic level could.
 const CLOCK_LEFT_CAP_FLOW = 180;
-function clockLeftSecs() { return clockQuarterOn() ? Math.min(roundSeconds, CLOCK_LEFT_CAP_FLOW) : roundSeconds; }
+function clockLeftSecs() { return clockQuarterOn() ? Math.min(typeof clockToGo === 'function' ? clockToGo() : roundSeconds, CLOCK_LEFT_CAP_FLOW) : roundSeconds; }
 // A key that changes when the span the clock is measured over starts again (a level,
 // or in Flow a quarter or a boss window). Counters keyed on it restart with it.
 function clockSpanKey() {
@@ -226,7 +226,11 @@ function clockSpanKey() {
 }
 // Fraction of the clock still remaining (1.0 at start → 0 at end): the level's, or
 // in Flow the quarter's. Dynamic so "first/middle/last third" tracks the real length.
-function roundFractionRemaining() { const s = clockStartSecs(); return s > 0 ? Math.max(0, roundSeconds / s) : 0; }
+function roundFractionRemaining() {
+  // r872: in Flow before the review, the stretch up to the review's mark.
+  const d = (clockQuarterOn() && typeof clockDeadline === 'function') ? clockDeadline() : 0;
+  const s = clockStartSecs() - d; return s > 0 ? Math.max(0, (roundSeconds - d) / s) : 0;
+}
 
 function spanStats(cells) {
   const rows = [...new Set(cells.map(([r])=>r))];

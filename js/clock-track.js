@@ -73,8 +73,7 @@ function clockMarksReset() { clockLevelMarks = []; }
 // Is the bar FILLING toward something (Flow's review) or DRAINING? The one
 // place this is decided, read by updateClockUI and by every layer here.
 function clockTrackFills() {
-  return (typeof flowActive === 'function' && flowActive())
-      && !(typeof bossActive !== 'undefined' && bossActive);
+  return (typeof flowActive === 'function' && flowActive());   // r872: the review is on the same clock
 }
 // Where a given "seconds left" sits along the track, 0 (left) to 1 (right).
 function clockTrackPos(secs) {
@@ -100,6 +99,8 @@ function clockTrackEnsure(host) {
   if (track) return track;
   track = document.createElement('div');
   track.className = 'clk-track';
+  // r872: the skull is placed from the track's width, so a resized bar places it again.
+  try { new ResizeObserver(() => { if (typeof renderClockTrack === 'function') renderClockTrack(); }).observe(track); } catch (e) {}
   track.innerHTML = '<div class="clk-bands"></div><div class="clk-wins"></div><div class="clk-marks"></div>';
   host.insertBefore(track, host.firstChild);
   const fill = host.querySelector(':scope > #vclock-fill, :scope > #clock-bar');
@@ -145,11 +146,20 @@ function renderClockTrack() {
   // 3. MARKS.
   // r771: not during a boss window: that clock is the boss's own countdown, not the session's.
   const _boss = typeof bossActive !== 'undefined' && bossActive;
-  const marks = (clockSpansLevels() && !_boss) ? clockLevelMarks.map(s => clockTrackPos(s) * 100) : [];
+  const _flowQ = typeof flowActive === 'function' && flowActive();
+  const marks = (clockSpansLevels() && (!_boss || _flowQ)) ? clockLevelMarks.map(s => clockTrackPos(s) * 100) : [];
   const markKey = marks.map(m => m.toFixed(1)).join('|');
 
   hosts.forEach(host => {
     const track = clockTrackEnsure(host);
+    // r872: Flow's skull sits on the track where the review starts.
+    const sk = host.querySelector(':scope > .clock-boss');
+    if (sk) {
+      if (_flowQ && typeof flowBossMark === 'function' && track.offsetWidth > 0) {
+        const x = track.offsetLeft + clockTrackPos(flowBossMark()) * track.offsetWidth - sk.offsetWidth / 2;
+        sk.style.left = Math.round(x) + 'px'; sk.style.right = 'auto';
+      } else if (sk.style.left) { sk.style.left = ''; sk.style.right = ''; }
+    }
     track.style.setProperty('--clk-band', bandPct > 0.2 ? bandPct + '%' : '0%');
     // r771: the keys live on EACH track. A track rebuilt (its host's markup was replaced, which a
     // phone's top bar does) used to inherit the shared key and stay empty of lines and windows.
