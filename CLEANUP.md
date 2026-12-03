@@ -48,7 +48,7 @@ callers), `stoneInjectCount` (a comment only), `hallmark` / `card-states`
 (shipped mechanics), hidden modes Guided, Spectrum, Six Suits, Crunch (whole,
 reachable, and Spectrum/Six Suits are the Custom picker's decks).
 
-## r866 - left behind by the Limit Break screen's removal
+## r875 - left behind by the Limit Break screen's removal
 The screen's markup and JS are gone. Its CSS is dead and can go: every `#limitbreak-overlay`,
 `#lb-*` and `.lb-*` rule in css/style.css and css/board-screen.css, and the two selectors in
 js/screen-door.js. Stale comments still name `lbConsolePlace` (js/board-screen.js,

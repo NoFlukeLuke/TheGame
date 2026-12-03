@@ -78,7 +78,8 @@ const FLOWR_DEF  = {
   // r441: PICK 3 is the most common of the rest (owner), the SHOP is a reward
   // at 10. A `tricks` key here is ignored.
   // r706 (owner): an EVENT can take a reward screen's place, at `event`.
-  odds: { pick3: 25, shop: 10, cards: 7, deck: 7, sleights: 8, limits: 8, improve: 4, knacks: 6, event: 5 },
+  // r869 (owner): `sheet` is the Balance Sheet as a reward. Tricks take their share first, so 10 here is about 5% of screens.
+  odds: { pick3: 25, shop: 10, cards: 7, deck: 7, sleights: 8, limits: 8, improve: 4, knacks: 6, event: 5, sheet: 10 },
   // r548 (owner): TRICKS take a share of every screen set by the TRAY, not the
   // table. The run's first reward is a Tricks screen `first`% of the time, and
   // a miss makes the next level-up's first reward one. After that the share is
@@ -113,7 +114,7 @@ const FLOWR_EARLY_LEVELS = 5;              // `early` applies while level <= thi
 // repeat has to land somewhere, and it lands on the kinds not yet drawn. The
 // shift is small because most chains are short (1 or 2 screens, 80% of them) -
 // measured in the table at the head of this file.
-const FLOWR_NO_REPEAT   = new Set(['pick3']);
+const FLOWR_NO_REPEAT   = new Set(['pick3', 'sheet']);   // r869: one Balance Sheet a chain
 const FLOWR_REPEAT_DAMP = 0.3;
 const FLOWR_KEY  = 'lethe.flowRewards.v2'; // OVERRIDES ONLY (the goal-tuner rule)
 
@@ -128,6 +129,7 @@ const FLOWR_KINDS = {
   tricks:   { label: () => flowrEntityWord('trick', true),    short: () => flowrEntityWord('trick', true),   color: '#e8dd54' },
   shop:     { label: () => 'SHOP',       short: 'SHOP',     color: '#ff9a3d' },
   event:    { label: () => 'EVENT',      short: 'EVENT',    color: '#6fc3ff' },
+  sheet:    { label: () => gridName('reward', { bare: true, caps: true }), short: () => gridName('reward', { bare: true, caps: true }), color: '#c9a227' },
   // r409: the post-boss PRIZE GRID as a chain step. It is never ROLLED - it is
   // only ever placed first in a boss chain - so it is kept out of
   // FLOWR_KIND_IDS, which is what the odds tables and the dev panel walk.
@@ -192,8 +194,19 @@ function flowOverGoalNote() {
   return out.map((g, i) => `${i ? '+' : ''}${g.c} at ${g.p.join(', ')}%`).join(', ');
 }
 // Every line a Flow level-up pays, for the payment and the breakdown alike.
+const FLOW_PAR_SECS = 120;
+// Live seconds the level being cleared took (the run stats' row: counted only while the clock could tick).
+function flowLevelSecs() {
+  const r = (typeof rsRow === 'function') ? rsRow(false) : null;
+  return r ? (r.cleared && r.clearSecs != null ? r.clearSecs : r.secs) : null;
+}
+function flowEarlyPay() {
+  const t = flowLevelSecs();
+  return t == null ? 0 : Math.floor(Math.max(0, FLOW_PAR_SECS - t) / efficiencySecondsPerCoin());
+}
 function flowLevelPayLines(over, goal, held, unspent) {
-  const lines = [{ label: 'Level clear', amt: SURVIVAL_LEVEL_COINS }];
+  // r869 (owner): no flat pay. 1 credit per efficiencySecondsPerCoin() seconds the level took under FLOW_PAR_SECS.
+  const lines = [{ label: payoutEfficiencyName(), note: `1 per ${efficiencySecondsPerCoin()}s under ${formatTime(FLOW_PAR_SECS)}`, amt: flowEarlyPay() }];
   const og = flowOverGoalPay(over, goal);
   lines.push({ label: `Over the goal (+${goal > 0 ? Math.floor(Math.max(0, over) / goal * 100) : 0}%)`,
                note: flowOverGoalNote(), amt: og });
@@ -236,7 +249,7 @@ function flowRerollOptions() {
 function flowRerollType() {
   if (!gridPickState || gridPickState.leaving) return;
   const cur = flowrQueue ? flowrQueue[flowrIdx] : 'pick3';
-  if (cur === 'prize') return;
+  if (cur === 'prize' || cur === 'sheet') return;
   const odds = Object.assign({}, flowrOddsNow());
   delete odds[cur];
   if (flowrQueue) flowrQueue.forEach((k, i) => { if (i !== flowrIdx && FLOWR_NO_REPEAT.has(k)) delete odds[k]; });
@@ -818,6 +831,7 @@ function flowrShowStep() {
     return;
   }
   if (kind === 'prize') { rewardGridContext = 'survival'; openPrizeGrid(); return; }
+  if (kind === 'sheet') { rewardGridContext = 'survival'; openRewardGrid(); return; }   // r869
   if (kind === 'deck')  { flowrShowDeckPick(); return; }
   if (kind === 'cards') { flowrShowCardsPick(); return; }
   if (kind === 'shop')  { flowrShopStep = true; triggerShop(); return; }

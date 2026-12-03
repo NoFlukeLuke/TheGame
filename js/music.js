@@ -468,7 +468,8 @@ function musicClockTarget(cur) {
   const flow = (typeof survivalActive === 'function') && survivalActive();
   if (over) return flow ? cur : 1;
   if ((typeof gameTimerPaused !== 'undefined' && gameTimerPaused) || (typeof pipeTimerPaused !== 'undefined' && pipeTimerPaused)) return cur;
-  const p = Math.max(0, Math.min(1, 1 - roundSeconds / roundStartSeconds));
+  const _dl = typeof clockDeadline === 'function' ? clockDeadline() : 0;   // r872: Flow's review mark
+  const p = Math.max(0, Math.min(1, 1 - (roundSeconds - _dl) / Math.max(1, roundStartSeconds - _dl)));
   return 1 + (MUSIC_CLOCK.max - 1) * Math.pow(p, MUSIC_CLOCK.curve);
 }
 
@@ -542,7 +543,7 @@ function musicEdgeLeft() {
   const flow = (typeof flowActive === 'function') && flowActive();
   const boss = (typeof bossActive !== 'undefined') && bossActive;
   if (!flow && !boss && typeof modeHasNoRoundClock === 'function' && modeHasNoRoundClock()) return null;
-  return Math.max(0, roundSeconds);
+  return typeof clockToGo === 'function' ? clockToGo() : Math.max(0, roundSeconds);
 }
 
 function musicEdgeNoise(ctx) {

@@ -116,16 +116,7 @@
 }
 .hist-clear:hover { background: rgba(212, 87, 78, 0.12); }
 
-/* Main-menu button - quieter than PLAY/CONTINUE, same family as SETTINGS. */
-#menu-history-btn {
-  width: 100%; max-width: 300px;
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 3px;
-  color: var(--c-cyan, #7fd4dd); text-transform: uppercase; cursor: var(--cur-pointer, pointer); padding: 11px;
-  background: linear-gradient(180deg, #1d3a3e, rgba(16, 36, 39, 0));
-  border: 1px solid var(--c-cyan, #7fd4dd); border-radius: 9px;
-  transition: background 0.12s ease, color 0.12s ease;
-}
-#menu-history-btn:hover { background: linear-gradient(180deg, #235055, #12292c); color: #fff; }
+/* The main menu's HISTORY key is styled with the menu's other keys (css/style.css, r873). */
 
 /* r755: the run in progress, COPY, and the STATS fold (js/run-stats.js) */
 .hist-live { color: #04201f; background: var(--c-cyan, #7fd4dd); }

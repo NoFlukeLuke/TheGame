@@ -552,6 +552,7 @@ function isTrickDisabledByBoss(trickId) {
   // r590: The Investment can lock Tricks too. Every "is this Trick switched off" read goes through here.
   if (typeof altarTrickLocked === 'function' && altarTrickLocked(trickId)) return true;
   if (typeof famineMutedTrick === 'function' && famineMutedTrick(trickId)) return true;   // r723: Famine's mute
+  if (typeof trickSuspMuted === 'function' && trickSuspMuted(trickId)) return true;       // r869: Suspension
   if (!bossActive) return false;
   if (hasSleightOnGrid('fight_power')) return false; // Fight the Power ignores boss effects
   if (typeof bossTrickBlackedOut === 'function' && bossTrickBlackedOut(trickId)) return true; // The Censor
@@ -820,12 +821,15 @@ function triggerBoss(presetOverride = null, windowSeconds = null) {
   // round timer run.
   // Overtime (r562): the window is longer like every round, or cut by Short reviews.
   // Not in Crunch, whose boss is fought on whatever the quarter's bank has left.
-  if (typeof overtimeBossMult === 'function' && !(typeof crunchActive === 'function' && crunchActive()))
+  if (typeof overtimeBossMult === 'function' && !(ACTIVE_MODE && ACTIVE_MODE.flow) && !(typeof crunchActive === 'function' && crunchActive()))
     bossWindowDuration = Math.max(10, Math.round(bossWindowDuration * overtimeBossMult()));
   // r727: the difficulty tier's cut applies to a boss round like any round (not Flow,
   // whose cut is on the session clock, and not Crunch's bank).
   if (typeof difficultyTimeCut === 'function' && !(ACTIVE_MODE && ACTIVE_MODE.flow) && !(typeof crunchActive === 'function' && crunchActive()))
     bossWindowDuration = Math.max(10, bossWindowDuration - difficultyTimeCut());
+  // r872: the Time Limits penalty shortens reviews as it shortens levels (Flow's is on its quarter).
+  if (!(ACTIVE_MODE && ACTIVE_MODE.flow) && !(typeof crunchActive === 'function' && crunchActive()) && roundPenaltySeconds > 0)
+    bossWindowDuration = Math.max(10, bossWindowDuration - roundPenaltySeconds);
   roundSeconds = bossWindowDuration;
   if (typeof overtimeBossGoalMult === 'function' && overtimeBossGoalMult() !== 1) roundGoal = Math.ceil(roundGoal * overtimeBossGoalMult());
   if (typeof crrBossGoalApply === 'function') roundGoal = crrBossGoalApply(roundGoal);   // r671: a challenge's Boss goal reward or penalty

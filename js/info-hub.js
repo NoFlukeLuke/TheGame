@@ -241,7 +241,7 @@ const INFO_TOPICS = [
       'On the Schedule, clearing the {GOAL} pays credits. Two lines:',
       () => ['Interest on the credits you are holding.',
        `Early Finish Bonus: 1 credit per ${(typeof efficiencySecondsPerCoin === 'function') ? efficiencySecondsPerCoin() : 10} seconds left on the clock.`],
-      () => `Flow pays at each level-up instead: ${creditsTxt(SURVIVAL_LEVEL_COINS)} for the clear, more for score over the {GOAL}, and interest.`,
+      () => `Flow pays at each level-up instead: 1 credit for every ${efficiencySecondsPerCoin()}s the level took under ${formatTime(FLOW_PAR_SECS)}, more for score over the {GOAL}, and interest.`,
       'The Contributions view on the same screen breaks the level down by what earned it.',
     ] },
 
@@ -443,9 +443,9 @@ const INFO_TOPICS = [
     ] },
   { id: 'mode_flow', group: 'modes', title: 'Flow',
     body: [
-      () => `A ${Math.round((typeof FLOW_SESSION_SECONDS !== 'undefined' ? FLOW_SESSION_SECONDS : 300) / 60)}-minute clock counts down to the review. It does not reset when you level up.`,
+      () => `A quarter is ${Math.round((typeof FLOW_SESSION_SECONDS !== 'undefined' ? FLOW_SESSION_SECONDS : 480) / 60)} minutes on one clock, with ${Math.round((typeof FLOW_BOSS_SHARE !== 'undefined' ? FLOW_BOSS_SHARE : 0.35) * 100)}% of it reserved for the review. The clock does not reset when you level up.`,
       'Clear a {GOAL} to level up. A level-up pays one or more reward screens, then the next {GOAL} starts. Missing a {GOAL} does not end the run.',
-      () => `When the clock reaches zero the review starts. It has its own ${typeof FLOW_BOSS_WINDOW !== 'undefined' ? FLOW_BOSS_WINDOW : 120}-second clock and its own {GOAL}. Pass it and the clock refills. Fail it and the run ends. Pass ${typeof SURVIVAL_BOSS_COUNT !== 'undefined' ? SURVIVAL_BOSS_COUNT : 4} to win. ENDLESS on the win screen carries the run on with faster-rising goals.`,
+      () => `The review starts at the skull on the timer and has its own {GOAL}. Pass it and the clock refills. Fail it and the run ends. Pass ${typeof SURVIVAL_BOSS_COUNT !== 'undefined' ? SURVIVAL_BOSS_COUNT : 4} to win. ENDLESS on the win screen carries the run on with faster-rising goals.`,
       () => `A review asks the {GOAL} of level ${typeof FLOW_BOSS_GOAL_LEVELS !== 'undefined' ? FLOW_BOSS_GOAL_LEVELS.join(' / ') : '8 / 14 / 20 / 24'}, or of your own level when you are past it. Every level you are past pays ${typeof FLOW_AHEAD_PAY !== 'undefined' ? FLOW_AHEAD_PAY : 10} credits.`,
       () => `Pick of three weights per offer: ${typeof SURVIVAL_PICK_WEIGHTS !== 'undefined' ? `{trick} ${SURVIVAL_PICK_WEIGHTS.trick}, {sleight} ${SURVIVAL_PICK_WEIGHTS.sleight}, {knack} ${SURVIVAL_PICK_WEIGHTS.knack}, limit ${SURVIVAL_PICK_WEIGHTS.limit}, event ${SURVIVAL_PICK_WEIGHTS.event}` : ''}. With adaptive odds on, a limit and a {knack} are each offered at least every four levels.`,
       () => `The Shop tile on a reward screen opens the store for ${creditsTxt(typeof SURVIVAL_SHOP_COST !== 'undefined' ? SURVIVAL_SHOP_COST : 5)}. The {FOCUS} Limit starts at ${typeof FLOW_FOCUS_CAP !== 'undefined' ? FLOW_FOCUS_CAP : 20}.`,

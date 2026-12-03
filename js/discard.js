@@ -121,8 +121,7 @@ function doDiscard() {
   selected.forEach(([r,c]) => {
     const _dc = gridData[r]?.[c];
     if (!_dc || _sieve) return;
-    // Cloud Nine (r539): a 9 thrown away while it is held is destroyed, not reshuffled.
-    if (rkHas('nines_mult', _dc.rank) && !_dc._isSleight && !isWildCard(_dc) && hasTrick('nines_mult')) _dc._nineSpent = true;
+    // r870 (owner): Cloud Nine destroys the cards that SCORE; a discarded one goes back as usual.
     if (shredderVictims.has(_dc)) { expectedDeckTotal--; updateDeckHud(); }   // Shredder (r647): gone for good
     else if (_carried.has(_dc) && typeof pierceRoute === 'function') pierceRoute(_dc);   // r722: carried cards are pierced
     else if (_dc._isSleight && sleightDef(_dc)?.activation === 'on_discard') discardToPlayed(_dc);
@@ -177,7 +176,7 @@ function doDiscard() {
     bonusMult_fives += fivesCount * BAL.fives_discard.pips_per_five;
   }
   // To The Nines (was Perfect Ten; r708 owner): each 9 discarded or played adds mult
-  if (hasTrick('tens_mult')) bonusMult_tens += discardedCards.filter(c => rkHas('tens_mult', c.rank)).length * TB('tens_mult').mult_per_milestone;
+  if (hasTrick('tens_mult') && toTheNinesOpen()) bonusMult_tens += discardedCards.filter(c => rkHas('tens_mult', c.rank)).length * TB('tens_mult').mult_per_milestone;
   // Down and Back In: discarding ANY card of the grid's top rank (r635, owner: it used to
   // need every card of that rank) grants BAL.grant swaps or discards, alternating, + coins.
   // gridData still holds the discarded cards here (removeAndFall runs last), so the "top

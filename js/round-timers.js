@@ -46,7 +46,8 @@ function startRoundTimer(opts) {
   const _resume = !!(opts && opts.resume);   // r814: closing the pause menu keeps the level's start
   if (roundInterval) clearInterval(roundInterval);
   if (typeof flowrMaybeRunPendingDual === 'function' && flowrMaybeRunPendingDual()) return;
-  if (!_resume && typeof rewindCapMark === 'function') rewindCapMark();   // r859: a new level marks the rewind cap
+  if (!_resume && typeof rewindCapMark === 'function') rewindCapMark();
+  if (!_resume && typeof levelSuspSync === 'function') levelSuspSync();   // r872: a suspension that has run out ends   // r859: a new level marks the rewind cap
   // The last round's winning hand goes back into the deck now that the new
   // board is dealt (r371, js/deck-grid.js) - above the checkpoint, so a save
   // never captures it held.
@@ -160,6 +161,7 @@ function startRoundTimer(opts) {
     // came due. Hung off the ROUND tick rather than a clock of its own, so it
     // stops with the round, with the pause menu and with RECORDS for free.
     if (typeof cardStatesTick === 'function') cardStatesTick();
+    if (typeof reshuffleTick === 'function') reshuffleTick();   // r869: a hole for 10s deals the Reshuffle card
     if (typeof anvilTick === 'function') anvilTick();   // r722: anvils drop a row every 15s (js/anvil.js)
     if (typeof horsemenTick === 'function') horsemenTick();   // r723: Death, Famine, Pestilence (js/horsemen.js)
     if (typeof reflectTimeoutTick === 'function') reflectTimeoutTick();
@@ -229,9 +231,11 @@ function startRoundTimer(opts) {
     // cleared. Flow gets its own clause rather than a change to
     // roundClockEndsRound(), because the tutorial reads that predicate for its
     // clocked/noclock tag and Flow is deliberately `noclock` there.
-    if (roundSeconds <= 0) {
-      if (typeof flowActive === 'function' && flowActive() && !bossActive) onRoundEnd();
-      else if (roundClockEndsRound()) onRoundEnd();
+    // r872: Flow's review starts at its mark on the quarter's one clock (clockDeadline).
+    if (typeof flowActive === 'function' && flowActive() && !bossActive) {
+      if (roundSeconds <= clockDeadline()) onRoundEnd();
+    } else if (roundSeconds <= 0) {
+      if (roundClockEndsRound()) onRoundEnd();
     }
   }, 1000);
   // Start focus decay alongside the round timer (pauses internally during overlays)
@@ -338,7 +342,7 @@ function updateClockUI() {
   // The 30s bands, the Trick windows and the level-up marks (js/clock-track.js).
   if (typeof renderClockTrack === 'function') renderClockTrack();
   clockEl.classList.toggle('clock-paused', pipeTimerPaused);
-  if (secs <= 10) { clockEl.classList.add('urgent'); barEl.classList.add('urgent'); }
+  if ((typeof clockToGo === 'function' ? clockToGo() : secs) <= 10) { clockEl.classList.add('urgent'); barEl.classList.add('urgent'); }
   else { clockEl.classList.remove('urgent'); barEl.classList.remove('urgent'); }
 }
 

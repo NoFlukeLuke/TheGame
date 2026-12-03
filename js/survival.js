@@ -119,6 +119,8 @@ function currentRoundDuration() {
   // A boss round's length is its window (r205 - the boss runs on this same clock).
   // Survival banks leftover time into it and Flow uses a flat one, so it is not
   // simply the mode's round length, and the clock bar needs the real denominator.
+  // r872: Flow's clock is the whole quarter, review included, so its bar keeps one denominator.
+  if (typeof flowActive === 'function' && flowActive() && typeof flowQuarterSeconds === 'function') return flowQuarterSeconds();
   if (bossActive) return bossWindowDuration;
   // Overtime (r562): every round length the mode has, once taken (js/overtime.js).
   const _ot = (typeof overtimeLenMult === 'function') ? overtimeLenMult() : 1;

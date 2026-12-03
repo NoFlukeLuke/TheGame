@@ -562,6 +562,7 @@ function cleanseRandomCurse() {
 // ── Scaling bonus accumulators ──
 let bonusMult_fives   = 0;
 let bonusMult_nines   = 0;
+let cloudNineDone     = false;   // r870: Cloud Nine at its last version ran out of scalers: doubled, no longer scales
 let risingTideMult    = 0;   // Rising Tide (r539): 1-3 mult per level passed while held
 let middleManMult     = 0;   // Middle Man (r649): mult earned by credit changes while held
 let bonusMult_tens    = 0;
@@ -699,6 +700,7 @@ const DURABLE_CARD_FIELDS = [
   '_whetMult', '_vulturePause',
   // a Floater (r676, js/changing.js) stays one whatever it has become
   '_floater', '_floatSeen', '_floatLeft',
+  '_suspId',   // r872: a suspended Sleight's own id (js/combos-aim.js)
   // r722: Nest Egg's grown sell value, the level a Loan Shark was taken at (js/money.js)
   '_eggValue', '_loanFrom',
   // Climb mode (r398): the rank the card started the run at, for the reset.
@@ -869,7 +871,7 @@ function discardToPlayed(card) {
                    _usesLeft: card._usesLeft === 'infinite' ? 'infinite' : Math.max(0, card._usesLeft), _faceMark: card._faceMark, _playable: card._playable,
                    _adjPlays: card._adjPlays || 0, _whetMult: card._whetMult || 0, _drawFired: false,
                    _floater: card._floater || undefined, _floatSeen: card._floatSeen || undefined, _floatLeft: card._floatLeft ?? undefined,
-                   _eggValue: card._eggValue || undefined, _loanFrom: card._loanFrom ?? undefined });   // r722 (js/money.js)   // r676: a Floater stays one (js/changing.js)
+                   _eggValue: card._eggValue || undefined, _loanFrom: card._loanFrom ?? undefined, _suspId: card._suspId || undefined });   // r722 (js/money.js)   // r676: a Floater stays one (js/changing.js)
       updateDeckHud();
     }
     return;

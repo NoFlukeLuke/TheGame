@@ -273,7 +273,7 @@ any distance.
 Nothing else should need touching. If it does, that site is printing an id, and
 the fix is to route it through `js/labels.js` rather than to edit it in place.
 
-## Limits, stock and Limit Break (r866, owner)
+## Limits, stock and Limit Break (r875, owner)
 
 Three words, one meaning each.
 

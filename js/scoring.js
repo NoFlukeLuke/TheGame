@@ -1295,10 +1295,7 @@ function calcScore(handName, cells, contrib = null, ledger = null) {
   // the final number, Focus included. What it buys is that the MULT chip visibly
   // halves, instead of the score quietly coming out wrong. See the r190 note in
   // CLAUDE.md: a new xSCORE needs a reason, and this one has none.
-  if (typeof spotCheckHand !== 'undefined' && spotCheckHand && spotCheckLeft > 0 && handName === spotCheckHand) {
-    const _pre = mult; mult = Math.round(mult * BAL.spot_check.mult * 10) / 10; _spotM = mult - _pre;
-    _ev('spot_check', 'mult*', BAL.spot_check.mult, 'penalty');
-  }
+  // r869 (owner): Spot Check no longer halves mult; the hand makes no Focus instead (generateHandFocus).
 
   // ── THE LAST FOUR x SCORE EFFECTS, MOVED HERE (r236) ────────────────────────
   // There is no x SCORE step any more. `s = totalPips * mult` and Focus is a

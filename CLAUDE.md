@@ -6420,7 +6420,193 @@ falls and discards keep Focus's lift (1.75x at x4). Fly 1,200ms at 0.5x, 2x and 
 - Checked, no change: a challenge reward that upgrades an entity mid-level holds the clock for the
   whole upgrade screen (r671's `improveAnimRunning` in the round tick), Classic and Flow.
 
-## r866 - swaps and discards start at 4; limits, stock, Limit Break; Stacked is a protocol (owner)
+## r866 - Stock Options replaces The Gamble; Card Slots opens with its cards (`js/events-monte.js`, owner)
+- **Stock Options** (event id `gamble`, frozen; `css/event-monte.css`). Three cards: two hold an entity
+  (a Trick, a Sleight or a Knack: `monteOffers`, the pick of three's type roll and `pickEntityByRarity`,
+  nothing you own, no Tricks with a full tray), one holds nothing. The screen opens on two blocks and
+  no explainer (owner: cryptic): **PICK BLIND** or **PAY FOR AN ADVANTAGE** (`BAL.gamble.price` 10
+  through `priceOf` = 20 credits, or all you have: `montePrice`). Blind: three cards face down, the
+  command line types MAKE YOUR CHOICE, a tap turns ONLY that card. Paid: the three are face up with a
+  line under them for each entity; PLAY reads SHUFFLE; they turn over and trade places for
+  `MONTE.totalMs` (5.4s, timed on the clock; a trade every 640ms at first, every 150ms at the end)
+  under a blinking command line, which then types MAKE YOUR CHOICE. A turned card shows the entity's
+  own tile; the entity is granted the ordinary way and flies to its tray from the card
+  (`trayLandFrom(el, id)`, js/tray-fx.js: a source named for one entity is that entity's alone). No
+  sound on the grant. PLAY then reads DONE.
+- **The shuffle is honest**: a card element keeps its prize and ends where it is drawn; trades roll
+  on `fxRandom`. **A face-down card has no face in the DOM** (`monteFace`). The pause menu and
+  Records hold the shuffle (`monteHeld`).
+- Gone: the three doors with a guaranteed legendary Trick, the -1 discard / -8s doors, and the
+  stake-a-Trick coin flip that opened half the time (r590). The door CSS is removed.
+- **Card Slots** no longer flies cards in from RECORDS (r807's `fillFrom`): the reels open holding
+  their cards and PULL is live at once. Entity Slots keeps its fly-in. TODO.md 0e says what a deal
+  would need.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap), console and Console
+mode off: both paths end to end; a Knack, a Sleight tile, a Trick (the floppy left its card for the
+tray) and the empty card; L¢20 taken, and L¢12 of 12 as "ALL YOU HAVE"; 18-20 trades in 5.5s; nothing
+traded places during a 1.5s pause; no entity tile in the DOM while the cards were down; Card Slots
+350ms after opening: 0 blank reels, PULL on. No page errors.
+
+
+## r867 - Cloud Nine scales +9 mult a 9 (owner)
+`BAL.nines_mult.mult_per_nine` 2 -> 9. The ladder keeps its +2 a tier from the new base
+(`IMPROVE_PLAN`: 9 11 13 15 17 19; +3 9s a tier as before). To the Clouds (the fusion that stands in
+for Cloud Nine) takes the same 9 on that half and the same ladder, so fusing never lowers it; its To
+The Nines half is unchanged (+3). Measured at 1440x820 and 420x900 through `?lab`: three 9s played
+by tap took the Trick 0 -> +27 mult, the tooltip led with "(now +27 mult)", five upgrades read
+11 / 13 / 15 / 17 / 19; no drift, no page errors. Golden: 838 match (the test holds no scored 9s).
+
+## r868 - the -Luck penalty takes 5 or 10 (owner)
+`REWARD_LUCK_LOSSES` `[5, 10]` (js/reward-grid.js, `rewardLuckAmt`), equally likely; 15 is gone.
+Lucky Dice is left as it was (owner). Built as r856 while main shipped r856 to r867. r855's "penalty tile 5 / 10 / 15" is superseded.
+
+## r871 - the penalty pass; Flow pays for speed; the Balance Sheet in Flow's chain; Reshuffle (owner)
+Built as r869 while main shipped r869 and r870. `rewardDebuffList()` (js/reward-grid.js) unless named.
+- **Spot Check**: the named hand makes no Focus the next `BAL.spot_check.plays_to_clear` (5) times it is
+  played (`spotCheckThisHand`, generateHandFocus); it REPLACES the half mult. Unprinted: never a Pair,
+  and those hands do not restart the speed-bonus timer (`lastHandTime` is left alone).
+- **Dark Mystery** 20% good. **-Swap / -Discard next level** roll 1 or 2. **Pickpocket** takes 20% of
+  your credits, to the nearest 5, 10 at least (`pickpocketTake`). **Quota Revision** +5%.
+- **Hiring Freeze** replaces Interest Freeze: the next `BAL.hiring_freeze.picks` (2) reward picks show one
+  option fewer (`hiringFreezeTrim`, from `openGridPick` and `gridPickRefresh`; a reroll does not spend one).
+- **Suspension** (js/combos-aim.js): a Trick does not offer its bonus the next `SUSPENSION.triggers` (8)
+  times it is triggered (`trickSusp`; `trickSuspMuted` in `isTrickDisabledByBoss`; triggers are counted
+  by a speculative calcScore with the Trick let through, `trickSuspPeek`, settled after the hand; a
+  Trick with no `scores` tag counts one a hand, TBD). A Knack or Sleight is off for `levels` (3) levels
+  (`levelSusp`, read first in `entitySuspended`). `random` (15)% of tiles read "A random Trick" and pick
+  when taken.
+- **Expiration** (permanent): a Trick sells itself (its sell value is paid) after `EXPIRATION.triggers`
+  (20) triggers (`trickExpire`, `trickExpireSettle`).
+- **Centre blanks** (`rewardCentreBlanks`, normal / prize / mini grids): odd x odd 3x3 the centre, 5x5 and
+  up a plus; even x even two diagonal tiles of the centre 2x2; mixed, one tile. A destination or
+  guaranteed tile is moved out first. Blanks are `cell.hole` (r749).
+- **Flow level pay**: the flat 5 is gone. `flowEarlyPay()` (js/flow-rewards.js): 1 credit per
+  `efficiencySecondsPerCoin()` (15) seconds the level took under `FLOW_PAR_SECS` (120), from the last
+  level-up (the run stats row's live seconds): 45s pays 5. First line of `flowLevelPayLines`.
+- **The Balance Sheet is a Flow reward kind** (`sheet`, odds 10, one a chain: `FLOWR_NO_REPEAT`; no type
+  reroll off it). Measured about 4% of screens at an early tray (Tricks take their share first).
+- **Reshuffle** (js/reshuffle-card.js): `RESHUFFLE_CAP_CUT` 20: 20s off the clock at once and 20s off
+  Starting Time (not in a boss window; never refused). `reshuffleTick` (round tick): a hole, an empty
+  draw pile and played cards for `RESHUFFLE_HOLE_SECS` (10) seconds deals the card whatever the board
+  holds. **Flow's boss start** refills open cells after its reshuffle (`flowTriggerBoss`).
+- New run state in SAVE_VARS: hiringFreezePicks, trickSusp, levelSusp, trickExpire.
+Measured in a served headless Chromium at 1440x820 and 420x900: Face Value on K K K 450 plain, 180
+suspended, the count 4 to 1 to cleared; an expiring Trick left the tray and paid L¢6; a Spot Check hand
+made 0 Focus; a 29s Flow level paid L¢6; a frozen pick showed 2 options; Flow's sheet step opened a 4x4
+with 2 blanks; the Reshuffle card dealt by the 10s rule and a double-tap took 20s and 20s off the cap in
+both modes. Golden: 838 match. No page errors.
+## r869 - Cloud Nine's upgrades alternate (owner)
+`IMPROVE_PLAN.nines_mult` (js/improve.js): v2 six more 9s, v3 +9 mult a 9 (18), v4 three more 9s,
+v5 +9 (27), v6 it no longer deletes itself when its 9s run out (`no_delete`). Was +2 mult and three
+9s every tier. `CLOUD_NINE_UP_NINES` ({ 1: 6, 3: 3 }, by the tier just reached) is the one table:
+`cloudNineUpTotal(t)` feeds the sentence's count and the hook (`IMPROVE_HOOKS`) puts that many 9s in
+the deck through `cloudNineAddNines`. The added 9s are ordinary Cloud Nine 9s: scored or discarded
+they are destroyed. To the Clouds takes the same ladder on its Cloud Nine half (its To The Nines
+half still adds +3 a tier). Measured at 1440x820 and 420x900 through `?lab` by real `improveEntity`:
+9s added 9 / 15 / 15 / 18 / 18 / 18, mult a 9 9 / 9 / 18 / 18 / 27 / 27, deck 74 / 74, and at v6 with
+every 9 spent the Trick stayed; no page errors. Golden: 838 match.
+
+## r870 - Cloud Nine: 3s and 6s scale too; five versions in the owner's words; scored scalers are destroyed (owner)
+Supersedes r867's and r869's ladder and wording. `cloudNinePlan(t)` (js/improve.js) is the one row for
+Cloud Nine and the Cloud Nine half of To the Clouds; `CLOUD_NINE_DESC` (js/data/balance.js) holds one
+sentence per version, picked by the row's `s1`..`s5` flags.
+- **v1** +9 mult a 9; adds 9 9s when taken; deletes itself when no 9s are left. **v2** a 3 scales too
+  (+3 / +9) and the upgrade adds 3 3s and 3 9s. **v3** +6 / +12. **v4** a 6 scales (+6 / +9 / +12) and the
+  upgrade adds 6 3s, 6 6s and 6 9s. **v5** it no longer deletes itself: when no scaler is left its earned
+  mult doubles, once, and it stops scaling (`cloudNineDone`, SAVE_VARS; the tray line reads "final").
+- **The owner wrote five versions and every entity has six**, so the 4th upgrade goes straight to the
+  last version (the hook returns 5, as Straight Shot's does): it prints v6 with the v5 sentence, and
+  tiers 4 and 5 are the same row. Owner to say if v6 should be something else.
+- `cloudNineScalers()` (js/play-hand.js) is the rank -> mult map (the 9 is the Trick's main rank, which
+  the Editor can still change; 3s and 6s are fixed). Any card of a scaler rank counts, not only the
+  ones the Trick added. `cloudNineUpgrade(tier)` adds an upgrade's cards (`CLOUD_NINE_UP_ADDS`).
+- **A discard no longer destroys a scaler** (the owner's sentence says "scores"); js/discard.js lost
+  its mark. The `discard` tag is off Cloud Nine.
+- **Bug fixed, live since r661:** scored 9s were never destroyed. An ordinary hand's cards have left
+  the board for a pile before `scalingCount` runs, so the `_nineSpent` mark landed on an object that
+  was already recycled, and every scored 9 came back (so the Trick also never deleted itself).
+  `cloudNineSpend(card)` takes a scored scaler out of its pile by `cardId`; a card still on the board
+  (a goal hand) is marked and goes as it leaves, as before.
+- To the Clouds reads the same sentences plus "Scales +N more mult every time you discard or play a 9".
+Measured in headless Chromium at 1440x820 (click) and 420x900 (tap) through `?lab`: the five sentences;
+9 9s added; three 9s played +27 and the deck 65 -> 62 (audit 62 / 62); a discarded 9 stayed in the deck;
+v2 added 3 3s and 3 9s, three 3s +9; v3 three 3s +18, three 9s +36; three 6s at v3 added nothing and
+stayed; v4 added 6 / 6 / 6, three 6s +27; the 4th upgrade read v6 and no further upgrade is offered; with
+no scaler left +117 became +234, the Trick stayed and three more 9s added nothing; below the last
+version it stayed while 3s were left and deleted itself after. No page errors, no timeline drift.
+Golden: 838 match.
+
+## r874 - Flow is one clock a quarter; time penalties by mode; a suspended Sleight does nothing; Bogart (owner)
+- **Flow: one clock a quarter, the review included** (js/flow-mode.js). `FLOW_SESSION_SECONDS` is 480 (the
+  whole quarter; `flowSessionSeconds()` / `flowQuarterSeconds()` with Overtime) and the review starts when
+  `FLOW_BOSS_SHARE` (35%) of it is left (`flowBossMark()`, 2:48 of 8:00), fought on what remains
+  (`triggerBoss(_, roundSeconds)`), so anything that shortens the quarter shortens the review. A passed
+  review refills the clock as before. **`clockDeadline()` / `clockToGo()`** are where the live clock's next
+  deadline is and the seconds to it (the mark in Flow before the review, else 0:00): the round tick, the
+  boss warning, the skip to the boss, the urgent colour, the music's ramp and edge, the challenge planner,
+  `clockLeftSecs` and `roundFractionRemaining` read them. **A new reader of "time left" asks `clockToGo()`.**
+  The bar is one track for the whole quarter (`currentRoundDuration()` is the quarter in Flow, review
+  included; `clockTrackFills()` is true throughout) and the skull sits ON it at the mark (placed in
+  `renderClockTrack`, again on a resize). Turbo's quarter is 4:00 with a 1:24 review. The walkthrough and
+  handbook say "a quarter is 8 minutes, 35% of it reserved for the review". tools/sim plays the stretch
+  to the mark, then the review on the rest. A Flow save from before this resumes on the new clock.
+- **Time penalties** (`rewardDebuffList`). Flow: **-30s Quarter** (permanent: `roundPenaltySeconds`, now
+  read by `flowSessionSeconds`; 30s off the live clock too) and **Fast Track** (permanent, stacks: every
+  level-up inside a quarter takes `flowLevelAdvance` +10s, in `flowNextRoundSeconds`; SAVE_VARS). Elsewhere:
+  **-15s Time Limits** (levels AND reviews, `triggerBoss` subtracts it; was -5s Level Cap) and **Slow
+  Start** at 30s (was 20). Flow no longer offers Slow Start or the level cap tile (neither did anything there).
+- **A suspended Sleight stays in the deck and does nothing** (`sleightSuspApply` / `sleightSuspLift`,
+  js/combos-aim.js): every copy's `sleightId` becomes the `suspended` row (retired, never offered, no
+  effect anywhere) with its own id kept in `_suspId` (durable); `levelSuspSync` (each level's start) lifts
+  it after `SUSPENSION.levels` and prints "<Name> is back". A Floater is never picked. Knacks unchanged.
+- **Centre blanks** are on the Benefits Package and the bonus grid only, not the Balance Sheet.
+- **Bogart, Corporate Ladder**: they work from the card below them as the fall starts (`fallSleightSnap`
+  reads it), and the sentences say "the suit / rank of the card that was below it", not "reads when it lands".
+- Checked for the owner: plain card buffs DO gamble. `flowrQtyRoll(3)`: of up to 3 chosen cards 1 lands
+  43%, 2 36%, 3 21% (Luck leans it up), about 59% a card.
+Measured in a served headless Chromium at 1440x820 and 420x900: Flow opened at 8:00 with the skull at 65%
+of the bar; the warning counted from 10s before the mark; the review started at 2:48 with a 168s window and
+the bar carried on; -30s Quarter 480 to 450 (mark 158), Fast Track took 10s at a level-up; Classic read
+-15s Time Limits (3:00 to 2:45) and Slow Start 30; a suspended Amplifier read Suspended on the board and in
+the played pile and came back two levels on; Bogart with a stale read took the suit of the card under it.
+Golden: 838 match. No page errors.
+## r872 - Cloud Nine: v5 scales +9 / +12 / +15; the doubling version is v6 (owner)
+r870's open question answered. `cloudNinePlan(t)` (js/improve.js) has six versions now and the
+hook's jump is gone (`cloudNineUpgrade` only adds cards): v1-v4 as r870; **v5** every figure +3
+(3s +9, 6s +12, 9s +15), still deletes itself with no scalers left; **v6** the same figures, and
+with no scalers left the earned mult doubles once and it stops scaling (`double`, `cloudNineDone`).
+`CLOUD_NINE_DESC` has an `s5` and an `s6` sentence; both BAL rows carry `s6`. To the Clouds follows.
+Measured at 1440x820 (click) and 420x900 (tap) through `?lab`: the six sentences; at v5 three 3s +27,
+three 6s +36, three 9s +45, each hand's three cards gone from the deck (audit matched); v5 with no
+scalers left deleted itself; v6 +153 became +306, the Trick stayed and later 9s added nothing. No page
+errors, no timeline drift. Golden: all match.
+
+## r873 - the home menu is the amber console screen; To the Clouds stops for good at v6 (owner)
+- **Home menu** (css/style.css "MAIN MENU OVERLAY", css/room.css): the run screen's amber glass
+  (css/run-select.css). `#menu-container` is the green-black screen with the inset rings and fills the
+  monitor; every word is `'VT323 Local'` (the console's terminal font: Orbitron, Share Tech Mono and
+  Crimson Pro are gone from the menu). "> OBLIVISCORE" with a blinking block cursor (`::before` /
+  `::after`, `bsBlink`), a double amber rule for the rainbow stripe, every button a wireframe key
+  (`#menu-container button`, so HISTORY's own rule in css/history.css is gone), the run action lit
+  solid: PLAY, or CONTINUE when a saved run exists, and PLAY is then a wireframe key. The FULLSCREEN
+  key lost its ⛶ glyph (it fell back to another font). The dead `#menu-match3-btn` / `#menu-zen-btn`
+  rules are removed.
+- **Fixed, older:** the "CONTINUE is showing" rule matched `[style*="display: none"]` with a space,
+  but the markup's own inline style has none, so PLAY wore its smaller secondary size whenever the
+  page had not yet run `updateContinueBtn`. It matches `[style*="none"]` now.
+- **To the Clouds** (the Cloud Nine + To The Nines fusion): at v6, once no scalers are left, BOTH
+  halves' mult doubles and neither scales again. `toTheNinesOpen()` (js/play-hand.js) gates the three
+  To The Nines sites (scalingCount, doDiscard, magnet discards); a plain To The Nines is never
+  stopped. The To The Nines block in scalingCount now runs before Cloud Nine's, so the hand that
+  scores the last scaler still pays both. Its sentence puts "Scales +N more mult every time you
+  discard or play a 9" before the ending (`cloudNineDescT(mid)`, js/data/balance.js). Below v6 the
+  fused Trick still deletes itself when no scalers are left, both halves' mult with it.
+Measured in headless Chromium at 1440x820 and 420x900: the menu with and without CONTINUE, HISTORY
+and FULLSCREEN: no text wider than its key, nothing outside the glass, no scroll. To the Clouds at v6
+by real taps: three 9s discarded +54; the last three 9s played took +45 / +108 to +90 / +216 (now
++306); three more 9s played and three discarded added nothing. Golden: 838 match. No page errors.
+
+## r875 - swaps and discards start at 4; limits, stock, Limit Break; Stacked is a protocol (owner)
 - **Base Swap Limit and Discard Limit are 4** (`LIMITS_DEF`, were 3; max still 8).
 - **Wording (TERMINOLOGY.md's last section).** A LIMIT is a number that holds for the run, STOCK is
   the swaps and discards left this level, a LIMIT BREAK is any raise of a limit. Every limit's label is

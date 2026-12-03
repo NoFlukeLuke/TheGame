@@ -879,7 +879,8 @@ function openGridPick(opts) {
   if (typeof runIsOver === 'function' && runIsOver()) return;   // r817: the run is over
   if (typeof rsScreen === 'function') rsScreen('pick');   // r755: run stats
   // r749: Limitless shows two options (js/protocols.js).
-  const offers = (typeof protoTrimOffers === 'function') ? protoTrimOffers(opts.offers || []) : (opts.offers || []);
+  let offers = (typeof protoTrimOffers === 'function') ? protoTrimOffers(opts.offers || []) : (opts.offers || []);
+  if (typeof hiringFreezeTrim === 'function') offers = hiringFreezeTrim(offers, true);   // r869: Hiring Freeze
   if (typeof offerRecentNote === 'function') offerRecentNote(offers);
   gridPickState = {
     offers, actions: opts.actions || [], selected: -1, split: opts.split || null,
@@ -907,6 +908,7 @@ function gridPickRefresh(offers, actions) {
   // there would arm CONFIRM on something the player never read. An actions-only
   // refresh (Survival repainting affordability as credits move) keeps it.
   if (offers && typeof protoTrimOffers === 'function') offers = protoTrimOffers(offers);   // r749: Limitless
+  if (offers && typeof hiringFreezeTrim === 'function') offers = hiringFreezeTrim(offers, false);
   if (offers && typeof offerRecentNote === 'function') offerRecentNote(offers);
   if (offers)  { gridPickState.offers = offers; gridPickState.selected = -1;
                  if (typeof hideEntityTooltip === 'function') hideEntityTooltip(true); }

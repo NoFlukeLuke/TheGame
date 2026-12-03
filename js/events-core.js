@@ -275,7 +275,7 @@ const EVENT_META = {
   overtime:    { name:'Overtime',         flavor:'Longer levels, for a price.' },
   confluence:  { name:'Theme Draft',     flavor:'One theme. A Trick, a Sleight and a buffed card from it. Take two.' },
   crossroads:  { name:'The Trade',       flavor:'Every offer here gives you something and takes something.' },
-  gamble:      { name:'The Gamble',      flavor:'Pick blind. One of these is worth having.' },
+  gamble:      { name:'Stock Options',   flavor:'' },   // r866: js/events-monte.js. Says nothing on purpose (owner)
   merchant:    { name:'Free Pick',       flavor:'Three pieces that fit what you are building. Take one, free.' },
   altar:       { name:'The Investment',  flavor:'In now. Back when the next quarter opens.' },   // r805: js/investment.js
   spring:      { name:'Clean Up',        flavor:'Cut cards out of your deck, or undo a downside.' },

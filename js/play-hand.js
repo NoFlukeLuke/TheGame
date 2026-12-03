@@ -7,7 +7,10 @@ function generateHandFocus(hand, handCells, vultureSec) {
     // stacking beside it. focusRateMods() reads the whole loadout in one place.
     const _fr = focusRateMods();
     // r571: an autoplayed hand (Overdrive, Autopilot) makes no Focus of its own.
-    const _auto = typeof autoplayNoFocus === 'function' && autoplayNoFocus();
+    // r869 (owner): a Spot Checked hand makes no Focus of its own, and does not restart the speed bonus's clock.
+    const _spotF = !!(spotCheckHand && spotCheckLeft > 0 && hand === spotCheckHand);
+    spotCheckThisHand = _spotF;
+    const _auto = _spotF || (typeof autoplayNoFocus === 'function' && autoplayNoFocus());
     // r748: Precision adds to the table and takes Focus off hands shorter than the
     // Hand Size (handFocusValue, js/protocols.js). A negative figure is not scaled.
     const _hf0 = (typeof handFocusValue === 'function') ? handFocusValue(hand, handLenNoKickers(handCells)) : (HAND_FOCUS[hand] || 0);
@@ -380,6 +383,7 @@ function playHand() {
   // r296: every non-scoring payout below asks trickFires(), which records the ask -
   // that record is what lets runHandPriming spend the primes of a Trick paying in
   // Focus, seconds or credits, which the contributions ledger cannot see.
+  if (typeof trickSuspPeek === 'function') trickSuspPeek(hand, handCells);   // r869: Suspension counts would-be triggers
   if (typeof resetTrickFires === 'function') resetTrickFires();
   // r785: the hand's forced triggers are known BEFORE Focus is made, so a forced Focus Trick whose
   // own condition is met counts the trigger (trickFires reads handForcedIds). calcScore is read-only
@@ -546,11 +550,12 @@ function playHand() {
     // and the hand label prices it. showTimeCost's floater over the clock is the
     // game's existing vocabulary for "that just cost you seconds".
   }
+  if (typeof trickSuspSettle === 'function') { trickSuspSettle(); trickExpireSettle(); }   // r869
   // Spot Check (reward-grid penalty): playing the flagged hand is what clears it.
   if (spotCheckHand && spotCheckLeft > 0 && hand === spotCheckHand) {
     spotCheckLeft--;
-    if (spotCheckLeft <= 0) { spotCheckHand = null; showMessage('Spot check cleared', 'var(--gold)'); }
-    else showMessage(`Spot check: ${spotCheckLeft} more`, 'var(--cream-dim)');
+    if (spotCheckLeft <= 0) { spotCheckHand = null; showMessage('Spot Check cleared', 'var(--gold)'); }
+    else noteMessage(`Spot Check: ${spotCheckLeft} more`, 'var(--cream-dim)');
   }
   if (sleightAmplifierMult) sleightAmplifierMult = 0;
   if (siphonMultX > 1) siphonMultX = 1;   // Siphon's ×3 is spent on this hand
@@ -845,7 +850,7 @@ function playHand() {
       streakSaveProgress = 0;
     }
   }
-  lastHandTime = now;
+  if (!spotCheckThisHand) lastHandTime = now;
   lastHandRoundSeconds = roundSeconds; // for The Heron, snapshotted AFTER this hand's own check above
 
   // Traveler: a hand that doesn't extend a same-type streak (streakCount stays at 1) counts;
@@ -1088,23 +1093,60 @@ function playHand() {
 // Fours Perm is a hand condition, so those three are not weighted.
 // Cloud Nine (r539): taking it adds its own 9s to the deck and starts its mult
 // from zero; it lives on the deck's 9s, and when the last one is gone the Trick
-// goes too, mult and all. A spent 9 (scored or discarded while it is held) is
-// destroyed on its way off the board (discardToPlayed / discardToDrawPile).
+// goes too, mult and all. A spent scaler (scored while it is held; r870: a discard
+// no longer spends it) is destroyed on its way off the board (discardToPlayed).
 function cloudNinePickup() {
-  bonusMult_nines = 0;
+  bonusMult_nines = 0; cloudNineDone = false;
   const suits = (typeof ACTIVE_SUITS !== 'undefined' && ACTIVE_SUITS.length) ? ACTIVE_SUITS : SUITS;
   const n = BAL.nines_mult.added || 0;
   const _r = rkSet('nines_mult')[0];
   for (let i = 0; i < n; i++) copyCardToDeck({ rank: _r, suit: suits[i % suits.length] });
   if (n) showMessage(`Cloud Nine: ${n} ${rkPl(_r)} added to your deck`, 'var(--gold)');
 }
-// r625: an improvement adds more 9s to the deck.
-function cloudNineAddNines(n) {
-  if (!hasTrick('nines_mult')) return;   // To the Clouds too (acts)
-  const suits = (typeof ACTIVE_SUITS !== 'undefined' && ACTIVE_SUITS.length) ? ACTIVE_SUITS : SUITS;
-  const _r = rkSet('nines_mult')[0];
-  for (let i = 0; i < n; i++) copyCardToDeck({ rank: _r, suit: suits[Math.floor(Math.random() * suits.length)] });
-  if (n) showMessage(`Cloud Nine: ${n} more ${rkPl(_r)} added to your deck`, 'var(--gold)');
+// r870: the ranks that scale it now, rank -> mult a scoring adds. The 9 is its main rank
+// (rkSet: the Editor can change it); 3s and 6s join from v2 / v4 (cloudNinePlan, js/improve.js).
+function cloudNineScalers() {
+  const B = TB('nines_mult'), m = {};
+  if (B.mult_per_3 > 0) m['3'] = B.mult_per_3;
+  if (B.mult_per_6 > 0) m['6'] = B.mult_per_6;
+  const r = rkSet('nines_mult')[0];
+  if (r) m[r] = Math.max(m[r] || 0, B.mult_per_nine || 0);
+  return m;
+}
+// r870: destroy a scaler that scored. Since r661 an ordinary hand's cards have already left the
+// board for a pile when the after-score work runs (only a goal hand's stay for its finale), so
+// the old mark landed on a card that was already recycled and every scored 9 came back. A card
+// still on the board (or held for the finale) is marked and goes as it leaves (discardToPlayed);
+// one already in a pile is taken out by its id. Returns true when it was removed here.
+function cloudNineSpend(card) {
+  if (gridData.some(row => row && row.includes(card))) { card._nineSpent = true; return false; }
+  const id = cardId(card);
+  for (const pile of [playedPile, drawPile]) {
+    const i = (pile || []).findIndex(c => c && !c._isSleight && cardId(c) === id);
+    if (i >= 0) { pile.splice(i, 1); expectedDeckTotal--; return true; }
+  }
+  card._nineSpent = true;   // held elsewhere (the goal hand): destroyed when it reaches a pile
+  return false;
+}
+// r873 (owner): To the Clouds at its last version stops scaling for good once it has doubled, the
+// To The Nines half too. A plain To The Nines is never stopped.
+function toTheNinesOpen() { return !(cloudNineDone && typeof fusedActingFor === 'function' && fusedActingFor('nines_mult')); }
+function cloudNineScaler(card) { return !!card && !card._isSleight && !isWildCard(card) && cloudNineScalers()[card.rank] > 0; }
+// r870: an upgrade's cards (CLOUD_NINE_UP_ADDS, random suits). Called by IMPROVE_HOOKS with
+// the tier just reached.
+function cloudNineUpgrade(tier) {
+  const adds = (typeof CLOUD_NINE_UP_ADDS !== 'undefined' && CLOUD_NINE_UP_ADDS[tier]) || null;
+  if (adds && hasTrick('nines_mult')) {   // To the Clouds too (acts)
+    const suits = (typeof ACTIVE_SUITS !== 'undefined' && ACTIVE_SUITS.length) ? ACTIVE_SUITS : SUITS;
+    const main = rkSet('nines_mult')[0], said = [];
+    ['3', '6', '9'].forEach(k => {
+      const n = adds[k] || 0, r = k === '9' ? main : k;
+      if (!n || !r) return;
+      for (let i = 0; i < n; i++) copyCardToDeck({ rank: r, suit: suits[Math.floor(Math.random() * suits.length)] });
+      said.push(`${n} ${rkPl(r)}`);
+    });
+    if (said.length) showMessage(`Cloud Nine: ${rkJoin(said, 'and')} added to your deck`, 'var(--gold)');
+  }
 }
 // Heartwood's cells this round: the centre, plus the secret extra cell(s) at the 5th improvement (r625).
 function heartwoodCellsNow() {
@@ -1120,19 +1162,29 @@ function heartwoodRollExtraCells() {
   for (let i = 1; i < BAL.heartwood.cells && all.length; i++) heartwoodExtraCells.push(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
 }
 function cloudNineCheck() {
-  if (!hasTrick('nines_mult') || TB('nines_mult').no_delete) return;   // r625: the 5th improvement keeps it
-  const live = c => c && rkHas('nines_mult', c.rank) && !c._nineSpent && !c._temp;
+  if (!hasTrick('nines_mult') || cloudNineDone) return;
+  const live = c => c && !c._nineSpent && !c._temp && cloudNineScaler(c);
   if (everyDeckCard().some(live) || (goalHandHeld || []).some(live)) return;
   // r708: To the Clouds stands in for Cloud Nine and goes the same way (its 9s are gone too).
   const id = fusedActingFor('nines_mult') || 'nines_mult';
   const gone = trickTray.find(t => t.id === id);
+  // r870: at its last version it stays: the mult it earned doubles, once, and it stops scaling.
+  if (TB('nines_mult').double) {
+    cloudNineDone = true;
+    bonusMult_nines *= 2;
+    if (id !== 'nines_mult') bonusMult_tens *= 2;   // r873: To the Clouds doubles its whole bonus, and neither half scales again (toTheNinesOpen)
+    showMessage(`${gone ? gone.name : 'Cloud Nine'}: no scalers left. Its mult doubled to +${bonusMult_nines + (id !== 'nines_mult' ? bonusMult_tens : 0)}`, 'var(--gold)');
+    if (typeof renderTrickTray === 'function') renderTrickTray();
+    return;
+  }
   const i = trickTray.findIndex(t => t.id === id);
   if (i >= 0) trickTray.splice(i, 1);
   const a = acquiredTricks.findIndex(t => t.id === id);
   if (a >= 0) acquiredTricks.splice(a, 1);
   bonusMult_nines = 0;
   if (id !== 'nines_mult') bonusMult_tens = 0;
-  showMessage(`${gone ? gone.name : 'Cloud Nine'} is gone: no ${rkPl(rkSet('nines_mult')[0])} left in your deck`, 'var(--cream-dim)');
+  const _what = Object.keys(cloudNineScalers()).length > 1 ? 'scalers' : rkPl(rkSet('nines_mult')[0]);
+  showMessage(`${gone ? gone.name : 'Cloud Nine'} is gone: no ${_what} left in your deck`, 'var(--cream-dim)');
   if (typeof renderTrickTray === 'function') renderTrickTray();
 }
 
@@ -1225,27 +1277,34 @@ function scalingCount(hand, handCells, reps) {
     const _f = _cells.reduce((t, x) => t + (rkHas('fives_discard', x.card.rank) ? x.n : 0), 0);
     bonusMult_fives += _f * BAL.fives_discard.pips_per_five;
   }
+  // r873: counted BEFORE Cloud Nine's block below, so the hand that scores the last scaler still
+  // pays To the Clouds' To The Nines half before the two are doubled and stopped.
+  // To The Nines (was Perfect Ten; r708 owner): each 9 played adds mult, once per time it scores.
+  if (hasTrick('tens_mult') && toTheNinesOpen()) {
+    const _tn = _cells.reduce((t, x) => t + (rkHas('tens_mult', x.card.rank) && !x.card._isSleight && !isWildCard(x.card) ? x.n : 0), 0);
+    bonusMult_tens += _tn * TB('tens_mult').mult_per_milestone;
+  }
   // Cloud Nine (r539, owner's rework): each 9 scored adds to the Trick's mult (per
   // time scored, replays too) and is marked spent. The card is still on the board
   // here (the fall runs inside the dance); it is destroyed when it leaves, in
   // discardToPlayed (the old code removed a same-suit 9 from the PILES, which is
   // never the scored card, so the "forgotten" 9 always came back).
-  if (hasTrick('nines_mult')) {
+  // r870: 3s and 6s scale it too from v2 / v4, each at its own figure (cloudNineScalers);
+  // once it has doubled and stopped (cloudNineDone) nothing scales it and nothing is destroyed.
+  if (hasTrick('nines_mult') && !cloudNineDone) {
+    const _sc = cloudNineScalers();
+    let _gone = 0;
     _cells.forEach(({ card, n }) => {
-      if (!rkHas('nines_mult', card.rank) || card._isSleight || isWildCard(card)) return;
-      bonusMult_nines += TB('nines_mult').mult_per_nine * n;
-      card._nineSpent = true;
+      if (!card || !(_sc[card.rank] > 0) || card._isSleight || isWildCard(card)) return;
+      bonusMult_nines += _sc[card.rank] * n;
+      if (cloudNineSpend(card)) _gone++;
     });
+    if (_gone) { updateDeckHud(); cloudNineCheck(); }
   }
   // Fours perm: a 4-card hand permanently gives its 4th card +4 pips.
   if (hasTrick('fours_perm') && handCells.length === 4) {
     const _fc = cellCard(handCells[3]);
     if (_fc) { const k = cardId(_fc); permPips[k] = (permPips[k] || 0) + yokeGain('pips', BAL.fours_perm.pips); }
-  }
-  // To The Nines (was Perfect Ten; r708 owner): each 9 played adds mult, once per time it scores.
-  if (hasTrick('tens_mult')) {
-    const _tn = _cells.reduce((t, x) => t + (rkHas('tens_mult', x.card.rank) && !x.card._isSleight && !isWildCard(x.card) ? x.n : 0), 0);
-    bonusMult_tens += _tn * TB('tens_mult').mult_per_milestone;
   }
   // Lucky Roll (sixes_perm): every Nth card scored rolls permanent pips onto it.
   _cells.forEach(({ card, n }) => {

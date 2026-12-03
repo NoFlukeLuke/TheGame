@@ -822,48 +822,6 @@
   }
   .event-theme-btn.selected .etb-name { color:#fff; text-shadow:0 0 8px rgba(179,156,245,0.9); }
 
-  /* ── Gamble doors → face-down cabinet panels ─────────────────────────────
-     Shut, a door is a dark CRT panel with a big phosphor numeral and its own
-     scanlines. Open, the border alone carries good (mint) or bad (red). */
-  .door-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-  .event-door {
-    position: relative; overflow: hidden;
-    width:92px; height:120px;
-    background: linear-gradient(180deg, #17162a, #0a0913);
-    border: 2px solid #3a3560; border-radius: 9px;
-    cursor: var(--cur-pointer, pointer); display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    user-select: none;
-    box-shadow: 0 0 0 2px var(--plastic-lo), inset 0 0 18px -8px rgba(179,156,245,0.7), 0 5px 12px rgba(0,0,0,0.55);
-    transition: transform 0.12s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-  }
-  .event-door > * { position: relative; z-index: 2; }
-  .event-door:hover:not(.chosen):not(.revealed) { border-color:#b39cf5; transform: translateY(-3px); }
-  .event-door.chosen {
-    border-color:#b39cf5;
-    box-shadow: 0 0 0 2px var(--plastic-lo), 0 0 20px -2px rgba(179,156,245,0.9), inset 0 0 16px -6px rgba(179,156,245,0.8);
-  }
-  .event-door.revealed-good {
-    border-color: var(--c-mint); cursor: var(--cur-default, default);
-    box-shadow: 0 0 0 2px var(--plastic-lo), 0 0 20px -3px var(--c-mint), inset 0 0 16px -6px var(--c-mint);
-  }
-  .event-door.revealed-bad {
-    border-color: #ff4d5e; cursor: var(--cur-default, default);
-    box-shadow: 0 0 0 2px var(--plastic-lo), 0 0 20px -3px #ff4d5e, inset 0 0 16px -6px #ff4d5e;
-  }
-  .door-num {
-    font-family:'Orbitron',sans-serif; font-weight:900; font-size:30px;
-    color:#b39cf5; text-shadow: 0 0 14px rgba(179,156,245,0.8);
-  }
-  .door-inner { display:none; flex-direction:column; align-items:center; gap:5px; padding:8px; text-align:center; }
-  .event-door.revealed .door-num   { display:none; }
-  .event-door.revealed .door-inner { display:flex; }
-  .door-icon { font-size:22px; line-height:1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
-  .door-dname {
-    font-family:'Orbitron',sans-serif; font-weight:700; font-size:8px;
-    letter-spacing:0.5px; text-transform:uppercase; color:#fff; line-height:1.2;
-    text-shadow: 0 1px 2px #000;
-  }
 
   /* Sleight grid cards */
   .sleight-card {

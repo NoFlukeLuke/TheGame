@@ -365,8 +365,74 @@ let deadCells         = new Set();  // "r-c" cells whose card scores nothing (De
 let riderTrickId      = null;       // Trick every proc of which costs seconds (Rider)
 // Counted down, then gone:
 let interestFreezeRounds = 0;       // rounds left with no interest paid (Interest Freeze)
-let spotCheckHand     = null;       // hand type scoring at half mult (Spot Check)
+let spotCheckHand     = null;       // hand type that makes no Focus (Spot Check, r869; was half mult)
+let spotCheckThisHand = false;      // set by generateHandFocus for the hand being played
 let spotCheckLeft     = 0;          // how many more of it must be played to clear it
+// ── r869 penalties ──
+let hiringFreezePicks = 0;          // reward picks still to show one option fewer (Hiring Freeze)
+let _hfThisPick = false;            // the open pick is one of them (its rerolls stay trimmed)
+let trickSusp     = null;           // { id, name, left }: a Trick giving no bonus for its next `left` triggers (Suspension)
+let _suspPeek     = false;          // true while playHand counts what the suspended Trick WOULD have triggered
+let _suspPending  = 0;
+let levelSusp     = null;           // { type:'knack'|'sleight', id, name, until }: off until level `until` (Suspension)
+let trickExpire   = {};             // Trick id -> triggers left before it sells itself (Expiration)
+const SUSPENSION = { triggers: 8, levels: 3, random: 0.15 };
+const EXPIRATION = { triggers: 20 };
+function hiringFreezeTrim(offers, fresh) {
+  if (!Array.isArray(offers)) return offers;
+  if (fresh) {
+    _hfThisPick = false;
+    if (hiringFreezePicks > 0 && offers.length > 2 && !offers.some(o => o && (o.type === 'penalty' || o.rarity === 'penalty'))) {
+      hiringFreezePicks--; _hfThisPick = true;
+      noteMessage(hiringFreezePicks > 0 ? `Hiring Freeze: ${hiringFreezePicks} more` : 'Hiring Freeze over', 'var(--red)');
+    }
+  }
+  return (_hfThisPick && offers.length > 2) ? offers.slice(0, offers.length - 1) : offers;
+}
+function trickSuspMuted(id) { return !!trickSusp && !_suspPeek && trickSusp.left > 0 && trickSusp.id === id; }
+// What a Trick's triggers were this hand: its scoring procs, else 1 if it went off some other way.
+function trickTriggersThisHand(id) {
+  const n = (typeof _lastHandProcs !== 'undefined' && _lastHandProcs && _lastHandProcs[id]) || 0;
+  if (n > 0) return n;
+  return (typeof _trickFiredThisHand !== 'undefined' && _trickFiredThisHand.has(id)) ? 1 : 0;
+}
+// Before the hand is scored for real: score it once with the suspension lifted and
+// count the triggers the Trick would have had. calcScore is read-only; the banked
+// call after this one rewrites every _last* global.
+function trickSuspPeek(hand, cells) {
+  _suspPending = 0;
+  if (!trickSusp) return;
+  const t = (trickTray || []).find(x => x && x.id === trickSusp.id);
+  if (!t) { trickSusp = null; return; }
+  const sv = (typeof lastPreFocusMult !== 'undefined') ? lastPreFocusMult : 0;
+  _suspPeek = true;
+  try { calcScore(hand, cells, [], {}); _suspPending = (_lastHandProcs && _lastHandProcs[t.id]) || 0; } catch (e) {}
+  _suspPeek = false;
+  if (typeof lastPreFocusMult !== 'undefined') lastPreFocusMult = sv;
+  // TBD: a Trick that does not score (Focus, seconds, credits) counts one trigger a hand.
+  if (!_suspPending && !((t.tags || []).includes('scores'))) _suspPending = 1;
+}
+function trickSuspSettle() {
+  if (!trickSusp || !_suspPending) return;
+  trickSusp.left -= _suspPending; _suspPending = 0;
+  if (trickSusp.left <= 0) { showMessage(`${trickSusp.name} is back`, 'var(--gold)'); trickSusp = null; if (typeof renderTrickTray === 'function') renderTrickTray(); }
+}
+function trickExpireSettle() {
+  Object.keys(trickExpire).forEach(id => {
+    const t = (trickTray || []).find(x => x && x.id === id);
+    if (!t) { delete trickExpire[id]; return; }
+    trickExpire[id] -= trickTriggersThisHand(id);
+    if (trickExpire[id] > 0) return;
+    setTimeout(() => {
+      const tt = (trickTray || []).find(x => x && x.id === id);
+      if (!tt || (typeof runIsOver === 'function' && runIsOver())) return;
+      if (typeof altarTrickLocked === 'function' && altarTrickLocked(id)) return;   // tried again next hand
+      delete trickExpire[id];
+      showMessage(`${tt.name} expired and was sold`, 'var(--red)');
+      if (typeof sellTrick === 'function') sellTrick(tt);
+    }, 900);
+  });
+}
 // Next round only:
 let nextRoundGridShrink = null;     // 'rows' | 'cols' - the board loses one, once (Short Staffed)
 
@@ -410,7 +476,29 @@ function resolveEntityLockout() {
 function entityLockoutOpen() {
   return !!entityLockout && roundSeconds > entityLockout.until;
 }
+// r872 (owner): a suspended Sleight stays in the deck and on the grid and does nothing.
+// Every Sleight effect is keyed on the card's sleightId, so the card becomes the
+// 'suspended' row (no effect anywhere) and keeps its own id in _suspId (durable).
+function sleightSuspApply(id) {
+  if (typeof allOwnedSleightCards !== 'function') return;
+  allOwnedSleightCards().forEach(c => { if (c.sleightId === id && !c._floater) { c._suspId = id; c.sleightId = 'suspended'; } });
+}
+function sleightSuspLift() {
+  if (typeof allOwnedSleightCards !== 'function') return;
+  allOwnedSleightCards().forEach(c => { if (c._suspId) { c.sleightId = c._suspId; delete c._suspId; } });
+}
+// Each level's start: a suspension that has run out ends, and a copy gained since joins it.
+function levelSuspSync() {
+  if (!levelSusp) { return; }
+  if (level >= levelSusp.until) {
+    const was = levelSusp; levelSusp = null;
+    if (was.type === 'sleight') sleightSuspLift();
+    showMessage(`${was.name} is back`, 'var(--c-mint)');
+    if (typeof updateKnackList === 'function') updateKnackList();
+  } else if (levelSusp.type === 'sleight') sleightSuspApply(levelSusp.id);
+}
 function entitySuspended(type, id) {
+  if (levelSusp && levelSusp.type === type && levelSusp.id === id) { if (level < levelSusp.until) return true; levelSusp = null; }
   return entityLockoutOpen() && entityLockout.type === type && entityLockout.id === id;
 }
 // Active for the CURRENT round (recomputed each round = permanent + next-round):

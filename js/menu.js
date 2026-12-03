@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r866 · swaps and discards start at 4; every limit is an X Limit; a Limit Break is any raise; Stacked is a protocol";
+const BUILD = "2026-12-03 · r875 · swaps and discards start at 4; every limit is an X Limit; a Limit Break is any raise; Stacked is a protocol";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

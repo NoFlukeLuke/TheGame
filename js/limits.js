@@ -358,9 +358,9 @@ function trickCapacity() {
 // TBD: tuned per mode later (owner).
 const KNACK_BOSS_GROW_PCT = 60;
 const KNACK_BOSS_GROW = [
-  { id: 'extra_swaps',    say: 'swap per level' },
-  { id: 'extra_discards', say: 'discard per level' },
-  { id: 'curator',        say: 'Trick slot' },
+  { id: 'extra_swaps',    say: 'swap at each level start' },
+  { id: 'extra_discards', say: 'discard at each level start' },
+  { id: 'curator',        say: 'Trick Limit' },
 ];
 let knackBossGrowth = { extra_swaps: 0, extra_discards: 0, curator: 0 };
 function knackBossGrowRoll() {

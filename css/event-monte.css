@@ -1,0 +1,84 @@
+/* ── STOCK OPTIONS (r866; js/events-monte.js, event id `gamble`) ─────────────
+   Two blocks side by side, then three cards under a command line. A card is a
+   back and a front on one turning plate (.mo-in); `.up` shows the front. A card
+   moves by `--mx` (its resting place, in the row's own px) and the shuffle's
+   WAAPI `translate` / `scale` play over it. The turn's length is MONTE.flipMs. */
+.evt-scene.mo-choose { flex-direction: row; align-items: stretch; gap: 10px; width: 100%; }
+.event-choice.mo-opt {
+  flex: 1 1 0; width: auto; min-width: 0; min-height: 132px;
+  align-items: center; justify-content: center; gap: 8px; text-align: center;
+}
+.mo-opt-t { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1px; line-height: 1.25; text-transform: uppercase; }
+.mo-opt-c { font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
+
+.evt-scene.mo-table { gap: 6px; width: 100%; }
+.mo-cmd {
+  font-family: 'VT323 Local', 'VT323', monospace; font-size: 19px; line-height: 22px; min-height: 22px;
+  letter-spacing: 1px; text-align: left; text-transform: uppercase; color: var(--cream); white-space: nowrap;
+}
+.mo-row { display: flex; justify-content: center; gap: 14px; padding: 22px 0 24px; }   /* the arcs swing into the padding */
+.mo-card {
+  position: relative; flex: 0 0 auto; width: calc((100% - 28px) / 3); max-width: 92px; aspect-ratio: 5 / 7;
+  perspective: 620px; translate: calc(var(--mx, 0) * 1px) 0; user-select: none;
+}
+.mo-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .42s cubic-bezier(.3,.7,.3,1); }
+.mo-card.up .mo-in { transform: rotateY(180deg); }
+.mo-f {
+  position: absolute; inset: 0; box-sizing: border-box; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: 7px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 4px;
+}
+.mo-back { border: 2px solid #3a3560; background: repeating-linear-gradient(45deg, #1b1a30 0 6px, #141327 6px 12px); }
+.mo-back::after { content: ''; position: absolute; inset: 7px; border: 1px solid #3a3560; border-radius: 4px; }
+.mo-front { transform: rotateY(180deg); border: 2px solid var(--rc, #4a4470); background: linear-gradient(180deg, #17162a, #0a0913); }
+.mo-front.rar-common    { --rc: var(--c-mint); }
+.mo-front.rar-rare      { --rc: var(--c-cyan); }
+.mo-front.rar-epic      { --rc: var(--c-purple); }
+.mo-front.rar-legendary { --rc: var(--c-magenta); }
+.mo-tile { flex: 0 0 auto; width: 58px; height: 74px; display: flex; align-items: center; justify-content: center; }
+.mo-tile .reward-cell { position: relative; width: 58px; height: 74px; margin: 0; }
+.mo-name {
+  font-family: 'Share Tech Mono', monospace; font-size: 9px; line-height: 1.1; letter-spacing: .5px; text-transform: uppercase;
+  text-align: center; color: var(--cream); max-width: 100%;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.mo-none { width: 46px; height: 60px; border: 1px dashed currentColor; border-radius: 4px; opacity: .45; }
+.mo-front.mo-empty { color: var(--cream-dim); }
+.mo-front.mo-empty .mo-name { color: inherit; }
+.mo-row.mo-live .mo-card { cursor: var(--cur-pointer, pointer); }
+@media (hover: hover) {
+  .mo-row.mo-live .mo-card:hover .mo-back { border-color: #b39cf5; box-shadow: 0 0 12px -2px rgba(179,156,245,.8); }
+}
+.mo-row.has-pick .mo-card:not(.mo-chosen) { opacity: .4; }
+.mo-info { display: flex; flex-direction: column; gap: 6px; }
+.mo-leg { text-align: left; padding: 6px 8px; border: 1px solid var(--plastic-deep, #3a3560); border-radius: 5px; }
+.mo-leg.rar-common    { --rc: var(--c-mint); }
+.mo-leg.rar-rare      { --rc: var(--c-cyan); }
+.mo-leg.rar-epic      { --rc: var(--c-purple); }
+.mo-leg.rar-legendary { --rc: var(--c-magenta); }
+.mo-leg-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mo-leg-h b { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; color: var(--cream); }
+.mo-leg-h i { font-family: 'Share Tech Mono', monospace; font-style: normal; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--rc, var(--cream-dim)); white-space: nowrap; }
+.mo-leg-d { font-size: 11px; line-height: 1.25; color: var(--cream-dim); margin-top: 2px; }
+.mo-leg.won { border-color: var(--rc, var(--gold)); box-shadow: 0 0 10px -3px var(--rc, var(--gold)); }
+.mo-leg.lost { opacity: .35; }
+
+/* Console mode: the amber glass (css/board-screen.css draws the panel). */
+#event-overlay.ev-console .mo-opt-t { font-family: inherit; font-weight: normal; font-size: 19px; line-height: 1.05; color: var(--am-hi); }
+#event-overlay.ev-console .mo-opt-c { font-family: inherit; font-size: 16px; color: var(--am); }
+#event-overlay.ev-console .mo-cmd { font-family: inherit; color: var(--am-hi); }
+#event-overlay.ev-console .mo-card { max-width: 112px; }
+#event-overlay.ev-console .mo-back { border: 1px solid var(--am-dim); background: repeating-linear-gradient(45deg, rgba(255,176,46,.20) 0 2px, transparent 2px 7px), #0e150a; }
+#event-overlay.ev-console .mo-back::after { border-color: var(--am-dim); }
+#event-overlay.ev-console .mo-front { border: 1px solid var(--am); background: #0e150a; }
+#event-overlay.ev-console .mo-front.mo-empty { border-color: var(--am-dim); color: var(--am-dim); }
+#event-overlay.ev-console .mo-name { font-family: inherit; font-size: 13px; line-height: 1; letter-spacing: 0; color: var(--am-hi); }
+#event-overlay.ev-console .mo-front.mo-empty .mo-name { color: var(--am-dim); }
+@media (hover: hover) {
+  #event-overlay.ev-console .mo-row.mo-live .mo-card:hover .mo-back { border-color: var(--am-hi); box-shadow: 0 0 8px rgba(255,176,46,.35); }
+}
+#event-overlay.ev-console .mo-leg { border: 1px solid var(--am-dim); border-radius: 2px; padding: 4px 7px; }
+#event-overlay.ev-console .mo-leg-h b { font-family: inherit; font-weight: normal; font-size: 16px; letter-spacing: 0; color: var(--am-hi); }
+#event-overlay.ev-console .mo-leg-h i { font-family: inherit; font-size: 12px; }
+#event-overlay.ev-console .mo-leg-d { font-family: inherit; font-size: 13px; line-height: 1.1; color: var(--am-dim); margin-top: 0; }
+#event-overlay.ev-console .mo-leg.won { border-color: var(--am-hi); box-shadow: inset 0 0 0 1px var(--am-hi), 0 0 8px rgba(255,176,46,.35); }

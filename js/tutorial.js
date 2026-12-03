@@ -473,7 +473,7 @@ const TUTORIAL_STEPS = [
     id: 'flow-clock', only: 'flow', anchor: () => tutEl('#vclock', '#clock-area'), side: 'bottom', hold: true, next: true,
     eyebrow: 'The clock',
     title: 'Time until the review',
-    body: () => `This clock runs across levels. At zero the <b>review</b> starts. Tap the skull to see which one.<br><br>${tutCostLine()}`,
+    body: () => `A quarter is ${Math.round(flowQuarterSeconds() / 60)} minutes. The last ${Math.round(FLOW_BOSS_SHARE * 100)}% is the <b>review</b>: it starts at the skull. Tap the skull to see which one.<br><br>${tutCostLine()}`,
   },
   {
     // Interactive. The board was audited at deal time to guarantee an exchange
@@ -570,7 +570,7 @@ const TUTORIAL_STEPS = [
     id: 'flow-review', only: 'flow', side: 'float', next: true,
     eyebrow: 'The run',
     title: 'The review',
-    body: () => `The review is a boss level with its own clock and {GOAL}. Fail it and the run ends. Pass it and the clock refills.<br><br>Pass ${(typeof SURVIVAL_BOSS_COUNT === 'number') ? SURVIVAL_BOSS_COUNT : 4} to win.`,
+    body: () => `The review is a boss level with its own {GOAL}, played on what the quarter has left. Fail it and the run ends. Pass it and the clock refills.<br><br>Pass ${(typeof SURVIVAL_BOSS_COUNT === 'number') ? SURVIVAL_BOSS_COUNT : 4} to win.`,
   },
   {
     id: 'clear', side: 'float',

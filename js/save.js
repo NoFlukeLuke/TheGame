@@ -54,7 +54,7 @@ const SAVE_VARS = [
   // ── Run progression ──
   'level', 'score', 'totalScore', 'lastRoundScore', 'lastRoundGoal', 'roundGoal', 'coins', 'leaves', 'handsPlayed', 'trickFireTotals', 'runStats',
   'goalPenaltyMult', 'focusRatePenalty', 'skipNextPayout', 'pendingEntityLockout',
-  'deadCells', 'riderTrickId', 'interestFreezeRounds', 'spotCheckHand', 'spotCheckLeft', 'nextRoundGridShrink',
+  'deadCells', 'riderTrickId', 'interestFreezeRounds', 'spotCheckHand', 'spotCheckLeft', 'hiringFreezePicks', 'flowLevelAdvance', 'trickSusp', 'levelSusp', 'trickExpire', 'nextRoundGridShrink',
   'luckModifiers', 'knackBossGrowth', 'freeRangeInitApplied', 'tempoInitApplied', 'headCountInitApplied', 'editorRanks', 'challengeDial', 'stkTimed', 'stkCells', 'freeHandSecs', 'chargedCardPending', 'focusDoubleHands', 'overdriveCd',
   'actNumber', 'nodeInAct', 'rewardGridsSeen', 'forceBossNextRound', 'shopFromNodeFlow',
   // Guided's act state. guidedInStop, guidedCrossroadsOpen and guidedOffers are
@@ -124,7 +124,7 @@ const SAVE_VARS = [
   'activeHands', 'unlockedHands', 'handsPendingUnlock', 'handTypesRound',
   '_comboAnnounced', '_comboHinted',
   // ── Trick / knack accumulators ──
-  'bonusMult_fives', 'bonusMult_nines', 'risingTideMult', 'middleManMult', 'deluxeOffers', 'bonusMult_tens', 'bonusMult_compound', 'spadesRelentless', 'relentlessBonus', 'relentlessLvN', 'relentlessLv',
+  'bonusMult_fives', 'bonusMult_nines', 'cloudNineDone', 'risingTideMult', 'middleManMult', 'deluxeOffers', 'bonusMult_tens', 'bonusMult_compound', 'spadesRelentless', 'relentlessBonus', 'relentlessLvN', 'relentlessLv',
   'bonusFocus_acorns', 'bonusMult_morebetter', 'bonusPips_fengshui',
   'safetyNetUsed', 'negativeTilesTakenRun',
   '_perMinuteFired', 'handsPlayedGame', 'rowColBonuses', 'positionAxisNext',

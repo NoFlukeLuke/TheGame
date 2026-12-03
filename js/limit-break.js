@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════
-// LIMIT BREAK (r866, owner)
+// LIMIT BREAK (r875, owner)
 // ══════════════════════════════════════════════
 // A LIMIT BREAK is any raise of a limit, wherever it comes from. The r227
 // two-stage screen (a free pick, then a second for a sacrifice, one offer

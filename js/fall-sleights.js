@@ -101,7 +101,10 @@ function fallSleightSnap() {
   const m = new Map();
   for (let r = 0; r < gridRows; r++) for (let c = 0; c < gridCols; c++) {
     const cd = gridData[r]?.[c];
-    if (_fsLive(cd)) m.set(cd._id, [r, c]);
+    if (!_fsLive(cd)) continue;
+    m.set(cd._id, [r, c]);
+    // r872 (owner): it works from the card below it as the fall starts, not from when it landed.
+    if (_fsOrdinary(gridData[r + 1]?.[c])) _fsRead(cd, r, c);
   }
   return m;
 }

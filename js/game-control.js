@@ -498,6 +498,7 @@ function startGame() {
   luckModifiers = 0;
   deadCells = new Set(); riderTrickId = null; interestFreezeRounds = 0;
   spotCheckHand = null; spotCheckLeft = 0; nextRoundGridShrink = null;
+  hiringFreezePicks = 0; flowLevelAdvance = 0; _hfThisPick = false; trickSusp = null; levelSusp = null; trickExpire = {};
   clearTimeout(challengeOverlayTimer);
   document.getElementById('challenge-overlay').classList.remove('show');
   // Reset goal/level-up queue
@@ -577,7 +578,7 @@ function startGame() {
   cardCurses = {};
   if (typeof cardStatesResetRun === 'function') cardStatesResetRun();   // r278
   bonusMult_fives = 0;
-  bonusMult_nines = 0;
+  bonusMult_nines = 0; cloudNineDone = false;
   risingTideMult = 0;
   middleManMult = 0;
   deluxeOffers = {};

@@ -779,7 +779,7 @@ function crFlowMayRun() {
   if (typeof flowActive !== 'function' || !flowActive()) return false;
   if (typeof bossActive !== 'undefined' && bossActive) return false;
   if (typeof tutorialActive === 'function' && tutorialActive()) return false;
-  return roundSeconds >= CR_FLOW_TIME + CR_FLOW_BOSS_GAP;
+  return (typeof clockToGo === 'function' ? clockToGo() : roundSeconds) >= CR_FLOW_TIME + CR_FLOW_BOSS_GAP;   // r872: time to the review's mark
 }
 // r528 (owner): cards come near the start of a level. Once per level (startRoundTimer
 // also runs on resumes), while the cycle has room, roll CR_FLOW_LEVEL_CHANCE; a hit

@@ -442,6 +442,8 @@ function SIM_protoMode(base) { return (SIM_PROTOCOL && typeof protocolMode === '
 function SIM_runFlow(goalFn) {
   ACTIVE_MODE = SIM_protoMode('flow'); if (typeof seedAuto !== "undefined") seedAuto = false; startGame(); SIM_resetCharges();
   roundGoal = goalFn(1);
+  // r872: one clock a quarter. The bot plays the stretch before the review's mark, then the review on the rest.
+  roundSeconds = flowQuarterSeconds() - flowBossMark();
   for (let guard = 0; guard < 400; guard++) {
     const res = SIM_playRound();
     if (res.cleared && roundSeconds > 0) {
@@ -456,7 +458,7 @@ function SIM_runFlow(goalFn) {
     roundGoal = goalFn(flowBossGoalLevel());
     const rr = computeRoundResources();
     swaps = rr.swaps; discards = rr.discards;
-    roundSeconds = FLOW_BOSS_WINDOW;
+    roundSeconds = flowBossMark();
     try { resetFocusMeter(); } catch (e) {}
     try { flushPlayedDeck(); initGridData(); } catch (e) {}
     const boss = SIM_playRound();
@@ -467,6 +469,7 @@ function SIM_runFlow(goalFn) {
     SIM_grantWeighted({ trick: 50, knack: 20, sleight: 15, limit: 15 });
     flowRefillClock = true;   // flowEndBoss: the next level-up refills the session clock
     SIM_levelUp(goalFn);
+    roundSeconds = flowQuarterSeconds() - flowBossMark();
   }
   return { win: false, diedLevel: level, bosses: survivalBossesBeaten };
 }

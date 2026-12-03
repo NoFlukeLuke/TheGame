@@ -33,7 +33,7 @@ const PROTOCOLS = [
   { id: 'limitless', name: 'Limitless', accent: '#ff7a5c', flag: 'limitless', short: 'Every limit at its max. Fewer rewards.',
     say: { flow: () => limitlessSay('flow'), map: () => limitlessSay('map') } },
   { id: 'hyperfocus', name: 'Hyperfocus', accent: '#cf8cff', flag: 'hyperfocus', short: 'Focus you make is doubled. It fades 3x as fast.',
-    say: { any: () => `Every Focus you make is doubled. Focus fades ${HYPERFOCUS.decay} times as fast. Focus limits are the usual ones.` } },
+    say: { any: () => `Every Focus you make is doubled. Focus fades ${HYPERFOCUS.decay} times as fast. The Focus Limit is the usual one.` } },
   // r776 (owner): Past Capacity, an overfull deck. Open from the start (`open`: not in
   // the unlock chain). `mode` is laid over the base mode: no wilds, the extra cards
   // (modeExtraCards, js/data/cards.js) and Short Suit at the start (startKnacks).
@@ -56,7 +56,7 @@ const PROTOCOLS = [
   // r801 (owner): AGENTIC, js/agentic.js. Hands in a straight line play themselves.
   { id: 'agentic', name: 'Agentic', accent: '#5ad1c6', flag: 'agentic', open: true, short: 'Hands in a straight line play themselves.',
     say: { any: () => agenticSay() } },
-  // r866 (owner): Stacked, listed under both modes for convenience. `launch` rows
+  // r875 (owner): Stacked, listed under both modes for convenience. `launch` rows
   // play a mode of their own (MODES.stacks, Classic's progression) whichever base
   // is chosen. The id is the mode's, so its difficulty key is the mode's too.
   { id: 'stacks', name: 'Stacked', accent: '#9fb4ff', open: true, launch: 'stacks', short: 'The whole deck on the board, in stacks. Its own rules.',
@@ -202,7 +202,7 @@ function protoClose() {
 function protoStart(baseId, protoId, seed) {
   ACTIVE_MODE = protocolMode(baseId, protoId);
   if (seed !== undefined && typeof setPendingRunSeed === 'function') setPendingRunSeed(seed || null);
-  if (protocolDef(protoId).launch === 'stacks' && typeof stkOpenStart === 'function') { stkOpenStart(); return; }   // r866: its clock question first
+  if (protocolDef(protoId).launch === 'stacks' && typeof stkOpenStart === 'function') { stkOpenStart(); return; }   // r875: its clock question first
   document.getElementById('main-menu-overlay')?.classList.remove('show');
   document.getElementById('mode-select-overlay')?.classList.remove('show');
   startGame();
@@ -418,8 +418,8 @@ const TURBO = { clock: 0.5, reviewNeed: 3 };
 function turboOn() { return !!ACTIVE_MODE && ACTIVE_MODE.turbo === true; }
 function turboSay(base) {
   if (base === 'flow') {
-    const t = Math.round(FLOW_SESSION_SECONDS * TURBO.clock), b = FLOW_BOSS_WINDOW;
-    return `Each quarter's clock starts at ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}. Reviews keep their ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}. Every reward comes twice: each reward screen is followed by another of the same kind.`;
+    const t = Math.round(FLOW_SESSION_SECONDS * TURBO.clock), b = Math.round(t * FLOW_BOSS_SHARE);
+    return `Each quarter's clock starts at ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}. The review is its last ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}. Every reward comes twice: each reward screen is followed by another of the same kind.`;
   }
   return `Book one obligation in each time slot, not two. A review unlocks at ${TURBO.reviewNeed} bookings in its two lanes.`;
 }

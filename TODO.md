@@ -63,6 +63,26 @@ What is wanted:
   on landing or after 20 seconds in place.
 - Junk cards are then available as a **gamble cost** to any event (Extra Rep takes 3).
 
+## 0e. CARDS DEALT ONTO A SCREEN - research before it comes back (owner, r866)
+
+Card Slots' fly-in from RECORDS is off (it "looks real wonky"). The owner still wants things
+to leave where they live and arrive on a screen; Entity Slots and `efiScan` keep theirs. What
+the r807 burst does, and what a deal would need instead:
+
+- **Now:** seven shrinking copies leave one point at once and converge on the middle of the
+  window, then the reels light. Nothing lands IN a cell, so it reads as a puff, not a deal.
+- **One at a time from a visible stack.** A deal has a source that stays put (a small deck
+  drawn at the RECORDS key, or a stack at the window's edge) and one card in the air at once,
+  a fixed beat apart (60-90ms), speeding up.
+- **Each card has a destination cell.** It flies to its own reel cell at that cell's size and
+  the cell fills as it lands (a tick each), left to right, top to bottom. No fade, no shrink
+  to nothing.
+- **Constant size, straight path, a small turn.** The copy is a card back at the cell's size
+  that turns face up on landing; the long arcs and the blur are what make it wobble.
+- **Cover the reel count honestly.** Nine cells are visible; deal those nine and let the rest
+  of each strip be there already.
+- Try it in a standalone preview first (three looks), as the score merge and blast were chosen.
+
 ## 0d. THE SLOT MACHINES - a design pass before they are kept (owner, r484)
 
 **PARKED: see POST_LAUNCH.md.** Kept here for the measurements.
