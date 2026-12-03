@@ -2046,24 +2046,24 @@ const FLOWR_DECK_OPS = [
   { id: 'fodder', fodder: true, icon: '♻', name: 'Fodder',
     desc: 'Pick up to 3 touching cards, then APPLY. Each becomes Fodder: swapping or discarding it, or a card beside it, costs no time and no stock.' },
   { id: 'pips',   buff: { key: 'pips',   range: [25, 25, 1],    word: 'pips'   }, icon: '➕', name: 'Pip Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards score +25 pips.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards score +25 pips.' },
   { id: 'mult',   buff: { key: 'mult',   range: [25, 25, 1],    word: 'mult'   }, icon: '✖', name: 'Mult Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards score +25 mult.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards score +25 mult.' },
   { id: 'focus',  buff: { key: 'focus',  range: [1, 2, 1],      word: 'Focus'  }, icon: '◉', name: 'Focus Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards grant +1 to +2 Focus when they score.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards grant +1 to +2 Focus when they score.' },
   { id: 'time',   buff: { key: 'time',   range: [1, 2, 1],      word: 's'      }, icon: '⏱', name: 'Time Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards rewind the clock 1s or 2s when scored.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards rewind the clock 1s or 2s when scored.' },
   { id: 'replay', buff: { key: 'retrig', range: [1, 2, 1],      word: 'replay' }, icon: '↻', name: 'Replay Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards replay +1 to +2 times.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards replay +1 to +2 times.' },
   // r576 (owner): x1.5 flat on every card editor surface. An EVENT buffs harder
   // (EVENT_X_BUFF below): x2 pips, x3 mult.
   { id: 'xmult',  buff: { key: 'xmult',  range: [1.5, 1.5, 0.5],  word: '× mult', x: true }, icon: '⨉', name: '×Mult Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards multiply the mult by ×1.5.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards multiply the mult by ×1.5.' },
   { id: 'xpips',  buff: { key: 'xpips',  range: [1.5, 1.5, 0.25], word: '× pips', x: true }, icon: '∗', name: '×Pips Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards multiply their pips by ×1.5.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards multiply their pips by ×1.5.' },
   // r392: the card that SCORES CREDITS (the gold coin face).
   { id: 'coins',  buff: { key: 'coin',   range: [1, 3, 1],      word: 'credits' }, icon: '🪙', name: 'Coin Buff',
-    desc: 'Pick up to 3 touching cards, then APPLY. Buffed cards pay +1 to +3 credits when they score.' },
+    desc: 'Pick up to 3 touching cards, then APPLY. Each may take it. Buffed cards pay +1 to +3 credits when they score.' },
   // r392: THE RAREST TWO. Each of up to 4 touching cards has a chance to take a
   // second suit / rank from another card in the group (js/deck-grid.js).
   { id: 'suit2', dual: 'suit', icon: '♠♥', name: 'Second Suit',
@@ -2107,6 +2107,10 @@ function flowrOpRarity(op) {
 }
 const FLOWR_DUAL_MAX = 4;
 let FLOWR_DUAL_CHANCE = 0.5;   // per card, luck-scaled
+// r875: ONE landing chance for every card buff the player aims (the buff ops and
+// the two dual ops): each selected card rolls on its own. Was a 1-3 count roll
+// (.43/.36/.21) for the buff ops. Read this, never the constant.
+function cardBuffLandChance() { return (typeof luckChance === 'function') ? luckChance(FLOWR_DUAL_CHANCE) : FLOWR_DUAL_CHANCE; }
 function flowrSelMax(op) { return op && op.dual ? FLOWR_DUAL_MAX : FLOWR_BUFF_MAX; }
 
 let _flowrDeckOp = null, _flowrDeckSel = [], _flowrDeckBusy = false;
@@ -2559,7 +2563,7 @@ function flowrDualConfirm() {
   if (_flowrDeckSel.length < 2) { refuse('Pick at least 2 touching cards'); return; }
   _flowrDeckBusy = true;
   const _pb = document.getElementById('btn-play'); if (_pb) _pb.disabled = true;
-  const p = (typeof luckChance === 'function') ? luckChance(FLOWR_DUAL_CHANCE) : FLOWR_DUAL_CHANCE;
+  const p = cardBuffLandChance();
   const sel = _flowrDeckSel.slice();
   let hits = 0;
   sel.forEach((s, i) => {
@@ -2708,8 +2712,9 @@ function flowrBuffConfirm() {
   if (_flowrDeckBusy || !_flowrDeckSel.length) return;
   _flowrDeckBusy = true;
   const op = _flowrDeckOp, b = op.buff;
-  const q = Math.min(_flowrDeckSel.length, flowrQtyRoll(FLOWR_BUFF_MAX));
-  const winners = new Set(shuffle(_flowrDeckSel.slice()).slice(0, q).map(s => s.id));
+  const _p = cardBuffLandChance();
+  const winners = new Set(_flowrDeckSel.filter(() => Math.random() < _p).map(s => s.id));
+  const q = winners.size;
   const v = flowrValRoll(b.range);
   const label = flowrBuffLabel(b, v);   // shared with the card packs - one wording
   const _pb = document.getElementById('btn-play'); if (_pb) _pb.disabled = true;

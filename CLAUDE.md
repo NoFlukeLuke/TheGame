@@ -6605,3 +6605,14 @@ Measured in headless Chromium at 1440x820 and 420x900: the menu with and without
 and FULLSCREEN: no text wider than its key, nothing outside the glass, no scroll. To the Clouds at v6
 by real taps: three 9s discarded +54; the last three 9s played took +45 / +108 to +90 / +216 (now
 +306); three more 9s played and three discarded added nothing. Golden: 838 match. No page errors.
+
+## r875 - a card buff lands 50% a card (owner)
+`cardBuffLandChance()` (js/flow-rewards.js: `luckChance(FLOWR_DUAL_CHANCE)`, 0.5, Luck raises it) is the
+one landing chance for every card buff the player aims: the deck editor's buff ops (`flowrBuffConfirm`)
+and Second Suit / Second Rank (`flowrDualConfirm`). Each selected card rolls on its own; nothing is
+guaranteed (3 cards: none 12.5%, one 37.5%, two 37.5%, all 12.5%). r874's note (a 1-3 count roll,
+43 / 36 / 21%, about 59% a card) is superseded for the buff ops. The buff ops' sentences read "Each may
+take it." like the dual ops. Not changed: Fodder (no roll), the adjacency ops (Suit Spread, Rank Pull,
+Cut, Stamp still roll a count with `flowrQtyRoll`), the Balance Sheet's buff tile (its count is printed).
+PROB_TABLES row `dual` is "Card buff landing chance". Measured at 1440x820 and 420x900 on the deck edit
+screen: six +25 pips edits of 3 cards landed 1 2 1 2 1 0; 20,000 rolls 12 / 38 / 37 / 12%. Golden: 838 match.

@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r874 · Flow is one 8:00 clock a quarter, review included";
+const BUILD = "2026-12-03 · r875 · card buffs land 50% a card";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
