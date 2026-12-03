@@ -195,8 +195,10 @@ function rewardImproveBoost(cats) {
 // difficulty where penalties are HARSH (tier 6+) only permanent rows are kept and
 // the serious ones weigh double.
 const REWARD_LUCK_STEPS = [5, 10, 15];
-function rewardLuckAmt() { return REWARD_LUCK_STEPS[Math.floor(Math.random() * REWARD_LUCK_STEPS.length)]; }
-// r855 (owner): every Luck GAIN is halved and rounded (3 / 5 / 8); the penalty row keeps 5 / 10 / 15.
+// r856 (owner): the -Luck penalty takes 5 or 10, equally likely (15 is gone).
+const REWARD_LUCK_LOSSES = [5, 10];
+function rewardLuckAmt() { return REWARD_LUCK_LOSSES[Math.floor(Math.random() * REWARD_LUCK_LOSSES.length)]; }
+// r855 (owner): every Luck GAIN is halved and rounded (3 / 5 / 8).
 const REWARD_LUCK_GAINS = REWARD_LUCK_STEPS.map(n => Math.round(n / 2));
 function rewardLuckGain() { return REWARD_LUCK_GAINS[Math.floor(Math.random() * REWARD_LUCK_GAINS.length)]; }
 function rewardLuckTier(n) { return n >= REWARD_LUCK_GAINS[2] ? 'legendary' : n >= REWARD_LUCK_GAINS[1] ? 'epic' : 'rare'; }
@@ -396,7 +398,7 @@ function _generateRewardContent() {
   // raw weight suggests - the other categories fight over the leftover slots.
   // Prize grid: no common-tier resource tiles, no gamble. Entities and permanent
   // upgrades only - see the PRIZE GRID note at the top of this file.
-  // Fortune / Jinx both move Luck by the same ladder: 5, 10 or 15, rolled at
+  // Fortune / Jinx both move Luck by their own steps (gains 3 / 5 / 8, losses 5 / 10), rolled at
   // GENERATION time so the tile states the exact figure before you take it.
   // They move luckModifiers rather than the limit, which is what lets Jinx push
   // Luck below zero (decrementLimit floors at 0) and lets Fortune stack past the

@@ -6310,3 +6310,7 @@ Perk Package once a hand. Golden: 838 match. No page errors, no timeline drift.
   (5 / 10 / 15, a loss) and Lucky Dice (a gamble that goes both ways; owner to say).
 Measured at 1440x820 and 420x900: Grid Spinner drew 16 cells and no wheel, a tap stopped the light
 and offered the rows / columns; Luck's step read 5, the tile rolled 3 / 5 / 8. Golden: 838 match.
+
+## r856 - the -Luck penalty takes 5 or 10 (owner)
+`REWARD_LUCK_LOSSES` `[5, 10]` (js/reward-grid.js, `rewardLuckAmt`), equally likely; 15 is gone.
+Lucky Dice is left as it was (owner). r855's "penalty tile 5 / 10 / 15" is superseded.
