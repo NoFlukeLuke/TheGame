@@ -29,7 +29,7 @@ const BAL = {
   advanced_interrogation: { mult_mult: 1.2, line2: 0, chance: 0.25, chance2: 0 },
   love_of_money: { per_credits: 100, pip_mult_per_10_credits: 0.1, max_pip_mult: 3 },
   penny_perfect: { every: 9, pips: 5, mult: 3 },   // retired r708, kept for saved runs
-  to_the_clouds: { mult_per_nine: 9, added: 9, no_delete: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
+  to_the_clouds: { mult_per_nine: 9, mult_per_3: 0, mult_per_6: 0, added: 9, add3: 0, add6: 0, add9: 0, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, double: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
   cornery: { mult_mult: 2 },                                                       // r708: Ornery + Cornered
   hurricane: { pips_per_card: 20, mult_per_card: 10 },
   riptide: { mult_base: 1.25, mult_step: 0.5, pip_mult_base: 2, pip_mult_step: 0.5 },
@@ -249,7 +249,7 @@ const BAL = {
   heartwood: { pips: 10, mult: 10, cells: 1 },   // r817 (owner, the averages pass): was 5 / 5
   fours_perm: { pips: 16 },   // r817 (owner, the averages pass): was 8
   fives_discard: { pips_per_five: 5 },
-  nines_mult: { mult_per_nine: 9, added: 9, no_delete: 0 },   // r539 owner's rework: brings its own 9s; r625: no_delete at the 5th improvement
+  nines_mult: { mult_per_nine: 9, mult_per_3: 0, mult_per_6: 0, added: 9, add3: 0, add6: 0, add9: 0, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, double: 0 },   // r870: 3s and 6s scale too from v2 / v4 (s1..s5 pick the sentence, add3/6/9 are the cards that upgrade adds);   // r539 owner's rework: brings its own 9s; r625: no_delete at the 5th improvement
   tens_mult: { mult_per_milestone: 3 },   // r708 owner: To The Nines, +3 mult per 9 discarded or played
   sixes_perm: { roll_min: 6, roll_max: 18, interval: 6 },   // r831 (owner): 6-18 (was 1-6, r817 2-12)
   compound_mult: { mult_per_hand: 0.3 },   // r817 (owner, the averages pass): was 0.1
@@ -441,6 +441,17 @@ const PRIZE_TIER_W   = [30, 55, 12, 3];
 // Read by pickImproveTarget and Flow's Improve screen.
 const IMPROVE_TIER_W = [40, 30, 20, 10];
 
+// r870: Cloud Nine's sentence, one per version (the owner's words). s1..s5 are flags in its BAL
+// row: exactly one is 1. To the Clouds reads the same text.
+const _C9_SC = 'every time a 3/9 scores, then destroys those cards';
+const _C9_SC3 = 'every time a 3/6/9 scores, then destroys those cards';
+const _C9_END = 'When no scalers are left, this trick deletes itself';
+const CLOUD_NINE_DESC =
+  '[[s1:Scales +{mult_per_nine} mult every time a 9 scores, then destroys that card. When acquired, adds {added} 9s to your deck. When no 9s are left, this trick deletes itself]]' +
+  '[[s2:Scales +{mult_per_3}/+{mult_per_nine} mult ' + _C9_SC + '. Add {add3} 3s and {add9} 9s to your deck. ' + _C9_END + ']]' +
+  '[[s3:Scales +{mult_per_3}/+{mult_per_nine} mult ' + _C9_SC + '. ' + _C9_END + ']]' +
+  '[[s4:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. Add {add3} 3s, {add6} 6s, and {add9} 9s to your deck. ' + _C9_END + ']]' +
+  '[[s5:Scales +{mult_per_3}/+{mult_per_6}/+{mult_per_nine} mult ' + _C9_SC3 + '. When no scalers remain the +mult bonus doubles, then can no longer scale]]';
 const DESC_TEMPLATES = {
   understudy: 'Every {interval_seconds} seconds one of your Tricks is primed.',
   hallmark:   'Once a level a card on the board is marked. Score it and it takes a random buff: +{mult} mult, +{pips} pips, an extra replay, rewind the clock {seconds}s, pause the clock for {seconds}s, or a trick primed or forced.',
@@ -524,7 +535,7 @@ const DESC_TEMPLATES = {
   carry_discards: 'Unused discards carry over to the next level (max {max}).',
   carry_time: 'The next level starts with the seconds this level ends with (max {max_seconds}s).',
   fives_discard: 'Scales +{pips_per_five} pips every time you discard or play a 5',
-  nines_mult: 'Scales +{mult_per_nine} mult every time a 9 scores. Adds {added} 9s to your deck. A 9 that scores or is discarded is destroyed[[no_delete<1:; when none are left, this trick deletes itself]]',
+  nines_mult: CLOUD_NINE_DESC,
   fours_perm: '4-card hands permanently give the 4th card +{pips} pips',
   interest: 'Score ×1 pips, +{pip_mult_per_10_credits} for every 10 credits you hold, up to ×{max_pip_mult}',
   idol: 'Finish the level with this on your board to earn {interest_mult}× interest. (Once)',
@@ -661,7 +672,7 @@ const DESC_TEMPLATES = {
   advanced_interrogation: "Cards scored in a marked row or column score ×{mult_mult} mult and have a {chance_pct}% chance to force-trigger the Trick in the tray slot of that line's number",
   love_of_money: 'Each heart applies x mult equal to 1 + (credits / {per_credits}); score ×1 pips, +{pip_mult_per_10_credits} for every 10 credits you hold, up to ×{max_pip_mult}',
   penny_perfect: 'Every {every} cards discarded or played permanently adds +{pips} pips and +{mult} mult to this trick',
-  to_the_clouds: 'Scales +{mult_per_nine} mult every time a 9 scores, and +{mult_per_milestone} more every time you discard or play a 9. Adds {added} 9s to your deck. A 9 that scores or is discarded is destroyed[[no_delete<1:; when none are left, this trick deletes itself]]',
+  to_the_clouds: CLOUD_NINE_DESC + '. Scales +{mult_per_milestone} more mult every time you discard or play a 9',
   cornery: 'Corner cards score ×{mult_mult} mult and ×pips equal to the whole minutes left on the clock',
   hurricane: 'Runs score +{pips_per_card} pips and +{mult_per_card} mult per card',
   riptide: 'Runs score ×{mult_base} mult, +×{mult_step} per Run scored this level, and ×{pip_mult_base} pips, +×{pip_mult_step} per card beyond 3',

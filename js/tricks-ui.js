@@ -35,7 +35,7 @@ function trickLiveDesc(trick) {
       case 'feelin_lucky': return `(ranks: ${(trick._luckyRanks || []).join(' ') || 'rolled when taken'} · ${trick._luckyFixed ? 'fixed' : feelinLuckyRerollsLeft(trick) + ' rerolls left'}) ${base}`;
       // ── permanent accumulators / level / owned-based (always a number) ──
       case 'fives_discard':  return now(`+${bonusMult_fives || 0} pips`);
-      case 'nines_mult':     return now(`+${bonusMult_nines || 0} mult`);
+      case 'nines_mult':     return now(`+${bonusMult_nines || 0} mult${cloudNineDone ? ', final' : ''}`);
       case 'tens_mult':      return now(`+${bonusMult_tens || 0} mult`);
       case 'relentless':     { const f = Math.round((relentlessBonus || 0) * 100) / 100; return now(`x${Math.max(1, f).toFixed(2)} per spade · next spade adds ${relentlessStepNow().toFixed(2)}`); }
       case 'compound_mult':  return now(`+${(bonusMult_compound || 0).toFixed(1)} mult`);

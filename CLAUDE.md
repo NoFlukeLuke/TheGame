@@ -6495,3 +6495,43 @@ suspended, the count 4 to 1 to cleared; an expiring Trick left the tray and paid
 made 0 Focus; a 29s Flow level paid L¢6; a frozen pick showed 2 options; Flow's sheet step opened a 4x4
 with 2 blanks; the Reshuffle card dealt by the 10s rule and a double-tap took 20s and 20s off the cap in
 both modes. Golden: 838 match. No page errors.
+## r869 - Cloud Nine's upgrades alternate (owner)
+`IMPROVE_PLAN.nines_mult` (js/improve.js): v2 six more 9s, v3 +9 mult a 9 (18), v4 three more 9s,
+v5 +9 (27), v6 it no longer deletes itself when its 9s run out (`no_delete`). Was +2 mult and three
+9s every tier. `CLOUD_NINE_UP_NINES` ({ 1: 6, 3: 3 }, by the tier just reached) is the one table:
+`cloudNineUpTotal(t)` feeds the sentence's count and the hook (`IMPROVE_HOOKS`) puts that many 9s in
+the deck through `cloudNineAddNines`. The added 9s are ordinary Cloud Nine 9s: scored or discarded
+they are destroyed. To the Clouds takes the same ladder on its Cloud Nine half (its To The Nines
+half still adds +3 a tier). Measured at 1440x820 and 420x900 through `?lab` by real `improveEntity`:
+9s added 9 / 15 / 15 / 18 / 18 / 18, mult a 9 9 / 9 / 18 / 18 / 27 / 27, deck 74 / 74, and at v6 with
+every 9 spent the Trick stayed; no page errors. Golden: 838 match.
+
+## r870 - Cloud Nine: 3s and 6s scale too; five versions in the owner's words; scored scalers are destroyed (owner)
+Supersedes r867's and r869's ladder and wording. `cloudNinePlan(t)` (js/improve.js) is the one row for
+Cloud Nine and the Cloud Nine half of To the Clouds; `CLOUD_NINE_DESC` (js/data/balance.js) holds one
+sentence per version, picked by the row's `s1`..`s5` flags.
+- **v1** +9 mult a 9; adds 9 9s when taken; deletes itself when no 9s are left. **v2** a 3 scales too
+  (+3 / +9) and the upgrade adds 3 3s and 3 9s. **v3** +6 / +12. **v4** a 6 scales (+6 / +9 / +12) and the
+  upgrade adds 6 3s, 6 6s and 6 9s. **v5** it no longer deletes itself: when no scaler is left its earned
+  mult doubles, once, and it stops scaling (`cloudNineDone`, SAVE_VARS; the tray line reads "final").
+- **The owner wrote five versions and every entity has six**, so the 4th upgrade goes straight to the
+  last version (the hook returns 5, as Straight Shot's does): it prints v6 with the v5 sentence, and
+  tiers 4 and 5 are the same row. Owner to say if v6 should be something else.
+- `cloudNineScalers()` (js/play-hand.js) is the rank -> mult map (the 9 is the Trick's main rank, which
+  the Editor can still change; 3s and 6s are fixed). Any card of a scaler rank counts, not only the
+  ones the Trick added. `cloudNineUpgrade(tier)` adds an upgrade's cards (`CLOUD_NINE_UP_ADDS`).
+- **A discard no longer destroys a scaler** (the owner's sentence says "scores"); js/discard.js lost
+  its mark. The `discard` tag is off Cloud Nine.
+- **Bug fixed, live since r661:** scored 9s were never destroyed. An ordinary hand's cards have left
+  the board for a pile before `scalingCount` runs, so the `_nineSpent` mark landed on an object that
+  was already recycled, and every scored 9 came back (so the Trick also never deleted itself).
+  `cloudNineSpend(card)` takes a scored scaler out of its pile by `cardId`; a card still on the board
+  (a goal hand) is marked and goes as it leaves, as before.
+- To the Clouds reads the same sentences plus "Scales +N more mult every time you discard or play a 9".
+Measured in headless Chromium at 1440x820 (click) and 420x900 (tap) through `?lab`: the five sentences;
+9 9s added; three 9s played +27 and the deck 65 -> 62 (audit 62 / 62); a discarded 9 stayed in the deck;
+v2 added 3 3s and 3 9s, three 3s +9; v3 three 3s +18, three 9s +36; three 6s at v3 added nothing and
+stayed; v4 added 6 / 6 / 6, three 6s +27; the 4th upgrade read v6 and no further upgrade is offered; with
+no scaler left +117 became +234, the Trick stayed and three more 9s added nothing; below the last
+version it stayed while 3s were left and deleted itself after. No page errors, no timeline drift.
+Golden: 838 match.

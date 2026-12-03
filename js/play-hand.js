@@ -1093,23 +1093,58 @@ function playHand() {
 // Fours Perm is a hand condition, so those three are not weighted.
 // Cloud Nine (r539): taking it adds its own 9s to the deck and starts its mult
 // from zero; it lives on the deck's 9s, and when the last one is gone the Trick
-// goes too, mult and all. A spent 9 (scored or discarded while it is held) is
-// destroyed on its way off the board (discardToPlayed / discardToDrawPile).
+// goes too, mult and all. A spent scaler (scored while it is held; r870: a discard
+// no longer spends it) is destroyed on its way off the board (discardToPlayed).
 function cloudNinePickup() {
-  bonusMult_nines = 0;
+  bonusMult_nines = 0; cloudNineDone = false;
   const suits = (typeof ACTIVE_SUITS !== 'undefined' && ACTIVE_SUITS.length) ? ACTIVE_SUITS : SUITS;
   const n = BAL.nines_mult.added || 0;
   const _r = rkSet('nines_mult')[0];
   for (let i = 0; i < n; i++) copyCardToDeck({ rank: _r, suit: suits[i % suits.length] });
   if (n) showMessage(`Cloud Nine: ${n} ${rkPl(_r)} added to your deck`, 'var(--gold)');
 }
-// r625: an improvement adds more 9s to the deck.
-function cloudNineAddNines(n) {
-  if (!hasTrick('nines_mult')) return;   // To the Clouds too (acts)
-  const suits = (typeof ACTIVE_SUITS !== 'undefined' && ACTIVE_SUITS.length) ? ACTIVE_SUITS : SUITS;
-  const _r = rkSet('nines_mult')[0];
-  for (let i = 0; i < n; i++) copyCardToDeck({ rank: _r, suit: suits[Math.floor(Math.random() * suits.length)] });
-  if (n) showMessage(`Cloud Nine: ${n} more ${rkPl(_r)} added to your deck`, 'var(--gold)');
+// r870: the ranks that scale it now, rank -> mult a scoring adds. The 9 is its main rank
+// (rkSet: the Editor can change it); 3s and 6s join from v2 / v4 (cloudNinePlan, js/improve.js).
+function cloudNineScalers() {
+  const B = TB('nines_mult'), m = {};
+  if (B.mult_per_3 > 0) m['3'] = B.mult_per_3;
+  if (B.mult_per_6 > 0) m['6'] = B.mult_per_6;
+  const r = rkSet('nines_mult')[0];
+  if (r) m[r] = Math.max(m[r] || 0, B.mult_per_nine || 0);
+  return m;
+}
+// r870: destroy a scaler that scored. Since r661 an ordinary hand's cards have already left the
+// board for a pile when the after-score work runs (only a goal hand's stay for its finale), so
+// the old mark landed on a card that was already recycled and every scored 9 came back. A card
+// still on the board (or held for the finale) is marked and goes as it leaves (discardToPlayed);
+// one already in a pile is taken out by its id. Returns true when it was removed here.
+function cloudNineSpend(card) {
+  if (gridData.some(row => row && row.includes(card))) { card._nineSpent = true; return false; }
+  const id = cardId(card);
+  for (const pile of [playedPile, drawPile]) {
+    const i = (pile || []).findIndex(c => c && !c._isSleight && cardId(c) === id);
+    if (i >= 0) { pile.splice(i, 1); expectedDeckTotal--; return true; }
+  }
+  card._nineSpent = true;   // held elsewhere (the goal hand): destroyed when it reaches a pile
+  return false;
+}
+function cloudNineScaler(card) { return !!card && !card._isSleight && !isWildCard(card) && cloudNineScalers()[card.rank] > 0; }
+// r870: an upgrade's cards (CLOUD_NINE_UP_ADDS, random suits), and the 4th upgrade's jump to
+// the last version. Called by IMPROVE_HOOKS with the tier just reached.
+function cloudNineUpgrade(tier) {
+  const adds = (typeof CLOUD_NINE_UP_ADDS !== 'undefined' && CLOUD_NINE_UP_ADDS[tier]) || null;
+  if (adds && hasTrick('nines_mult')) {   // To the Clouds too (acts)
+    const suits = (typeof ACTIVE_SUITS !== 'undefined' && ACTIVE_SUITS.length) ? ACTIVE_SUITS : SUITS;
+    const main = rkSet('nines_mult')[0], said = [];
+    ['3', '6', '9'].forEach(k => {
+      const n = adds[k] || 0, r = k === '9' ? main : k;
+      if (!n || !r) return;
+      for (let i = 0; i < n; i++) copyCardToDeck({ rank: r, suit: suits[Math.floor(Math.random() * suits.length)] });
+      said.push(`${n} ${rkPl(r)}`);
+    });
+    if (said.length) showMessage(`Cloud Nine: ${rkJoin(said, 'and')} added to your deck`, 'var(--gold)');
+  }
+  return tier === 4 ? 5 : undefined;
 }
 // Heartwood's cells this round: the centre, plus the secret extra cell(s) at the 5th improvement (r625).
 function heartwoodCellsNow() {
@@ -1125,19 +1160,28 @@ function heartwoodRollExtraCells() {
   for (let i = 1; i < BAL.heartwood.cells && all.length; i++) heartwoodExtraCells.push(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
 }
 function cloudNineCheck() {
-  if (!hasTrick('nines_mult') || TB('nines_mult').no_delete) return;   // r625: the 5th improvement keeps it
-  const live = c => c && rkHas('nines_mult', c.rank) && !c._nineSpent && !c._temp;
+  if (!hasTrick('nines_mult') || cloudNineDone) return;
+  const live = c => c && !c._nineSpent && !c._temp && cloudNineScaler(c);
   if (everyDeckCard().some(live) || (goalHandHeld || []).some(live)) return;
   // r708: To the Clouds stands in for Cloud Nine and goes the same way (its 9s are gone too).
   const id = fusedActingFor('nines_mult') || 'nines_mult';
   const gone = trickTray.find(t => t.id === id);
+  // r870: at its last version it stays: the mult it earned doubles, once, and it stops scaling.
+  if (TB('nines_mult').double) {
+    cloudNineDone = true;
+    bonusMult_nines *= 2;
+    showMessage(`${gone ? gone.name : 'Cloud Nine'}: no scalers left. Its mult doubled to +${bonusMult_nines}`, 'var(--gold)');
+    if (typeof renderTrickTray === 'function') renderTrickTray();
+    return;
+  }
   const i = trickTray.findIndex(t => t.id === id);
   if (i >= 0) trickTray.splice(i, 1);
   const a = acquiredTricks.findIndex(t => t.id === id);
   if (a >= 0) acquiredTricks.splice(a, 1);
   bonusMult_nines = 0;
   if (id !== 'nines_mult') bonusMult_tens = 0;
-  showMessage(`${gone ? gone.name : 'Cloud Nine'} is gone: no ${rkPl(rkSet('nines_mult')[0])} left in your deck`, 'var(--cream-dim)');
+  const _what = Object.keys(cloudNineScalers()).length > 1 ? 'scalers' : rkPl(rkSet('nines_mult')[0]);
+  showMessage(`${gone ? gone.name : 'Cloud Nine'} is gone: no ${_what} left in your deck`, 'var(--cream-dim)');
   if (typeof renderTrickTray === 'function') renderTrickTray();
 }
 
@@ -1235,12 +1279,17 @@ function scalingCount(hand, handCells, reps) {
   // here (the fall runs inside the dance); it is destroyed when it leaves, in
   // discardToPlayed (the old code removed a same-suit 9 from the PILES, which is
   // never the scored card, so the "forgotten" 9 always came back).
-  if (hasTrick('nines_mult')) {
+  // r870: 3s and 6s scale it too from v2 / v4, each at its own figure (cloudNineScalers);
+  // once it has doubled and stopped (cloudNineDone) nothing scales it and nothing is destroyed.
+  if (hasTrick('nines_mult') && !cloudNineDone) {
+    const _sc = cloudNineScalers();
+    let _gone = 0;
     _cells.forEach(({ card, n }) => {
-      if (!rkHas('nines_mult', card.rank) || card._isSleight || isWildCard(card)) return;
-      bonusMult_nines += TB('nines_mult').mult_per_nine * n;
-      card._nineSpent = true;
+      if (!card || !(_sc[card.rank] > 0) || card._isSleight || isWildCard(card)) return;
+      bonusMult_nines += _sc[card.rank] * n;
+      if (cloudNineSpend(card)) _gone++;
     });
+    if (_gone) { updateDeckHud(); cloudNineCheck(); }
   }
   // Fours perm: a 4-card hand permanently gives its 4th card +4 pips.
   if (hasTrick('fours_perm') && handCells.length === 4) {

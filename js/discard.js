@@ -121,8 +121,7 @@ function doDiscard() {
   selected.forEach(([r,c]) => {
     const _dc = gridData[r]?.[c];
     if (!_dc || _sieve) return;
-    // Cloud Nine (r539): a 9 thrown away while it is held is destroyed, not reshuffled.
-    if (rkHas('nines_mult', _dc.rank) && !_dc._isSleight && !isWildCard(_dc) && hasTrick('nines_mult')) _dc._nineSpent = true;
+    // r870 (owner): Cloud Nine destroys the cards that SCORE; a discarded one goes back as usual.
     if (shredderVictims.has(_dc)) { expectedDeckTotal--; updateDeckHud(); }   // Shredder (r647): gone for good
     else if (_carried.has(_dc) && typeof pierceRoute === 'function') pierceRoute(_dc);   // r722: carried cards are pierced
     else if (_dc._isSleight && sleightDef(_dc)?.activation === 'on_discard') discardToPlayed(_dc);
