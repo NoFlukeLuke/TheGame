@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r869 · Cloud Nine upgrades alternate: six more 9s, +9, three more 9s, +9, then it stays";
+const BUILD = "2026-12-03 · r870 · Cloud Nine: 3s and 6s scale too, five versions in the owner's words; scored scalers are really destroyed";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -577,7 +577,7 @@ function startGame() {
   cardCurses = {};
   if (typeof cardStatesResetRun === 'function') cardStatesResetRun();   // r278
   bonusMult_fives = 0;
-  bonusMult_nines = 0;
+  bonusMult_nines = 0; cloudNineDone = false;
   risingTideMult = 0;
   middleManMult = 0;
   deluxeOffers = {};
