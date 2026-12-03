@@ -4188,7 +4188,10 @@
   #lb-panel.stage2 #lb-actions { margin-top: 10px; padding: 9px 16px 11px; }
 
   /* ── MAIN MENU OVERLAY ── */
-  /* ── Main menu → LETHE attract / boot screen (r100) ── */
+  /* r873 (owner): the home menu is the console's amber glass, the run screen's look
+     (css/run-select.css): one green-black screen, amber phosphor text in the terminal
+     font the board screens use, wireframe keys, PLAY lit solid. Sizes are plain px: the
+     overlay sits on the CRT, outside the stage zoom. */
   #main-menu-overlay {
     display: none;
     position: fixed; inset: 0;
@@ -4198,147 +4201,110 @@
     justify-content: center;
     padding: 24px;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse at 50% 32%, #241d3f 0%, #171235 46%, #0b0a1c 100%);
-  }
-  #main-menu-overlay::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse at 50% 44%, transparent 42%, rgba(0,0,0,0.6) 100%);
+    background: #050704;
+    --am: #ffb02e; --am-hi: #ffd98a; --am-dim: #9a6f2a; --am-ink: #0a0d06;
+    font-family: 'VT323 Local', 'VT323', monospace;
   }
   #main-menu-overlay.show { display: flex; }
 
   #menu-container {
-    position: relative; z-index: 1;
+    position: relative; z-index: 1; box-sizing: border-box;
     width: 100%; max-width: 440px;
     display: flex; flex-direction: column; align-items: center;
-    gap: 13px; text-align: center;
-    padding: 34px 30px 24px;
-    border-radius: 18px;
-    background: linear-gradient(180deg, rgba(20,16,11,0.92), rgba(11,9,6,0.94));
-    box-shadow: 0 0 0 2px var(--plastic-lo), 0 0 0 6px #17120c,
-                inset 0 0 60px rgba(255,176,46,0.05), 0 24px 60px rgba(0,0,0,0.6);
+    gap: 10px; text-align: center;
+    padding: 26px 24px 18px;
+    border-radius: 8px; border: 1px solid #000;
+    background: radial-gradient(ellipse at center, #17240f 0%, #0a0d06 82%);
+    box-shadow: inset 0 0 24px rgba(0,0,0,.8), inset 0 0 0 1px rgba(76,107,47,.46), inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(76,107,47,.24);
+    color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.5);
   }
+  #menu-container button { font-family: inherit; }
 
   #menu-led-row {
     display: flex; align-items: center; gap: 8px;
-    font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 3px;
-    color: var(--c-mint); text-transform: uppercase;
+    font-size: 17px; line-height: 1; letter-spacing: 3px;
+    color: var(--am-dim); text-transform: uppercase;
   }
+  #menu-led-row .cab-led { background: var(--am); box-shadow: 0 0 8px var(--am); }
   #menu-brand {
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(26px, 6.5vw, 36px); letter-spacing: 3px; line-height: 1;
-    background: linear-gradient(180deg, #fff2c8, var(--c-yellow) 55%, var(--c-coral));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    text-shadow: 0 0 30px rgba(255,206,43,0.35);
+    font-size: clamp(38px, 11vw, 54px); line-height: .9; letter-spacing: 2px; white-space: nowrap;
+    color: var(--am-hi);
   }
+  #menu-brand::before { content: "> "; color: var(--am-dim); }
+  #menu-brand::after {
+    content: ""; display: inline-block; width: .42em; height: .62em; margin-left: 5px;
+    background: currentColor; box-shadow: 0 0 6px currentColor; animation: bsBlink 1.06s steps(1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) { #menu-brand::after { animation: none; } }
   #menu-model {
-    font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 3px;
-    color: var(--c-cyan); text-transform: uppercase;
+    font-size: 16px; line-height: 1; letter-spacing: 3px;
+    color: var(--am-dim); text-transform: uppercase;
   }
   #menu-stripe {
-    width: 72%; height: 6px; border-radius: 4px; margin: 4px 0 2px;
-    background: linear-gradient(90deg, var(--c-magenta) 0 20%, var(--c-coral) 20% 40%,
-      var(--c-yellow) 40% 60%, var(--c-mint) 60% 80%, var(--c-cyan) 80% 100%);
-    box-shadow: inset 0 1px 2px rgba(255,255,255,0.4), 0 0 14px rgba(255,206,43,0.2);
+    width: 72%; height: 0; margin: 4px 0 2px;
+    border-top: 3px double var(--am-dim);
   }
   #menu-title {
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 21px; letter-spacing: 8px;
-    color: var(--cream); text-transform: uppercase;
+    font-size: 30px; line-height: 1; letter-spacing: 8px;
+    color: var(--am); text-transform: uppercase;
   }
   #menu-tagline {
-    font-family: 'Share Tech Mono', monospace; font-size: 11px; line-height: 1.6; letter-spacing: 1px;
-    color: var(--cream-dim); max-width: 320px;
+    font-size: 17px; line-height: 1.15; letter-spacing: 1px;
+    color: var(--am); opacity: .82; max-width: 340px;
   }
-  #menu-start-btn {
-    margin-top: 10px; width: 100%; max-width: 300px;
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 22px; letter-spacing: 6px;
-    color: #3a2a08; text-transform: uppercase; cursor: var(--cur-pointer, pointer); border: none; border-radius: 12px; padding: 16px;
-    background: linear-gradient(180deg, #ffe06a, var(--c-yellow) 55%, #e0a814);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -4px 0 rgba(0,0,0,0.25), 0 5px 0 #b5820f, 0 8px 12px rgba(0,0,0,0.45);
-    transition: transform 0.07s ease, filter 0.12s ease;
+  /* Every key is a wireframe box; the run action is lit solid. */
+  #menu-container button {
+    box-sizing: border-box; width: 100%; max-width: 300px; margin: 0;
+    font-weight: normal; font-size: 22px; line-height: 1; letter-spacing: 3px;
+    color: var(--am); text-shadow: inherit; text-transform: uppercase;
+    cursor: var(--cur-pointer, pointer); padding: 9px 12px 8px;
+    background: transparent; border: 1px solid var(--am-dim); border-radius: 3px;
+    transition: transform 0.07s ease, filter 0.12s ease, background 0.12s ease;
   }
-  #menu-start-btn:hover { filter: brightness(1.06); }
-  #menu-start-btn:is(:active, .key-dn) { transform: translateY(4px);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), inset 0 -2px 0 rgba(0,0,0,0.25), 0 1px 0 #b5820f; }
-  /* CONTINUE - shown only when a saved run exists (see js/save.js). Sits above
-     PLAY and reads as the primary action when it is there, so a returning player
-     lands on their run rather than accidentally starting a fresh one. */
-  #menu-continue-btn {
-    margin-top: 10px; width: 100%; max-width: 300px;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 18px; letter-spacing: 5px;
-    color: #06231f; text-transform: uppercase; cursor: var(--cur-pointer, pointer); border: none; border-radius: 12px; padding: 13px 16px;
-    background: linear-gradient(180deg, #7ff0d4, #35c9a6 55%, #17967a);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), inset 0 -4px 0 rgba(0,0,0,0.22), 0 5px 0 #0f7a63, 0 8px 12px rgba(0,0,0,0.45);
-    transition: transform 0.07s ease, filter 0.12s ease;
+  @media (hover: hover) {
+    #menu-container button:hover { background: rgba(255,176,46,.1); border-color: var(--am); }
   }
-  #menu-continue-btn:hover { filter: brightness(1.06); }
-  #menu-continue-btn:is(:active, .key-dn) { transform: translateY(4px);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -2px 0 rgba(0,0,0,0.22), 0 1px 0 #0f7a63; }
+  #menu-container #menu-start-btn,
+  #menu-container #menu-continue-btn {
+    margin-top: 8px;
+    font-size: 32px; letter-spacing: 8px; padding: 11px 12px 9px;
+    background: var(--am); color: var(--am-ink); text-shadow: none; border-color: var(--am-hi);
+    box-shadow: 0 0 14px rgba(255,176,46,.28);
+  }
+  #menu-container #menu-continue-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 28px; letter-spacing: 6px;
+  }
+  @media (hover: hover) {
+    #menu-container #menu-start-btn:hover,
+    #menu-container #menu-continue-btn:hover { background: var(--am); filter: brightness(1.1); }
+  }
+  #menu-container :is(#menu-start-btn, #menu-continue-btn):is(:active, .key-dn) { transform: translateY(2px); filter: brightness(.9); }
   .menu-continue-sub {
-    font-family: 'Share Tech Mono', monospace; font-weight: 400; font-size: 10px; letter-spacing: 1px;
-    color: rgba(6,35,31,0.72); text-transform: none;
+    font-size: 15px; letter-spacing: 0;
+    color: rgba(10,13,6,0.78); text-transform: none;
   }
-  /* With CONTINUE present, PLAY steps back to a secondary weight so the two
-     don't compete for the same emphasis. */
-  #menu-continue-btn:not([style*="display: none"]) ~ #menu-start-btn {
-    font-size: 17px; padding: 12px; letter-spacing: 5px;
+  /* With CONTINUE present it is the lit key, and PLAY is a wireframe key like the rest. */
+  #menu-container #menu-continue-btn:not([style*="none"]) ~ #menu-start-btn {
+    margin-top: 0; font-size: 24px; letter-spacing: 6px; padding: 9px 12px 8px;
+    background: transparent; color: var(--am-hi); text-shadow: inherit; border-color: var(--am); box-shadow: none;
   }
-  /* BUILDS - the procurement catalogue. Purple: gold PLAY and mint CONTINUE are
-     the run actions, cyan is utility, so the catalogue gets its own colour and
-     doesn't compete with CONTINUE (added on main in r155). */
-  #menu-builds-btn {
-    width: 100%; max-width: 300px; margin-bottom: 8px;
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 3px;
-    color: var(--c-purple); text-transform: uppercase; cursor: var(--cur-pointer, pointer); padding: 11px;
-    background: linear-gradient(180deg, #241a3d, rgba(20,14,34,0)); border: 1px solid var(--c-purple); border-radius: 9px;
-    transition: background 0.12s ease, color 0.12s ease;
+  @media (hover: hover) {
+    #menu-container #menu-continue-btn:not([style*="none"]) ~ #menu-start-btn:hover { background: rgba(255,176,46,.1); filter: none; }
   }
-  #menu-builds-btn:hover { background: linear-gradient(180deg, #34265a, #1c1430); color: #fff; }
-  #menu-settings-btn {
-    width: 100%; max-width: 300px;
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 3px;
-    color: var(--c-cyan); text-transform: uppercase; cursor: var(--cur-pointer, pointer); padding: 11px;
-    background: linear-gradient(180deg, #1d3a3e, rgba(16,36,39,0)); border: 1px solid var(--c-cyan); border-radius: 9px;
-    transition: background 0.12s ease, color 0.12s ease;
-  }
-  #menu-settings-btn:hover { background: linear-gradient(180deg, #235055, #12292c); color: #fff; }
-  #menu-fullscreen-btn {
-    margin-top: 8px; width: 100%; max-width: 300px;
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 3px;
-    color: var(--c-cyan); text-transform: uppercase; cursor: var(--cur-pointer, pointer); padding: 11px;
-    background: linear-gradient(180deg, #1d3a3e, rgba(16,36,39,0)); border: 1px solid var(--c-cyan); border-radius: 9px;
-    transition: background 0.12s ease, color 0.12s ease;
-  }
-  #menu-fullscreen-btn:hover { background: linear-gradient(180deg, #235055, #12292c); color: #fff; }
   #ios-fullscreen-hint {
-    margin-top: 10px; width: 100%; max-width: 300px;
-    font-family: 'Crimson Pro', serif; font-size: 12.5px; line-height: 1.5;
-    color: var(--cream-dim, #8a7d60); text-align: center;
-    background: rgba(0,0,0,0.25); border: 1px solid rgba(120,200,210,0.3); border-radius: 9px; padding: 10px 12px;
+    box-sizing: border-box; width: 100%; max-width: 300px;
+    font-size: 16px; line-height: 1.1; letter-spacing: .5px;
+    color: var(--am); text-align: center;
+    border: 1px dashed var(--am-dim); border-radius: 3px; padding: 7px 10px;
   }
-  #ios-fullscreen-hint strong { color: var(--c-cyan); }
-  #menu-match3-btn {
-    margin-top: 8px; width: 100%; max-width: 300px;
-    font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 3px;
-    color: #ff7ad0; text-transform: uppercase; cursor: var(--cur-pointer, pointer); padding: 12px;
-    background: linear-gradient(180deg, #3a1030, rgba(30,10,26,0)); border: 1px solid #ff7ad0; border-radius: 9px;
-    transition: background 0.12s ease, color 0.12s ease, filter 0.12s ease;
-  }
-  #menu-match3-btn:hover { background: linear-gradient(180deg, #55204a, #2a0f24); color: #fff; filter: brightness(1.05); }
-  #menu-zen-btn {
-    margin-top: 6px; width: 100%; max-width: 300px;
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 3px;
-    color: #7fe3c0; text-transform: uppercase; cursor: var(--cur-pointer, pointer); padding: 10px;
-    background: linear-gradient(180deg, #123028, rgba(10,26,22,0)); border: 1px solid #7fe3c0; border-radius: 9px;
-    transition: background 0.12s ease, color 0.12s ease;
-  }
-  #menu-zen-btn:hover { background: linear-gradient(180deg, #1b4a3d, #0e2620); color: #fff; }
+  #ios-fullscreen-hint strong { font-weight: normal; color: var(--am-hi); }
   #menu-build-stamp {
-    margin-top: 8px; font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 2px;
-    color: rgba(183,166,132,0.5);
+    margin-top: 4px; font-size: 14px; letter-spacing: 1px;
+    color: var(--am-dim); opacity: .85;
     /* The stamp is a free-text line that grows every build; let it wrap rather
        than push the menu wider than the phone. */
-    max-width: 100%; overflow-wrap: anywhere; line-height: 1.35;
+    max-width: 100%; overflow-wrap: anywhere; line-height: 1.05;
   }
 
   /* ═══════════════ MODE SELECT (scroll-sideways carousel) ═══════════════ */

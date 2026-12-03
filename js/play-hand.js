@@ -1128,9 +1128,12 @@ function cloudNineSpend(card) {
   card._nineSpent = true;   // held elsewhere (the goal hand): destroyed when it reaches a pile
   return false;
 }
+// r873 (owner): To the Clouds at its last version stops scaling for good once it has doubled, the
+// To The Nines half too. A plain To The Nines is never stopped.
+function toTheNinesOpen() { return !(cloudNineDone && typeof fusedActingFor === 'function' && fusedActingFor('nines_mult')); }
 function cloudNineScaler(card) { return !!card && !card._isSleight && !isWildCard(card) && cloudNineScalers()[card.rank] > 0; }
-// r870: an upgrade's cards (CLOUD_NINE_UP_ADDS, random suits), and the 4th upgrade's jump to
-// the last version. Called by IMPROVE_HOOKS with the tier just reached.
+// r870: an upgrade's cards (CLOUD_NINE_UP_ADDS, random suits). Called by IMPROVE_HOOKS with
+// the tier just reached.
 function cloudNineUpgrade(tier) {
   const adds = (typeof CLOUD_NINE_UP_ADDS !== 'undefined' && CLOUD_NINE_UP_ADDS[tier]) || null;
   if (adds && hasTrick('nines_mult')) {   // To the Clouds too (acts)
@@ -1144,7 +1147,6 @@ function cloudNineUpgrade(tier) {
     });
     if (said.length) showMessage(`Cloud Nine: ${rkJoin(said, 'and')} added to your deck`, 'var(--gold)');
   }
-  return tier === 4 ? 5 : undefined;
 }
 // Heartwood's cells this round: the centre, plus the secret extra cell(s) at the 5th improvement (r625).
 function heartwoodCellsNow() {
@@ -1170,7 +1172,8 @@ function cloudNineCheck() {
   if (TB('nines_mult').double) {
     cloudNineDone = true;
     bonusMult_nines *= 2;
-    showMessage(`${gone ? gone.name : 'Cloud Nine'}: no scalers left. Its mult doubled to +${bonusMult_nines}`, 'var(--gold)');
+    if (id !== 'nines_mult') bonusMult_tens *= 2;   // r873: To the Clouds doubles its whole bonus, and neither half scales again (toTheNinesOpen)
+    showMessage(`${gone ? gone.name : 'Cloud Nine'}: no scalers left. Its mult doubled to +${bonusMult_nines + (id !== 'nines_mult' ? bonusMult_tens : 0)}`, 'var(--gold)');
     if (typeof renderTrickTray === 'function') renderTrickTray();
     return;
   }
@@ -1274,6 +1277,13 @@ function scalingCount(hand, handCells, reps) {
     const _f = _cells.reduce((t, x) => t + (rkHas('fives_discard', x.card.rank) ? x.n : 0), 0);
     bonusMult_fives += _f * BAL.fives_discard.pips_per_five;
   }
+  // r873: counted BEFORE Cloud Nine's block below, so the hand that scores the last scaler still
+  // pays To the Clouds' To The Nines half before the two are doubled and stopped.
+  // To The Nines (was Perfect Ten; r708 owner): each 9 played adds mult, once per time it scores.
+  if (hasTrick('tens_mult') && toTheNinesOpen()) {
+    const _tn = _cells.reduce((t, x) => t + (rkHas('tens_mult', x.card.rank) && !x.card._isSleight && !isWildCard(x.card) ? x.n : 0), 0);
+    bonusMult_tens += _tn * TB('tens_mult').mult_per_milestone;
+  }
   // Cloud Nine (r539, owner's rework): each 9 scored adds to the Trick's mult (per
   // time scored, replays too) and is marked spent. The card is still on the board
   // here (the fall runs inside the dance); it is destroyed when it leaves, in
@@ -1295,11 +1305,6 @@ function scalingCount(hand, handCells, reps) {
   if (hasTrick('fours_perm') && handCells.length === 4) {
     const _fc = cellCard(handCells[3]);
     if (_fc) { const k = cardId(_fc); permPips[k] = (permPips[k] || 0) + yokeGain('pips', BAL.fours_perm.pips); }
-  }
-  // To The Nines (was Perfect Ten; r708 owner): each 9 played adds mult, once per time it scores.
-  if (hasTrick('tens_mult')) {
-    const _tn = _cells.reduce((t, x) => t + (rkHas('tens_mult', x.card.rank) && !x.card._isSleight && !isWildCard(x.card) ? x.n : 0), 0);
-    bonusMult_tens += _tn * TB('tens_mult').mult_per_milestone;
   }
   // Lucky Roll (sixes_perm): every Nth card scored rolls permanent pips onto it.
   _cells.forEach(({ card, n }) => {
