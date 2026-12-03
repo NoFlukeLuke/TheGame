@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r868 · the -Luck penalty takes 5 or 10";
+const BUILD = "2026-12-03 · r871 · the penalty pass: Suspension, Expiration, Hiring Freeze; Flow pays for speed";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

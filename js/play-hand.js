@@ -7,7 +7,10 @@ function generateHandFocus(hand, handCells, vultureSec) {
     // stacking beside it. focusRateMods() reads the whole loadout in one place.
     const _fr = focusRateMods();
     // r571: an autoplayed hand (Overdrive, Autopilot) makes no Focus of its own.
-    const _auto = typeof autoplayNoFocus === 'function' && autoplayNoFocus();
+    // r869 (owner): a Spot Checked hand makes no Focus of its own, and does not restart the speed bonus's clock.
+    const _spotF = !!(spotCheckHand && spotCheckLeft > 0 && hand === spotCheckHand);
+    spotCheckThisHand = _spotF;
+    const _auto = _spotF || (typeof autoplayNoFocus === 'function' && autoplayNoFocus());
     // r748: Precision adds to the table and takes Focus off hands shorter than the
     // Hand Size (handFocusValue, js/protocols.js). A negative figure is not scaled.
     const _hf0 = (typeof handFocusValue === 'function') ? handFocusValue(hand, handLenNoKickers(handCells)) : (HAND_FOCUS[hand] || 0);
@@ -380,6 +383,7 @@ function playHand() {
   // r296: every non-scoring payout below asks trickFires(), which records the ask -
   // that record is what lets runHandPriming spend the primes of a Trick paying in
   // Focus, seconds or credits, which the contributions ledger cannot see.
+  if (typeof trickSuspPeek === 'function') trickSuspPeek(hand, handCells);   // r869: Suspension counts would-be triggers
   if (typeof resetTrickFires === 'function') resetTrickFires();
   // r785: the hand's forced triggers are known BEFORE Focus is made, so a forced Focus Trick whose
   // own condition is met counts the trigger (trickFires reads handForcedIds). calcScore is read-only
@@ -546,11 +550,12 @@ function playHand() {
     // and the hand label prices it. showTimeCost's floater over the clock is the
     // game's existing vocabulary for "that just cost you seconds".
   }
+  if (typeof trickSuspSettle === 'function') { trickSuspSettle(); trickExpireSettle(); }   // r869
   // Spot Check (reward-grid penalty): playing the flagged hand is what clears it.
   if (spotCheckHand && spotCheckLeft > 0 && hand === spotCheckHand) {
     spotCheckLeft--;
-    if (spotCheckLeft <= 0) { spotCheckHand = null; showMessage('Spot check cleared', 'var(--gold)'); }
-    else showMessage(`Spot check: ${spotCheckLeft} more`, 'var(--cream-dim)');
+    if (spotCheckLeft <= 0) { spotCheckHand = null; showMessage('Spot Check cleared', 'var(--gold)'); }
+    else noteMessage(`Spot Check: ${spotCheckLeft} more`, 'var(--cream-dim)');
   }
   if (sleightAmplifierMult) sleightAmplifierMult = 0;
   if (siphonMultX > 1) siphonMultX = 1;   // Siphon's ×3 is spent on this hand
@@ -845,7 +850,7 @@ function playHand() {
       streakSaveProgress = 0;
     }
   }
-  lastHandTime = now;
+  if (!spotCheckThisHand) lastHandTime = now;
   lastHandRoundSeconds = roundSeconds; // for The Heron, snapshotted AFTER this hand's own check above
 
   // Traveler: a hand that doesn't extend a same-type streak (streakCount stays at 1) counts;

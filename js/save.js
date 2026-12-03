@@ -54,7 +54,7 @@ const SAVE_VARS = [
   // ── Run progression ──
   'level', 'score', 'totalScore', 'lastRoundScore', 'lastRoundGoal', 'roundGoal', 'coins', 'leaves', 'handsPlayed', 'trickFireTotals', 'runStats',
   'goalPenaltyMult', 'focusRatePenalty', 'skipNextPayout', 'pendingEntityLockout',
-  'deadCells', 'riderTrickId', 'interestFreezeRounds', 'spotCheckHand', 'spotCheckLeft', 'nextRoundGridShrink',
+  'deadCells', 'riderTrickId', 'interestFreezeRounds', 'spotCheckHand', 'spotCheckLeft', 'hiringFreezePicks', 'trickSusp', 'levelSusp', 'trickExpire', 'nextRoundGridShrink',
   'luckModifiers', 'knackBossGrowth', 'freeRangeInitApplied', 'tempoInitApplied', 'headCountInitApplied', 'editorRanks', 'challengeDial', 'stkTimed', 'stkCells', 'freeHandSecs', 'chargedCardPending', 'focusDoubleHands', 'overdriveCd',
   'actNumber', 'nodeInAct', 'rewardGridsSeen', 'forceBossNextRound', 'shopFromNodeFlow',
   // Guided's act state. guidedInStop, guidedCrossroadsOpen and guidedOffers are

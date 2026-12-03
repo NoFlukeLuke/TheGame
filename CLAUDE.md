@@ -6459,3 +6459,39 @@ by tap took the Trick 0 -> +27 mult, the tooltip led with "(now +27 mult)", five
 ## r868 - the -Luck penalty takes 5 or 10 (owner)
 `REWARD_LUCK_LOSSES` `[5, 10]` (js/reward-grid.js, `rewardLuckAmt`), equally likely; 15 is gone.
 Lucky Dice is left as it was (owner). Built as r856 while main shipped r856 to r867. r855's "penalty tile 5 / 10 / 15" is superseded.
+
+## r871 - the penalty pass; Flow pays for speed; the Balance Sheet in Flow's chain; Reshuffle (owner)
+Built as r869 while main shipped r869 and r870. `rewardDebuffList()` (js/reward-grid.js) unless named.
+- **Spot Check**: the named hand makes no Focus the next `BAL.spot_check.plays_to_clear` (5) times it is
+  played (`spotCheckThisHand`, generateHandFocus); it REPLACES the half mult. Unprinted: never a Pair,
+  and those hands do not restart the speed-bonus timer (`lastHandTime` is left alone).
+- **Dark Mystery** 20% good. **-Swap / -Discard next level** roll 1 or 2. **Pickpocket** takes 20% of
+  your credits, to the nearest 5, 10 at least (`pickpocketTake`). **Quota Revision** +5%.
+- **Hiring Freeze** replaces Interest Freeze: the next `BAL.hiring_freeze.picks` (2) reward picks show one
+  option fewer (`hiringFreezeTrim`, from `openGridPick` and `gridPickRefresh`; a reroll does not spend one).
+- **Suspension** (js/combos-aim.js): a Trick does not offer its bonus the next `SUSPENSION.triggers` (8)
+  times it is triggered (`trickSusp`; `trickSuspMuted` in `isTrickDisabledByBoss`; triggers are counted
+  by a speculative calcScore with the Trick let through, `trickSuspPeek`, settled after the hand; a
+  Trick with no `scores` tag counts one a hand, TBD). A Knack or Sleight is off for `levels` (3) levels
+  (`levelSusp`, read first in `entitySuspended`). `random` (15)% of tiles read "A random Trick" and pick
+  when taken.
+- **Expiration** (permanent): a Trick sells itself (its sell value is paid) after `EXPIRATION.triggers`
+  (20) triggers (`trickExpire`, `trickExpireSettle`).
+- **Centre blanks** (`rewardCentreBlanks`, normal / prize / mini grids): odd x odd 3x3 the centre, 5x5 and
+  up a plus; even x even two diagonal tiles of the centre 2x2; mixed, one tile. A destination or
+  guaranteed tile is moved out first. Blanks are `cell.hole` (r749).
+- **Flow level pay**: the flat 5 is gone. `flowEarlyPay()` (js/flow-rewards.js): 1 credit per
+  `efficiencySecondsPerCoin()` (15) seconds the level took under `FLOW_PAR_SECS` (120), from the last
+  level-up (the run stats row's live seconds): 45s pays 5. First line of `flowLevelPayLines`.
+- **The Balance Sheet is a Flow reward kind** (`sheet`, odds 10, one a chain: `FLOWR_NO_REPEAT`; no type
+  reroll off it). Measured about 4% of screens at an early tray (Tricks take their share first).
+- **Reshuffle** (js/reshuffle-card.js): `RESHUFFLE_CAP_CUT` 20: 20s off the clock at once and 20s off
+  Starting Time (not in a boss window; never refused). `reshuffleTick` (round tick): a hole, an empty
+  draw pile and played cards for `RESHUFFLE_HOLE_SECS` (10) seconds deals the card whatever the board
+  holds. **Flow's boss start** refills open cells after its reshuffle (`flowTriggerBoss`).
+- New run state in SAVE_VARS: hiringFreezePicks, trickSusp, levelSusp, trickExpire.
+Measured in a served headless Chromium at 1440x820 and 420x900: Face Value on K K K 450 plain, 180
+suspended, the count 4 to 1 to cleared; an expiring Trick left the tray and paid L¢6; a Spot Check hand
+made 0 Focus; a 29s Flow level paid L¢6; a frozen pick showed 2 options; Flow's sheet step opened a 4x4
+with 2 blanks; the Reshuffle card dealt by the 10s rule and a double-tap took 20s and 20s off the cap in
+both modes. Golden: 838 match. No page errors.

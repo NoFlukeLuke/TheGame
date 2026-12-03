@@ -314,7 +314,8 @@ const BAL = {
   // ── focus-payout entities (r123) ──
   // ── reward-grid penalties (r194) ──
   rider:        { seconds_per_proc: 2 },
-  spot_check:   { mult: 0.5, plays_to_clear: 3 },
+  spot_check:   { plays_to_clear: 5 },   // r869: no Focus for 5 plays (was half mult for 3)
+  hiring_freeze: { picks: 2 },
   interest_freeze: { rounds: 3 },
   power_cell:   { focus_on_enter: 10, focus_cap: 10 },
   release_valve:{ swaps: 1, discards: 1, focus_drop: 16 },   // r624: improvements cycle swap / discard / -4 drop (IMPROVE_PLAN)

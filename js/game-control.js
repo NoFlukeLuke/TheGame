@@ -498,6 +498,7 @@ function startGame() {
   luckModifiers = 0;
   deadCells = new Set(); riderTrickId = null; interestFreezeRounds = 0;
   spotCheckHand = null; spotCheckLeft = 0; nextRoundGridShrink = null;
+  hiringFreezePicks = 0; _hfThisPick = false; trickSusp = null; levelSusp = null; trickExpire = {};
   clearTimeout(challengeOverlayTimer);
   document.getElementById('challenge-overlay').classList.remove('show');
   // Reset goal/level-up queue

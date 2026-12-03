@@ -237,6 +237,14 @@ function flowTriggerBoss() {
   // The boss opens on a full deck: the level's played cards go back in, as at a
   // level-up. Flow's boss comes mid-level, so nothing else would return them.
   flushPlayedDeck();
+  // r869 (owner): and the empty cells fill from it (the board stays where it is).
+  try {
+    if (typeof reshuffleClearIfStocked === 'function') reshuffleClearIfStocked();
+    let _holes = false;
+    for (let r = 0; r < gridRows && !_holes; r++) for (let c = 0; c < gridCols; c++)
+      if (gridData[r] && !gridData[r][c] && !isCellVoid(r, c) && !isCellBlocked(r, c)) { _holes = true; break; }
+    if (_holes && drawPile.length) removeAndFall([], 'anvil');
+  } catch (e) {}
   // r727: at the top difficulty the fourth boss is THE FOUR HORSEMEN.
   const _final = (typeof difficultyFinalBossDue === 'function' && difficultyFinalBossDue(survivalBossesBeaten + 1)) ? difficultyFinalBossPreset() : null;
   const _go = () => triggerBoss(_final, FLOW_BOSS_WINDOW);

@@ -241,7 +241,7 @@ const INFO_TOPICS = [
       'On the Schedule, clearing the {GOAL} pays credits. Two lines:',
       () => ['Interest on the credits you are holding.',
        `Early Finish Bonus: 1 credit per ${(typeof efficiencySecondsPerCoin === 'function') ? efficiencySecondsPerCoin() : 10} seconds left on the clock.`],
-      () => `Flow pays at each level-up instead: ${creditsTxt(SURVIVAL_LEVEL_COINS)} for the clear, more for score over the {GOAL}, and interest.`,
+      () => `Flow pays at each level-up instead: 1 credit for every ${efficiencySecondsPerCoin()}s the level took under ${formatTime(FLOW_PAR_SECS)}, more for score over the {GOAL}, and interest.`,
       'The Contributions view on the same screen breaks the level down by what earned it.',
     ] },
 

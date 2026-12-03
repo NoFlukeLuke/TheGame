@@ -202,6 +202,7 @@ function rewardLuckAmt() { return REWARD_LUCK_LOSSES[Math.floor(Math.random() * 
 const REWARD_LUCK_GAINS = REWARD_LUCK_STEPS.map(n => Math.round(n / 2));
 function rewardLuckGain() { return REWARD_LUCK_GAINS[Math.floor(Math.random() * REWARD_LUCK_GAINS.length)]; }
 function rewardLuckTier(n) { return n >= REWARD_LUCK_GAINS[2] ? 'legendary' : n >= REWARD_LUCK_GAINS[1] ? 'epic' : 'rare'; }
+function pickpocketTake() { return Math.max(10, Math.round(Math.max(0, coins) * 0.2 / 5) * 5); }
 function rewardDebuffList() {
   const _luckAmt = rewardLuckAmt;
   const _proj    = computeRoundResources();
@@ -216,12 +217,15 @@ function rewardDebuffList() {
     { weight: 8, perm: true, icon: '☁', label: '-5s Level Cap', tier: 'penalty',
       desc: `Level cap: ${formatTime(_capNow)} → ${formatTime(Math.max(10, _capNow - 5))} · permanent, stacks`,
       apply: () => { roundPenaltySeconds += 5; noteMessage('Level cap -5s (permanent)', 'var(--red)'); } },
-    { weight: 8, perm: false, icon: '☠', label: '-1 Discard', tier: 'penalty',
-      desc: `Next level discards: ${_proj.discards} → ${Math.max(0, _proj.discards - 1)} · next level only`,
-      apply: () => { nextRoundDiscardDelta -= 1; noteMessage('-1 discard next level', 'var(--red)'); } },
-    { weight: 8, perm: false, icon: '✖', label: '-1 Swap', tier: 'penalty',
-      desc: `Next level swaps: ${_proj.swaps} → ${Math.max(0, _proj.swaps - 1)} · next level only`,
-      apply: () => { nextRoundSwapDelta -= 1; noteMessage('-1 swap next level', 'var(--red)'); } },
+    // r869 (owner): each takes 1 or 2, rolled when the tile is made.
+    (() => { const n = 1 + Math.floor(Math.random() * 2);
+      return { weight: 8, perm: false, icon: '☠', label: `-${n} Discard${n > 1 ? 's' : ''}`, tier: 'penalty',
+        desc: `Next level discards: ${_proj.discards} → ${Math.max(0, _proj.discards - n)} · next level only`,
+        apply: () => { nextRoundDiscardDelta -= n; noteMessage(`-${n} discard${n > 1 ? 's' : ''} next level`, 'var(--red)'); } }; })(),
+    (() => { const n = 1 + Math.floor(Math.random() * 2);
+      return { weight: 8, perm: false, icon: '✖', label: `-${n} Swap${n > 1 ? 's' : ''}`, tier: 'penalty',
+        desc: `Next level swaps: ${_proj.swaps} → ${Math.max(0, _proj.swaps - n)} · next level only`,
+        apply: () => { nextRoundSwapDelta -= n; noteMessage(`-${n} swap${n > 1 ? 's' : ''} next level`, 'var(--red)'); } }; })(),
     { weight: 8, perm: true, serious: true, icon: '💔', label: 'Lose a Trick', tier: 'penalty',
       desc: 'Discard one random Trick you own.',
       apply: applyRewardLoseTrick },
@@ -238,9 +242,11 @@ function rewardDebuffList() {
       desc: `Next level discard cost: ${_discNow}s → ${_discNow + 5}s · next level only`,
       apply: () => { nextRoundDiscardCost += 5; noteMessage('Discards cost +5s next level', 'var(--red)'); } },
     // ── Variety debuffs (r74) ──
-    { weight: 8, perm: false, icon: '💸', label: 'Pickpocket', tier: 'penalty',
-      desc: `Lose 10 coins (${coins} → ${Math.max(0, coins - 10)}).`,
-      apply: () => { coins = Math.max(0, coins - 10); updateCoinsUI(); noteMessage('-10 coins', 'var(--red)'); } },
+    // r869 (owner): 20% of what you hold, to the nearest 5, 10 at least.
+    (() => { const n = pickpocketTake();
+      return { weight: 8, perm: false, icon: '💸', label: 'Pickpocket', tier: 'penalty',
+        desc: `Lose ${creditsTxt(Math.min(coins, n))} (${coins} → ${Math.max(0, coins - n)}).`,
+        apply: () => { const k = pickpocketTake(); coins = Math.max(0, coins - k); updateCoinsUI(); noteMessage(`-${creditsTxt(k)}`, 'var(--red)'); } }; })(),
     { weight: 8, perm: true, serious: true, icon: '🗡', label: 'War', tier: 'penalty',
       desc: 'Two War cards are shuffled into your deck until the next boss is over.',
       apply: () => { injectStonesIntoDeck(2); noteMessage('2 War cards added to deck', 'var(--red)'); } },
@@ -252,22 +258,43 @@ function rewardDebuffList() {
     // costs aimed at the other three things a run runs on - the goal you are
     // chasing, the Focus multiplier, the credits, and the loadout itself.
     { weight: 7, perm: true, serious: true, icon: '📈', label: 'Quota Revision', tier: 'penalty',
-      desc: `Every future level goal rises by 10% (now ×${goalPenaltyMult.toFixed(2)} → ×${(goalPenaltyMult * 1.10).toFixed(2)}) · permanent, stacks`,
-      apply: () => { goalPenaltyMult *= 1.10; noteMessage('Goals +10% (permanent)', 'var(--red)'); } },
+      desc: `Every future level goal rises by 5% (now ×${goalPenaltyMult.toFixed(2)} → ×${(goalPenaltyMult * 1.05).toFixed(2)}) · permanent, stacks`,
+      apply: () => { goalPenaltyMult *= 1.05; noteMessage('Goals +5% (permanent)', 'var(--red)'); } },
     { weight: 7, perm: true, serious: true, icon: '📋', label: 'Red Tape', tier: 'penalty',
       desc: `Hands generate ${Math.round(100 / (focusRatePenalty * 1.25))}% of their listed Focus (now ${Math.round(100 / focusRatePenalty)}%) · permanent, stacks`,
       apply: () => { focusRatePenalty *= 1.25; noteMessage('Focus gain reduced (permanent)', 'var(--red)'); } },
     { weight: 7, perm: false, icon: '🚫', label: 'Withheld', tier: 'penalty',
       desc: 'The next level pays out nothing: no interest, no leftover-time credits.',
       apply: () => { skipNextPayout = true; noteMessage('Next payout withheld', 'var(--red)'); } },
-    // The TYPE is fixed when the tile is generated so the tile can name it; WHICH
-    // entity gets suspended is rolled at the start of the round it applies to.
-    (() => {
-      const t = ['trick', 'knack', 'sleight'][Math.floor(Math.random() * 3)];
+    // r869 (owner): Suspension names the entity (85%) or says "a random" one (15%), picked when taken.
+    // A Trick gives no bonus its next 8 triggers; a Knack or Sleight does nothing for 3 levels.
+    ...(() => {
+      const pools = {
+        trick:   (trickTray || []).filter(t => t && t.id && !(trickSusp && trickSusp.id === t.id)).map(t => ({ id: t.id, name: t.name })),
+        knack:   (acquiredKnacks || []).filter(k => k && k.id).map(k => ({ id: k.id, name: k.name })),
+        sleight: (typeof allOwnedSleightCards === 'function' ? allOwnedSleightCards() : []).map(c => sleightDef(c)).filter(Boolean)
+                   .filter((d, i, a) => a.findIndex(x => x.id === d.id) === i).map(d => ({ id: d.id, name: d.name })),
+      };
+      const types = Object.keys(pools).filter(t => pools[t].length);
+      if (!types.length) return [];
+      const t = types[Math.floor(Math.random() * types.length)];
       const noun = { trick: 'Trick', knack: 'Knack', sleight: 'Sleight' }[t];
-      return { weight: 7, perm: false, icon: '⛔', label: `Suspend a ${noun}`, tier: 'penalty',
-        desc: `One random ${noun} you own stops working for the first half of next level. Which one is decided when the level deals.`,
-        apply: () => { pendingEntityLockout = { type: t }; noteMessage(`A ${noun} will be suspended next level`, 'var(--red)'); } };
+      const rnd = Math.random() < SUSPENSION.random;
+      const fixed = rnd ? null : pools[t][Math.floor(Math.random() * pools[t].length)];
+      const who = fixed ? fixed.name : `A random ${noun}`;
+      const does = t === 'trick' ? `does not give its bonus the next ${SUSPENSION.triggers} times it is triggered`
+                                 : `does nothing for the next ${SUSPENSION.levels} levels`;
+      return [{ weight: 7, perm: false, icon: '⛔', label: 'Suspension', tier: 'penalty', desc: `${who} ${does}.`,
+        apply: () => {
+          const live = pools[t].filter(e => t === 'trick' ? (trickTray || []).some(x => x.id === e.id) : t === 'knack' ? hasKnack(e.id) || (acquiredKnacks || []).some(x => x.id === e.id) : true);
+          const pick = (fixed && live.find(e => e.id === fixed.id)) || live[Math.floor(Math.random() * live.length)];
+          if (!pick) return;
+          if (t === 'trick') trickSusp = { id: pick.id, name: pick.name, left: SUSPENSION.triggers };
+          else levelSusp = { type: t, id: pick.id, name: pick.name, until: level + 1 + SUSPENSION.levels };
+          showMessage(`Suspended: ${pick.name}`, 'var(--red)');
+          if (typeof renderTrickTray === 'function') renderTrickTray();
+          if (typeof updateKnackList === 'function') updateKnackList();
+        } }];
     })(),
     // ── r194 penalties: five that cost you a board, a habit or a Trick's rent ──
     (() => {
@@ -276,9 +303,10 @@ function rewardDebuffList() {
         desc: `Luck ${luckTotal()} → ${luckTotal() - n}. Chance effects fire less often and worse entities turn up. Permanent, and it can take Luck below zero.`,
         apply: () => { luckModifiers -= n; noteMessage(`-${n} Luck`, 'var(--red)'); } };
     })(),
-    { weight: 7, perm: false, icon: '🧊', label: 'Interest Freeze', tier: 'penalty',
-      desc: `No interest paid for the next ${BAL.interest_freeze.rounds} levels. Leftover-time credits still pay.`,
-      apply: () => { interestFreezeRounds += BAL.interest_freeze.rounds; noteMessage(`Interest frozen for ${BAL.interest_freeze.rounds} levels`, 'var(--red)'); } },
+    // r869 (owner): Interest Freeze is gone. Hiring Freeze: the next reward picks show one option fewer.
+    { weight: 7, perm: false, icon: '🧊', label: 'Hiring Freeze', tier: 'penalty',
+      desc: `Your next ${BAL.hiring_freeze.picks} reward picks show one option fewer.`,
+      apply: () => { hiringFreezePicks += BAL.hiring_freeze.picks; noteMessage(`Hiring Freeze: ${hiringFreezePicks} picks`, 'var(--red)'); } },
   ];
 
   // ── Conditional penalties (r194) ────────────────────────────────────────────
@@ -302,19 +330,16 @@ function rewardDebuffList() {
     }
   }
 
-  // Spot Check - one hand type scores at half mult until you have played it
-  // enough times to clear it. Drawn from achievableHandTypes(), the same guard
-  // The Redaction uses: flagging Straight Flush on a 4x4 board is not a penalty,
-  // it is a rounding error.
+  // Spot Check (r869, owner): one hand type makes no Focus for its next plays. Never Pair (unprinted).
   {
     const _pool = (typeof achievableHandTypes === 'function' ? achievableHandTypes() : [])
-      .filter(h => HAND_BASE[h] && !(spotCheckHand === h && spotCheckLeft > 0));
+      .filter(h => HAND_BASE[h] && h !== 'Pair' && !(spotCheckHand === h && spotCheckLeft > 0));
     if (_pool.length) {
       const _h = _pool[Math.floor(Math.random() * _pool.length)];
       const _n = BAL.spot_check.plays_to_clear;
       debuffs.push({ weight: 7, perm: false, icon: '🔍', label: 'Spot Check', tier: 'penalty',
-        desc: `${_h} scores at ×${BAL.spot_check.mult} mult until you have played it ${_n} more times.`,
-        apply: () => { spotCheckHand = _h; spotCheckLeft = _n; showMessage(`Spot check: ${_h} ×${BAL.spot_check.mult}`, 'var(--red)'); } });
+        desc: `${_h} makes no Focus the next ${_n} times you play it.`,
+        apply: () => { spotCheckHand = _h; spotCheckLeft = _n; showMessage(`Spot Check: ${_h}`, 'var(--red)'); } });
     }
   }
 
@@ -342,6 +367,16 @@ function rewardDebuffList() {
       debuffs.push({ weight: 6, perm: true, icon: '🐒', label: 'Rider', tier: 'penalty',
         desc: `${_t.name} keeps working, but every time it fires it costs ${BAL.rider.seconds_per_proc}s. Permanent - it only leaves if the Trick does.`,
         apply: () => { riderTrickId = _t.id; showMessage(`Rider on ${_t.name}`, 'var(--red)'); } });
+    }
+  }
+  // Expiration (r869, owner): a Trick sells itself after it has triggered 20 more times.
+  {
+    const _own = (trickTray || []).filter(t => t && t.id && !(t.id in trickExpire));
+    if (_own.length) {
+      const _t = _own[Math.floor(Math.random() * _own.length)];
+      debuffs.push({ weight: 6, perm: true, icon: '⌛', label: 'Expiration', tier: 'penalty',
+        desc: `${_t.name} sells itself after it is triggered ${EXPIRATION.triggers} more times.`,
+        apply: () => { trickExpire[_t.id] = EXPIRATION.triggers; showMessage(`Expiration on ${_t.name}`, 'var(--red)'); } });
     }
   }
   // Cursed-card debuff: afflicts one specific shown card (weight 10; only if an
@@ -377,7 +412,7 @@ function rewardDebuffList() {
   // reuses that same rolled outcome so what you see is what you get.
   debuffs.push({ weight: 6, perm: false, icon: '❓', label: 'Dark Mystery', tier: 'mystery',
     desc: 'Unknown until claimed. Probably bad… probably.',
-    _mystery: true, _goodChance: 0.3,
+    _mystery: true, _goodChance: 0.2,
     apply: function () { (this._rolled || (this._rolled = rollRewardMystery(this._goodChance))).apply(); } });
   if (typeof difficultyPenaltiesHarsh === 'function' && difficultyPenaltiesHarsh()) {
     const hard = debuffs.filter(d => d.perm);
@@ -1126,12 +1161,48 @@ function openPrizeGrid() {
 }
 
 let rewardSwapReady = false, rewardSwapLift = null, rewardTapKey = null, rewardTapAt = 0;
+// r869 (owner): a reward grid has a blank middle. Odd x odd: the centre tile (a plus on 5 x 5 and
+// up); even x even: two tiles of the centre 2 x 2, diagonal from each other; mixed: one of the
+// two centre tiles. A destination or guaranteed tile there trades places with an ordinary reward
+// first. Not the penalty or Call It grids (their path has an exact length). Blank = cell.hole (r749).
+function rewardCentreCells(R, C) {
+  const mid = n => n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2];
+  const rs = mid(R), cs = mid(C);
+  if (rs.length === 1 && cs.length === 1) {
+    const r = rs[0], c = cs[0], out = [[r, c]];
+    if (R >= 5 && C >= 5) out.push([r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]);
+    return out;
+  }
+  if (rs.length === 2 && cs.length === 2) return Math.random() < 0.5 ? [[rs[0], cs[0]], [rs[1], cs[1]]] : [[rs[0], cs[1]], [rs[1], cs[0]]];
+  const all = []; rs.forEach(r => cs.forEach(c => all.push([r, c])));
+  return [all[Math.floor(Math.random() * all.length)]];
+}
+function rewardCentreBlanks(cells) {
+  if (!(rewardGridMode === 'normal' || rewardGridMode === 'prize' || rewardGridMode === 'mini')) return;
+  const R = cells.length, C = (cells[0] || []).length;
+  if (R < 3 || C < 3) return;
+  const blanks = rewardCentreCells(R, C), isBlank = (r, c) => blanks.some(b => b[0] === r && b[1] === c);
+  const special = x => x && (x.kind === 'dest' || (x.payload && x.payload._guaranteed));
+  blanks.forEach(([r, c]) => {
+    const cell = cells[r] && cells[r][c];
+    if (!cell) return;
+    if (special(cell)) {
+      const spots = [];
+      cells.forEach((row, rr) => row.forEach((x, cc) => { if (x && x.kind === 'buff' && !special(x) && !x.hole && !isBlank(rr, cc)) spots.push([rr, cc]); }));
+      if (!spots.length) return;   // nowhere to move it: this tile stays
+      const [rr, cc] = spots[Math.floor(Math.random() * spots.length)];
+      cells[r][c] = cells[rr][cc]; cells[rr][cc] = cell;
+    }
+    cells[r][c].hole = true;
+  });
+}
 function openRewardGrid() {
   if (typeof runIsOver === 'function' && runIsOver()) return;   // r817: the run is over
   if (typeof rsScreen === 'function') rsScreen('grid:' + (typeof rewardGridMode !== 'undefined' && rewardGridMode || 'reward'));   // r755: run stats
   gameTimerPaused = true;
   if (!penaltyGridActive() && !miniGridActive() && !callItGridActive()) rewardGridsSeen++;   // count this grid (gates the first-5 guaranteed upgrades)
   rewardCells     = generateRewardContent();
+  rewardCentreBlanks(rewardCells);   // r869 (owner): the middle of the sheet is blank
   if (typeof limitlessHoles === 'function') limitlessHoles(rewardCells);   // r749: Limitless, holes among the rewards
   rewardGrow = null;   // r725: half of Classic's ordinary grids start as three tiles and roll for more
   if (rewardGrowEligible() && Math.random() < RG_GROW_OPEN && (rewardCells[0]?.length || 0) >= RG_GROW_START)

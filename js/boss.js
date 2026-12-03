@@ -552,6 +552,7 @@ function isTrickDisabledByBoss(trickId) {
   // r590: The Investment can lock Tricks too. Every "is this Trick switched off" read goes through here.
   if (typeof altarTrickLocked === 'function' && altarTrickLocked(trickId)) return true;
   if (typeof famineMutedTrick === 'function' && famineMutedTrick(trickId)) return true;   // r723: Famine's mute
+  if (typeof trickSuspMuted === 'function' && trickSuspMuted(trickId)) return true;       // r869: Suspension
   if (!bossActive) return false;
   if (hasSleightOnGrid('fight_power')) return false; // Fight the Power ignores boss effects
   if (typeof bossTrickBlackedOut === 'function' && bossTrickBlackedOut(trickId)) return true; // The Censor
