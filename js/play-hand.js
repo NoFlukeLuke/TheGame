@@ -1129,8 +1129,8 @@ function cloudNineSpend(card) {
   return false;
 }
 function cloudNineScaler(card) { return !!card && !card._isSleight && !isWildCard(card) && cloudNineScalers()[card.rank] > 0; }
-// r870: an upgrade's cards (CLOUD_NINE_UP_ADDS, random suits), and the 4th upgrade's jump to
-// the last version. Called by IMPROVE_HOOKS with the tier just reached.
+// r870: an upgrade's cards (CLOUD_NINE_UP_ADDS, random suits). Called by IMPROVE_HOOKS with
+// the tier just reached.
 function cloudNineUpgrade(tier) {
   const adds = (typeof CLOUD_NINE_UP_ADDS !== 'undefined' && CLOUD_NINE_UP_ADDS[tier]) || null;
   if (adds && hasTrick('nines_mult')) {   // To the Clouds too (acts)
@@ -1144,7 +1144,6 @@ function cloudNineUpgrade(tier) {
     });
     if (said.length) showMessage(`Cloud Nine: ${rkJoin(said, 'and')} added to your deck`, 'var(--gold)');
   }
-  return tier === 4 ? 5 : undefined;
 }
 // Heartwood's cells this round: the centre, plus the secret extra cell(s) at the 5th improvement (r625).
 function heartwoodCellsNow() {

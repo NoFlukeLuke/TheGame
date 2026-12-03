@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r871 · the penalty pass: Suspension, Expiration, Hiring Freeze; Flow pays for speed";
+const BUILD = "2026-12-03 · r872 · Cloud Nine: v5 scales +9 / +12 / +15, v6 is the doubling version";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

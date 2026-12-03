@@ -118,18 +118,18 @@ const IMPROVE_STEP = {
 // function of the tier returning the values to write over the pristine row;
 // an undefined value leaves that number alone. An entity listed here takes no
 // generic step at all. Index = tier 0..5.
-// r870 (owner): Cloud Nine's ladder. v2 a 3 scales too (+3) and the upgrade adds 3 3s and 3 9s;
-// v3 +6 / +12; v4 a 6 scales (+9) and the upgrade adds 6 of each; v5 it no longer deletes itself:
-// when no scaler is left its mult doubles and it stops scaling. The owner wrote five versions and
-// every entity has six, so the 4th upgrade goes straight to the last one (the hook's jump): tiers
-// 4 and 5 are the same row. '9' in the adds is the Trick's main rank (the Editor can change it).
+// r870 / r871 (owner): Cloud Nine's ladder. v2 a 3 scales too (+3) and the upgrade adds 3 3s and
+// 3 9s; v3 +6 / +12; v4 a 6 scales (+9) and the upgrade adds 6 of each; v5 every figure +3
+// (9 / 12 / 15); v6 it no longer deletes itself: when no scaler is left its mult doubles and it
+// stops scaling. '9' in the adds is the Trick's main rank (the Editor can change it).
 const CLOUD_NINE_UP_ADDS = { 1: { '3': 3, '9': 3 }, 3: { '3': 6, '6': 6, '9': 6 } };
 function cloudNinePlan(t) {
-  const v = Math.min(5, t + 1), a = CLOUD_NINE_UP_ADDS[t] || {};
-  return { mult_per_nine: v >= 3 ? 12 : 9, mult_per_3: v >= 3 ? 6 : v >= 2 ? 3 : 0, mult_per_6: v >= 4 ? 9 : 0,
+  const v = Math.min(6, t + 1), a = CLOUD_NINE_UP_ADDS[t] || {};
+  return { mult_per_nine: v >= 5 ? 15 : v >= 3 ? 12 : 9, mult_per_3: v >= 5 ? 9 : v >= 3 ? 6 : v >= 2 ? 3 : 0, mult_per_6: v >= 5 ? 12 : v >= 4 ? 9 : 0,
     add3: a['3'] || 0, add6: a['6'] || 0, add9: a['9'] || 0,
-    s1: +(v === 1), s2: +(v === 2), s3: +(v === 3), s4: +(v === 4), s5: +(v === 5), double: v >= 5 ? 1 : 0 };
+    s1: +(v === 1), s2: +(v === 2), s3: +(v === 3), s4: +(v === 4), s5: +(v === 5), s6: +(v === 6), double: v >= 6 ? 1 : 0 };
 }
+
 
 const IMPROVE_PLAN = {
   // a second replay chance, rolled only after the first succeeds; the 5th sets both to 77%
@@ -307,7 +307,7 @@ const IMPROVE_HOOKS = {
   free_range_t: tier => { if (tier <= 2 && typeof hasKnack === 'function' && hasKnack('free_range_t') && incrementLimit('swaps')) swaps = Math.min(99, swaps + 1); },
   shape_line: tier => (tier >= 1 && tier < 5) ? 5 : undefined,   // r767: one improvement, straight to v6 (buffs count from the start)
   undue_influence: tier => (tier >= 1 && tier < 5) ? 5 : undefined,
-  nines_mult: tier => (typeof cloudNineUpgrade === 'function' ? cloudNineUpgrade(tier) : undefined),   // r870: adds its cards; the 4th upgrade jumps to the last version
+  nines_mult: tier => (typeof cloudNineUpgrade === 'function' ? cloudNineUpgrade(tier) : undefined),   // r870: adds its cards
   to_the_clouds: tier => (typeof cloudNineUpgrade === 'function' ? cloudNineUpgrade(tier) : undefined),
   wild_heart: (tier, t) => { if (t) rollExtraRanks(t, '_heartRanks', BAL.wild_heart.extra_ranks, rkSet('wild_heart')); },
   patient_rulers: (tier, t) => { if (t) rollExtraRanks(t, '_prRanks', BAL.patient_rulers.extra_ranks, rkSet('patient_rulers')); },

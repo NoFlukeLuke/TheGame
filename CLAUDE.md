@@ -6535,3 +6535,14 @@ stayed; v4 added 6 / 6 / 6, three 6s +27; the 4th upgrade read v6 and no further
 no scaler left +117 became +234, the Trick stayed and three more 9s added nothing; below the last
 version it stayed while 3s were left and deleted itself after. No page errors, no timeline drift.
 Golden: 838 match.
+
+## r872 - Cloud Nine: v5 scales +9 / +12 / +15; the doubling version is v6 (owner)
+r870's open question answered. `cloudNinePlan(t)` (js/improve.js) has six versions now and the
+hook's jump is gone (`cloudNineUpgrade` only adds cards): v1-v4 as r870; **v5** every figure +3
+(3s +9, 6s +12, 9s +15), still deletes itself with no scalers left; **v6** the same figures, and
+with no scalers left the earned mult doubles once and it stops scaling (`double`, `cloudNineDone`).
+`CLOUD_NINE_DESC` has an `s5` and an `s6` sentence; both BAL rows carry `s6`. To the Clouds follows.
+Measured at 1440x820 (click) and 420x900 (tap) through `?lab`: the six sentences; at v5 three 3s +27,
+three 6s +36, three 9s +45, each hand's three cards gone from the deck (audit matched); v5 with no
+scalers left deleted itself; v6 +153 became +306, the Trick stayed and later 9s added nothing. No page
+errors, no timeline drift. Golden: all match.
