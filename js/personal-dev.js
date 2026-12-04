@@ -104,7 +104,7 @@ function pdRender() {
   const cells = PD_NODES.map(n => {
     const t = PD_TREES.find(x => x.id === n.col), st = pdState(n);
     return `<div class="pd-cell" style="grid-column:${t.col};grid-row:${n.row + 2}">
-        <button class="pd-node st-${st} ${t.shared ? 'pd-shared' : ''} ${n.name.length > 18 ? 'pd-long' : ''} ${pdFocus === n.id ? 'pd-focus' : ''}" data-id="${n.id}"><span>${n.name}</span><i>${n.cost ? n.cost : 'FREE'}</i></button>
+        <button class="pd-node st-${st} ${t.shared ? 'pd-shared' : ''} ${n.name.length > 18 ? 'pd-long' : ''} ${n.color ? 'pd-c-' + n.color : ''} ${pdFocus === n.id ? 'pd-focus' : ''}" data-id="${n.id}"><span>${n.name}</span><i>${n.cost ? n.cost : 'FREE'}</i></button>
         ${pdSeen.has(n.id) ? `<button class="pd-book" data-id="${n.id}" title="Read its message again">${PD_BOOK}</button>` : ''}
       </div>`;
   }).join('');

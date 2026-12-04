@@ -51,6 +51,12 @@ diets (no effect yet; marked *). Some names are near-miss spellings of real titl
 - **INDIVIDUAL VALUE** (owner): a bar along the foot, one square a node, lit once confirmed, with
   the percent, and the win tokens earned out of all there are to earn.
 
+## The editor (r882)
+
+`personal-dev-editor.html` on the live site: move, add, rename, recolour, re-cost and relink nodes, park
+spare ones in the tray, then COPY and hand the text back. 15 more Human Relations names wait in the
+tray (`PD_PARKED`). CLAUDE.md r882 has the details.
+
 ## Still the owner's to decide
 
 1. **The node list, costs and effects.** The table above is the sheet's first draft. Owner (r877):

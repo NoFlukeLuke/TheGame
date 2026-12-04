@@ -38,6 +38,12 @@
   border: 1px solid var(--am-dim); border-radius: 2px; background: #0e150a;
   font-size: 17px; line-height: .95; letter-spacing: .5px; color: var(--am);
 }
+/* A node's own colour (r882; `color` in js/data/personal-dev.js): one of the five warm screen
+   colours. The node's rules read --am / --am-hi / --am-dim, so a colour is those three. */
+.pd-screen .pd-node.pd-c-gold  { --am: #ffe066; --am-hi: #fff3b0; --am-dim: #9a8a2e; }
+.pd-screen .pd-node.pd-c-cream { --am: #fff1d8; --am-hi: #ffffff; --am-dim: #a39880; }
+.pd-screen .pd-node.pd-c-coral { --am: #ff7656; --am-hi: #ffb09c; --am-dim: #9a4632; }
+.pd-screen .pd-node.pd-c-rose  { --am: #ff8fb8; --am-hi: #ffc4da; --am-dim: #9a4f6c; }
 .pd-screen .pd-node.pd-long { font-size: 14px; letter-spacing: 0; }
 .pd-node > span { min-width: 0; overflow-wrap: break-word; }
 .pd-node > i { flex: 0 0 auto; font-style: normal; font-size: 15px; letter-spacing: 1px; color: var(--am-dim); }

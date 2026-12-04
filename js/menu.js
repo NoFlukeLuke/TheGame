@@ -1,4 +1,4 @@
-const BUILD = "2026-12-04 · r881 · Personal Development: Positive Mental Attitude, Vitality, Human Relations; Individual Value";
+const BUILD = "2026-12-04 · r882 · the Personal Development editor page; node colours; 15 parked Human Relations names";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

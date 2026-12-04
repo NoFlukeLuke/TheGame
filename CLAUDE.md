@@ -6742,3 +6742,29 @@ Built as r880 while main shipped its own r880 (above).
 Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap): 36 nodes, 58 lines, no node past
 its box, no scroll on the desktop tree (455 of 455; the phone scrolls 7px with a five-line info box); six nodes
 confirmed across the three trees read INDIVIDUAL VALUE 17%, NODES 6 / 36 with their books; no page errors.
+
+## r882 - the Personal Development editor page; node colours; 15 parked names (owner)
+- **`personal-dev-editor.html`** (logic in `js/pd-editor.js`, which index.html does NOT load): the owner's
+  workbench for `js/data/personal-dev.js`, which it loads as is. Drag a node to any cell (an occupied cell
+  swaps) or to the PARKED tray; tap a node to edit name, cost, effect, "named after", message and colour in
+  the side panel; with a node selected a tap on an empty cell moves it there; LINK then tap nodes toggles
+  what the selected node needs; tree names are typed over; + NODE, + ROW / - ROW, UNDO (Ctrl+Z), RESET.
+  A red dashed line is a need that is not above its node; a struck name cannot be reached from a first
+  node. A new node's id follows its name; a shipped id is frozen. Edits live in `lethe.pdEditor.v1`.
+- **COPY / PASTE**: `pdeExport(state)` writes the data file from the PD_TREES line down, and the file IS
+  in that format (`node tools/pd-export.js` normalises it, `--check` tests it, `<block.txt>` puts a copied
+  block in), so an untouched editor copies out the shipped bytes. **After a hand edit of the data file,
+  run `node tools/pd-export.js`.**
+- **`color`** on a node: gold, cream, coral or rose (amber when left out; `PD_EDIT_COLORS`). The game's
+  screen draws it (`pd-c-<name>` in css/personal-dev.css re-declares --am / --am-hi / --am-dim on the node).
+  Which five colours is my reading of "warm": owner to confirm.
+- **`PD_PARKED`** (data file; the game never reads it): 15 Human Relations names for the owner to place
+  (Rolodecks, Power Lunch, Firm Handshake, Executive Washroom Key, Dress for Succeeding, How to Win Friends
+  and Influence Persons, I'm OK You're So-So, Games Persons Play, Winning Through Intimidating, Body
+  Languages, Eest Weekend, Encounter Group, CB Handle, The Peter Principal, Company Bowling League). Refs
+  are from memory.
+Measured in a served headless Chromium at 1440x820 and 420x900: 36 nodes and 15 parked drawn, the copy
+equal to the file's tail, a tray-to-cell drag, a swap, every field, a link, tap-to-move, a new node's id,
+a tree rename, copy then paste back, and a reload kept the edits; the game drew gold, cream, rose and
+coral nodes. No page errors. On the phone a drag from the tray needs the cell on screen; select the node
+and tap the cell instead.
