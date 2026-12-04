@@ -6715,7 +6715,17 @@ Limit"), the pick step reads "Stock left from the level makes rerolls free", the
 "stock you did not use", the shop step "Your stock works here too". The Hand Limit and Limits steps were
 already converted in r875; no step named the removed Limit Break screen or typed the base 4.
 
-## r880 - Personal Development: Positive Mental Attitude, Vitality, Human Relations; Individual Value (owner)
+## r880 - coins and wheels are always circles (owner)
+The Pixel art look (css/pixel-art.css, rule 3) squared every corner under #stage, so the event coin
+and the spin wheels drew as squares there. Its `:not()` list now leaves out the coin and wheel parts,
+and css/event-toys.css holds the guard: `html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge,
+.evt-face, .evt-coin-shadow, .evt-slot-coin, .egl-mk-coin) { border-radius: 50% !important; }`.
+**A new coin or wheel part joins both lists; a look that squares corners leaves the list out.**
+js/corners.js already left them alone (it skips a 50% corner). Measured in a served headless
+Chromium at 1440x820 and 420x900 on Hot Streak, Static Bonus and Spin Class: 50% in console mode,
+the flat look and the Pixel art look (was 0px there); no page errors.
+## r881 - Personal Development: Positive Mental Attitude, Vitality, Human Relations; Individual Value (owner)
+Built as r880 while main shipped its own r880 (above).
 - **Trees** (`PD_TREES`, js/data/personal-dev.js): POSITIVE MENTAL ATTITUDE | shared | VITALITY | shared |
   HUMAN RELATIONS (ids `pma`, `pv`, `vitality`, `vh`, `relations`; r877's Wake Up / Diet / Self Discipline are
   gone). Vitality is in the middle because it holds the most. **36 nodes on ten rows, proposed cost 44**: the

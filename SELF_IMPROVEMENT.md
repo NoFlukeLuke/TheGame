@@ -21,7 +21,7 @@ fill) is now a screen: main menu, **PERSONAL DEVELOPMENT** (r875, `js/personal-d
 
 ## The draft layout (19 nodes, 27 tokens)
 
-The headers are 1970s personal priorities (r880, owner): **POSITIVE MENTAL ATTITUDE | VITALITY |
+The headers are 1970s personal priorities (r881, owner): **POSITIVE MENTAL ATTITUDE | VITALITY |
 HUMAN RELATIONS** (r876 had Mental / Physical / Spiritual, r877 the sheet's Wake Up / Diet / Self
 Discipline). Vitality sits in the middle because it holds the most: every old Wake Up and Diet node
 is Vitality, so its overflow goes into both shared columns. 36 nodes, proposed cost 44: the sheet's
@@ -56,7 +56,7 @@ diets (no effect yet; marked *). Some names are near-miss spellings of real titl
 1. **The node list, costs and effects.** The table above is the sheet's first draft. Owner (r877):
    all of it needs work; node names may come from dated 1970s success habits.
 2. **The currency.** Win tokens today (r709): 1 a won run, 3 a mode, 9 in all, also spent on Trick
-   unlocks. Owner's idea (r880, not built): a first win pays 5, a second 2, later wins nothing,
+   unlocks. Owner's idea (r881, not built): a first win pays 5, a second 2, later wins nothing,
    counted per mode and / or difficulty. What "per" means sets the total: per mode (Flow, the
    Schedule) 14 tokens; per protocol (11) 77; per protocol and difficulty tier (11 x 8) 616; per
    mode, protocol and tier (21 x 8) 1,176. The draft tree costs 44.

@@ -1,10 +1,10 @@
 // ══════════════════════════════════════════════════════════════════════════
-// PERSONAL DEVELOPMENT (r876; trees and nodes r880, owner) - content, no logic.
+// PERSONAL DEVELOPMENT (r876; trees and nodes r881, owner) - content, no logic.
 // js/personal-dev.js reads it. A DRAFT for the owner to cut and add to: nothing
 // here changes a run yet.
 //
 // Three trees, drawn as columns with a shared column between each pair. The
-// headers are 1970s personal priorities (owner, r880):
+// headers are 1970s personal priorities (owner, r881):
 //   POSITIVE MENTAL ATTITUDE | shared | VITALITY | shared | HUMAN RELATIONS
 // A tree shares nodes only with the tree beside it. Vitality is in the middle
 // because it holds the most (every old Wake Up and Diet node is Vitality), so

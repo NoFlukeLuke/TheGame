@@ -33,6 +33,9 @@
 .evt-tails { background: radial-gradient(circle at 35% 30%, #ffffff, #c7d0db 42%, #7d8794 78%, #5d6672 100%); color: #26303a;
   box-shadow: inset 0 0 0 3px rgba(255,255,255,.6), inset 0 0 0 6px rgba(40,50,60,.35), inset 0 -6px 10px rgba(20,30,40,.3); }
 .evt-face span { text-shadow: 0 1px 0 rgba(255,255,255,.5), 0 -1px 0 rgba(0,0,0,.25); }
+/* r880 (owner): coins and wheels are ALWAYS circles, whatever a look does to corners. A look that
+   squares corners with an id in its selector must leave this list out (css/pixel-art.css does). */
+html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shadow, .evt-slot-coin, .egl-mk-coin) { border-radius: 50% !important; }
 .evt-coin-cap { min-height: 15px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 2px; color: var(--cream); }
 .evt-coin-cap.win  { color: var(--c-mint); }
 .evt-coin-cap.lose { color: var(--c-red); }

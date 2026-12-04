@@ -134,7 +134,7 @@ function pdRender() {
   // The fonts and the layout can settle a frame later; draw the lines again then.
   requestAnimationFrame(pdDrawLines);
 }
-// INDIVIDUAL VALUE (r880, owner): the company's figure for you. One square a node,
+// INDIVIDUAL VALUE (r881, owner): the company's figure for you. One square a node,
 // lit once confirmed, half lit while pending; the percent is the confirmed share.
 // Beside it, the win tokens earned so far out of all there are to earn (today's
 // rule, js/unlocks.js: TOKENS_PER_MODE a mode).
