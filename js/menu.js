@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r879 · card buffs land 50% a card";
+const BUILD = "2026-12-04 · r880 · coins and wheels are always circles";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

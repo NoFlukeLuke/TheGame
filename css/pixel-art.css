@@ -45,8 +45,10 @@ html.px-art #stage :is(#score-center, #score-left, .score-subbox, #screen-locati
   box-shadow: 2px 2px 0 rgba(0,0,0,.55) !important;
 }
 
-/* 3. Square corners, stepped. Cards keep the pack's own stepped stock (r639). */
-html.px-art #stage :not(button, button *, #swap-indicator, #swap-indicator *, .card, .card *, .rwd-diamond, .rwd-diamond *),
+/* 3. Square corners, stepped. Cards keep the pack's own stepped stock (r639).
+   r880 (owner): coins and wheels are always circles (the list is css/event-toys.css's). */
+html.px-art #stage :not(button, button *, #swap-indicator, #swap-indicator *, .card, .card *, .rwd-diamond, .rwd-diamond *,
+    .evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shadow, .evt-slot-coin, .egl-mk-coin),
 html.px-art :is(#entity-tip, #trick-tooltip, #knack-tooltip, .sleight-tooltip, #ci-tip, .dnc-particle .pt-box, .dnc-particle) {
   border-radius: 0 !important;
 }
