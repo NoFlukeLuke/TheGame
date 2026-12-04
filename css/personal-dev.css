@@ -1,4 +1,4 @@
-/* ══ PERSONAL DEVELOPMENT (r875) - js/personal-dev.js ════════════════════════
+/* ══ PERSONAL DEVELOPMENT (r876; r880) - js/personal-dev.js ════════════════════════
    A body-level amber console screen (the run screen's glass, css/run-select.css):
    three trees as columns, a column of shared nodes between each pair, thin amber
    lines from a node up to what it needs. Sizes are plain px; the panel takes the
@@ -11,7 +11,7 @@
 @media (min-width: 621px) { #pd-overlay { padding: 2vh 2vw; } }
 .pd-screen {
   position: relative; zoom: var(--menu-z, 1);
-  width: calc(min(1060px, 96vw) / var(--menu-z, 1)); height: calc(min(800px, 96vh) / var(--menu-z, 1));
+  width: calc(min(1280px, 96vw) / var(--menu-z, 1)); height: calc(min(800px, 96vh) / var(--menu-z, 1));
   flex: 0 0 auto; overflow: hidden; container-type: normal;
 }
 .pd-head { flex: 0 0 auto; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 14px; padding-right: 14px; border-bottom: 3px double var(--am-dim); }
@@ -22,29 +22,30 @@
 .pd-tree {
   position: relative; min-height: 100%; box-sizing: border-box;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) minmax(0, 1fr) minmax(0, .92fr) minmax(0, 1fr);
-  grid-template-rows: auto; grid-auto-rows: minmax(42px, 1fr); column-gap: 10px; row-gap: 5px; align-items: center;
+  grid-template-rows: auto; grid-auto-rows: minmax(33px, 1fr); column-gap: 10px; row-gap: 3px; align-items: center;
 }
 .pd-lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
 .pd-lines line { stroke: var(--am-dim); stroke-width: 1; opacity: .7; }
 .pd-lines line.pend { stroke: var(--am); stroke-dasharray: 4 3; opacity: .95; }
 .pd-lines line.on { stroke: var(--am-hi); opacity: 1; filter: drop-shadow(0 0 3px rgba(255,176,46,.8)); }
-.pd-th { grid-row: 1; align-self: end; text-align: center; font-size: 20px; line-height: 1; letter-spacing: 3px; color: var(--am-hi); padding: 2px 0 6px; border-bottom: 1px dashed var(--am-dim); }
+.pd-th { grid-row: 1; align-self: end; text-align: center; font-size: 18px; line-height: 1; letter-spacing: 2px; color: var(--am-hi); padding: 2px 0 5px; border-bottom: 1px dashed var(--am-dim); }
 .pd-th-s { font-size: 14px; letter-spacing: 2px; color: var(--am-dim); border-bottom-color: transparent; align-self: end; }
 
 .pd-cell { position: relative; z-index: 1; display: flex; justify-content: center; min-width: 0; }
 .pd-screen .pd-node {
-  box-sizing: border-box; width: 100%; max-width: 190px; min-height: 38px; padding: 4px 8px 3px;
+  box-sizing: border-box; width: 100%; max-width: 230px; min-height: 31px; padding: 2px 8px 1px;
   display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left;
   border: 1px solid var(--am-dim); border-radius: 2px; background: #0e150a;
-  font-size: 18px; line-height: 1; letter-spacing: .5px; color: var(--am);
+  font-size: 17px; line-height: .95; letter-spacing: .5px; color: var(--am);
 }
+.pd-screen .pd-node.pd-long { font-size: 14px; letter-spacing: 0; }
 .pd-node > span { min-width: 0; overflow-wrap: break-word; }
 .pd-node > i { flex: 0 0 auto; font-style: normal; font-size: 15px; letter-spacing: 1px; color: var(--am-dim); }
-.pd-screen .pd-node.pd-shared { border-style: double; border-width: 3px; padding: 3px 6px 2px; }
+.pd-screen .pd-node.pd-shared { border-style: double; border-width: 3px; padding: 0 6px 0; }
 .pd-screen .pd-node.st-locked { color: var(--am-dim); border-color: rgba(154,111,42,.5); }
 .pd-screen .pd-node.st-locked > i { opacity: .6; }
 .pd-screen .pd-node.st-open { border-color: var(--am); color: var(--am-hi); }
-.pd-screen .pd-node.st-pend { border-color: var(--am-hi); border-style: dashed; border-width: 1px; padding: 5px 8px 4px; color: var(--am-hi); background: #2a2109; }
+.pd-screen .pd-node.st-pend { border-color: var(--am-hi); border-style: dashed; border-width: 1px; padding: 2px 8px 1px; color: var(--am-hi); background: #2a2109; }
 .pd-screen .pd-node.st-own { background: var(--am); border-color: var(--am-hi); border-style: solid; color: var(--am-ink); text-shadow: none; }
 .pd-screen .pd-node.st-own > i { color: var(--am-ink); opacity: .7; }
 .pd-screen .pd-node.pd-focus { box-shadow: 0 0 0 2px #0e150a, 0 0 0 3px var(--am-hi); }
@@ -55,7 +56,15 @@
 }
 @media (hover: hover) { .pd-screen .pd-book:hover { background: var(--am); color: var(--am-ink); } }
 
-.pd-info { flex: 0 0 auto; min-height: 66px; box-sizing: border-box; margin: 0 14px; padding: 7px 9px 6px; border: 3px double var(--am-dim); }
+.pd-info { flex: 0 0 auto; min-height: 62px; box-sizing: border-box; margin: 0 14px; padding: 5px 9px 4px; border: 3px double var(--am-dim); }
+/* INDIVIDUAL VALUE: a square a node along the foot, and the tokens earned. */
+.pd-value { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; margin: 6px 14px 0; font-size: 16px; line-height: 1; letter-spacing: 1px; color: var(--am-dim); white-space: nowrap; }
+.pd-value b { font-weight: normal; color: var(--am-hi); }
+.pd-v-l { color: var(--am); letter-spacing: 2px; }
+.pd-v-bar { flex: 1 1 auto; min-width: 0; display: flex; gap: 2px; height: 12px; }
+.pd-v-bar i { flex: 1 1 0; min-width: 0; border: 1px solid rgba(154,111,42,.6); box-sizing: border-box; }
+.pd-v-bar i.on { background: var(--am); border-color: var(--am-hi); box-shadow: 0 0 5px rgba(255,176,46,.55); }
+.pd-v-bar i.pend { background: repeating-linear-gradient(90deg, var(--am-dim) 0 2px, transparent 2px 4px); border-color: var(--am); }
 .pd-i-none { font-size: 17px; line-height: 1.1; color: var(--am-dim); }
 .pd-i-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 15px; letter-spacing: 1px; color: var(--am-dim); }
 .pd-i-top b { font-weight: normal; font-size: 21px; letter-spacing: 1px; color: var(--am-hi); }
@@ -78,10 +87,14 @@
   #pd-overlay { padding: 6px; }
   .pd-screen { width: 100%; height: 100%; }
   .pd-body { padding: 6px 6px 8px; }
-  .pd-tree { column-gap: 4px; row-gap: 12px; grid-auto-rows: minmax(52px, auto); }
-  .pd-th { font-size: 15px; letter-spacing: 1px; }
+  .pd-tree { column-gap: 4px; row-gap: 8px; grid-auto-rows: minmax(46px, auto); }
+  .pd-th { font-size: 13px; letter-spacing: 0; }
   .pd-th-s { font-size: 11px; letter-spacing: 0; }
-  .pd-screen .pd-node { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 4px 4px 3px; font-size: 14px; letter-spacing: 0; min-height: 44px; }
+  .pd-screen .pd-node { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 4px 4px 3px; font-size: 14px; letter-spacing: 0; min-height: 42px; }
+  .pd-screen .pd-node.pd-long { font-size: 12px; }
+  .pd-value { flex-wrap: wrap; gap: 4px 10px; margin: 5px 6px 0; font-size: 14px; }
+  .pd-v-bar { order: 3; flex: 1 0 100%; height: 10px; }
+  .pd-v-r { margin-left: auto; }
   .pd-screen .pd-node.pd-shared { padding: 2px 2px 1px; font-size: 13px; }
   .pd-node > i { font-size: 12px; }
   .pd-info { margin: 0 6px; min-height: 84px; }

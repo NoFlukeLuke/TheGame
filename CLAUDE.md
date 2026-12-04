@@ -6714,3 +6714,21 @@ js/tutorial.js: the Trick tray step is titled {Trick} Limit ("The squares on its
 Limit"), the pick step reads "Stock left from the level makes rerolls free", the payout's Unspent line
 "stock you did not use", the shop step "Your stock works here too". The Hand Limit and Limits steps were
 already converted in r875; no step named the removed Limit Break screen or typed the base 4.
+
+## r880 - Personal Development: Positive Mental Attitude, Vitality, Human Relations; Individual Value (owner)
+- **Trees** (`PD_TREES`, js/data/personal-dev.js): POSITIVE MENTAL ATTITUDE | shared | VITALITY | shared |
+  HUMAN RELATIONS (ids `pma`, `pv`, `vitality`, `vh`, `relations`; r877's Wake Up / Diet / Self Discipline are
+  gone). Vitality is in the middle because it holds the most. **36 nodes on ten rows, proposed cost 44**: the
+  sheet's 19 under their old ids with their effects, and 17 the owner named after 1970s self-help books, tapes
+  and diets (A Strangest Secret, Psycho-Cybernetic, Think and Grow Richard, Aydz, Drinking Man's Diet,
+  Networking, Poise...), each `does: PD_NO_EFFECT` and a `ref` (what the name comes from, written from memory:
+  check before it ships; printed on the info line as AFTER ...). Human Relations has none of the old nodes and
+  is the thin tree. A name over 18 letters is set smaller (`.pd-long`). Still a preview that changes nothing.
+- **INDIVIDUAL VALUE** (`pdValueHTML`, js/personal-dev.js; `.pd-value`): a bar along the foot, one square a
+  node, lit once confirmed and hatched while pending, with the confirmed percent, NODES n / N and TOKENS
+  EARNED e / t (`pdTokenCounts`: `tokenStore().earned` summed over `TOKEN_MODES` x `TOKENS_PER_MODE`, today's
+  rule). The owner's token idea (a first win 5, a second 2, per mode and / or difficulty) is NOT built;
+  SELF_IMPROVEMENT.md has what each reading totals.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap): 36 nodes, 58 lines, no node past
+its box, no scroll on the desktop tree (455 of 455; the phone scrolls 7px with a five-line info box); six nodes
+confirmed across the three trees read INDIVIDUAL VALUE 17%, NODES 6 / 36 with their books; no page errors.

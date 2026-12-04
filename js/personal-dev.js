@@ -2,7 +2,7 @@
 // PERSONAL DEVELOPMENT (r875, owner) - css/personal-dev.css, js/data/personal-dev.js
 // ══════════════════════════════════════════════════════════════════════════
 // The main menu's PERSONAL DEVELOPMENT key: where the meta progression is being
-// built. Three skill trees (Wake Up, Diet, Self Discipline) as columns, with a
+// built. Three skill trees (Positive Mental Attitude, Vitality, Human Relations) as columns, with a
 // column of SHARED nodes between each pair. Thin amber lines join a node to
 // what it needs; a node opens when ANY ONE of its `needs` is selected, so a
 // shared node is a way into the tree beside it without that tree's first nodes.
@@ -104,7 +104,7 @@ function pdRender() {
   const cells = PD_NODES.map(n => {
     const t = PD_TREES.find(x => x.id === n.col), st = pdState(n);
     return `<div class="pd-cell" style="grid-column:${t.col};grid-row:${n.row + 2}">
-        <button class="pd-node st-${st} ${t.shared ? 'pd-shared' : ''} ${pdFocus === n.id ? 'pd-focus' : ''}" data-id="${n.id}"><span>${n.name}</span><i>${n.cost ? n.cost : 'FREE'}</i></button>
+        <button class="pd-node st-${st} ${t.shared ? 'pd-shared' : ''} ${n.name.length > 18 ? 'pd-long' : ''} ${pdFocus === n.id ? 'pd-focus' : ''}" data-id="${n.id}"><span>${n.name}</span><i>${n.cost ? n.cost : 'FREE'}</i></button>
         ${pdSeen.has(n.id) ? `<button class="pd-book" data-id="${n.id}" title="Read its message again">${PD_BOOK}</button>` : ''}
       </div>`;
   }).join('');
@@ -116,10 +116,11 @@ function pdRender() {
         <div class="pd-draft">PREVIEW. Selections cost nothing and change nothing in a run yet.</div></div>
       <div class="pd-body"><div class="pd-tree" id="pd-tree"><svg class="pd-lines" id="pd-lines"></svg>${heads}${cells}</div></div>
       <div class="pd-info" id="pd-info">${pdInfoHTML()}</div>
+      ${pdValueHTML()}
       <div class="rs-keys pd-keys">
         <button class="rs-key pd-back">BACK</button>
         <button class="rs-key pd-respec ${pdOwn.size || pdPend.size ? '' : 'rs-off'} ${pdRespecArmed ? 'pd-armed' : ''}">${pdRespecArmed ? 'CLEAR IT ALL?' : 'RESPEC'}</button>
-        <div class="rs-sum">SELECTED ${pdOwn.size} / ${PD_NODES.length} · PROPOSED COST ${ownCost}${pendCost ? ' + ' + pendCost : ''} OF ${all} TOKENS · YOU HOLD ${held}</div>
+        <div class="rs-sum">PROPOSED COST ${ownCost}${pendCost ? ' + ' + pendCost : ''} OF ${all} TOKENS · YOU HOLD ${held}</div>
         <button class="rs-key rs-go pd-confirm ${pdPend.size ? '' : 'rs-off'}">CONFIRM${pdPend.size ? ' ' + pdPend.size : ''}</button>
       </div>
       <div class="pd-msg" id="pd-msg" style="display:none"></div>
@@ -133,6 +134,23 @@ function pdRender() {
   // The fonts and the layout can settle a frame later; draw the lines again then.
   requestAnimationFrame(pdDrawLines);
 }
+// INDIVIDUAL VALUE (r880, owner): the company's figure for you. One square a node,
+// lit once confirmed, half lit while pending; the percent is the confirmed share.
+// Beside it, the win tokens earned so far out of all there are to earn (today's
+// rule, js/unlocks.js: TOKENS_PER_MODE a mode).
+function pdTokenCounts() {
+  try {
+    const t = tokenStore();
+    return { earned: Object.values(t.earned).reduce((a, b) => a + b, 0), total: Object.keys(TOKEN_MODES).length * TOKENS_PER_MODE };
+  } catch (e) { return { earned: 0, total: 0 }; }
+}
+function pdValueHTML() {
+  const N = PD_NODES.length, pct = Math.round(100 * pdOwn.size / N), tk = pdTokenCounts();
+  const cells = PD_NODES.slice().sort((a, b) => (pdOwn.has(b.id) - pdOwn.has(a.id)) || (pdPend.has(b.id) - pdPend.has(a.id)))
+    .map(n => `<i class="${pdOwn.has(n.id) ? 'on' : pdPend.has(n.id) ? 'pend' : ''}"></i>`).join('');
+  return `<div class="pd-value"><span class="pd-v-l">INDIVIDUAL VALUE <b>${pct}%</b></span><div class="pd-v-bar">${cells}</div>
+      <span class="pd-v-r">NODES <b>${pdOwn.size}</b> / ${N} · TOKENS EARNED <b>${tk.earned}</b> / ${tk.total}</span></div>`;
+}
 function pdInfoHTML() {
   const n = pdFocus && pdNode(pdFocus);
   if (!n) return `<div class="pd-i-none">Select a node to read it. A node opens when any one node above it, joined by a line, is selected.</div>`;
@@ -142,7 +160,7 @@ function pdInfoHTML() {
   const does = (typeof lexProse === 'function') ? lexProse(n.does) : n.does;
   return `<div class="pd-i-top"><b>${n.name}</b><span>${pdTreeName(n)}</span><span>${n.cost ? `PROPOSED COST ${n.cost} TOKEN${n.cost === 1 ? '' : 'S'}` : 'FREE'}</span><em class="pd-i-${st}">${word}</em></div>
     <div class="pd-i-does">${does}</div>
-    <div class="pd-i-req">${needs.length ? `REQUIRES ${needs.join(' or ')}` : 'REQUIRES nothing'}</div>`;
+    <div class="pd-i-req">${needs.length ? `REQUIRES ${needs.join(' or ')}` : 'REQUIRES nothing'}${n.ref ? ` · AFTER ${n.ref}` : ''}</div>`;
 }
 
 // Thin amber lines from each node up to what it needs. Drawn in the tree's own

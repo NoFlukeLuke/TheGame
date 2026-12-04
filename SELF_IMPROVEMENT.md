@@ -6,7 +6,7 @@ fill) is now a screen: main menu, **PERSONAL DEVELOPMENT** (r875, `js/personal-d
 
 ## What is built (r875)
 
-- **Three trees** as columns, **WAKE UP | DIET | SELF DISCIPLINE**, with a column of **shared**
+- **Three trees** as columns, **POSITIVE MENTAL ATTITUDE | VITALITY | HUMAN RELATIONS**, with a column of **shared**
   nodes between each pair. Thin amber lines join a node to what it needs.
 - **A node opens when any ONE of the nodes it needs is selected**, so a shared node is a way
   into the tree beside it without that tree's first nodes.
@@ -21,42 +21,53 @@ fill) is now a screen: main menu, **PERSONAL DEVELOPMENT** (r875, `js/personal-d
 
 ## The draft layout (19 nodes, 27 tokens)
 
-The trees carry the sheet's own headers, in its order (r877, owner; r876 had called them
-Mental, Physical and Spiritual). A tree shares nodes only with the tree beside it, and Diet
-shared nodes with both others, so DIET sits in the middle.
+The headers are 1970s personal priorities (r880, owner): **POSITIVE MENTAL ATTITUDE | VITALITY |
+HUMAN RELATIONS** (r876 had Mental / Physical / Spiritual, r877 the sheet's Wake Up / Diet / Self
+Discipline). Vitality sits in the middle because it holds the most: every old Wake Up and Diet node
+is Vitality, so its overflow goes into both shared columns. 36 nodes, proposed cost 44: the sheet's
+19 (they carry the proposed effects) and 17 the owner named after 1970s self-help books, tapes and
+diets (no effect yet; marked *). Some names are near-miss spellings of real titles on purpose.
 
-| row | WAKE UP | shared | DIET | shared | SELF DISCIPLINE |
+| row | POSITIVE MENTAL ATTITUDE | shared | VITALITY | shared | HUMAN RELATIONS |
 |---|---|---|---|---|---|
-| 0 | Good Morning (free) | | Three Square Meals (1) | | Make a List (1) |
-| 1 | Get Up Early (1) | | | | Stick to It (1) |
-| 2 | | Eat Breakfast (1) | | Intermittent Fasting (1) | |
-| 3 | Beat the Alarm (1) | | Meal Prep (1) | | No Snooze (1) |
-| 4 | | Bigger Plates (1) | | | Deep Work (1) |
-| 5 | Polyphasic Sleep (3) | | Balanced Diet (1) | | Iron Will (1) |
-| 6 | | Seconds (3) | | | Habit Stack (2) |
-| 7 | | | Hearty Lunch (3) | | Monk Mode (3) |
+| 0 | Make a List | | Good Morning (free) | | Networking * |
+| 1 | Stick to It | | Get Up Early | Good Grooming * | |
+| 2 | A Strangest Secret * | No Snooze | Three Square Meals | | Soft Skills * |
+| 3 | Deep Work | | Eat Breakfast | Drinking Man's Diet * | |
+| 4 | Psycho-Cybernetic * | Intermittent Fasting | Cider Vinegar * | | Poise * |
+| 5 | Iron Will | | Beat the Alarm | Bigger Plates | |
+| 6 | The Institute of Succeeding and Meditating * | Self Hypnosis * | Meal Prep | | Salesmanship * |
+| 7 | Habit Stack (2) | Sleeping Beauty Diet * | Aydz * | Seconds (3) | |
+| 8 | Think and Grow Richard * | Alpha Level * | Balanced Diet | | See You, at the Top * |
+| 9 | Monk Mode (3) | Polyphasic Sleep (3) | Last Chance Diet * | Hearty Lunch (3) | |
 
-- Intermittent Fasting needs Stick to It **or** Three Square Meals, and opens No Snooze and
-  Meal Prep. The sheet had it deep in Diet (after Balanced Diet); it moved up so the lines
-  read top to bottom and the bridge works both ways.
-- Eat Breakfast, Bigger Plates and Seconds are the sheet's Breakfast nodes that Wake Up and
-  Diet shared (Get Up Earlier, Up Before Dawn, Do Not Sleep were their Wake Up names).
-- Effects are the sheet's, in today's words ("level" for "round", "Focus Limit" for "Focus Cap", "Trick Limit" for "Trick Slot").
+- Where the sheet's 19 went: Self Discipline's seven are Positive Mental Attitude (No Snooze and
+  Intermittent Fasting in its shared column); Wake Up's four, Diet's four and the three Breakfast
+  nodes are all Vitality (Polyphasic Sleep, Bigger Plates, Seconds and Hearty Lunch in shared
+  columns). **Human Relations has none of the old nodes** and five new ones: it is the thin tree.
+- Each node needs the one above it in its column, or a shared node a row up beside it. Since any
+  one need opens a node, a path through a shared column can reach a late node (Hearty Lunch) without
+  the earlier node of its effect chain (Meal Prep): the effects need a pass once the list settles.
+- **INDIVIDUAL VALUE** (owner): a bar along the foot, one square a node, lit once confirmed, with
+  the percent, and the win tokens earned out of all there are to earn.
 
 ## Still the owner's to decide
 
 1. **The node list, costs and effects.** The table above is the sheet's first draft. Owner (r877):
    all of it needs work; node names may come from dated 1970s success habits.
-2. **The currency.** Win tokens (r709: 1 a won run, 3 a mode, spent on Trick unlocks)? The tree
-   costs 27 and a player can hold 9 today.
-3. **Diet and Self Discipline share one node; Wake Up and Diet share three.** More bridges on
-   the right if both sides should be equal.
-4. **The layout is a row**, so Wake Up and Self Discipline share nothing. A ring would let them.
-5. **The 19 messages** (TODO.md, "How the story is told").
+2. **The currency.** Win tokens today (r709): 1 a won run, 3 a mode, 9 in all, also spent on Trick
+   unlocks. Owner's idea (r880, not built): a first win pays 5, a second 2, later wins nothing,
+   counted per mode and / or difficulty. What "per" means sets the total: per mode (Flow, the
+   Schedule) 14 tokens; per protocol (11) 77; per protocol and difficulty tier (11 x 8) 616; per
+   mode, protocol and tier (21 x 8) 1,176. The draft tree costs 44.
+3. **Human Relations is thin** (5 nodes and 3 shared against Vitality's 10 and 11). Positive Mental
+   Attitude and Vitality are full at ten rows.
+4. **The layout is a row**, so Positive Mental Attitude and Human Relations share nothing.
+5. **The 36 messages** (TODO.md, "How the story is told").
 6. **Respec:** free today. The sheet priced it (Therapy, 2 tokens) and barred it while a run is
    saved.
-7. Still unbuilt from the sheet: the Morning Routine, Breakfast and Lunch screens the Wake Up
-   and Diet nodes open (their option lists are tabs of the sheet), and the base nerfs
+7. Still unbuilt from the sheet: the Morning Routine, Breakfast and Lunch screens the Vitality
+   nodes open (their option lists are tabs of the sheet), and the base nerfs
    (Focus Cap 30 to 15, Trick Slots 5 to 4) the first nodes buy back.
 
 ## Going live
