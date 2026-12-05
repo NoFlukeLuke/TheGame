@@ -6768,3 +6768,20 @@ equal to the file's tail, a tray-to-cell drag, a swap, every field, a link, tap-
 a tree rename, copy then paste back, and a reload kept the edits; the game drew gold, cream, rose and
 coral nodes. No page errors. On the phone a drag from the tray needs the cell on screen; select the node
 and tap the cell instead.
+
+## r883 - Personal Development: the owner's layout; links by position; respec barred while a run is saved (owner)
+- **Data** (`js/data/personal-dev.js`): the owner's editor block is in: 34 placed nodes on rows 0 to 8,
+  cost 128, 8 parked. Effects, costs, names and messages are the owner's words, untouched (the owner
+  writes all text in the game). Still a preview: nothing is charged and no node changes a run.
+- **Links follow the layout** (`pdeAutoLink(S)`, js/pd-editor.js, also the editor's AUTO LINK key): a tree
+  node needs the node above it in its column, or a shared node beside its tree in the row above or its
+  own row; a shared node needs the tree nodes either side of it in the row above (its own row on the top
+  row); a tree's top node needs nothing. A need two or more rows away is a hand-drawn CROSS LINK and is
+  kept. Five are in: Think and Grow Richard opens Salesmanship, The Institute opens See You at the Top,
+  Morning Routine opens Habit Stack, Firm Handshake opens Iron Will, Three Square Meals opens Power Lunch.
+  **After moving nodes in the editor, press AUTO LINK before COPY.**
+- **Respec** is free and refused while a run is saved (`pdRespecBlocked` reads `hasSavedRun`; the info
+  line says why).
+Measured in a served headless Chromium at 1440x820 and 420x900: 34 nodes, 73 lines, three open at the
+start, every node reachable; a respec with a saved run was refused with the line and went through
+without one; the editor's AUTO LINK then COPY equals the file. No page errors.

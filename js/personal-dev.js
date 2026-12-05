@@ -196,8 +196,15 @@ function pdConfirm() {
   pdRender();
   if (unread.length) pdReadMsg(unread);
 }
+function pdRespecBlocked() { try { return typeof hasSavedRun === 'function' && hasSavedRun(); } catch (e) { return false; } }
 function pdRespec() {
   if (!pdOwn.size && !pdPend.size) { if (typeof refuse === 'function') { try { refuse(); } catch (e) {} } return; }
+  // r883 (owner): a respec is free, but not while a run is saved.
+  if (pdRespecBlocked()) {
+    if (typeof refuse === 'function') { try { refuse(); } catch (e) {} }
+    const el = document.getElementById('pd-info'); if (el) el.textContent = 'A run is saved. Finish or abandon it to respec.';
+    return;
+  }
   if (!pdRespecArmed) {
     pdRespecArmed = Date.now();
     const at = pdRespecArmed;

@@ -1,4 +1,4 @@
-const BUILD = "2026-12-04 · r882 · the Personal Development editor page; node colours; 15 parked Human Relations names";
+const BUILD = "2026-12-05 · r883 · Personal Development: the owner's layout, links by position, respec barred while a run is saved";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -8,6 +8,7 @@
 //   tap a node           selects it; its fields open in the panel
 //   tap an empty cell    moves the selected node there
 //   LINK                 then tap nodes: toggles them in the selected node's needs
+//   AUTO LINK            rebuilds every need from the layout (pdeAutoLink), keeping cross links
 //   COPY                 the whole file tail (PD_TREES .. PD_PARKED) as text
 //   PASTE                reads that text back (another device, or an older copy)
 //
@@ -76,7 +77,30 @@ function pdeImport(text) {
   const r = new Function(text + '\n;return { t: PD_TREES, n: PD_NODES, p: (typeof PD_PARKED !== "undefined") ? PD_PARKED : [] };')();
   return pdeFromFile(r.t, r.n, r.p);
 }
-if (typeof module !== 'undefined') module.exports = { pdeExport, pdeFromFile, pdeImport };
+// ── AUTO LINK (r883, owner's rule) ──────────────────────────────────────────
+// What a node needs follows from where it sits: a tree node needs the node above
+// it in its column, or a shared node beside its tree in the row above or its own
+// row; a shared node needs the tree nodes either side of it in the row above (its
+// own row on the top row). A tree's top node needs nothing. A need two or more rows
+// away is a CROSS LINK someone drew by hand and is kept.
+function pdeAutoLink(S) {
+  const tc = id => (S.trees.find(t => t.id === id) || {}).col;
+  const on = S.nodes.filter(n => n.col), by = id => S.nodes.find(n => n.id === id);
+  const at = (c, r) => on.find(n => tc(n.col) === c && n.row === r);
+  on.forEach(n => {
+    const t = S.trees.find(x => x.id === n.col), c = t.col, far = (n.needs || []).filter(id => { const m = by(id); return m && m.col && n.row - m.row >= 2; });
+    const near = [];
+    if (t.shared) [c - 1, c + 1].forEach(k => { const m = at(k, n.row ? n.row - 1 : 0); if (m) near.push(m.id); });
+    else if (n.row > 0) {
+      const up = on.filter(m => m.col === n.col && m.row < n.row).sort((a, b) => b.row - a.row)[0];
+      if (up) near.push(up.id);
+      [c - 1, c + 1].forEach(k => { const tt = S.trees.find(x => x.col === k); if (!tt || !tt.shared) return; [n.row - 1, n.row].forEach(r => { const m = at(k, r); if (m) near.push(m.id); }); });
+    }
+    n.needs = [...new Set([...near, ...far.filter(id => !near.includes(id))])];
+  });
+  return S;
+}
+if (typeof module !== 'undefined') module.exports = { pdeExport, pdeFromFile, pdeImport, pdeAutoLink };
 
 // ── the page ────────────────────────────────────────────────────────────────
 if (typeof document !== 'undefined' && document.getElementById('pde')) (function () {
@@ -267,6 +291,7 @@ if (typeof document !== 'undefined' && document.getElementById('pde')) (function
 
   $('pde-undo').onclick = undo;
   $('pde-link').onclick = () => { if (!sel) return say('Select a node first.'); linking = !linking; render(); };
+  $('pde-auto').onclick = () => { snap(); pdeAutoLink(S); linking = false; commit(); say('Linked by position. Cross links kept.'); };
   $('pde-add').onclick = () => { snap(); const n = { id: '', col: null, row: 0, name: 'New Node', cost: 1, needs: [], does: 'No effect decided yet.' }; n.id = slug(n.name); S.nodes.push(n); sel = n.id; commit(); const f = $('f-name'); if (f) { f.focus(); f.select(); } };
   $('pde-row').onclick = () => { snap(); S.rows = rows() + 1; commit(); };
   $('pde-rowcut').onclick = () => { const R = rows(); if (R <= 1 || S.nodes.some(n => n.col && n.row === R - 1)) return say('The last row is not empty.'); snap(); S.rows = R - 1; commit(); if (rows() === R) say('Ten rows is the least.'); };

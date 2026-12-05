@@ -82,3 +82,9 @@ Effects are read through `pdOwned(id)` (one reader per effect, at the site that 
 that number: `LIMITS_DEF` for the caps, `resetFocusMeter` for start-of-level Focus,
 `generateHandFocus` for Focus from hands). The cost is charged in `pdConfirm` and refunded in
 `pdRespec`. Nothing else on the screen has to change.
+
+## r883: the owner's layout and the link rule
+The tree in the game is the owner's editor layout (34 nodes, 128 tokens, 8 parked). Links are built from
+position by AUTO LINK (see CLAUDE.md r883), plus five word-relevance cross links. Respec is free but
+refused while a run is saved. Token maths for the owner: Flow has 10 protocols and the Schedule 11, so
+21 mode and protocol pairs; at 8 difficulty tiers that is 168 first clears.
