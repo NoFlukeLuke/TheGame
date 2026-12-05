@@ -100,7 +100,7 @@ let survivalLevelsSinceLimit  = 99;  // start high so the first few levels can f
 let survivalLevelsSinceKnack  = 99;
 let survivalPickOffered       = null; // the 3 options currently shown
 let survivalBossPending       = false;// next dealt round is a boss (set every 8 clears)
-let survivalPickKicker        = 'GOAL CLEARED'; // header line above the pick (set per context)
+let survivalPickKicker        = 'QUOTA CLEARED'; // header line above the pick (set per context)
 let survivalBonusPick         = false;// true while showing the post-boss BONUS pick (no goal cleared)
 let svLastOverflow = 0, svLastGoal = 0; // r441: the score over the goal at the last clear, paid as credits
 let survivalSkipCarryover     = false;// triggerLevelUp flag: boss-reward round doesn't carry score / pay time-coins
@@ -504,7 +504,7 @@ function survivalShowPick(bonus = false, kicker) {
   if (!bonus && typeof flowrMaybeStart === 'function' && flowrMaybeStart()) return;
   animating = false;
   survivalBonusPick = !!bonus;
-  survivalPickKicker = kicker || (bonus ? 'BOSS DEFEATED' : 'GOAL CLEARED');
+  survivalPickKicker = kicker || (bonus ? 'BOSS DEFEATED' : 'QUOTA CLEARED');
   pickRerollsNewScreen();              // the PRICE ladder restarts on a new pick
   survivalPickOffered = survivalPickOptions(false);
   if (typeof sfxLevelUp === 'function') sfxLevelUp();

@@ -32,7 +32,7 @@ let mapSideLog = {};       // quarters that dealt one (quarter number -> 1)
 let _spFocusRem = 0;       // the half a Focus point FOCUS ½ carries to the next gain
 
 const SIDE_COSTS = {
-  goal:  { short: 'GOAL +15%',    say: () => 'the two levels ask 15% more' },
+  goal:  { short: 'QUOTA +15%',    say: () => 'the two levels ask 15% more' },
   time:  { short: '-20s',         say: () => `the two levels start ${SIDE_SECS} seconds short` },
   stock: { short: 'STOCK -1', say: () => 'one swap and one discard fewer in the two levels' },
   hand:  { short: 'HAND -1',      say: () => 'Hand Limit is one lower in the two levels' },

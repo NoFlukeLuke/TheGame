@@ -10,7 +10,7 @@ Open `index.html` in a browser and it runs.
   **No em dashes anywhere**, prose or comments. A lone placeholder dash is a middot.
 - **Platform:** desktop / landscape first (`#stage.landscape`). Portrait still runs and is
   kept working, but new layout work goes under `#stage.landscape` unless asked otherwise.
-- **Wording:** gamer vocabulary is the resting state (PIPS / MULT / SCORE / GOAL, Tricks /
+- **Wording:** gamer vocabulary is the resting state (PIPS / MULT / SCORE / QUOTA, Tricks /
   Sleights / Knacks). The corporate set is a setting the game is moved into. Structural labels
   (Q1-Q4, the Schedule's obligations, COMPANY STORE, QUOTA CLEARED) stay corporate on purpose.
 
@@ -6792,7 +6792,7 @@ A to-do doc, no code: ten groups of game systems (limits, Focus, scoring, cards 
 clock, rewards, threats, information and story), the nodes that touch each and what none does. Cards and
 the deck, and threats, have no node at all. The owner settles them one group at a time, limits first.
 
-## r885 - Full Stack and Overchoice; wilds in the deck editor; a card buff lands 60% a card, one always (`js/pick-knacks.js`, owner)
+## r886 - Full Stack and Overchoice; wilds in the deck editor; a card buff lands 60% a card, one always (`js/pick-knacks.js`, owner)
 - **Landing** (supersedes r879's 50% and "nothing is guaranteed"): `FLOWR_DUAL_CHANCE` 0.6. **`cardBuffLandRoll(n)`**
   is the one roll for a card buff the player aims (the deck editor's buff ops, Second Suit / Second Rank, the
   Schedule's Full Stack pick): each card rolls on its own and at least one always lands. `cardBuffLandChance()` is
@@ -6827,3 +6827,13 @@ six sentences, landing 0.75 at v3 and 1 at v6, selectors 3 then 4; the buffs ste
 the next step; the Schedule opened the card pick before the schedule. Overchoice: four tiles inside the board at
 both sizes, the six sentences, a first Trick taken in place with the pick still open, the first skip redrew the
 options and the second moved on, 181 of 400 paid rerolls refunded. Golden: 838 match. No page errors.
+## r885 - "goal" reads "quota" (owner)
+Every player-facing goal / goals reads quota / quotas: the HUD label (the gamer lexicon's `goal` term is
+QUOTA, so `{GOAL}` placeholders print QUOTA), QUOTA CLEARED, the Schedule's stake lines, Trick / Knack /
+boss / event text, the handbook, tips, the walkthrough, Settings. The keyword `goal` (key frozen) is named
+Quota and lights "quota" / "quotas". Left alone: code names and ids, the dev panel, labs and tours, a
+Trick's UNLOCK goal (Builds' TRACK GOAL, the printer's tracked goal line) and the Knack name Stretch Goal.
+**A new player-facing line says "quota".**
+
+## r885-r886 numbering
+Two sessions shipped r885 in parallel: the quota wording (main) and the Full Stack / Overchoice pass, which is r886; its code comments say r885.

@@ -793,7 +793,7 @@ function recordsRenderStats() {
   }).join('') || `<div class="rec-empty">All hands unlocked.</div>`;
 
   const counters = [
-    ['Level', level], ['Level goal', roundGoal.toLocaleString()], ['Hands played', handsPlayed],
+    ['Level', level], ['Level quota', roundGoal.toLocaleString()], ['Hands played', handsPlayed],
     [entityLabel('trick', true) + ' held', acquiredTricks.length], ['Aces played', C.aces], ['Hearts played', C.hearts],
     ['Faces played', C.faces], ['Same-suit hands', C.sameSuitHands],
   ].map(([k, v]) => `<div class="rec-row"><span>${k}</span><span class="rec-row-v">${v}</span></div>`).join('');

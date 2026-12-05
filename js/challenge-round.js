@@ -167,7 +167,7 @@ function crOnRoundStart() {
   if (!crRound) { crSpotRoll(); return; }
   if (crRound.started || crRound.over) return;
   crRound.started = true;
-  showMessage(`⚑ Challenge level: ${CR_CARDS} challenge cards, one at a time, and the goal.`, 'var(--c-amber, #ffb347)', { ms: 4200 });
+  showMessage(`⚑ Challenge level: ${CR_CARDS} challenge cards, one at a time, and the quota.`, 'var(--c-amber, #ffb347)', { ms: 4200 });
   setTimeout(() => crBeginArrival('seq', 1, 0), 650);
 }
 

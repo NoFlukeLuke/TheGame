@@ -346,8 +346,8 @@ let _limBossGoal = false;           // set while Flow's boss goal is computed
 function limitlessOn() { return !!ACTIVE_MODE && ACTIVE_MODE.limitless === true; }
 function limitlessSay(base) {
   return base === 'flow'
-    ? `Every limit starts at its max. One reward a level-up, and every pick shows ${LIMITLESS.options} options. After the second boss, goals are doubled.`
-    : `Every limit starts at its max. Every pick shows ${LIMITLESS.options} options, an audit pays one card fewer, and the ${gridName('reward', { bare: true })} and ${gridName('prize', { bare: true })} have holes among their rewards. From Q3, goals are doubled.`;
+    ? `Every limit starts at its max. One reward a level-up, and every pick shows ${LIMITLESS.options} options. After the second boss, quotas are doubled.`
+    : `Every limit starts at its max. Every pick shows ${LIMITLESS.options} options, an audit pays one card fewer, and the ${gridName('reward', { bare: true })} and ${gridName('prize', { bare: true })} have holes among their rewards. From Q3, quotas are doubled.`;
 }
 // Every pick of three is a pick of two (openGridPick, gridPickRefresh). A forced
 // penalty pick keeps its three.

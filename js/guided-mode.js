@@ -140,7 +140,7 @@ function guidedRollOffers() {
 function guidedMakeOffer(kind) {
   const P = k => guidedStopPrice(k);
   if (kind === 'level')  return { kind, icon:'▶', name:'Play a level',
-    desc:'Clear the goal and take the payout. This is how you earn.', price:0 };
+    desc:'Clear the quota and take the payout. This is how you earn.', price:0 };
   if (kind === 'reward') return { kind, icon:'▦', name:gridName('reward', { bare: true }),
     desc:'Pick a path across the board and take everything on it.', price:P('reward') };
   if (kind === 'shop')   return { kind, icon:'🛒', name:'The Shop',
@@ -150,7 +150,7 @@ function guidedMakeOffer(kind) {
   if (kind === 'elite') {
     const ch = rollChallengeLevel();
     return { kind, icon:'⚠', name:'Hard level', challenge: ch,
-             desc:`${ch.label} Goal is ${Math.round((ch.goalMult - 1) * 100)}% higher, and it pays ${ch.rewardText}.`,
+             desc:`${ch.label} Quota is ${Math.round((ch.goalMult - 1) * 100)}% higher, and it pays ${ch.rewardText}.`,
              price:0 };
   }
   return null;
@@ -363,7 +363,7 @@ const CHALLENGE_DEFS = [
     label:'Clear it in three hands or fewer.',
     test: () => (handsPlayedRound || 0) <= 3 },
   { id:'haymaker', goalMult:1.25, credits:28,
-    label:'Score one hand worth a third of the goal.',
+    label:'Score one hand worth a third of the quota.',
     test: () => _chRoundHands().some(h => (h.score || 0) >= roundGoal / 3) },
   { id:'clean',  goalMult:1.20, credits:24,
     label:'Use no discards.',
@@ -394,10 +394,10 @@ const CHALLENGE_DEFS = [
   // meeting the challenge: test is always true, the same as a mini-boss.
   // levelTypeMaybeArm reads `quota` off the active challenge in triggerLevelUp.
   { id:'q_relay', goalMult:1.10, credits:26, quota:'relay',
-    label:'Three goals in a row. Overflow carries half into the next.',
+    label:'Three quotas in a row. Overflow carries half into the next.',
     test: () => true },
   { id:'q_lines', goalMult:1.10, credits:28, quota:'lines',
-    label:'Each marked line has its own goal. A hand pays every marked line it touches.',
+    label:'Each marked line has its own quota. A hand pays every marked line it touches.',
     test: () => true },
 
   // ── MINI-BOSSES (r239) - the second challenge kind ─────────────────────────

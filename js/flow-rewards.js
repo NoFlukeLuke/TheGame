@@ -209,7 +209,7 @@ function flowLevelPayLines(over, goal, held, unspent) {
   // r869 (owner): no flat pay. 1 credit per efficiencySecondsPerCoin() seconds the level took under FLOW_PAR_SECS.
   const lines = [{ label: payoutEfficiencyName(), note: `1 per ${efficiencySecondsPerCoin()}s under ${formatTime(FLOW_PAR_SECS)}`, amt: flowEarlyPay() }];
   const og = flowOverGoalPay(over, goal);
-  lines.push({ label: `Over the goal (+${goal > 0 ? Math.floor(Math.max(0, over) / goal * 100) : 0}%)`,
+  lines.push({ label: `Over the quota (+${goal > 0 ? Math.floor(Math.max(0, over) / goal * 100) : 0}%)`,
                note: flowOverGoalNote(), amt: og });
   lines.push({ label: 'Interest', note: interestPayoutDesc(held), amt: interestPayout(held) });
   if (!flowEcon.split) lines.push({ label: 'Unused stock', note: unspentPayoutDesc(), amt: unspentPayout(unspent) });
@@ -1443,7 +1443,7 @@ function flowrPlayCounter(n, done, opts) {
   // A boss win opens on the celebration, which shakes and hands over to the
   // ordinary counter at its own spot (r409).
   if (boss) { flowrBossCelebrate(boss, () => flowrCountUp(n, done, flowrBossPassedText().replace('!', ''))); return; }
-  flowrCountUp(n, done, 'GOAL CLEARED');
+  flowrCountUp(n, done, 'QUOTA CLEARED');
 }
 
 // "BOSS PASSED!" or "REVIEW PASSED!", by the live wording (Settings -> Display

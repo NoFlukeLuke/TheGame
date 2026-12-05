@@ -65,7 +65,7 @@ function goalBannerGrid(opts) {
   let el = document.getElementById('gb-grid');
   if (!el) { el = document.createElement('div'); el.id = 'gb-grid'; grid.appendChild(el); }
   else if (el.parentElement !== grid) grid.appendChild(el);
-  const goalWord = (typeof lexTerm === 'function') ? lexTerm('goal') : 'GOAL';
+  const goalWord = (typeof lexTerm === 'function') ? lexTerm('goal') : 'QUOTA';
   const num = (typeof roundGoal === 'number') ? scoreTxt(roundGoal) : '';
   el.className = opts.kicker ? 'gb-boss' : '';
   el.innerHTML = `<div class="gbg-k">${opts.kicker ? opts.kicker : 'LEVEL'}</div><div class="gbg-l">&gt; ${goalWord} CLEARED${num ? '\n  ' + num : ''}</div>`;
@@ -89,7 +89,7 @@ function showGoalBanner(opts) {
   const kick = el.querySelector('.gb-kicker');
   if (kick) kick.textContent = opts.kicker || 'LEVEL';
   const ttl = el.querySelector('.gb-title');
-  if (ttl) ttl.textContent = ((typeof lexTerm === 'function') ? lexTerm('goal') : 'GOAL') + ' CLEARED';
+  if (ttl) ttl.textContent = ((typeof lexTerm === 'function') ? lexTerm('goal') : 'QUOTA') + ' CLEARED';
   el.classList.toggle('gb-boss', !!opts.kicker);
   const num = document.getElementById('goal-banner-num');
   if (num) num.textContent = (typeof roundGoal === 'number' ? scoreTxt(roundGoal) : '');
