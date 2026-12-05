@@ -1,4 +1,4 @@
-const BUILD = "2026-12-05 · r880 · 2d20, Natural 20, dice icons";
+const BUILD = "2026-12-05 · r881 · golden baseline for r880";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

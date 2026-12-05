@@ -6740,3 +6740,6 @@ Measured in headless Chromium at 1440x820 and 420x900 through `?lab` and a Flow 
 +14 / +19 / +10 pips and +14 / +6 / +7 mult, three 9s nothing; the fusion paid 17-25 a card and
 rolled dice at cards 24, 30, 36, 40, 42; no timeline drift, no page errors. Golden: the 838 old
 cases match with the two new Tricks held out; baseline rewritten in r881.
+
+## r881 - golden baseline rewritten for r880
+2d20 and Natural 20 join the list (846 cases). The 838 old cases matched with them held out.
