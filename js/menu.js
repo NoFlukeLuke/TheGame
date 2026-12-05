@@ -1,4 +1,4 @@
-const BUILD = "2026-12-05 · r888 · merge: position lines made of the symbol, combo floats gone, PD limits table";
+const BUILD = "2026-12-05 · r889 · PD_COVERAGE: the foreign-language unlock node idea";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

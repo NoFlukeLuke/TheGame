@@ -108,6 +108,9 @@ Story: a memory file every 3 nodes (the owner's plan); node messages; the Indivi
   a kicker with no penalty (overlaps the Pip In Knack, which makes every kicker free)
 - Events: each event pays 10 credits, printed on the Schedule's event line and Flow's event tile
   (today the Excursion Fund Knack pays 5 an event)
+- Entities: a node that unlocks the foreign-language entities (about 14 today: 关系, 加油, 根回し, 生きがい,
+  看板, 改善, जुगाड़, ध्यान, Água mole pedra dura, Pé-de-Meia, Jeitinho, El Tiempo es Oro, Esprit de Corps,
+  Déjà Vu). Name open: Sensitivity Training, Berlitz, Cultural Exchange, Sister Cities, Consciousness Raising
 - Threats: the owner does not want to address them
 - Cards: a card editor choice after each boss or every 5th level (frequency open)
 - The finished tree reveals whatever lore is left
