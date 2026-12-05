@@ -145,6 +145,7 @@ const TRICK_POOL = [
   { id:'omega_prime',    name:'OmegaPrime',          tier:'epic',      fused:true, acts:['prime_time','prime_times'], tags:['pips','retrigger','card','rank','tricks','scores'], desc:'Prime-ranked cards (A,2,3,5,7) score +29 pips and prime your leftmost Trick' },
   { id:'stranger_still', name:'Stranger Still',      tier:'epic',      fused:true, acts:['odd_squad','what_odds'], tags:['mult','xmult','card','rank','scores'], desc:'Odd-ranked cards score +7 mult, then x1.7 mult' },
   { id:'can_even',       name:'Can Even',            tier:'epic',      fused:true, acts:['even_score','even_better'], tags:['pips','xpips','card','rank','chance','scores'], desc:'Even-ranked cards score +16 pips and have a 66% chance to score x2.25 pips' },
+  { id:'natural_20',     name:'Natural 20',          tier:'epic',      fused:true, acts:['sixes_perm','two_d20'], tags:['deck','pips','mult','card','rank','scaling','scores','chance'], desc:'Each 4, 6, 8 and 10 scores a random +1–20 pips and +1–20 mult, each plus a random 1–6. Every 6th card scored permanently gains a random +6–18 pips or mult, and every 20th a random +1–20' },   // r880: D6 + 2d20
   { id:'inferno',        name:'Inferno',             tier:'epic',      fused:true, acts:['kindling','wildfire'], tags:['mult','focus','hand','streak','scores'], desc:'Same-hand streaks score +8 mult × the streak count; reaching a streak of 3 adds +5 Focus' },
   { id:'serenity',       name:'Serenity',            tier:'epic',      fused:true, tags:['mult','focus','hand','position','scores'], desc:'A hand that is not a straight line scores +50 mult and adds +25 Focus' },
   { id:'working_class',  name:'Working Class',       tier:'epic',      fused:true, acts:['club_double','landfill'], tags:['pips','mult','card','suit','discard','swap','scaling','scores'], desc:'Each club scored this level adds more and more pips: doubles each time, starting at 1; score +4 mult for every swapped or discarded card this game' },
@@ -173,6 +174,7 @@ const TRICK_POOL = [
   { id:'nines_mult',     name:'Cloud Nine',          tier:'epic',      tags:['deck','mult','hand','rank','scores','scaling','cost'], desc:'Scales +9 mult every time a 9 scores, then destroys that card. When acquired, adds 9 9s to your deck. When no 9s are left, this trick deletes itself' },
   { id:'tens_mult',      name:'To The Nines',        tier:'rare',      tags:['mult','hand','rank','discard','scores','scaling'], desc:'Scales +3 mult every time you discard or play a 9' },
   { id:'sixes_perm',     name:'D6',                  tier:'epic',      tags:['deck','pips','mult','card','scaling','scores','chance'], desc:'Every 6th card scored permanently gains a random +6–18 pips or mult' },
+  { id:'two_d20',        name:'2d20',                tier:'rare',      tags:['pips','mult','card','rank','scores','chance'], desc:'Each 4, 6, 8 and 10 scores a random +1–20 pips and +1–20 mult' },   // r880 (owner)
   { id:'fours_perm',     name:'Middle Management',   tier:'common',    tags:['deck','pips','card','size','scaling','scores'], desc:'4-card hands permanently give the 4th card +16 pips' },
   { id:'twos_retrigger', name:'Double Take',         tier:'rare',      tags:['retrigger','card','rank','tricks'], desc:'Each 2 scored force triggers your rightmost Trick (other than this one)' },
   { id:'prime_times',    name:'Prime Times',         tier:'rare',      tags:['retrigger','card','rank','tricks'], desc:'Scoring prime-ranked cards (A,2,3,5,7) primes your leftmost Trick' },
@@ -273,7 +275,7 @@ const TRICK_CATEGORIES = [
   { emoji:'🎨', ids:['club_double','monochrome','full_color','balanced_diet'] }, // Suit conditions
   { emoji:'🔢', ids:['lucky_sevens','ninesong','prime_time','even_score','odd_squad'] }, // Number magic
   { emoji:'🌈', ids:['number_crunch'] }, // Rank diversity
-  { emoji:'⚗️', ids:['well_adjusted','love_of_money','penny_perfect','to_the_clouds','cornery','hurricane','riptide','erosion','seabird','flood','relativity','men_of_means','omega_prime','stranger_still','can_even','working_class'] }, // r651: the rest of the fused Tricks (their tiles draw both parts' icons, js/inseparable.js)
+  { emoji:'⚗️', ids:['well_adjusted','love_of_money','penny_perfect','to_the_clouds','cornery','hurricane','riptide','erosion','seabird','flood','relativity','men_of_means','omega_prime','stranger_still','can_even','working_class','natural_20'] }, // r651: the rest of the fused Tricks (their tiles draw both parts' icons, js/inseparable.js)
   { emoji:'📍', ids:['rowcol_triple_pips','rowcol_mult','rowcol_retrigger','perfect_timing','right_time','rowcol_perm_double','shape_square','shape_cross','shape_line','corner_retrigger','two_corners','edge_pips','wide_span_mult','column_rush','row_power','groove','assembly_line','overtime','feng_shui','clean_sweep','temporal_rift','stand_up','double_jeopardy','line_xpips','line_xmult','obligatory','suggestive','coin_sword','lie_up','right_place_time','short_circuit','advanced_interrogation','lidar','serenity'] }, // Position
   { emoji:'📈', ids:['rising_tide'] }, // Level scaling
   { emoji:'🪙', ids:['small_change','gold_standard'] }, // r722 money
@@ -283,15 +285,17 @@ const TRICK_CATEGORIES = [
   { emoji:'💸', ids:['fire_sale'] },
   { emoji:'🔄', ids:['trade_in'] },
   { emoji:'🏦', ids:['four_oh_one'] },
-  { emoji:'🧮', ids:['middle_man','interest','portfolio','compound_mult','acorns','plan_ahead','more_better','fives_discard','nines_mult','tens_mult','sixes_perm','fours_perm','twos_retrigger','prime_times','eights_retrigger','queens_upgrade','aces_absorb','monopoly'] }, // Accumulating
-  { emoji:'🎲', ids:['sands_of_time','discard_pips','spade_flood','mirror','wild_side','wait_for_it'] }, // Situational pip
+  { emoji:'🧮', ids:['middle_man','interest','portfolio','compound_mult','acorns','plan_ahead','more_better','fives_discard','nines_mult','tens_mult','fours_perm','twos_retrigger','prime_times','eights_retrigger','queens_upgrade','aces_absorb','monopoly'] }, // Accumulating
+  { emoji:'🎲', ids:['sixes_perm','discard_pips','spade_flood','mirror','wild_side','wait_for_it'] }, // Situational pip
+  { emoji:'⏳', ids:['sands_of_time'] }, // r880 (owner): time, not a die
+  { emoji:'🔮', ids:['two_d20'] }, // r880: a twenty-sided die
   { emoji:'🔀', ids:['combo_score','move_as_one'] }, // Diverse conditions
   { emoji:'🎯', ids:['study_hall','meditation','tunnel_vision','first_wind','rhythm','cull','expanse','kaleidoscope','flow_state','hyper_focus','overclock','release_valve','life_lessons','wellspring'] }, // Focus
   { emoji:'⭐', ids:['heartwood'] }, // Legendary misc
   { emoji:'🏆', ids:['employee_month'] }, // r802: the name's theme (an award); the Trophy Case knack's trophy
   { emoji:'💎', ids:['obsessed','buried_treasure','relentless','patient_rulers','even_better','what_odds','critical','twinners','marathon','feelin_lucky'] }, // r359 multipliers
   { emoji:'🐦', ids:['swift','cuckoo','woodpecker','hummingbird','albatross','vulture','phoenix','early_bird','night_owl','patience_reward','still_water','kingfisher'] }, // Birds (by name)
-  { emoji:'3️⃣', ids:['third_down','ready_set_go'] }, // 3-card hands
+  { emoji:'3️⃣', ids:['third_down','ready_set_go','third_charm'] }, // 3-card hands
   { emoji:'4️⃣', ids:['four_eyes','four_horseman','wait_four_it'] }, // 4-card hands
   { emoji:'5️⃣', ids:['five_stack','five_fodder','five_second','little_guys'] }, // 5-card hands
   { emoji:'🪄', ids:['magician','scalper'] }, // Sleights

@@ -606,7 +606,7 @@ function _guidedPickOffer(type, d) {
   if (type === 'trick') {
     const em = (typeof trickEmoji === 'function') ? trickEmoji(d) : '★';
     return { entity:'trick', icon: em, emoji: em, label: shownEntityName(d, 'trick'),
-      desc: (typeof trickLiveDesc === 'function') ? trickLiveDesc(d) : d.desc,
+      desc: deluxeOfferDesc(d.id, (typeof trickLiveDesc === 'function') ? trickLiveDesc(d) : d.desc),
       tier: d.tier || 'common', rarity: d.tier || 'common',
       apply: () => injectTrickAfterReward(d) };
   }
@@ -614,7 +614,7 @@ function _guidedPickOffer(type, d) {
   if (type === 'event') return { entity:'event', event: d.id, icon: '🎲', emoji: '🎲', label: eventPickName(d.id),
     desc: eventPickDesc(d.id), tier: 'rare', rarity: 'rare' };
   if (type === 'sleight') return { entity:'sleight', icon: d.emoji || '🃏', emoji: d.emoji || '🃏',
-    label: d.name, desc: d.desc, tier: d.rarity || 'common', rarity: d.rarity || 'common',
+    label: d.name, desc: deluxeOfferDesc(d.id, d.desc), tier: d.rarity || 'common', rarity: d.rarity || 'common',
     uses: d.durability === 'infinite' ? '∞' : `${d.durability}x`,
     apply: () => grantSleight(d) };
   if (type === 'knack') return { entity:'knack', icon: d.emoji || '♦', emoji: d.emoji || '♦',

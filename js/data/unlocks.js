@@ -195,6 +195,7 @@ const TRICK_UNLOCKS = {
   queens_upgrade:     { s: 'faces', n: 600 },
   spade_flood:        { s: 'cards', n: 3000 },
   sixes_perm:         { s: 'cards', n: 2500 },
+  two_d20:            { s: 'cards', n: 2000 },
   nines_mult:         { s: 'hands', n: 700 },
   feng_shui:          { s: 'linecards', n: 300 },
   assembly_line:      { s: 'linecards', n: 350 },

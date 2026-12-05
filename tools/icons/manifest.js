@@ -40,6 +40,7 @@ const ICONS = [
   { glyph: '📈', icon: 'profit',            color: 'green'  },  // level scaling; reward tile
   { glyph: '🧮', icon: 'gold-stack',             color: 'grey'   },  // accumulating
   { glyph: '🎲', icon: 'dice-six-faces-five', color: 'cream' }, // situational; reward tile
+  { glyph: '🔮', icon: 'delapouite/dice-twenty-faces-twenty', color: 'violet' }, // r880: 2d20
   { glyph: '🔀', icon: 'card-exchange',     color: 'cyan'   },  // diverse; Last Swap; Shift Swap
   { glyph: '🎯', icon: 'archery-target',          color: 'violet' },  // Focus; Lucky Seven
   { glyph: '⭐', icon: 'beveled-star',      color: 'gold'   },  // legendary misc

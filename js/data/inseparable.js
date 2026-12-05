@@ -35,6 +35,7 @@ const INSEPARABLE_PAIRS = [
   { id: 'omega_prime',            parts: ['prime_time', 'prime_times'] },
   { id: 'stranger_still',         parts: ['odd_squad', 'what_odds'] },
   { id: 'can_even',               parts: ['even_score', 'even_better'] },
+  { id: 'natural_20',             parts: ['sixes_perm', 'two_d20'] },             // r880 (owner): D6 + 2d20
   { id: 'inferno',                parts: ['kindling', 'wildfire'] },
   { id: 'serenity',               parts: ['shape_square', 'shape_cross'] },
   { id: 'working_class',          parts: ['club_double', 'landfill'],

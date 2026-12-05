@@ -6714,3 +6714,29 @@ js/tutorial.js: the Trick tray step is titled {Trick} Limit ("The squares on its
 Limit"), the pick step reads "Stock left from the level makes rerolls free", the payout's Unspent line
 "stock you did not use", the shop step "Your stock works here too". The Hand Limit and Limits steps were
 already converted in r875; no step named the removed Limit Break screen or typed the base 4.
+
+## r880 - 2d20 and Natural 20; D6 and El Tiempo es Oro icons; The Swift in Flow; Deluxe offers (owner)
+- **2d20** (rare Trick `two_d20`, js/trick-fx/per-card.js): each 4, 6, 8 and 10 scores a random
+  `lo`-`hi` (1-20) pips and 1-20 mult. Rolled once per card per hand (`twoD20Roll`, `_detReplayRand`
+  on the card id and `handsPlayed`), so replays pay the same roll and the preview matches. Ladder
+  (`IMPROVE_PLAN`): the low end rises 1 3 5 7 9, v6 15. Unlock: 2,000 cards scored.
+- **Natural 20** (fused, D6 + 2d20, `acts` both): both parts keep working, each 2d20 roll adds one
+  more die (1-`d6`) to the pips and to the mult, and every `interval2` (20th) card scored
+  permanently gains a random +1-20 pips or mult as well as D6's every-6th. play-hand's D6 block
+  reads `TB('sixes_perm')` now.
+- **D6 checked:** a die rolls only when `cardsScoredTotal` (run-wide, replays count) is a multiple
+  of 6. Measured: 19 cards scored, dice at 6, 12, 18.
+- **Icons:** D6 is the die (🎲 row), 2d20 a twenty-sided die (🔮, delapouite/dice-twenty-faces-twenty),
+  El Tiempo es Oro the hourglass (⏳), 3rd Time's a Charm the 3 (it had no row). Sheet 170 cells.
+  The other mismatches found are listed for the owner, not changed.
+- **The Swift in Flow** starts at +6 mult per 10s (8 elsewhere): `IMPROVE_PLAN.swift` asks
+  `flowActive()`, so the sentence and the ladder follow (6 8 8 10 10 12).
+- **Deluxe Subscription** checked end to end (Flow, chance forced to 1): offers drew v2.0 and
+  arrived at v2. `deluxeOfferDesc(id, desc)` (js/deluxe.js) makes the pick of three (Flow and the
+  Schedule) print the sentence for the tier the offer arrives at; the shop and the Balance Sheet
+  still print the v1 sentence (TBD). Known: a roll for an offer not taken stays in `deluxeOffers`
+  until that id is drawn again.
+Measured in headless Chromium at 1440x820 and 420x900 through `?lab` and a Flow run: three 8s paid
++14 / +19 / +10 pips and +14 / +6 / +7 mult, three 9s nothing; the fusion paid 17-25 a card and
+rolled dice at cards 24, 30, 36, 40, 42; no timeline drift, no page errors. Golden: the 838 old
+cases match with the two new Tricks held out; baseline rewritten in r881.

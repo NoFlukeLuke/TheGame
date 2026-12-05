@@ -35,6 +35,7 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - 📍 position-marker
 - 🧮 gold-stack
 - 🎲 dice-six-faces-five
+- 🔮 dice-twenty-faces-twenty
 - 🔀 card-exchange
 - 🪄 magic-hat
 - 📋 checklist

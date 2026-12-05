@@ -37,6 +37,16 @@ function entityShownTier(id) {
   if (typeof trickTray !== 'undefined' && trickTray.some(x => x && x.id === id)) return t;   // an owned Trick shows its own
   return d;
 }
+// r880: the sentence an offer prints is the one for the tier it arrives at (the pick of three in
+// Flow and on the Schedule; the shop and the Balance Sheet still print the v1 sentence, TBD).
+function deluxeOfferDesc(id, desc) {
+  try {
+    const d = deluxeOffers[id] || 0, t = entityTierOf(id);
+    if (d <= t || typeof improvePreview !== 'function') return desc;
+    const pv = improvePreview(id, d - t);
+    return (pv && pv.after) || desc;
+  } catch (e) { return desc; }
+}
 // Taking an entity: improve it to the tier its offer showed.
 function deluxeTake(id) {
   const d = deluxeOffers[id];

@@ -140,7 +140,11 @@ const IMPROVE_PLAN = {
   // +5 pips, then one more hand, alternating; the 5th does both
   first_fruits:     t => ({ pips: 10 + 10 * [0, 1, 1, 2, 2, 3][t], hands: 1 + [0, 0, 1, 1, 2, 3][t] }),
   // +2 mult, then 2s less, alternating: +10 every 6s at tier 4; the 5th does both
-  swift:            t => ({ mult_per_interval: 8 + 2 * [0, 1, 1, 2, 2, 3][t], interval_seconds: 10 - 2 * [0, 0, 1, 1, 2, 3][t] }),
+  // r880 (owner): 2d20's rolls start higher each upgrade (1 3 5 7 9, then 15); the fusion follows.
+  two_d20:          t => ({ lo: 1 + 2 * [0, 1, 2, 3, 4, 7][t] }),
+  natural_20:       t => ({ lo: 1 + 2 * [0, 1, 2, 3, 4, 7][t] }),
+  // r880 (owner): in Flow The Swift starts at 6 mult, not 8 (the clock there is the whole quarter).
+  swift:            t => ({ mult_per_interval: ((typeof flowActive === 'function' && flowActive()) ? 6 : 8) + 2 * [0, 1, 1, 2, 2, 3][t], interval_seconds: 10 - 2 * [0, 0, 1, 1, 2, 3][t] }),
   // r646 (owner): 44% +16% an improvement, capped at 100%; the 5th adds Queens
   four_by_four:     t => ({ chance: Math.min(1, 0.44 + 0.16 * Math.min(t, 4)), queens: t >= 5 ? 1 : 0 }),
   // r646 (owner): one more replay, then a Luck-free chance of one more every time, alternating; 2 replays (3 plays) to start

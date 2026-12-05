@@ -329,8 +329,8 @@ function _survivalMakeOption(type, data) {
   if (type === 'trick' && data._gridPick)
     return { type: 'grid', data, id: data.id, name: data.name, icon: '🎁', desc: data.desc,
              tag: tierLabel('trick', 'rare').toUpperCase(), rar: 'rare' };
-  if (type === 'trick')   return { type, data, id: data.id, name: shownEntityName(data, 'trick'), icon: (typeof trickEmoji === 'function' ? trickEmoji(data) : '🃏'), desc: data.desc, tag: tierLabel('trick', data.tier).toUpperCase(), rar: data.tier };
-  if (type === 'sleight') return { type, data, id: data.id, name: data.name, icon: data.emoji || '🎴', desc: data.desc, tag: tierLabel('sleight', data.rarity).toUpperCase(), rar: data.rarity };
+  if (type === 'trick')   return { type, data, id: data.id, name: shownEntityName(data, 'trick'), icon: (typeof trickEmoji === 'function' ? trickEmoji(data) : '🃏'), desc: deluxeOfferDesc(data.id, data.desc), tag: tierLabel('trick', data.tier).toUpperCase(), rar: data.tier };
+  if (type === 'sleight') return { type, data, id: data.id, name: data.name, icon: data.emoji || '🎴', desc: deluxeOfferDesc(data.id, data.desc), tag: tierLabel('sleight', data.rarity).toUpperCase(), rar: data.rarity };
   if (type === 'knack')   return { type, data, id: data.id, name: data.name, icon: data.emoji || '🧿', desc: data.desc, tag: tierLabel('knack', data.rarity).toUpperCase(), rar: data.rarity };
   // Say how much, not just which - Starting Time moves by 15 and Focus Cap by 3,
   // and a card reading only 'Starting Time' promised the same as a +1. See

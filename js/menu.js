@@ -1,4 +1,4 @@
-const BUILD = "2026-12-03 · r879 · card buffs land 50% a card";
+const BUILD = "2026-12-05 · r880 · 2d20, Natural 20, dice icons";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -43,6 +43,7 @@ const BAL = {
   omega_prime: { pips_per_card: 29 },
   stranger_still: { mult_per_card: 7, mult_mult: 1.7, replay: 0 },
   can_even: { pips_per_card: 16, chance: 0.66, pip_mult: 2.25, replay: 0 },
+  natural_20: { lo: 1, hi: 20, d6: 6, roll_min: 6, roll_max: 18, interval: 6, interval2: 20, roll2_min: 1, roll2_max: 20 },   // r880: D6 + 2d20; d6 = the extra die on each 2d20 roll, interval2 = the every-20th card
   inferno: { mult_per_streak: 8, focus: 5 },
   serenity: { mult: 50, focus: 25 },
   working_class: { base: 1, mult_per: 4 },
@@ -251,7 +252,8 @@ const BAL = {
   fives_discard: { pips_per_five: 5 },
   nines_mult: { mult_per_nine: 9, mult_per_3: 0, mult_per_6: 0, added: 9, add3: 0, add6: 0, add9: 0, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, double: 0 },   // r870: 3s and 6s scale too from v2 / v4 (s1..s6 pick the sentence, add3/6/9 are the cards that upgrade adds);   // r539 owner's rework: brings its own 9s; r625: no_delete at the 5th improvement
   tens_mult: { mult_per_milestone: 3 },   // r708 owner: To The Nines, +3 mult per 9 discarded or played
-  sixes_perm: { roll_min: 6, roll_max: 18, interval: 6 },   // r831 (owner): 6-18 (was 1-6, r817 2-12)
+  two_d20: { lo: 1, hi: 20, d6: 0 },   // r880 (owner): each 4 6 8 10 scores a random lo-hi pips and lo-hi mult
+  sixes_perm: { roll_min: 6, roll_max: 18, interval: 6, interval2: 0, roll2_min: 1, roll2_max: 20 },   // r831 (owner): 6-18 (was 1-6, r817 2-12)
   compound_mult: { mult_per_hand: 0.3 },   // r817 (owner, the averages pass): was 0.1
   // ── clock-mark Tricks ──
   ticktock: { focus: 4 },
@@ -689,6 +691,8 @@ const DESC_TEMPLATES = {
   men_of_means: 'Face cards (J/Q/K) score +{pips} pips and +{mult} mult',
   omega_prime: 'Prime-ranked cards (A,2,3,5,7) score +{pips_per_card} pips and prime your leftmost Trick',
   stranger_still: 'Odd-ranked cards score +{mult_per_card} mult, then x{mult_mult} mult[[replay: and replay once]]',
+  two_d20: 'Each 4, 6, 8 and 10 scores a random +{lo}–{hi} pips and +{lo}–{hi} mult',
+  natural_20: 'Each 4, 6, 8 and 10 scores a random +{lo}–{hi} pips and +{lo}–{hi} mult, each plus a random 1–{d6}. Every {interval}th card scored permanently gains a random +{roll_min}–{roll_max} pips or mult, and every {interval2}th a random +{roll2_min}–{roll2_max}',
   can_even: 'Even-ranked cards score +{pips_per_card} pips and have a {chance_pct}% chance to score x{pip_mult} pips[[replay: and replay once]]',
   inferno: 'Same-hand streaks score +{mult_per_streak} mult × the streak count; reaching a streak of 3 adds +{focus} Focus',
   serenity: 'A hand that is not a straight line scores +{mult} mult and adds +{focus} Focus',

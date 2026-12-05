@@ -1310,14 +1310,17 @@ function scalingCount(hand, handCells, reps) {
   _cells.forEach(({ card, n }) => {
     for (let i = 0; i < n; i++) {
       cardsScoredTotal++;
-      if (hasTrick('sixes_perm') && cardsScoredTotal % BAL.sixes_perm.interval === 0) {
-        const roll = Math.floor(Math.random() * (BAL.sixes_perm.roll_max - BAL.sixes_perm.roll_min + 1)) + BAL.sixes_perm.roll_min;
+      if (!hasTrick('sixes_perm')) continue;
+      const _d6 = TB('sixes_perm');   // r880: Natural 20 (D6 + 2d20) stands in for it, and also rolls on every 20th card
+      [[_d6.interval, _d6.roll_min, _d6.roll_max], [_d6.interval2, _d6.roll2_min, _d6.roll2_max]].forEach(([every, lo, hi]) => {
+        if (!(every > 0) || cardsScoredTotal % every !== 0) return;
+        const roll = Math.floor(Math.random() * (hi - lo + 1)) + lo;
         const k = cardId(card);
         const _d6p = Math.random() < 0.5;   // r625: pips or mult, a coin flip
         if (_d6p) permPips[k] = (permPips[k] || 0) + yokeGain('pips', roll);
         else permMult[k] = (permMult[k] || 0) + yokeGain('mult', roll);
         if (typeof diceD6Fx === 'function') diceD6Fx(roll, _d6p ? 'pips' : 'mult');   // r743: the die you watch land
-      }
+      });
     }
   });
   qrlSeed++;   // QRL: the next hand picks its working buffs afresh (after every read of this hand's pick)
