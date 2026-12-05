@@ -122,6 +122,7 @@ function floorPull() {
   s.floorMachine.spin(stops, { tease: wins.length > 0 || !!near }).then(() =>
     s.floorMachine.scan(SLOT_LINES_3, hands, { big: `${wins.length} LINES · BUFFS x2`, huge: `${wins.length} LINES · BUFFS x5` })
   ).then(() => {
+    if (typeof tsEv === 'function') tsEv(wins.length ? 'gain' : 'fail');
     if (!wins.length) { s.floorBusy = false; floorSync(); return; }
     s.floorWins++;
     const done = new Set(), lines = [];
@@ -211,6 +212,7 @@ function paylinePull() {
   s.plMachine.spin(stops, { tease }).then(() =>
     s.plMachine.scan(PAYLINE_LINES, won, { big: `${lines.length} LINES · UPGRADE x2`, huge: `${lines.length} LINES · UPGRADE x5` })
   ).then(() => {
+    if (typeof tsEv === 'function') tsEv(lines.length ? 'gain' : 'fail');
     if (!lines.length) { s.plBusy = false; paylineSync(); return; }
     s.plWins++;
     const got = new Map();

@@ -373,6 +373,13 @@ const INFO_TOPICS = [
       'Book the first and its cost starts. Book and clear the second and the cost ends and it pays. Leave the second\'s slot without booking it and you keep the cost you paid and take a penalty. Never book the first and nothing happens.',
     ] },
 
+  { id: 'timesheet', group: 'schedule', title: 'The timesheet',
+    body: [
+      () => `Clock in on the review and the printer runs off your timesheet: every booking this quarter, how far over its {GOAL} each level finished, and what each booking paid.`,
+      () => `A booking is clean when a level is cleared in ${typeof TS_CLEAN_SECS !== 'undefined' ? TS_CLEAN_SECS : 90} seconds of live clock or less, or an event ends with no bad result and does not leave you empty-handed after a failure. A cost you chose, or leaving an event, never breaks it.`,
+      () => `Every booking clean is a clean quarter. Win the review and it pays ${typeof TS_BONUS_PICKS !== 'undefined' ? TS_BONUS_PICKS : 2} picks of three with no commons.`,
+    ] },
+
   { id: 'departments', group: 'schedule', title: 'Departments',
     body: [
       'Each quarter belongs to one department, named on the location screen. It makes one kind of obligation more common, leans offers toward one kind of {Trick}, {Knack} or {Sleight}, and draws most of its events from its own list.',

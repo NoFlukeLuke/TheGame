@@ -6799,3 +6799,24 @@ boss / event text, the handbook, tips, the walkthrough, Settings. The keyword `g
 Quota and lights "quota" / "quotas". Left alone: code names and ids, the dev panel, labs and tours, a
 Trick's UNLOCK goal (Builds' TRACK GOAL, the printer's tracked goal line) and the Knack name Stretch Goal.
 **A new player-facing line says "quota".**
+
+## r886 - the timesheet and a clean quarter (`js/timesheet.js`, `css/timesheet.css`, owner: Schedule chunk 6)
+Every Schedule booking opens a row in `mapSheet` (SAVE_VARS; reset by `mapResetBoard`): `tsOpen(t)` in
+`mapConfirm` (after `t.visited`), closed by the next booking (`tsClose`, run before R&R pays), so a level's
+payout and pick are on its own row. R&R is its own row (`tsSkip(said)`). `tsLevelDone(t)` (top of
+`mapAfterLevel`) reads the run stats row: % over quota and LIVE seconds to the clear (`clearSecs`, so pauses,
+a held clock and rewinds do not count). OUTCOME is a diff of what you hold (`tsSnap`: credits, entities and
+tiers via `rsOwned`, limits): "+L¢12, Cascade", "Swap Limit +1", "Perk Package v3", else NA.
+**CLEAN:** a level in `TS_CLEAN_SECS` (90) or less; an event with no `bad`, no losing final `res`, and not a
+`fail` with nothing gained. Shops, reward boards, limit breaks and R&R are NA. **Event outcome sites call
+`tsEv(kind)`**: `'gain'` / `'fail'` / `'bad'` / `('res', ok)` (Keep It, Hot Streak, Prize Ladder, Call It,
+Plinko, Grid Spinner, Static Bonus and its flip, Lucky Dice, Card / Entity Slots, Pairs, Stock Options).
+Chosen costs, skipping and the Investment never mark anything. **A new chance event calls `tsEv`.**
+Booking the review prints the sheet (`tsPrint(go)`): a `.pt-sheet` slip on the printer layer, VT323 a size
+up, ruled into BOOKING | % OVER QUOTA | OUTCOME | CLEAN, printed a line at a time, then CLEAN QUARTER and
+"Collect your bonus after your boss review." (or NOT A CLEAN QUARTER), and PROCEED TO BOSS REVIEW. It
+hangs until pressed (or PLAY); tiles and the other keys are refused meanwhile. A done line on the list
+keeps its result (`tsTileTag`: "+38% ✓", an event's ✓ / ✗). **The bonus** (`tsBonusRun`, from the
+prize grid's close in `finishInterludeRoute`, before `rolloverQuarter`, so Q4 pays too): `TS_BONUS_PICKS`
+(2) picks of three through `guidedOpenPickThree` with `guidedPickNoCommon` (no commons, no event offer, no
+Overtime gift). A type reroll off that pick is the ordinary screen.

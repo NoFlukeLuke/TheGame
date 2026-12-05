@@ -70,7 +70,7 @@ const SAVE_VARS = [
   'guidedSlot', 'guidedEventOffers', 'guidedBuysThisAct', 'guidedLastKind', 'guidedSinceLevel',
   // Map mode. mapTiles is plain data by construction - challenges are stored by
   // id and rehydrated from CHALLENGE_DEFS at confirm time.
-  'mapTiles', 'mapPos', 'mapVisits', 'mapSkips', 'mapBossGoal', 'mapBossArmed',
+  'mapTiles', 'mapPos', 'mapVisits', 'mapSkips', 'mapBossGoal', 'mapBossArmed', 'mapSheet',
   'mapSide', 'mapSideLog',   // r834: the quarter's side project (js/side-projects.js)
   'mapDrawStrokes', 'mapPenColor',
   'mapFirstRoundDone', 'mapPosTileId', 'swapsUsedRound', 'discardsUsedRound',

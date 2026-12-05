@@ -2209,7 +2209,8 @@ function closeRewardGrid() {
       // post-boss PRIZE grid, which closes the quarter (r249). rolloverQuarter
       // does the advance, shows the card, and goes to onGameWin itself past Q3,
       // so the map never has to know how many quarters a run is.
-      if (mapBossArmed) rolloverQuarter(() => mapBeginQuarter());
+      // r886: a clean quarter's bonus (js/timesheet.js) is paid here, after the review is won.
+      if (mapBossArmed) { const _go = () => rolloverQuarter(() => mapBeginQuarter()); if (typeof tsBonusRun === 'function') tsBonusRun(_go); else _go(); }
       else if (_mapEv) openEvent(() => mapAfterTile());
       else mapAfterTile();
       return;

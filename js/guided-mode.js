@@ -557,6 +557,8 @@ function guidedSettleChallenge() {
 // outcome and a pick with no Knack in it is the usual one. A reroll runs the
 // same draw, so the weighting applies there for free.
 const GUIDED_PICK_WEIGHTS = { trick: 60, sleight: 25, knack: 15, event: 2 };   // r795: event, 2 in 102
+// r886: the clean quarter bonus (js/timesheet.js) opens picks with no commons and no event.
+let guidedPickNoCommon = false;
 
 // The three pools, filtered exactly as every other offer path filters them -
 // what you already own is out, and survivalEntityBanned is the single chokepoint
@@ -632,9 +634,17 @@ function guidedPickThreeOffers() {
   const pools = guidedPickPools();
   const _ev = (typeof eventPickEntry === 'function') ? eventPickEntry(null) : null;   // r795: one event a screen at most
   if (_ev) pools.event = [_ev];
+  if (guidedPickNoCommon) {
+    pools.event = [];
+    ['trick', 'sleight', 'knack'].forEach(t => {
+      const tierOf = t === 'trick' ? (e => e.tier || 'common') : (e => e.rarity || 'common');
+      const up = pools[t].filter(e => tierOf(e) !== 'common');
+      pools[t] = up;
+    });
+  }
   const out = [];
   // Overtime skipped (r562, js/overtime.js): one of the three is a time entity.
-  const gift = (typeof overtimeTakeGift === 'function') ? overtimeTakeGift() : null;
+  const gift = (!guidedPickNoCommon && typeof overtimeTakeGift === 'function') ? overtimeTakeGift() : null;
   const go = gift && guidedPickOffer(gift.type, gift.def);
   if (go) { out.push(go); if (pools[gift.type]) pools[gift.type] = pools[gift.type].filter(x => x.id !== gift.def.id); }
   for (let i = out.length; i < 3; i++) {

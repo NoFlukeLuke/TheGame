@@ -182,11 +182,13 @@ function keepItFlip(paid) {
       const o = s.kiOffers[s.kiPick];
       try { o.apply(); } catch (e) { console.error('[KEEP IT] apply failed', e); }
       s.kiCoin.caption(`HEADS · ${o.label.toUpperCase()} IS YOURS`, 'win');
+      if (typeof tsEv === 'function') tsEv('gain');
       try { sfxRewardGood?.(); } catch (e) {}
       evConfirmBtn('DONE', true);
       return;
     }
     s.kiCoin.caption('TAILS', 'lose');
+    if (typeof tsEv === 'function') tsEv('fail');
     const price = keepItPrice();
     if (price >= 1) { s.kiRow.appendChild(evButton(`FLIP AGAIN · ${price} credits`, () => keepItFlip(true))); evReveal(s.kiRow); }
     evConfirmBtn('WALK AWAY', true);
@@ -260,6 +262,7 @@ function ladderFlip(paid) {
     } else if (L.n === 0) {
       L.reflipOpen = true;
       L.coin.caption('TAILS', 'lose');
+      if (typeof tsEv === 'function') tsEv('fail');
     } else if (ladderSecured(L)) {
       const keep = ladderSecured(L);
       L.lost = true; L.lostAt = L.n;
@@ -268,6 +271,7 @@ function ladderFlip(paid) {
     } else {
       L.lost = true; L.lostAt = L.n; L.over = true;
       L.coin.caption('TAILS · ALL LOST', 'lose');
+      if (typeof tsEv === 'function') tsEv('fail');
       if (typeof sfxRewardBad === 'function') try { sfxRewardBad(); } catch (e) {}
     }
     ladderSync();
@@ -278,6 +282,7 @@ function ladderCash() {
   L.over = true;
   const lines = [];
   L.after = L.cfg.cash(L.n, lines) || [];
+  if (typeof tsEv === 'function') tsEv('gain');
   if (lines.length) { const n = evNote(lines.join('<br>')); L.result.appendChild(n); evReveal(n); }
   if (typeof sfxRewardGood === 'function') try { sfxRewardGood(); } catch (e) {}
   ladderSync();
@@ -356,6 +361,7 @@ function callItAsk() {
       const side = evFlipSide();
       coin.flip(side).then(() => {
         const won = side === pick;
+        if (typeof tsEv === 'function') tsEv(won ? 'gain' : 'bad');
         coin.caption(`${side.toUpperCase()} · ${won ? 'REWARDS' : 'PENALTIES'}`, won ? 'win' : 'lose');
         setTimeout(() => evOverlayOut(() => {
           if (confirm) confirm.style.display = '';
@@ -405,9 +411,11 @@ function plinkoCurse() {
     : 'Every card is already cursed.');
   body.appendChild(n); evReveal(n);
   if (typeof sfxRewardBad === 'function') try { sfxRewardBad(); } catch (e) {}
+  if (typeof tsEv === 'function') tsEv('bad');
   s.plPhase = 'done'; evConfirmBtn('DONE', true);
 }
 function plinkoEditor() {
+  if (typeof tsEv === 'function') tsEv('gain');
   const s = eventState, body = evBodyEl();
   body.innerHTML = '';
   const fl = document.getElementById('event-flavor');

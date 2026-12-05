@@ -168,6 +168,7 @@ function _pairsFlip(i) {
       [a, t].forEach(x => { x.up = false; const e = _pairsEl(x.i); if (e) e.classList.remove('mt-up'); });
       if (typeof sfxFlipShuffle === 'function') try { sfxFlipShuffle(); } catch (e) {}
       _pairsNote('No match.');
+      if (typeof tsEv === 'function') tsEv('fail');
       _pairsAfterPair();
     }
   }, PAIRS_FLIP_MS + PAIRS_BACK_MS);
@@ -185,6 +186,7 @@ function _pairsMatch(a, t) {
   const s = eventState;
   [a, t].forEach(x => { x.done = true; const e = _pairsEl(x.i); if (e) e.classList.add('mt-done', x.kind === 'pen' ? 'mt-bad' : 'mt-good'); });
   _pairsPay(a, t);
+  if (typeof tsEv === 'function') tsEv(a.kind === 'pen' ? 'bad' : 'gain');   // r886: any penalty pair breaks a clean quarter
   if (a.kind === 'pen') {
     if (typeof sfxChallengeExpire === 'function') try { sfxChallengeExpire(); } catch (e) {}
     _pairsNote(`<span class="mt-loss">${_pairsPayText(a)}.</span>`);
