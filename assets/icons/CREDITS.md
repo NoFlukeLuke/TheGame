@@ -86,6 +86,8 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - 🔌 charging
 - 🎁 present
 - 🏺 porcelain-vase
+- 🗂️ files
+- 🧾 choice
 - 🏪 shop
 - 🚬 cigar
 - 🧗 stairs-goal

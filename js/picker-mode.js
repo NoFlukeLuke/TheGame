@@ -46,15 +46,15 @@ const PICKER_AXES = [
       { id: 'slots', name: 'Eight slots', tag: 'FOUR QUARTERS',
         desc: 'A quarter is eight slots and then the boss. At each one you are dealt four things you could do with it: play a level, or buy a shop, a grid, an event or a free pick. Buying always costs a level you will not get to play.' },
       { id: 'pick3', name: 'Pick of three', tag: 'ENDLESS',
-        desc: `Clear the goal, take one of three rewards, face a bigger goal. No ${gridName('reward')}, no payout screen and no end: the run lasts until you miss one. The three entities that only work on the ${gridName('reward')} are kept out of the pool.` },
+        desc: `Clear the quota, take one of three rewards, face a bigger quota. No ${gridName('reward')}, no payout screen and no end: the run lasts until you miss one. The three entities that only work on the ${gridName('reward')} are kept out of the pool.` },
     ],
   },
   {
     id: 'clock', label: 'LEVEL CLOCK', question: 'How long is a level?',
     note: 'The clock is what most of the timing entities read, so switching it off costs more than the pressure.',
     options: [
-      { id: 'standard', name: '3:00',        tag: 'CLASSIC',  desc: 'The standard level. Miss the goal before it runs out and the run ends.' },
-      { id: 'short',    name: '2:00',        tag: 'TIGHT',    desc: 'Survival\'s level. The same goals with a third less time to find them.' },
+      { id: 'standard', name: '3:00',        tag: 'CLASSIC',  desc: 'The standard level. Miss the quota before it runs out and the run ends.' },
+      { id: 'short',    name: '2:00',        tag: 'TIGHT',    desc: 'Survival\'s level. The same quotas with a third less time to find them.' },
       { id: 'long',     name: '4:00',        tag: 'ROOMY',    desc: 'A minute more than standard. Slower boards and awkward hands stop being fatal.' },
       { id: 'none',     name: 'No limit',    tag: 'NO FAIL',  desc: 'The clock still runs, so everything that reads it still works, but reaching zero no longer ends the level. Nothing can fail you except a boss window. Interacting stops costing time, and the two entities that assume a refilling clock are kept out of the pool.' },
     ],

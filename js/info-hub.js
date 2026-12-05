@@ -373,13 +373,20 @@ const INFO_TOPICS = [
       'Book the first and its cost starts. Book and clear the second and the cost ends and it pays. Leave the second\'s slot without booking it and you keep the cost you paid and take a penalty. Never book the first and nothing happens.',
     ] },
 
+  { id: 'timesheet', group: 'schedule', title: 'The timesheet',
+    body: [
+      () => `Clock in on the review and the printer runs off your timesheet: every booking this quarter, how far over its {GOAL} each level finished, and what each booking paid.`,
+      () => `A booking is clean when a level is cleared in ${typeof TS_CLEAN_SECS !== 'undefined' ? TS_CLEAN_SECS : 90} seconds of live clock or less, or an event ends with no bad result and does not leave you empty-handed after a failure. A cost you chose, or leaving an event, never breaks it.`,
+      () => `Every booking clean is a clean quarter. Win the review and it pays ${typeof TS_BONUS_PICKS !== 'undefined' ? TS_BONUS_PICKS : 2} picks of three with no commons.`,
+    ] },
+
   { id: 'departments', group: 'schedule', title: 'Departments',
     body: [
       'Each quarter belongs to one department, named on the location screen. It makes one kind of obligation more common, leans offers toward one kind of {Trick}, {Knack} or {Sleight}, and draws most of its events from its own list.',
       'It also decides what challenge cards pay: one reward for ordinary cards, another for hard ones. A card shows its reward and what raising it pays.',
     ] },
 
-  { id: 'curve', group: 'schedule', title: 'Level goals',
+  { id: 'curve', group: 'schedule', title: 'Level quotas',
     body: [
       'A level\'s {GOAL} is set by its time slot. Later slots ask more. In a slot with two or more levels, one or two of them ask a level more. Each line prints its {GOAL} before you clock in.',
     ] },
@@ -418,7 +425,7 @@ const INFO_TOPICS = [
       'Take any two obligations in a slot. Leaving a slot after one earns R&R: a perk.',
       `Obligations: client accounts (levels), priority accounts (hard levels), one-on-ones (a review\u2019s modifier at half strength), audits (challenge cards), the shop, events and raise requests (Limit Break). IT\u2019s quarter adds incentive programs (${gridName('reward', { plural: true })}).`,
       `An unconfirmed obligation (???) is a level, an audit, a priority account, an event, a one-on-one or ${gridName('reward', { a: true })}. You find out when you commit to it.`,
-      'A level\'s goal is set by its slot. The review\'s goal is fixed when the schedule is drawn.',
+      'A level\'s quota is set by its slot. The review\'s quota is fixed when the schedule is drawn.',
       () => `Clearing a level offers a pick of three. Weights per offer: ${typeof GUIDED_PICK_WEIGHTS !== 'undefined' ? `{trick} ${GUIDED_PICK_WEIGHTS.trick}, {sleight} ${GUIDED_PICK_WEIGHTS.sleight}, {knack} ${GUIDED_PICK_WEIGHTS.knack}, event ${GUIDED_PICK_WEIGHTS.event}` : ''}. A priority account pays ${gridName('reward', { a: true })} instead; a one-on-one pays an upgrade you pick. An audit pays its challenge cards\u2019 rewards and nothing more.`,
     ] },
   { id: 'seeds', group: 'modes', title: 'Seeds',
@@ -450,8 +457,8 @@ const INFO_TOPICS = [
   { id: 'mode_limitless', group: 'modes', title: 'Limitless',
     body: [
       'A protocol of Flow and the Schedule. Every limit starts at its max.',
-      () => `Flow: one reward a level-up, and every pick shows ${LIMITLESS.options} options. After the second boss, goals are doubled, bosses included.`,
-      () => `The Schedule: every pick shows ${LIMITLESS.options} options, an audit pays one card fewer, and the ${gridName('reward', { bare: true })} and the ${gridName('prize', { bare: true })} have holes among their rewards: 1 or 2 in every 4. From Q3, goals are doubled.`,
+      () => `Flow: one reward a level-up, and every pick shows ${LIMITLESS.options} options. After the second boss, quotas are doubled, bosses included.`,
+      () => `The Schedule: every pick shows ${LIMITLESS.options} options, an audit pays one card fewer, and the ${gridName('reward', { bare: true })} and the ${gridName('prize', { bare: true })} have holes among their rewards: 1 or 2 in every 4. From Q3, quotas are doubled.`,
     ] },
   { id: 'mode_hyperfocus', group: 'modes', title: 'Hyperfocus',
     body: [
@@ -482,7 +489,7 @@ const INFO_TOPICS = [
     body: [
       () => `A quarter is ${Math.round((typeof FLOW_SESSION_SECONDS !== 'undefined' ? FLOW_SESSION_SECONDS : 480) / 60)} minutes on one clock, with ${Math.round((typeof FLOW_BOSS_SHARE !== 'undefined' ? FLOW_BOSS_SHARE : 0.35) * 100)}% of it reserved for the review. The clock does not reset when you level up.`,
       'Clear a {GOAL} to level up. A level-up pays one or more reward screens, then the next {GOAL} starts. Missing a {GOAL} does not end the run.',
-      () => `The review starts at the skull on the timer and has its own {GOAL}. Pass it and the clock refills. Fail it and the run ends. Pass ${typeof SURVIVAL_BOSS_COUNT !== 'undefined' ? SURVIVAL_BOSS_COUNT : 4} to win. ENDLESS on the win screen carries the run on with faster-rising goals.`,
+      () => `The review starts at the skull on the timer and has its own {GOAL}. Pass it and the clock refills. Fail it and the run ends. Pass ${typeof SURVIVAL_BOSS_COUNT !== 'undefined' ? SURVIVAL_BOSS_COUNT : 4} to win. ENDLESS on the win screen carries the run on with faster-rising quotas.`,
       () => `A review asks the {GOAL} of level ${typeof FLOW_BOSS_GOAL_LEVELS !== 'undefined' ? FLOW_BOSS_GOAL_LEVELS.join(' / ') : '8 / 14 / 20 / 24'}, or of your own level when you are past it. Every level you are past pays ${typeof FLOW_AHEAD_PAY !== 'undefined' ? FLOW_AHEAD_PAY : 10} credits.`,
       () => `Pick of three weights per offer: ${typeof SURVIVAL_PICK_WEIGHTS !== 'undefined' ? `{trick} ${SURVIVAL_PICK_WEIGHTS.trick}, {sleight} ${SURVIVAL_PICK_WEIGHTS.sleight}, {knack} ${SURVIVAL_PICK_WEIGHTS.knack}, limit ${SURVIVAL_PICK_WEIGHTS.limit}, event ${SURVIVAL_PICK_WEIGHTS.event}` : ''}. With adaptive odds on, a limit and a {knack} are each offered at least every four levels.`,
       () => `The Shop tile on a reward screen opens the store for ${creditsTxt(typeof SURVIVAL_SHOP_COST !== 'undefined' ? SURVIVAL_SHOP_COST : 5)}. The {FOCUS} Limit starts at ${typeof FLOW_FOCUS_CAP !== 'undefined' ? FLOW_FOCUS_CAP : 20}.`,
@@ -491,7 +498,7 @@ const INFO_TOPICS = [
     body: [
       () => `Each quarter is ${typeof GUIDED_SLOTS_PER_ACT !== 'undefined' ? GUIDED_SLOTS_PER_ACT : 8} slots, then the manager review.`,
       'Before each slot you choose one of four offers: a level, a hard level, ' + gridName('reward', { a: true }) + ', the shop, a pick of three or an event. Levels are free. Most other offers cost credits, and buying the same kind again in a quarter costs more.',
-      'At least one offer in every three choices is a level. Every slot raises the goal, whether it is played or bought.',
+      'At least one offer in every three choices is a level. Every slot raises the quota, whether it is played or bought.',
       () => `Pick of three weights per offer: ${typeof GUIDED_PICK_WEIGHTS !== 'undefined' ? `{trick} ${GUIDED_PICK_WEIGHTS.trick}, {sleight} ${GUIDED_PICK_WEIGHTS.sleight}, {knack} ${GUIDED_PICK_WEIGHTS.knack}, event ${GUIDED_PICK_WEIGHTS.event}` : ''}.`,
     ] },
   { id: 'mode_normal', dev: true, group: 'modes', title: 'Classic',

@@ -2224,7 +2224,7 @@ async function playPreviewDance(result, toRemove, isGoalHand = false){
   if (typeof applyPendingGridHud === 'function') applyPendingGridHud();
 
   if(isGoalHand){
-    if(challengeActive){ showMessage('GOAL MET - COMPLETE THE CHALLENGE','#c9a84c'); }
+    if(challengeActive){ showMessage('QUOTA MET - COMPLETE THE CHALLENGE','#c9a84c'); }
     else {
       // The win finale (jitter → explode → fly) already played BEFORE this
       // tally, up front in the isGoalHand branch. Here we just settle audio and

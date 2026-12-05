@@ -145,7 +145,7 @@ on the rest of `SCHEDULE_IDEAS.md`, taken one chunk at a time, questions first:
    from ANY tile already taken (the dev panel's Free branch is this today); tier 3 two of row 4
    hidden until a neighbour is played; tier 4 the same on row 3; due-date tiles in slot 1
    (higher goal that grows faster); punished department columns, one more per tier.
-6. **The timesheet and a clean quarter** (idea 10). Needs a fuller spec.
+6. **The timesheet and a clean quarter** (idea 10). **Built r887** (js/timesheet.js; CLAUDE.md r887).
 
 **Built r700:** the two-of-a-kind cap, Q1's three opener shapes, the tall 3 x 6 shape as a dev
 switch (owner: try both, decide after play). **Built r702 (chunk 2):** two reviews a quarter and

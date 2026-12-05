@@ -50,8 +50,8 @@ var roundQuota = null;   // null, or { kind:'relay'|'lines', ... } - in SAVE_VAR
 var quotaIntroHold = false;
 
 const LEVEL_TYPE_META = {
-  relay: { name: 'Relay',       icon: '⛓️', desc: `Three goals in a row. Overflow carries half into the next.` },
-  lines: { name: 'Line Quotas', icon: '▦',  desc: `Each marked line has its own goal. A hand pays every marked line it touches.` },
+  relay: { name: 'Relay',       icon: '⛓️', desc: `Three quotas in a row. Overflow carries half into the next.` },
+  lines: { name: 'Line Quotas', icon: '▦',  desc: `Each marked line has its own quota. A hand pays every marked line it touches.` },
 };
 
 function _q10(n) { return Math.max(10, Math.round(n / 10) * 10); }
@@ -166,7 +166,7 @@ function roundQuotaCredit(amount, cells) {
       a -= room; q.idx++; q.prog = 0;
       if (q.idx < q.bars.length) {
         a *= QUOTA_RELAY_CARRY;
-        showMessage(`Goal ${q.idx} of ${q.bars.length} cleared`, 'var(--gold)');
+        showMessage(`Quota ${q.idx} of ${q.bars.length} cleared`, 'var(--gold)');
         if (typeof sfxSuccess === 'function') sfxSuccess();
       }
     }
@@ -294,7 +294,7 @@ function quotaIntroShow(full) {
   const sw = roundQuota.lines.map(l => `<i style="--qc:${QUOTA_LINE_COLORS[l.hue % QUOTA_LINE_COLORS.length]}"></i>`).join('');
   el.innerHTML = full
     ? `<div class="qi-card"><div class="qi-sw">${sw}</div><div class="qi-title">LINE QUOTAS</div>`
-      + `<div class="qi-body">Each marked line has its own goal. A hand pays every marked line it touches.</div>`
+      + `<div class="qi-body">Each marked line has its own quota. A hand pays every marked line it touches.</div>`
       + `<div class="qi-body">Fill every line to clear the level.${flow ? ` Cleared, it pays <b>${QUOTA_LINES_REWARDS} rewards</b>.` : ''}</div>`
       + `<button class="qi-ok">GOT IT</button></div>`
     : `<div class="qi-card"><div class="qi-sw">${sw}</div><div class="qi-title">LINE QUOTAS</div>`

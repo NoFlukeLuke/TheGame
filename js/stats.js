@@ -55,7 +55,7 @@ function showStats() {
   const generalRows = [
     { label:'Hands played', val: handsPlayed },
     { label:'Level', val: level },
-    { label:'Level goal', val: roundGoal.toLocaleString() },
+    { label:'Level quota', val: roundGoal.toLocaleString() },
     { label:'Tricks held', val: acquiredTricks.length },
     { label:'Aces played', val: C.aces },
     { label:'Hearts played', val: C.hearts },

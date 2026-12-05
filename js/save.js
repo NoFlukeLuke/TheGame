@@ -70,7 +70,7 @@ const SAVE_VARS = [
   'guidedSlot', 'guidedEventOffers', 'guidedBuysThisAct', 'guidedLastKind', 'guidedSinceLevel',
   // Map mode. mapTiles is plain data by construction - challenges are stored by
   // id and rehydrated from CHALLENGE_DEFS at confirm time.
-  'mapTiles', 'mapPos', 'mapVisits', 'mapSkips', 'mapBossGoal', 'mapBossArmed',
+  'mapTiles', 'mapPos', 'mapVisits', 'mapSkips', 'mapBossGoal', 'mapBossArmed', 'mapSheet',
   'mapSide', 'mapSideLog',   // r834: the quarter's side project (js/side-projects.js)
   'mapDrawStrokes', 'mapPenColor',
   'mapFirstRoundDone', 'mapPosTileId', 'swapsUsedRound', 'discardsUsedRound',
@@ -81,7 +81,7 @@ const SAVE_VARS = [
   // goal stayed up with the bonus unreachable. A mini-boss re-arms from
   // startRoundTimer on resume.
   'guidedPendingChallenge', 'guidedActiveChallenge', 'roundQuota', 'crRound', 'crArmed', 'crFlow', 'crSpot', 'crHandPlays',
-  'crPending', 'crInterestBoost', 'crBossGoalMult', 'crFocusMute', 'crGridBonus', 'crScreens', 'mapDepts', 'chgLevel', 'chgTrickForm', 'curioLastRank', 'eotm', 'curioLevel',
+  'crPending', 'crInterestBoost', 'crBossGoalMult', 'crFocusMute', 'crGridBonus', 'crScreens', 'mapDepts', 'chgLevel', 'chgTrickForm', 'curioLastRank', 'fullStack', 'eotm', 'curioLevel',
   'pendingEventOverride', 'rewardGridContext', 'skipTrickChoiceOverlay', 'pendingLevelUps',
   'goalReachedThisRound', 'roundEnded', 'suppressScoreDisplay', 'heldBackScore',
   // ── Deck & board ──

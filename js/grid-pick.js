@@ -113,7 +113,7 @@ function pickRerollSpend() {
   if (pickRerollsLeft > 0) { pickRerollsLeft--; return true; }
   const cost = pickRerollCost();
   if (coins < cost) { refuse('Not enough credits'); return false; }
-  coins -= cost;
+  if (!(typeof overchoiceRefund === 'function' && overchoiceRefund())) coins -= cost;   // r885: Overchoice v4
   if (typeof updateCoinsUI === 'function') updateCoinsUI();
   pickRerollsUsed++;   // only a PAID reroll moves the price
   return true;
@@ -286,7 +286,7 @@ function gridPickTileHTML(p, i) {
   // They are wrappers rather than four loose children because the halves have
   // to be SIZED against the tile (css/grid-pick.css): a flat child list can only
   // be centred as one group, which pooled the tile's slack at its foot.
-  return `<div class="gp-opt gp-art-${kind} rar-${rar}${p.rarity === 'penalty' ? ' gp-penalty' : ''}" data-gp="${i}" data-et="${tip}">`
+  return `<div class="gp-opt gp-art-${kind} rar-${rar}${p.rarity === 'penalty' ? ' gp-penalty' : ''}${p._taken ? ' gp-taken' : ''}" data-gp="${i}" data-et="${tip}">`
     + `<div class="gp-head">`
     + (p.tag ? `<div class="gp-tag rar-${rar}${p.rarity === 'penalty' ? ' gp-penalty' : ''}">${p.tag}</div>` : '')
     + `<div class="gp-art" data-float-key="gp-${i}-${p.id || p.label || ''}">${art}</div>`
@@ -349,7 +349,11 @@ function gpRerollType() {
   if (sp) { if (sp.onType) sp.onType(); else refuse('Nothing else to roll'); return; }
   flowRerollType();
 }
-function gridPickSkipNow() { if (gridPickState && gridPickState.onSkip) gridPickState.onSkip(); }
+function gridPickSkipNow() {
+  if (!gridPickState || !gridPickState.onSkip) return;
+  if (typeof overchoiceReskip === 'function' && overchoiceReskip(gridPickState)) return;   // r885: Overchoice v5
+  gridPickState.onSkip();
+}
 function gridPickTakeButtons() {
   const play = document.getElementById('btn-play'), disc = document.getElementById('btn-discard');
   if (!play || !disc) return;
@@ -421,7 +425,7 @@ function gridPickReturnButtons() {
 function gridPickSelect(i) {
   if (!gridPickState || gridPickState.leaving) return;
   const p = (gridPickState.offers || [])[i];
-  if (!p) return;
+  if (!p || p._taken) return;   // r885: an option already taken (Overchoice v6)
   const gridEl = document.getElementById('grid');
   const opt = gridEl && gridEl.querySelector(`.gp-opt[data-gp="${i}"]`);
   // Tapping the picked option again UNSELECTS it (owner's ask, r362) and closes
@@ -439,6 +443,11 @@ function gridPickSelect(i) {
   if (typeof sfxCardSelect === 'function') { try { sfxCardSelect(); } catch (e) {} }
 }
 
+// r885: true once this pick has paid out one reward (Overchoice v6), so a skip
+// after it pays nothing (rainCheckPay reads it). Cleared when a pick opens.
+let _gpTookOne = false;
+function gridPickTookOne() { return _gpTookOne; }
+
 // CONFIRM. The only path that commits.
 const GP_SKIP_WINDOW = 3000;
 function gridPickConfirm() {
@@ -447,7 +456,7 @@ function gridPickConfirm() {
   const p = (gridPickState.offers || [])[i];
   if (!p) {
     if (!gridPickState.onSkip) return;
-    if (Date.now() - gridPickState.skipArmedAt < GP_SKIP_WINDOW) { gridPickState.onSkip(); return; }
+    if (Date.now() - gridPickState.skipArmedAt < GP_SKIP_WINDOW) { gridPickSkipNow(); return; }
     gridPickState.skipArmedAt = Date.now();
     const btn = document.querySelector('#grid .gp-confirm');
     if (btn) { btn.classList.remove('gp-act-off'); const sub = btn.querySelector('.gp-act-sub'); if (sub) sub.textContent = 'PRESS AGAIN TO SKIP'; }
@@ -458,6 +467,25 @@ function gridPickConfirm() {
   // offer stays on the board and the player can sell one to make room (r408).
   if (typeof offerNeedsTrickSlot === 'function' && offerNeedsTrickSlot(p)) {
     refuseTrickCapacity(); return;
+  }
+  // r885: Overchoice v6 takes two. The first is granted in place and the pick
+  // stays; the last one is the ordinary choice.
+  const st = gridPickState;
+  const takes = (typeof overchoiceTakes === 'function') ? overchoiceTakes() : 1;
+  if (st.grant && (st.took || 0) < takes - 1 && st.offers.some((o, k) => k !== i && !o._taken)) {
+    const ok = st.grant(i, p);
+    if (ok === true) {
+      st.took = (st.took || 0) + 1; st.ocTook = true; _gpTookOne = true;
+      p._taken = true; st.selected = -1;
+      if (typeof hideEntityTooltip === 'function') hideEntityTooltip(true);
+      try { sfxRewardTaken?.(); } catch (e) {}
+      const el = document.querySelector(`#grid .gp-opt[data-gp="${i}"]`);
+      if (el) el.classList.add('gp-taken');
+      gridPickPaintSelection();
+      if (typeof knackNotice === 'function') knackNotice('overchoice', 'Overchoice: take one more');
+      return;
+    }
+    if (ok === 'no') return;
   }
   gridPickState.onChoose(i, p);
 }
@@ -758,7 +786,10 @@ function gridPickRender(animateIn) {
   // 6-wide board, and starting them at the left edge would leave a bare column
   // rather than a board. Everything they do not cover is ambience, so no cell
   // is ever empty.
-  const span = offers.length * GP_OPT_W;
+  // r885: four options (Overchoice) are laid 2 x 2, each half the board wide and
+  // one row tall, the entity beside its words (.gp-wide).
+  const wide = offers.length >= 4;
+  const span = wide ? GP_COLS : offers.length * GP_OPT_W;
   const startCol = Math.max(0, Math.floor((GP_COLS - span) / 2));
 
   // AMBIENCE FIRST, every cell not taken by an option, so a real tile always
@@ -775,6 +806,11 @@ function gridPickRender(animateIn) {
   // The options themselves, 2 cells wide and 2 tall. --gp-gap splits each
   // into its entity tile and its description tile (r590).
   offers.forEach((p, i) => {
+    if (wide) {
+      if (i >= 4) return;
+      put(gridPickTileHTML(p, i), gpPickBox(GP_OPT_ROW + (i >> 1), (i % 2) * 3, 3, 1) + `--gp-gap:${CARD_GAP}px;`).classList.add('gp-wide');
+      return;
+    }
     put(gridPickTileHTML(p, i), gpPickBox(GP_OPT_ROW, startCol + i * GP_OPT_W, GP_OPT_W, GP_OPT_H)
       + `--gp-gap:${CARD_GAP}px;`);
   });
@@ -883,7 +919,7 @@ function openGridPick(opts) {
   if (typeof hiringFreezeTrim === 'function') offers = hiringFreezeTrim(offers, true);   // r869: Hiring Freeze
   if (typeof offerRecentNote === 'function') offerRecentNote(offers);
   gridPickState = {
-    offers, actions: opts.actions || [], selected: -1, split: opts.split || null,
+    offers, actions: opts.actions || [], selected: -1, split: opts.split || null, grant: opts.grant || null, took: 0,
     // r380: the board LEAVES before the next screen arrives - a beat on the
     // choice, then the tiles explode out (js/reward-transition.js). The commit
     // is locked the moment it is pressed, so a second tap during the beat does
@@ -894,6 +930,7 @@ function openGridPick(opts) {
     // GP_SKIP_WINDOW takes nothing.
     onSkip: opts.onSkip ? () => gridPickLeave(-1, () => { closeGridPick(); opts.onSkip(); }) : null, skipArmedAt: 0,
   };
+  _gpTookOne = false;
   gameTimerPaused = true;
   if (typeof enterGridScreenHud === 'function') enterGridScreenHud(opts.title || 'TAKE ONE', opts.tone || 'reward');
   gridPickRender(true);

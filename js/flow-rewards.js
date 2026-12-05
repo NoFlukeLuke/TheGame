@@ -136,13 +136,14 @@ const FLOWR_KINDS = {
   prize:    { label: () => gridName('prize', { caps: true }), short: () => gridName('prize', { bare: true, caps: true }), color: '#ffc94a' },
   // r677: a challenge card's Card buffs stage 2 (js/challenge-rewards.js). Never rolled either.
   cardpick: { label: () => 'BUFF CARDS', short: 'BUFF',     color: '#9be36b' },
+  buffs:    { label: () => 'CARD BUFF',  short: 'BUFF',     color: '#5ad4c0' },   // r885: Full Stack's extra reward
   // r728: a forced penalty (difficulty tier 4+, js/difficulty.js); never rolled from the odds table.
   penalty:  { label: () => 'PENALTY',    short: 'PENALTY',  color: '#e0523a' },
 };
 // Events a Flow chain cannot host: they take the board for grids of their own,
 // and the chain is holding it (r706).
 const FLOWR_EVENT_OUT = new Set(['hot_streak', 'prize_ladder', 'call_it', 'overtime']);
-const FLOWR_KIND_IDS = Object.keys(FLOWR_KINDS).filter(k => k !== 'prize' && k !== 'cardpick' && k !== 'penalty');
+const FLOWR_KIND_IDS = Object.keys(FLOWR_KINDS).filter(k => k !== 'prize' && k !== 'cardpick' && k !== 'penalty' && k !== 'buffs');
 
 // ══════════════════════════════════════════════
 // FLOW ECONOMY (r441) - dev panel -> Flow
@@ -208,7 +209,7 @@ function flowLevelPayLines(over, goal, held, unspent) {
   // r869 (owner): no flat pay. 1 credit per efficiencySecondsPerCoin() seconds the level took under FLOW_PAR_SECS.
   const lines = [{ label: payoutEfficiencyName(), note: `1 per ${efficiencySecondsPerCoin()}s under ${formatTime(FLOW_PAR_SECS)}`, amt: flowEarlyPay() }];
   const og = flowOverGoalPay(over, goal);
-  lines.push({ label: `Over the goal (+${goal > 0 ? Math.floor(Math.max(0, over) / goal * 100) : 0}%)`,
+  lines.push({ label: `Over the quota (+${goal > 0 ? Math.floor(Math.max(0, over) / goal * 100) : 0}%)`,
                note: flowOverGoalNote(), amt: og });
   lines.push({ label: 'Interest', note: interestPayoutDesc(held), amt: interestPayout(held) });
   if (!flowEcon.split) lines.push({ label: 'Unused stock', note: unspentPayoutDesc(), amt: unspentPayout(unspent) });
@@ -221,6 +222,7 @@ function flowLevelPayLines(over, goal, held, unspent) {
 let flowRr = { type: 0, opt: 0, paidType: 0, paidOpt: 0 };
 function flowRrSnapshot() {
   flowRr = { type: Math.max(0, swaps || 0), opt: Math.max(0, discards || 0), paidType: 0, paidOpt: 0 };
+  if (typeof overchoiceFree === 'function') { flowRr.type += overchoiceFree('type'); flowRr.opt += overchoiceFree('opt'); }   // r885
 }
 function flowRrCost(k) {
   if (flowRr[k] > 0) return 0;
@@ -231,7 +233,7 @@ function flowRrSpend(k) {
   if (flowRr[k] > 0) { flowRr[k]--; return true; }
   const c = flowRrCost(k);
   if (coins < c) { refuse('Not enough credits'); return false; }
-  coins -= c;
+  if (!(typeof overchoiceRefund === 'function' && overchoiceRefund())) coins -= c;   // r885: Overchoice v4
   if (typeof updateCoinsUI === 'function') updateCoinsUI();
   if (k === 'type') flowRr.paidType++; else flowRr.paidOpt++;
   return true;
@@ -669,6 +671,8 @@ function flowrMaybeStart() {
   if (typeof turboDoubleQueue === 'function') { const _d = turboDoubleQueue(queue, flowrQueueFloors); queue.length = 0; queue.push(..._d.queue); flowrQueueFloors = _d.floors; }
   // r728: at difficulty tier 4+ a level-up's chain ends on a forced penalty DIFF_PENALTY_FLOW % of the time.
   if (typeof difficultyPenaltyStepRolled === 'function' && difficultyPenaltyStepRolled()) { queue.push('penalty'); flowrQueueFloors.push(null); }
+  // r885: Full Stack adds a card buff reward every other level.
+  if (typeof fullStackDue === 'function' && fullStackDue()) { queue.push('buffs'); flowrQueueFloors.push(null); }
   queue.forEach(flowrNoteSeen);
   // One reward and it is the ordinary pick: today's behaviour, no ceremony.
   if (queue.length <= 1 && queue[0] === 'pick3') { flowrQueueFloors = null; return false; }
@@ -833,6 +837,7 @@ function flowrShowStep() {
   if (kind === 'prize') { rewardGridContext = 'survival'; openPrizeGrid(); return; }
   if (kind === 'sheet') { rewardGridContext = 'survival'; openRewardGrid(); return; }   // r869
   if (kind === 'deck')  { flowrShowDeckPick(); return; }
+  if (kind === 'buffs') { flowrShowDeckPick(true); return; }   // r885: Full Stack
   if (kind === 'cards') { flowrShowCardsPick(); return; }
   if (kind === 'shop')  { flowrShopStep = true; triggerShop(); return; }
   if (kind === 'event') { openEvent(() => flowrAfterStep(), { exclude: FLOWR_EVENT_OUT, reveal: id => revealEventOnBoard(id) }); return; }   // r795: the reveal
@@ -1438,7 +1443,7 @@ function flowrPlayCounter(n, done, opts) {
   // A boss win opens on the celebration, which shakes and hands over to the
   // ordinary counter at its own spot (r409).
   if (boss) { flowrBossCelebrate(boss, () => flowrCountUp(n, done, flowrBossPassedText().replace('!', ''))); return; }
-  flowrCountUp(n, done, 'GOAL CLEARED');
+  flowrCountUp(n, done, 'QUOTA CLEARED');
 }
 
 // "BOSS PASSED!" or "REVIEW PASSED!", by the live wording (Settings -> Display
@@ -1825,7 +1830,7 @@ function flowrTrickPool() {
 // pool[random] here would silently opt out of both.
 function flowrDrawThree(pool, tierOf) {
   const out = [], used = new Set();
-  for (let i = 0; i < 3 && used.size < pool.length; i++) {
+  for (let i = 0; i < pickOfferN() && used.size < pool.length; i++) {
     const avail = pool.filter(e => !used.has(e.id));
     const pick = (typeof pickEntityByRarity === 'function' ? pickEntityByRarity(avail, tierOf) : null) || avail[0];
     if (!pick) break;
@@ -1849,13 +1854,13 @@ function flowrBuildOffers(kind) {
   try {
     if (kind === 'limits') {
       const pool = LIMITS_DEF.filter(d => limits[d.id].current < limits[d.id].max);
-      shuffle(pool.slice()).slice(0, 3).forEach(d => out.push(survivalMakeOption('limit', d)));
+      shuffle(pool.slice()).slice(0, pickOfferN()).forEach(d => out.push(survivalMakeOption('limit', d)));
     } else if (kind === 'sleights') {
       const granted = _grantedSleightSet();
       if (typeof ownedAllowIds === 'function') ownedAllowIds('sleight').forEach(id => granted.delete(id));   // r809: Old Tricks
       const pool = flowrFloorPool(SLEIGHT_POOL.filter(j => !survivalEntityBanned(j.id) && !granted.has(j.id) && sleightOfferable(j)), j => j.rarity || 'common');
       const used = new Set();
-      for (let i = 0; i < 3 && used.size < pool.length; i++) {
+      for (let i = 0; i < pickOfferN() && used.size < pool.length; i++) {
         const avail = pool.filter(j => !used.has(j.id));
         const pick = pickEntityByRarity(avail, j => j.rarity || 'common') || avail[0];
         if (!pick) break;
@@ -1874,7 +1879,7 @@ function flowrBuildOffers(kind) {
       const pool = [];
       ['trick', 'knack', 'sleight'].forEach(t => ownedImprovable(t).forEach(e => pool.push({ ...e, etype: t })));
       const used = new Set();
-      for (let i = 0; i < 3 && used.size < pool.length; i++) {
+      for (let i = 0; i < pickOfferN() && used.size < pool.length; i++) {
         const avail = pool.filter(e => !used.has(e.id));
         const pick = pickEntityByRarity(avail, e => e.rarity || 'common', IMPROVE_TIER_W) || avail[0];
         if (!pick) break;
@@ -1970,6 +1975,7 @@ function flowrShowEntityStep(kind) {
     })),
     actions: flowrStepActions ? flowrStepActions() : [],
     onChoose: (i) => { flowrGrantOffer(_flowrStepOffers[i]); _flowrStepOffers = null; flowrAfterImprove(flowrAfterStep); },
+    grant: (i) => { const o = _flowrStepOffers && _flowrStepOffers[i]; if (!o || o.owned) return false; flowrGrantOffer(o); return true; },   // r885: Overchoice v6
     onSkip: () => { _flowrStepOffers = null; rainCheckPay(); flowrAfterStep(); },
   });
   try { sfxShopOpen?.(); } catch (e) {}
@@ -2085,7 +2091,7 @@ const FLOWR_OP_WEIGHTS = {
   focus: 10, time: 10, coins: 10, rank: 10, del: 10, fodder: 8,
   pips: 16, mult: 16, suit: 16,
 };
-function flowrOpWeight(op) { return FLOWR_OP_WEIGHTS[op.id] ?? 8; }
+function flowrOpWeight(op) { return (FLOWR_OP_WEIGHTS[op.id] ?? 8) * (typeof fullStackFavMult === 'function' ? fullStackFavMult(op.id) : 1); }   // r885: Full Stack's chosen buffs
 // Weighted draw of n DIFFERENT ops, optionally from a filtered list.
 const EVENT_ONLY_OPS = new Set(['replay', 'suit2', 'rank2']);
 function flowrDrawOps(n, list, opts) {
@@ -2106,12 +2112,16 @@ function flowrOpRarity(op) {
   return rarityForShare(flowrOpWeight(op) / (tot || 1));
 }
 const FLOWR_DUAL_MAX = 4;
-let FLOWR_DUAL_CHANCE = 0.5;   // per card, luck-scaled
+let FLOWR_DUAL_CHANCE = 0.6;   // per card, luck-scaled
 // r875: ONE landing chance for every card buff the player aims (the buff ops and
 // the two dual ops): each selected card rolls on its own. Was a 1-3 count roll
 // (.43/.36/.21) for the buff ops. Read this, never the constant.
-function cardBuffLandChance() { return (typeof luckChance === 'function') ? luckChance(FLOWR_DUAL_CHANCE) : FLOWR_DUAL_CHANCE; }
-function flowrSelMax(op) { return op && op.dual ? FLOWR_DUAL_MAX : FLOWR_BUFF_MAX; }
+function cardBuffLandChance() {
+  if (typeof fullStackSure === 'function' && fullStackSure()) return 1;   // r885: Full Stack v6
+  const p = (typeof luckChance === 'function') ? luckChance(FLOWR_DUAL_CHANCE) : FLOWR_DUAL_CHANCE;
+  return p * (typeof fullStackLandMult === 'function' ? fullStackLandMult() : 1);
+}
+function flowrSelMax(op) { return (op && op.dual ? FLOWR_DUAL_MAX : FLOWR_BUFF_MAX) + (typeof fullStackSelBonus === 'function' ? fullStackSelBonus() : 0); }   // r885: Full Stack v4
 
 let _flowrDeckOp = null, _flowrDeckSel = [], _flowrDeckBusy = false;
 let _flowrPlayHTML = null;
@@ -2153,15 +2163,21 @@ function deckEditFreeInteract() { return _flowrActing; }
 // edit is up, PLAY is the APPLY button and render must not write over it.
 function flowrDeckActive() { return !!_flowrDeckOp; }
 
-function flowrShowDeckPick() {
-  let ops = flowrDrawOps(3);   // r392: weighted by FLOWR_OP_WEIGHTS
+// r885: buffsOnly is Full Stack's extra reward (the buff rows and Fodder).
+function flowrOpDescNow(op) {
+  const add = (typeof fullStackSelBonus === 'function') ? fullStackSelBonus() : 0;
+  return add ? op.desc.replace(/up to (\d+) touching/, (m, d) => `up to ${+d + add} touching`) : op.desc;
+}
+function flowrShowDeckPick(buffsOnly) {
+  const draw = () => flowrDrawOps(pickOfferN(), buffsOnly ? fullStackOps() : null);
+  let ops = draw();   // r392: weighted by FLOWR_OP_WEIGHTS
   const toOffer = op => ({ entity: 'deckop', id: op.id, icon: op.icon, emoji: op.icon,
-                           label: op.name, desc: op.desc, rarity: flowrOpRarity(op), tag: 'DECK' });
+                           label: op.name, desc: flowrOpDescNow(op), rarity: flowrOpRarity(op), tag: buffsOnly ? 'BUFF' : 'DECK' });
   // r441: the deck pick rerolls like every other screen.
-  const rerollAct = () => pickRerollAction(() => { ops = flowrDrawOps(3); gridPickRefresh(ops.map(toOffer), null); });
+  const rerollAct = () => pickRerollAction(() => { ops = draw(); gridPickRefresh(ops.map(toOffer), null); });
   flowrStepActions = () => [rerollAct(), ...flowrCommonActions()];
   openGridPick({
-    title: 'DECK EDIT', tone: 'reward',
+    title: buffsOnly ? 'CARD BUFF' : 'DECK EDIT', tone: 'reward',
     offers: ops.map(toOffer),
     actions: flowrStepActions(),
     onChoose: (i) => flowrDeckBegin(ops[i]),
@@ -2466,7 +2482,8 @@ function flowrDeckTap(e) {
     return;
   }
 
-  if (!flowrDeckOrdinary(cd)) { refuse('Pick an ordinary card'); return; }
+  // r885: a wild can be picked, to swap or discard it. APPLY refuses it (flowrDeckConfirm).
+  if (!flowrDeckOrdinary(cd) && !(typeof isWildCard === 'function' && isWildCard(cd))) { refuse('Pick an ordinary card'); return; }
 
   // ── DOUBLE-TAP LIFTS IT. The gesture is input.js's, down to DOUBLE_TAP_MS,
   // because a player who has learnt it on the board must not have to learn a
@@ -2535,6 +2552,11 @@ function flowrDeckTap(e) {
 function flowrDeckConfirm() {
   if (_flowrDeckBusy || !_flowrDeckOp || !_flowrDeckSel.length) return;
   flowrClearLift();   // a half-made swap is not part of the op
+  // r885: wilds take a buff only with Stand-In, and never a suit or rank op.
+  if (_flowrDeckSel.some(s => typeof isWildCard === 'function' && isWildCard(s.cd))
+      && !((_flowrDeckOp.buff || _flowrDeckOp.fodder) && hasKnack('stand_in'))) {
+    refuse('Wilds cannot be buffed in this way'); return;
+  }
   if (_flowrDeckOp.adj) { const s0 = _flowrDeckSel[0]; flowrAdjApply(s0.r, s0.c, s0.cd); }
   else if (_flowrDeckOp.dual) flowrDualConfirm();
   else if (_flowrDeckOp.fodder) flowrFodderConfirm();
@@ -2563,11 +2585,11 @@ function flowrDualConfirm() {
   if (_flowrDeckSel.length < 2) { refuse('Pick at least 2 touching cards'); return; }
   _flowrDeckBusy = true;
   const _pb = document.getElementById('btn-play'); if (_pb) _pb.disabled = true;
-  const p = cardBuffLandChance();
   const sel = _flowrDeckSel.slice();
+  const _won = cardBuffLandRoll(sel.length);   // r885: one always lands
   let hits = 0;
   sel.forEach((s, i) => {
-    const won = Math.random() < p;
+    const won = _won.has(i);
     let donor = null;
     if (won) { const others = sel.filter(o => o !== s); donor = others[Math.floor(Math.random() * others.length)]; }
     setTimeout(() => {
@@ -2712,8 +2734,8 @@ function flowrBuffConfirm() {
   if (_flowrDeckBusy || !_flowrDeckSel.length) return;
   _flowrDeckBusy = true;
   const op = _flowrDeckOp, b = op.buff;
-  const _p = cardBuffLandChance();
-  const winners = new Set(_flowrDeckSel.filter(() => Math.random() < _p).map(s => s.id));
+  const _won = cardBuffLandRoll(_flowrDeckSel.length);   // r885: each card rolls; one always lands
+  const winners = new Set(_flowrDeckSel.filter((_, i) => _won.has(i)).map(s => s.id));
   const q = winners.size;
   const v = flowrValRoll(b.range);
   const label = flowrBuffLabel(b, v);   // shared with the card packs - one wording
@@ -2916,6 +2938,7 @@ function flowrShowCardsPick() {
     offers: tiles(),
     actions: flowrStepActions(),
     onChoose: (i) => { flowrGrantPack(_flowrPacks[i]); _flowrPacks = null; flowrAfterStep(); },
+    grant: (i) => { const p = _flowrPacks && _flowrPacks[i]; if (!p) return false; flowrGrantPack(p); return true; },
     onSkip: () => { _flowrPacks = null; rainCheckPay(); flowrAfterStep(); },
   });
   try { sfxShopOpen?.(); } catch (e) {}

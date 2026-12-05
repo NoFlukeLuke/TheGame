@@ -140,7 +140,7 @@ function guidedRollOffers() {
 function guidedMakeOffer(kind) {
   const P = k => guidedStopPrice(k);
   if (kind === 'level')  return { kind, icon:'▶', name:'Play a level',
-    desc:'Clear the goal and take the payout. This is how you earn.', price:0 };
+    desc:'Clear the quota and take the payout. This is how you earn.', price:0 };
   if (kind === 'reward') return { kind, icon:'▦', name:gridName('reward', { bare: true }),
     desc:'Pick a path across the board and take everything on it.', price:P('reward') };
   if (kind === 'shop')   return { kind, icon:'🛒', name:'The Shop',
@@ -150,7 +150,7 @@ function guidedMakeOffer(kind) {
   if (kind === 'elite') {
     const ch = rollChallengeLevel();
     return { kind, icon:'⚠', name:'Hard level', challenge: ch,
-             desc:`${ch.label} Goal is ${Math.round((ch.goalMult - 1) * 100)}% higher, and it pays ${ch.rewardText}.`,
+             desc:`${ch.label} Quota is ${Math.round((ch.goalMult - 1) * 100)}% higher, and it pays ${ch.rewardText}.`,
              price:0 };
   }
   return null;
@@ -363,7 +363,7 @@ const CHALLENGE_DEFS = [
     label:'Clear it in three hands or fewer.',
     test: () => (handsPlayedRound || 0) <= 3 },
   { id:'haymaker', goalMult:1.25, credits:28,
-    label:'Score one hand worth a third of the goal.',
+    label:'Score one hand worth a third of the quota.',
     test: () => _chRoundHands().some(h => (h.score || 0) >= roundGoal / 3) },
   { id:'clean',  goalMult:1.20, credits:24,
     label:'Use no discards.',
@@ -394,10 +394,10 @@ const CHALLENGE_DEFS = [
   // meeting the challenge: test is always true, the same as a mini-boss.
   // levelTypeMaybeArm reads `quota` off the active challenge in triggerLevelUp.
   { id:'q_relay', goalMult:1.10, credits:26, quota:'relay',
-    label:'Three goals in a row. Overflow carries half into the next.',
+    label:'Three quotas in a row. Overflow carries half into the next.',
     test: () => true },
   { id:'q_lines', goalMult:1.10, credits:28, quota:'lines',
-    label:'Each marked line has its own goal. A hand pays every marked line it touches.',
+    label:'Each marked line has its own quota. A hand pays every marked line it touches.',
     test: () => true },
 
   // ── MINI-BOSSES (r239) - the second challenge kind ─────────────────────────
@@ -557,6 +557,8 @@ function guidedSettleChallenge() {
 // outcome and a pick with no Knack in it is the usual one. A reroll runs the
 // same draw, so the weighting applies there for free.
 const GUIDED_PICK_WEIGHTS = { trick: 60, sleight: 25, knack: 15, event: 2 };   // r795: event, 2 in 102
+// r887: the clean quarter bonus (js/timesheet.js) opens picks with no commons and no event.
+let guidedPickNoCommon = false;
 
 // The three pools, filtered exactly as every other offer path filters them -
 // what you already own is out, and survivalEntityBanned is the single chokepoint
@@ -632,12 +634,20 @@ function guidedPickThreeOffers() {
   const pools = guidedPickPools();
   const _ev = (typeof eventPickEntry === 'function') ? eventPickEntry(null) : null;   // r795: one event a screen at most
   if (_ev) pools.event = [_ev];
+  if (guidedPickNoCommon) {
+    pools.event = [];
+    ['trick', 'sleight', 'knack'].forEach(t => {
+      const tierOf = t === 'trick' ? (e => e.tier || 'common') : (e => e.rarity || 'common');
+      const up = pools[t].filter(e => tierOf(e) !== 'common');
+      pools[t] = up;
+    });
+  }
   const out = [];
   // Overtime skipped (r562, js/overtime.js): one of the three is a time entity.
-  const gift = (typeof overtimeTakeGift === 'function') ? overtimeTakeGift() : null;
+  const gift = (!guidedPickNoCommon && typeof overtimeTakeGift === 'function') ? overtimeTakeGift() : null;
   const go = gift && guidedPickOffer(gift.type, gift.def);
   if (go) { out.push(go); if (pools[gift.type]) pools[gift.type] = pools[gift.type].filter(x => x.id !== gift.def.id); }
-  for (let i = out.length; i < 3; i++) {
+  for (let i = out.length; i < pickOfferN(); i++) {
     const type = guidedPickType(pools);
     if (!type) break;
     const tierOf = (type === 'trick') ? (e => e.tier || 'common') : (e => e.rarity || 'common');
@@ -715,6 +725,7 @@ function guidedOpenKindPick(kind, done) {
       if (o && o.type === 'trick' && typeof trickTrayFullFor === 'function' && trickTrayFullFor(o.id)) { refuseTrickCapacity(); guidedOpenKindPick(kind, done); return; }
       flowrGrantOffer(o); done();
     },
+    grant: i => { const o = offers[i]; if (!o || o.owned) return false; flowrGrantOffer(o); return true; },   // r885: Overchoice v6
     onSkip: () => done(),
   });
 }
@@ -767,6 +778,7 @@ function guidedOpenPickThree(done, _rerolled) {
       if (p.owned && typeof ownedTake === 'function') { ownedTake(p.owned.type, p.owned.def, done); return; }   // r809
       try { p.apply?.(); } catch (e) {} done();
     },
+    grant: (i, p) => { if (!p || p.event || p.owned || !p.apply) return false; try { p.apply(); } catch (e) {} return true; },   // r885
     onSkip: () => { closePanel(); done(); },
   });
 }
