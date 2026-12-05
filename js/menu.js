@@ -1,4 +1,4 @@
-const BUILD = "2026-12-05 · r881 · golden baseline for r880";
+const BUILD = "2026-12-05 · r890 · 2d20, Natural 20, dice icons; merged with r880-r889";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
@@ -126,7 +126,7 @@ const MODES = {
   flow: {
     id: 'flow',
     name: 'Flow',
-    desc: 'No level clock. Clear goals back to back for as many level-ups as you can, then a boss arrives every five minutes. Swaps and discards cost half the usual time off that clock. Max Focus is 20.',
+    desc: 'No level clock. Clear quotas back to back for as many level-ups as you can, then a boss arrives every five minutes. Swaps and discards cost half the usual time off that clock. Max Focus is 20.',
     winCondition: 'endless',
     enableBosses: true,
     enableShops: true,
@@ -157,7 +157,7 @@ const MODES = {
   stacks: {
     id: 'stacks',
     name: 'Stacked',
-    desc: 'The whole deck on a 5x5 board, in stacks. Nothing falls: play a card and the one beneath comes up. Hand size 5, four swaps, four discards, no Focus. Reach each goal before the cards run out.',
+    desc: 'The whole deck on a 5x5 board, in stacks. Nothing falls: play a card and the one beneath comes up. Hand size 5, four swaps, four discards, no Focus. Reach each quota before the cards run out.',
     winCondition: 'boss_defeat',
     enableBosses: true,
     enableShops: true,
@@ -205,7 +205,7 @@ const MODES = {
   zen: {
     id: 'zen',
     name: 'Zen (Match-3)',
-    desc: 'Match-3 with no clock and unlimited swaps & discards. Goals are doubled - play at your own pace.',
+    desc: 'Match-3 with no clock and unlimited swaps & discards. Quotas are doubled - play at your own pace.',
     winCondition: 'goal_only',
     enableBosses: false,
     enableShops: false,
@@ -300,7 +300,7 @@ const MODE_SELECT_LIST = [...modeChainWithSiblings(), ...MODE_FINALE_GROUP, ...M
 const MODE_HIDDEN_LIST = ['normal', 'picker', 'stacks', 'squares', 'match3', 'zen', 'guided', 'spectrum', 'climb'];   // r799: Crunch is a protocol of the Schedule (MODES.crunch stays for saved runs)
 const MODE_META = {
   normal:   { accent: 'var(--c-yellow)', suits: '♠ ♥ ♦ ♣',
-              blurb: `Four suits. Four quarters, each five levels and then a review. Reach each level's goal before the clock runs out. Between levels you pick a path on the ${gridName('reward')}, and some paths lead to the shop or an event.` },
+              blurb: `Four suits. Four quarters, each five levels and then a review. Reach each level's quota before the clock runs out. Between levels you pick a path on the ${gridName('reward')}, and some paths lead to the shop or an event.` },
   // Crunch is in MODE_HIDDEN_LIST, so this card is not drawn today. Kept ready:
   // promoting the mode is one entry in MODE_FINALE_GROUP and one deletion from
   // the hidden list, with nothing to rewrite.
@@ -309,7 +309,7 @@ const MODE_META = {
   map:      { accent: '#6fd08c',         suits: '4 × 4 + REVIEW',
               blurb: `Each quarter is a schedule: four time slots, top to bottom, then a review. Every obligation you book happens: a level, a shop, ${gridName('reward', { a: true })}, an event and more. Up to two obligations per slot. Leaving a slot after one earns R&R: a perk. Clearing a level offers a pick of three.` },
   guided:   { accent: '#c9a0ff',         suits: '8 SLOTS',
-              blurb: `Each quarter is eight slots and then a review. Before each slot you choose from four offers: a level, a hard level, the shop, ${gridName('reward', { a: true })}, a pick of three or an event. Levels are free. Most other offers cost credits. The goal rises with every slot.` },
+              blurb: `Each quarter is eight slots and then a review. Before each slot you choose from four offers: a level, a hard level, the shop, ${gridName('reward', { a: true })}, a pick of three or an event. Levels are free. Most other offers cost credits. The quota rises with every slot.` },
   spectrum: { accent: '#ff9d3c',        suits: '🔴 🟡 🔵 🟢 🟣 🟠 ⚫ ⚪',
               blurb: 'No suits and no face cards. Seven colours, values 0 to 11, plus a single 15 and 20 in each colour. 9s, 10s and 11s are white and never count toward a flush. Four payout cards are in the deck: score two hands next to one and it pays out.' },
   flow:     { accent: '#6fd0ff',         suits: '5:00 · ONE CLOCK',
@@ -323,7 +323,7 @@ const MODE_META = {
   match3:   { accent: '#ff7ad0',         suits: '5 × 5',
               blurb: 'Lines of 3 or more in a row or column score and clear on their own. You swap and discard to set them up.' },
   zen:      { accent: '#7fe3c0',         suits: 'NO CLOCK',
-              blurb: 'The auto-playing board with no clock and unlimited swaps and discards. Goals are doubled.' },
+              blurb: 'The auto-playing board with no clock and unlimited swaps and discards. Quotas are doubled.' },
   picker:   { accent: '#ff5fa8',         suits: 'BUILD ONE',
               blurb: 'Answer seven questions to build a run: the deck, what happens between levels, level length, whether actions cost time, bosses, who submits hands, and hand values.' },
 };

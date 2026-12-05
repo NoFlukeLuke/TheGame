@@ -34,7 +34,7 @@ const KNACK_POOL = [
   { id:'carry_swaps',     emoji:'🎒',  name:'Pack Rat',         rarity:'common', desc:'Unused swaps carry over to the next level (max 8).', tags:['stock','other','level'] },
   { id:'carry_discards',  emoji:'📦',  name:'Collector',        rarity:'common', desc:'Unused discards carry over to the next level (max 8).', tags:['stock','other','level'] },
   { id:'carry_time',      emoji:'🕰️',  name:'Comp Time',      rarity:'rare',   desc:'The next level starts with the seconds this level ends with (max 60s).', tags:['time','other','level','clock'] },
-  { id:'safety_net',      emoji:'🪢',  name:'Safety Net',       rarity:'rare',   desc:'Once per game: if you miss the level goal, the level goes on with 30s on the clock instead of failing.', tags:['shield','time','other','level'] },
+  { id:'safety_net',      emoji:'🪢',  name:'Safety Net',       rarity:'rare',   desc:'Once per game: if you miss the level quota, the level goes on with 30s on the clock instead of failing.', tags:['shield','time','other','level'] },
   { id:'last_swap',       emoji:'🔀',  name:'Last Swap',        rarity:'rare',   desc:'End a level with exactly one swap left and you can trade two touching tiles on the ' + gridName('reward') + '. Double-tap a tile, then tap its neighbour. Uses the swap.', tags:['other','reward','level','cost'] },
   { id:'free_range_t',    emoji:'🦅',  name:'Jeitinho',       rarity:'rare',   desc:'Can swap any two non-adjacent cards. When taken, sets your Swap Limit to 2.', tags:['stock','other','swap','cost'] },
   { id:'understudy',      emoji:'🎭',  name:'Understudy',       rarity:'rare',   desc:'Every 30 seconds one of your Tricks is primed.', tags:['retrigger','other','clock','tricks'] },
@@ -57,7 +57,7 @@ const KNACK_POOL = [
   { id:'time_theft',      emoji:'⏪',  name:'Time Theft',       rarity:'epic',   desc:'Rewinds can take the clock past where it stood when the level started.', tags:['time','other'] },   // r859 (owner): lifts the rewind cap (js/discard.js)
   { id:'deja_vu',         emoji:'🔁',  name:'Déjà Vu',          rarity:'rare',   desc:'Playing the same ranks in two hands in a row rewinds the clock 5s.', tags:['time','hand','rank'] },
   { id:'clockmaker',      emoji:'⏱️',  name:'Clockmaker',       rarity:'rare',   retired:true,  // r767 (owner): removed from the game; the row stays for saved runs
-    desc:'Any time a single hand scores at least 30% of the level goal, rewind the clock 15s.', tags:['time','hand'] },
+    desc:'Any time a single hand scores at least 30% of the level quota, rewind the clock 15s.', tags:['time','hand'] },
   // ── Combo batch (r83) ──
   { id:'high_and_mighty', emoji:'👑',  name:'High and Mighty',  rarity:'rare',   desc:'The highest-ranked cards in each scored hand replay once.', tags:['replay','card','scores','rank'] },
   { id:'low_and_behold',  emoji:'🐛',  name:'Low and Behold',   rarity:'rare',   desc:'Any played hand containing the grid’s lowest rank replays the whole hand once.', tags:['replay','hand','scores','rank'] },
@@ -131,6 +131,8 @@ const KNACK_POOL = [
   { id:'attention_to_detail', emoji:'🔍', name:'Attention to Detail', rarity:'rare', startOnly:true, desc:'Tricks that pay for a card\'s rank, suit, buffs or position pay 50% more', tags:['pips','mult','other','rank','suit','position'] },
   // r805 (owner): Whiteout. The hook is whiteoutAugment (js/play-hand.js), after Roll Call.
   { id:'whiteout',       emoji:'🧹',  name:'Whiteout',         rarity:'rare',   desc:'When you play a hand, if one more card touching it would make a better hand, that card is played too.', tags:['board','hand','size'] },
+  { id:'full_stack',     emoji:'🗂️',  name:'Full Stack',       rarity:'common', desc:'Every other level, you get an extra card buff reward.', tags:['deck','other','reward','level'] },
+  { id:'overchoice',     emoji:'🧾',  name:'Overchoice',       rarity:'rare',   desc:'Reward picks show one more option.', tags:['info','other','reward'] },
   { id:'curio',          emoji:'🏺',  name:'Curio',            rarity:'rare',   desc:'At the start of each level, a card of the last rank you scored joins your deck, in a random suit with a random buff.', tags:['deck','other','start','rank'] },
   { id:'rewards_member', emoji:'🎲',  name:'Rewards Member',   rarity:'rare',   desc:'Events are 3 times as common in rewards.', tags:['other','reward'] },   // r795 (owner): locked until 15 events are filed (js/event-files.js)
   { id:'growth_mindset', emoji:'📈',  name:'Insatiable',       rarity:'rare',   desc:'Limit rewards are twice as common', tags:['limit','other','reward'] },

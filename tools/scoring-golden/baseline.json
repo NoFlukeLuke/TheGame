@@ -1,4 +1,4 @@
-{"build":"2026-12-03 · r879 · card buffs land 50% a card","cases":{"nonea":{"pair":["Pair",66,22,3,"00c41075fe51","97d170e1550e","ddcc1154f15f"],
+{"build":"2026-12-05 · r890 · 2d20, Natural 20, dice icons; merged with r880-r889","cases":{"nonea":{"pair":["Pair",66,22,3,"00c41075fe51","97d170e1550e","ddcc1154f15f"],
 "set3":["Three of a Kind",126,21,6,"a15f1a24364a","97d170e1550e","981a06c6e31b"],
 "run3":["Run of 3",108,18,6,"4e83c7bb110d","97d170e1550e","8e223d642d12"],
 "run4":["Run of 4",260,26,10,"f372d24aee15","97d170e1550e","5aeead33a456"],

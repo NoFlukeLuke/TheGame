@@ -10,7 +10,7 @@ Open `index.html` in a browser and it runs.
   **No em dashes anywhere**, prose or comments. A lone placeholder dash is a middot.
 - **Platform:** desktop / landscape first (`#stage.landscape`). Portrait still runs and is
   kept working, but new layout work goes under `#stage.landscape` unless asked otherwise.
-- **Wording:** gamer vocabulary is the resting state (PIPS / MULT / SCORE / GOAL, Tricks /
+- **Wording:** gamer vocabulary is the resting state (PIPS / MULT / SCORE / QUOTA, Tricks /
   Sleights / Knacks). The corporate set is a setting the game is moved into. Structural labels
   (Q1-Q4, the Schedule's obligations, COMPANY STORE, QUOTA CLEARED) stay corporate on purpose.
 
@@ -34,6 +34,7 @@ superseded is history, not current code. The other reference docs:
 | `UNLOCKS.md` | every Trick's unlock goal, the Licensing and lore events, the unique goals awaiting the owner's verdict (r706) |
 | `CHALLENGE_REWARDS.md` | rule Sleights, a department a quarter, two-stage challenges and their rewards, a Trick and a Sleight that change every round, the challenge knacks; built r671-r685 |
 | `RENAMES.md` | the corporate rename sweep (r711, r714): phrase bank, six languages, proposed names, the Inseparable synergy review, the id sweep plan, the owner's answers. `RENAMES.xlsx` is the review sheet; draft |
+| `PD_COVERAGE.md` | r884: the Personal Development tree against ten groups of game systems, what each group lacks, the owner's to-do boxes; worked through one group at a time |
 | `SELF_IMPROVEMENT.md` + `.xlsx` | the meta shop (r715): token tree, Morning Routine / Breakfast / Lunch picks, base nerfs; draft, the sheet is for the owner to fill in |
 | `SCORING_REWORK.md` | moving Tricks from `hasTrick` checks inside calcScore to per-Trick behaviours walked in tray order (the Godot shape); the stages, the golden test, the owner's open calls (r720, in progress) |
 | `MILESTONES.md` | how the sim bot plays and where it is weak, the r724 probes (pace, Tricks held, natural scaling's share, Schedule and Flow round by round), the forum research, and the owner's open questions on the goal curve, specialisation and 6-7 card hands |
@@ -6715,7 +6716,166 @@ Limit"), the pick step reads "Stock left from the level makes rerolls free", the
 "stock you did not use", the shop step "Your stock works here too". The Hand Limit and Limits steps were
 already converted in r875; no step named the removed Limit Break screen or typed the base 4.
 
-## r880 - 2d20 and Natural 20; D6 and El Tiempo es Oro icons; The Swift in Flow; Deluxe offers (owner)
+## r880 - coins and wheels are always circles (owner)
+The Pixel art look (css/pixel-art.css, rule 3) squared every corner under #stage, so the event coin
+and the spin wheels drew as squares there. Its `:not()` list now leaves out the coin and wheel parts,
+and css/event-toys.css holds the guard: `html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge,
+.evt-face, .evt-coin-shadow, .evt-slot-coin, .egl-mk-coin) { border-radius: 50% !important; }`.
+**A new coin or wheel part joins both lists; a look that squares corners leaves the list out.**
+js/corners.js already left them alone (it skips a 50% corner). Measured in a served headless
+Chromium at 1440x820 and 420x900 on Hot Streak, Static Bonus and Spin Class: 50% in console mode,
+the flat look and the Pixel art look (was 0px there); no page errors.
+## r881 - Personal Development: Positive Mental Attitude, Vitality, Human Relations; Individual Value (owner)
+Built as r880 while main shipped its own r880 (above).
+- **Trees** (`PD_TREES`, js/data/personal-dev.js): POSITIVE MENTAL ATTITUDE | shared | VITALITY | shared |
+  HUMAN RELATIONS (ids `pma`, `pv`, `vitality`, `vh`, `relations`; r877's Wake Up / Diet / Self Discipline are
+  gone). Vitality is in the middle because it holds the most. **36 nodes on ten rows, proposed cost 44**: the
+  sheet's 19 under their old ids with their effects, and 17 the owner named after 1970s self-help books, tapes
+  and diets (A Strangest Secret, Psycho-Cybernetic, Think and Grow Richard, Aydz, Drinking Man's Diet,
+  Networking, Poise...), each `does: PD_NO_EFFECT` and a `ref` (what the name comes from, written from memory:
+  check before it ships; printed on the info line as AFTER ...). Human Relations has none of the old nodes and
+  is the thin tree. A name over 18 letters is set smaller (`.pd-long`). Still a preview that changes nothing.
+- **INDIVIDUAL VALUE** (`pdValueHTML`, js/personal-dev.js; `.pd-value`): a bar along the foot, one square a
+  node, lit once confirmed and hatched while pending, with the confirmed percent, NODES n / N and TOKENS
+  EARNED e / t (`pdTokenCounts`: `tokenStore().earned` summed over `TOKEN_MODES` x `TOKENS_PER_MODE`, today's
+  rule). The owner's token idea (a first win 5, a second 2, per mode and / or difficulty) is NOT built;
+  SELF_IMPROVEMENT.md has what each reading totals.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap): 36 nodes, 58 lines, no node past
+its box, no scroll on the desktop tree (455 of 455; the phone scrolls 7px with a five-line info box); six nodes
+confirmed across the three trees read INDIVIDUAL VALUE 17%, NODES 6 / 36 with their books; no page errors.
+
+## r882 - the Personal Development editor page; node colours; 15 parked names (owner)
+- **`personal-dev-editor.html`** (logic in `js/pd-editor.js`, which index.html does NOT load): the owner's
+  workbench for `js/data/personal-dev.js`, which it loads as is. Drag a node to any cell (an occupied cell
+  swaps) or to the PARKED tray; tap a node to edit name, cost, effect, "named after", message and colour in
+  the side panel; with a node selected a tap on an empty cell moves it there; LINK then tap nodes toggles
+  what the selected node needs; tree names are typed over; + NODE, + ROW / - ROW, UNDO (Ctrl+Z), RESET.
+  A red dashed line is a need that is not above its node; a struck name cannot be reached from a first
+  node. A new node's id follows its name; a shipped id is frozen. Edits live in `lethe.pdEditor.v1`.
+- **COPY / PASTE**: `pdeExport(state)` writes the data file from the PD_TREES line down, and the file IS
+  in that format (`node tools/pd-export.js` normalises it, `--check` tests it, `<block.txt>` puts a copied
+  block in), so an untouched editor copies out the shipped bytes. **After a hand edit of the data file,
+  run `node tools/pd-export.js`.**
+- **`color`** on a node: gold, cream, coral or rose (amber when left out; `PD_EDIT_COLORS`). The game's
+  screen draws it (`pd-c-<name>` in css/personal-dev.css re-declares --am / --am-hi / --am-dim on the node).
+  Which five colours is my reading of "warm": owner to confirm.
+- **`PD_PARKED`** (data file; the game never reads it): 15 Human Relations names for the owner to place
+  (Rolodecks, Power Lunch, Firm Handshake, Executive Washroom Key, Dress for Succeeding, How to Win Friends
+  and Influence Persons, I'm OK You're So-So, Games Persons Play, Winning Through Intimidating, Body
+  Languages, Eest Weekend, Encounter Group, CB Handle, The Peter Principal, Company Bowling League). Refs
+  are from memory.
+Measured in a served headless Chromium at 1440x820 and 420x900: 36 nodes and 15 parked drawn, the copy
+equal to the file's tail, a tray-to-cell drag, a swap, every field, a link, tap-to-move, a new node's id,
+a tree rename, copy then paste back, and a reload kept the edits; the game drew gold, cream, rose and
+coral nodes. No page errors. On the phone a drag from the tray needs the cell on screen; select the node
+and tap the cell instead.
+
+## r883 - Personal Development: the owner's layout; links by position; respec barred while a run is saved (owner)
+- **Data** (`js/data/personal-dev.js`): the owner's editor block is in: 34 placed nodes on rows 0 to 8,
+  cost 128, 8 parked. Effects, costs, names and messages are the owner's words, untouched (the owner
+  writes all text in the game). Still a preview: nothing is charged and no node changes a run.
+- **Links follow the layout** (`pdeAutoLink(S)`, js/pd-editor.js, also the editor's AUTO LINK key): a tree
+  node needs the node above it in its column, or a shared node beside its tree in the row above or its
+  own row; a shared node needs the tree nodes either side of it in the row above (its own row on the top
+  row); a tree's top node needs nothing. A need two or more rows away is a hand-drawn CROSS LINK and is
+  kept. Five are in: Think and Grow Richard opens Salesmanship, The Institute opens See You at the Top,
+  Morning Routine opens Habit Stack, Firm Handshake opens Iron Will, Three Square Meals opens Power Lunch.
+  **After moving nodes in the editor, press AUTO LINK before COPY.**
+- **Respec** is free and refused while a run is saved (`pdRespecBlocked` reads `hasSavedRun`; the info
+  line says why).
+Measured in a served headless Chromium at 1440x820 and 420x900: 34 nodes, 73 lines, three open at the
+start, every node reachable; a respec with a saved run was refused with the line and went through
+without one; the editor's AUTO LINK then COPY equals the file. No page errors.
+
+## r884 - PD_COVERAGE.md (owner)
+A to-do doc, no code: ten groups of game systems (limits, Focus, scoring, cards and deck, entities, credits,
+clock, rewards, threats, information and story), the nodes that touch each and what none does. Cards and
+the deck, and threats, have no node at all. The owner settles them one group at a time, limits first.
+
+## r886 - Full Stack and Overchoice; wilds in the deck editor; a card buff lands 60% a card, one always (`js/pick-knacks.js`, owner)
+- **Landing** (supersedes r879's 50% and "nothing is guaranteed"): `FLOWR_DUAL_CHANCE` 0.6. **`cardBuffLandRoll(n)`**
+  is the one roll for a card buff the player aims (the deck editor's buff ops, Second Suit / Second Rank, the
+  Schedule's Full Stack pick): each card rolls on its own and at least one always lands. `cardBuffLandChance()` is
+  x1.25 with Full Stack v3 (75%) and 1 at v6. Measured, 3 cards at 60%: one 35%, two 43%, three 21%, never none.
+- **Wilds in the deck editor**: a wild can be selected, so it can be swapped or discarded there (`flowrDeckTap`).
+  APPLY with a wild selected refuses with "Wilds cannot be buffed in this way" (`flowrDeckConfirm`) unless the
+  Stand-In Knack is owned and the op is a buff or Fodder; suit, rank and adjacency ops never take a wild.
+- **Full Stack** (common Knack `full_stack`; state `fullStack` { n, owed, fav, picks } in SAVE_VARS, reset in
+  startGame): an extra card buff reward every other level. Flow: a `buffs` step (a FLOWR_KINDS row kept out of
+  FLOWR_KIND_IDS; `flowrShowDeckPick(true)` offers only the buff rows and Fodder) pushed onto the level-up chain
+  in `flowrMaybeStart`, after Turbo's doubling. The Schedule: `mapConfirm` counts stops, every other one owes a
+  pick that `mapOpen` shows first (`fullStackCardPick`: one rolled buff, cards chosen in the deck picker on a board
+  screen). Ladder (`IMPROVE_PLAN`): v2 a buff you choose is 3x as common (`fullStackChoose`, a board screen of the
+  buff rows with their current share, opened from `IMPROVE_HOOKS` once the upgrade screen is done, clock held;
+  read by `flowrOpWeight`, so it holds wherever a buff op is drawn), v3 card buffs land 25% more often, v4 one
+  more card in every buff selector (`flowrSelMax`), v5 a second chosen buff, v6 every card buff lands.
+- **Overchoice** (rare Knack `overchoice`): reward picks show one more option. **`pickOfferN()`** (3, or 4) is what
+  every offer builder reads (Flow's entity / limits / upgrade / deck steps, the pick of three in Flow and on the
+  Schedule); Limitless shows 3. Four options are laid 2 x 2 (`gridPickRender`, `.gp-wide`: half the board wide, one
+  row tall, the entity beside its words). Card packs still show three. Ladder: v2 one more free options reroll a
+  level and v3 one more free reward type reroll (`flowRrSnapshot`), v4 a paid reroll costs nothing half the time
+  (`overchoiceRefund`, in `flowRrSpend` and `pickRerollSpend`), v5 the first SKIP on a screen redraws its options
+  instead (`overchoiceReskip` in `gridPickSkipNow`; no skip payout; the second skip is a skip), v6 two rewards a
+  pick: a pick opened with `grant(i, offer)` grants the first CONFIRM in place (the tile greys, `.gp-taken`) and the
+  second CONFIRM is the ordinary choice; a skip after one was taken pays no Rain Check (`gridPickTookOne`). A deck
+  edit, a card pack, an event offer and an owned (Old Tricks) offer cannot be taken in place, so they end the pick.
+- Icons: delapouite/files, delapouite/choice (sheet 171 cells).
+Measured in a served headless Chromium at 1440x820 and 420x900 (Flow and the Schedule): 20,000 rolls of 3 cards
+never landed none; a wild was selected, APPLY refused, and with Stand-In it took a Focus buff; Full Stack was due
+on every second level, its chooser listed eight buffs with their shares and the chosen one went 10% to 26%, the
+six sentences, landing 0.75 at v3 and 1 at v6, selectors 3 then 4; the buffs step offered only buffs and went on to
+the next step; the Schedule opened the card pick before the schedule. Overchoice: four tiles inside the board at
+both sizes, the six sentences, a first Trick taken in place with the pick still open, the first skip redrew the
+options and the second moved on, 181 of 400 paid rerolls refunded. Golden: 838 match. No page errors.
+## r885 - "goal" reads "quota" (owner)
+Every player-facing goal / goals reads quota / quotas: the HUD label (the gamer lexicon's `goal` term is
+QUOTA, so `{GOAL}` placeholders print QUOTA), QUOTA CLEARED, the Schedule's stake lines, Trick / Knack /
+boss / event text, the handbook, tips, the walkthrough, Settings. The keyword `goal` (key frozen) is named
+Quota and lights "quota" / "quotas". Left alone: code names and ids, the dev panel, labs and tours, a
+Trick's UNLOCK goal (Builds' TRACK GOAL, the printer's tracked goal line) and the Knack name Stretch Goal.
+**A new player-facing line says "quota".**
+
+## r885-r886 numbering
+Two sessions shipped r885 in parallel: the quota wording (main) and the Full Stack / Overchoice pass, which is r886; its code comments say r885.
+## r887 - the timesheet and a clean quarter (`js/timesheet.js`, `css/timesheet.css`, owner: Schedule chunk 6)
+Every Schedule booking opens a row in `mapSheet` (SAVE_VARS; reset by `mapResetBoard`): `tsOpen(t)` in
+`mapConfirm` (after `t.visited`), closed by the next booking (`tsClose`, run before R&R pays), so a level's
+payout and pick are on its own row. R&R is its own row (`tsSkip(said)`). `tsLevelDone(t)` (top of
+`mapAfterLevel`) reads the run stats row: % over quota and LIVE seconds to the clear (`clearSecs`, so pauses,
+a held clock and rewinds do not count). OUTCOME is a diff of what you hold (`tsSnap`: credits, entities and
+tiers via `rsOwned`, limits): "+L¢12, Cascade", "Swap Limit +1", "Perk Package v3", else NA.
+**CLEAN:** a level in `TS_CLEAN_SECS` (90) or less; an event with no `bad`, no losing final `res`, and not a
+`fail` with nothing gained. Shops, reward boards, limit breaks and R&R are NA. **Event outcome sites call
+`tsEv(kind)`**: `'gain'` / `'fail'` / `'bad'` / `('res', ok)` (Keep It, Hot Streak, Prize Ladder, Call It,
+Plinko, Grid Spinner, Static Bonus and its flip, Lucky Dice, Card / Entity Slots, Pairs, Stock Options).
+Chosen costs, skipping and the Investment never mark anything. **A new chance event calls `tsEv`.**
+Booking the review prints the sheet (`tsPrint(go)`): a `.pt-sheet` slip on the printer layer, VT323 a size
+up, ruled into BOOKING | % OVER QUOTA | OUTCOME | CLEAN, printed a line at a time, then CLEAN QUARTER and
+"Collect your bonus after your boss review." (or NOT A CLEAN QUARTER), and PROCEED TO BOSS REVIEW. It
+hangs until pressed (or PLAY); tiles and the other keys are refused meanwhile. A done line on the list
+keeps its result (`tsTileTag`: "+38% ✓", an event's ✓ / ✗). **The bonus** (`tsBonusRun`, from the
+prize grid's close in `finishInterludeRoute`, before `rolloverQuarter`, so Q4 pays too): `TS_BONUS_PICKS`
+(2) picks of three through `guidedOpenPickThree` with `guidedPickNoCommon` (no commons, no event offer, no
+Overtime gift). A type reroll off that pick is the ordinary screen.
+
+## r886-r887 numbering
+The timesheet was built as r886 while the Full Stack / Overchoice pass shipped as r886 on main. The timesheet is r887 (its code comments say r887); the merge is r887 too.
+
+## r885-r888 numbering
+The line marks pass (below) was built as r885 while main shipped r885 to r887 (above). The merge that joined them is r888.
+## r888 - line marks are made of the symbol; the combo floats are gone; the limits table settled (owner)
+- **Position Trick lines** (`renderLineMarkers`, js/entity-fx.js; css/entity-fx.css): a line is its Trick's
+  symbol repeated every `RC_LINE_STEP` (11) design px from one edge of `#grid` to the other, clipped at
+  it. No solid line, no end caps outside the board. Still behind the cards, still one lane per Trick.
+- **The yellow labels that rose off SCORE after a tally are gone** (`showComboFloats`, its CSS and its call).
+- PD_COVERAGE.md: group 1 (limits) holds the owner's table; the owner's new node ideas; group 11, the
+  store's job. No limit in the game was changed: the lower starts wait for the tree to be wired.
+Measured at 1440x820 and 420x900 through `?lab`: two row lines and a column line drew 26 to 33 symbols
+each, starting 1px inside the board's edge; no page errors.
+
+## r880-r890 numbering
+The 2d20 / dice icons pass (below) was built as r880 and r881 while main shipped its own r880 to r889 (above). The merge that joined them is r890.
+## r890 (built as r880) - 2d20 and Natural 20; D6 and El Tiempo es Oro icons; The Swift in Flow; Deluxe offers (owner)
 - **2d20** (rare Trick `two_d20`, js/trick-fx/per-card.js): each 4, 6, 8 and 10 scores a random
   `lo`-`hi` (1-20) pips and 1-20 mult. Rolled once per card per hand (`twoD20Roll`, `_detReplayRand`
   on the card id and `handsPlayed`), so replays pay the same roll and the preview matches. Ladder
@@ -6739,7 +6899,5 @@ already converted in r875; no step named the removed Limit Break screen or typed
 Measured in headless Chromium at 1440x820 and 420x900 through `?lab` and a Flow run: three 8s paid
 +14 / +19 / +10 pips and +14 / +6 / +7 mult, three 9s nothing; the fusion paid 17-25 a card and
 rolled dice at cards 24, 30, 36, 40, 42; no timeline drift, no page errors. Golden: the 838 old
-cases match with the two new Tricks held out; baseline rewritten in r881.
+cases match with the two new Tricks held out; baseline rewritten with the merge (r890).
 
-## r881 - golden baseline rewritten for r880
-2d20 and Natural 20 join the list (846 cases). The 838 old cases matched with them held out.

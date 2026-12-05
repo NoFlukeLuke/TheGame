@@ -22,7 +22,7 @@ const OVERTIME_INTEREST  = 0.5;   // 'interest': the interest cap is this share
 const OVERTIME_MISS      = 0.5;   // 'clock_miss': chance a rewind or pause does not happen
 
 const OVERTIME_COSTS = [
-  { id: 'quota',      icon: '📈', name: 'Higher quotas',       desc: 'Every goal from now on is higher.',
+  { id: 'quota',      icon: '📈', name: 'Higher quotas',       desc: 'Every quota from now on is higher.',
     apply: () => { goalPenaltyMult *= OVERTIME_QUOTA; return 'higher quotas'; } },
   { id: 'play',       icon: '🐌', name: 'Slower hands',        desc: `Playing a hand costs ${OVERTIME_PLAY_SECS}s more.`,
     apply: () => { extraPlayCostPerm += OVERTIME_PLAY_SECS; playHandCostThisRound = extraPlayCostPerm + nextRoundPlayCost; return `hands +${OVERTIME_PLAY_SECS}s`; } },

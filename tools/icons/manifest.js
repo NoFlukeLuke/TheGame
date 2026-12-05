@@ -153,6 +153,8 @@ const ICONS = [
   { glyph: '🔌', icon: 'delapouite/charging',     color: 'green'  },  // Green Station (knack)
   { glyph: '🎁', icon: 'delapouite/present',      color: 'gold'   },  // Deluxe Subscription (knack)
   { glyph: '🏺', icon: 'delapouite/porcelain-vase', color: 'gold' },  // Curio (knack, r777)
+  { glyph: '🗂️', icon: 'delapouite/files',       color: 'cyan'   },  // Full Stack (knack, r885)
+  { glyph: '🧾', icon: 'delapouite/choice',      color: 'violet' },  // Overchoice (knack, r885)
   { glyph: '🐂', icon: 'lorc/bull',               color: 'brown'  },  // Yoked (knack)
   // r841 (owner): five Sleights (js/fall-sleights.js)
   { glyph: '🏪', icon: 'delapouite/shop',         color: 'green'  },  // Franchised

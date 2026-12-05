@@ -179,33 +179,7 @@ function snapOdometerAnimate(targetEl, from, to, ticksPerSec, maxMs = 2000) {
   });
 }
 
-// ══════════════════════════════════════════════
-// COMBO FLOAT LABELS
-// ══════════════════════════════════════════════
-function showComboFloats(hand, handCells, result) {
-  const scoreEl = document.getElementById('score-total-num');
-  if (!scoreEl) return;
-  const rect = scoreEl.getBoundingClientRect();
-  const cx   = rect.left + rect.width / 2;
-  const cy   = rect.top;
-
-  const labels = [hand];
-  // Add a few key trick labels from the result
-  if (result.finalScore > 0 && lastCalcMult > 1)  labels.push(`×${lastCalcMult} mult`);
-  if (lastCalcPips > 20) labels.push(`${lastCalcPips} pips`);
-
-  labels.forEach((label, i) => {
-    const el = document.createElement('div');
-    el.className = 'combo-float';
-    el.textContent = label;
-    el.style.left = (cx + (i % 2 === 0 ? 0 : (i % 4 < 2 ? 12 : -12))) + 'px';
-    el.style.top  = (cy - i * 6) + 'px';
-    el.style.animationDelay = (i * 120) + 'ms';
-    el.style.animation = `combo-float-anim 1.1s ease forwards ${i * 120}ms`;
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1100 + i * 120);
-  });
-}
+// r885 (owner): the combo float labels (hand name, mult and pips rising off SCORE after a tally) are gone.
 
 // ══════════════════════════════════════════════
 // SCORE ANIMATION (replaces playScoreDance)

@@ -201,6 +201,7 @@ function renderGridSpinner() {
     s.gsPhase = 'grow'; evSkipShown(false);
     s.gsRow = evRow(body);
     s.gsNote = document.createElement('div'); body.appendChild(s.gsNote);
+    if (typeof tsEv === 'function') tsEv(s.gsLeft ? 'gain' : 'fail');
     if (!s.gsLeft) { s.gsRow.innerHTML = '<div class="evt-big lose" style="width:100%">STONE · NOTHING</div>'; s.gsPhase = 'done'; evConfirmBtn('DONE', true); evReveal(s.gsRow); return; }
     spinnerSync();
     evReveal(s.gsRow);
@@ -281,6 +282,7 @@ function staticKindLanded(kindIdx) {
   const s = eventState, K = STATIC_KINDS[kindIdx];
   evSkipShown(false);
   if (!K.kind) {
+    if (typeof tsEv === 'function') tsEv('fail');
     const res = document.createElement('div'); res.className = 'evt-big'; res.textContent = 'NOTHING';
     s.sbOut.appendChild(res); evReveal(res);
     s.sbPhase = 'done'; evConfirmBtn('DONE', true);
@@ -294,6 +296,7 @@ function staticKindLanded(kindIdx) {
   s.sbWheel.ask().then(stepIdx => {
     const n = K.sign * staticAmount(K.kind, STATIC_STEPS[stepIdx % 3]);
     staticAdd(K.kind, n);
+    if (typeof tsEv === 'function') tsEv('res', n > 0);
     const res = document.createElement('div');
     const paint = v => { res.className = 'evt-big ' + (v > 0 ? 'win' : 'lose'); res.textContent = `${fmtSigned(v)} ${K.kind.toUpperCase()} ON EVERY HAND`; };
     paint(n);
@@ -331,6 +334,7 @@ function evDoubleOrFlip(parent, n, add, paint, label) {
       add(now - n);
       coin.caption(side === 'heads' ? 'HEADS · DOUBLED' : 'TAILS · TURNED', side === 'heads' ? 'win' : 'lose');
       if (paint) paint(now);
+      if (typeof tsEv === 'function') tsEv('res', now > 0);
       try { (now > 0 ? sfxRewardGood : sfxRewardBad)?.(); } catch (e) {}
       evConfirmBtn('DONE', true);
     });
@@ -362,6 +366,7 @@ function confirmLuckDice() {
   Promise.all([s.ldA.roll(a), _etWait(120).then(() => s.ldB.roll(b))]).then(() => {
     const was = luckTotal(), n = a * b;
     luckModifiers += n;
+    if (typeof tsEv === 'function') tsEv('res', n > 0);
     const res = document.createElement('div'); res.className = 'evt-big ' + (n > 0 ? 'win' : 'lose');
     res.textContent = `${a > 0 ? a : `(${a})`} × ${b > 0 ? b : `(${b})`} = ${n > 0 ? '+' : ''}${n} LUCK`;
     s.ldOut.appendChild(res);

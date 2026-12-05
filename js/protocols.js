@@ -346,15 +346,16 @@ let _limBossGoal = false;           // set while Flow's boss goal is computed
 function limitlessOn() { return !!ACTIVE_MODE && ACTIVE_MODE.limitless === true; }
 function limitlessSay(base) {
   return base === 'flow'
-    ? `Every limit starts at its max. One reward a level-up, and every pick shows ${LIMITLESS.options} options. After the second boss, goals are doubled.`
-    : `Every limit starts at its max. Every pick shows ${LIMITLESS.options} options, an audit pays one card fewer, and the ${gridName('reward', { bare: true })} and ${gridName('prize', { bare: true })} have holes among their rewards. From Q3, goals are doubled.`;
+    ? `Every limit starts at its max. One reward a level-up, and every pick shows ${LIMITLESS.options} options. After the second boss, quotas are doubled.`
+    : `Every limit starts at its max. Every pick shows ${LIMITLESS.options} options, an audit pays one card fewer, and the ${gridName('reward', { bare: true })} and ${gridName('prize', { bare: true })} have holes among their rewards. From Q3, quotas are doubled.`;
 }
 // Every pick of three is a pick of two (openGridPick, gridPickRefresh). A forced
 // penalty pick keeps its three.
 function protoTrimOffers(offers) {
-  if (!limitlessOn() || !Array.isArray(offers) || offers.length <= LIMITLESS.options) return offers;
+  const n = LIMITLESS.options + (typeof pickOfferN === 'function' ? pickOfferN() - 3 : 0);   // r885: Overchoice adds its one
+  if (!limitlessOn() || !Array.isArray(offers) || offers.length <= n) return offers;
   if (offers.some(o => o && (o.type === 'penalty' || o.rarity === 'penalty'))) return offers;
-  return offers.slice(0, LIMITLESS.options);
+  return offers.slice(0, n);
 }
 // Back-half goals are `backMult` (2) times what they would be. The Schedule's back
 // half is Q3 on; Flow's is after the second boss (its level goals from the level

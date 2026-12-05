@@ -1,0 +1,58 @@
+/* ══ THE TIMESHEET (r887) - js/timesheet.js ════════════════════════════════════
+   A notice-printer slip, but a form: wider, ruled into a table, VT323 a size up
+   from the notices, amber-on-black, and it hangs until PROCEED TO BOSS REVIEW. */
+.pt-slip.pt-sheet {
+  --tsf: 25px; --lh: 28px;
+  width: min(640px, calc(100% - 24px));
+  cursor: default; z-index: 2;
+}
+.pt-slip.pt-sheet.ts-narrow { --tsf: 19px; --lh: 22px; }
+.pt-sheet .pt-paper {
+  padding: 14px calc(var(--edge) + 14px) 12px;
+  max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain;
+  font-family: 'VT323 Local', 'VT323', 'Share Tech Mono', monospace; font-size: var(--tsf);
+  color: #ffc46b;
+}
+.pt-sheet .ts-head {
+  text-align: center; letter-spacing: 3px; line-height: var(--lh);
+  border-top: 3px double #ffc46b88; border-bottom: 3px double #ffc46b88; margin-bottom: 6px;
+  text-shadow: 0 0 6px #ffc46b66;
+}
+.pt-sheet .ts-table { border: 1px solid #ffc46b66; }
+.pt-sheet .ts-row {
+  display: grid; grid-template-columns: 1.25fr .8fr 1.7fr .55fr;
+  line-height: calc(var(--lh) * .9); border-top: 1px dashed #ffc46b44;
+}
+.pt-sheet .ts-row:first-child { border-top: 0; }
+.pt-sheet .ts-row:nth-child(even):not(.ts-th) { background: #151f17; }
+.pt-sheet .ts-th { font-size: .72em; letter-spacing: 1px; color: #ffe2a8; background: #2a1d0a; border-bottom: 1px solid #ffc46b88; }
+.pt-sheet .ts-c { padding: 2px 6px; border-left: 1px solid #ffc46b44; overflow-wrap: anywhere; min-width: 0; }
+.pt-sheet .ts-c:first-child { border-left: 0; }
+.pt-sheet .ts-o, .pt-sheet .ts-k { text-align: center; }
+.pt-sheet .ts-p { font-size: .8em; color: #f0e2c0; }
+.pt-sheet .ts-row:not(.ts-th) .ts-k { color: #7ee8a6; }
+.pt-sheet .ts-bad .ts-k { color: #ff7a6a; }
+.pt-sheet .ts-foot { margin-top: 8px; text-align: center; letter-spacing: 3px; line-height: var(--lh); }
+.pt-sheet .ts-clean { color: #7ee8a6; text-shadow: 0 0 8px #7ee8a688; }
+.pt-sheet .ts-dirty { color: #ff9a7a; }
+.pt-sheet .ts-note { text-align: center; font-size: .8em; color: #f0e2c0; line-height: var(--lh); }
+.pt-sheet .ts-go {
+  display: block; margin: 10px auto 2px; padding: 4px 16px;
+  font: inherit; font-size: .9em; letter-spacing: 2px; color: #0d0b09; background: #ffc46b;
+  border: 0; outline: 2px dashed #ffc46b; outline-offset: 3px;
+  cursor: var(--cur-pointer, pointer);
+}
+.pt-sheet .ts-go:hover { background: #ffe2a8; }
+.pt-sheet .ts-wait { visibility: hidden; }
+.pt-sheet .ts-row, .pt-sheet .ts-head, .pt-sheet .ts-foot { animation: ptFeed 110ms steps(3) both; }
+.pt-sheet .ts-wait { animation: none; }
+body.reduced-motion .pt-sheet * { animation: none !important; }
+
+/* the result left on a done line of the Schedule */
+#grid .map-tile .mt-stake.mt-ts { font-style: normal; letter-spacing: .5px; }
+#grid .map-tile .mt-stake.mt-ts.ts-ok { color: #7ee8a6; opacity: 1; }
+#grid .map-tile .mt-stake.mt-ts.ts-no { color: #ff8a7a; opacity: 1; }
+.pt-sheet .ts-th .ts-c { overflow-wrap: normal; }
+.pt-sheet.ts-narrow .ts-row { grid-template-columns: 1.1fr .75fr 1.5fr .72fr; }
+.pt-sheet.ts-narrow .ts-th { font-size: .66em; letter-spacing: 0; }
+.pt-sheet.ts-narrow .ts-c { padding: 2px 4px; }

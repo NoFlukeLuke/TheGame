@@ -192,7 +192,7 @@ const BOSS_PRESETS = [
     id: 'the_ratchet',
     name: 'THE RATCHET',
     flavor: 'The bar only moves one way',
-    brief: 'Every swap and every discard raises the goal by 5%.',
+    brief: 'Every swap and every discard raises the quota by 5%.',
     objective: { type: 'score' },
     modifiers: ['goal_ratchet'],
     params: { rate: 0.05 }
@@ -237,7 +237,7 @@ const BOSS_PRESETS = [
     id: 'the_quota',
     name: 'THE QUOTA',
     flavor: 'Show your work, or start again',
-    brief: 'Three deadlines: a fifth of the goal by the first third of the level, two fifths by the second, three fifths by the third. Miss one and your score returns to zero.',
+    brief: 'Three deadlines: a fifth of the quota by the first third of the level, two fifths by the second, three fifths by the third. Miss one and your score returns to zero.',
     objective: { type: 'score' },
     modifiers: ['score_quota'],
     params: { shares: [0.2, 0.4, 0.6] }
@@ -282,7 +282,7 @@ const BOSS_PRESETS = [
     id: 'the_ledger',
     name: 'THE LEDGER',
     flavor: 'The number keeps being revised',
-    brief: 'Every 30 seconds the goal rises by 15% of its starting value.',
+    brief: 'Every 30 seconds the quota rises by 15% of its starting value.',
     objective: { type: 'score' },
     modifiers: ['goal_creep'],
     params: { rate: 0.15, everySecs: 30 }
@@ -291,7 +291,7 @@ const BOSS_PRESETS = [
     id: 'short_fuse',
     name: 'SHORT FUSE',
     flavor: 'Ninety seconds. Go.',
-    brief: 'A 90-second level with half the usual goal.',
+    brief: 'A 90-second level with half the usual quota.',
     objective: { type: 'score' },
     modifiers: ['short_window'],
     params: { seconds: 90, goalMult: 0.5 }

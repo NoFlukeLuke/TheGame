@@ -308,6 +308,8 @@ const BAL = {
   loan_shark: { grant: 25, pips: 30, mult: 25, cost_add: 2 },   // Sleight: the loan; while on the grid; each landing takes levels held + cost_add
   bogo: { charges: 3, per_credits: 15, extra: 0 },               // Sleight: copies = max(credits / per_credits, credit gains this level) + extra
   very_rewarding: { times: 2, bonus: 0, hard: 0, stage: 0 },   // r685 knack: challenge rewards paid N times, then a bonus reward
+  full_stack: { every: 2, favs: 0, fav_mult: 3, land_more: 0, sel: 0, sure: 0 },   // r885 knack: an extra card buff reward every other level; upgrades in IMPROVE_PLAN
+  overchoice: { more: 1, free_opt: 0, free_type: 0, refund: 0, reskip: 0, take: 1 },   // r885 knack: one more option on reward picks
   deluxe_subscription: { chance: 0.15, chance2: 0 },   // knack: an offered Trick / Sleight comes improved; chance2 (5th improvement) rolls each further one
   yoked: { mult: 2 },   // knack: card buffs gained are x this (an x buff's bonus); js/yoked.js
   green_station: { chance: 0.3, chance2: 0 },   // r647 knack: a charge back per Sleight at round end; chance2 a second
@@ -550,7 +552,7 @@ const DESC_TEMPLATES = {
   stacked: 'Every {seconds}s, each Sleight on the grid has a {chance_pct}% chance to prime the Trick in the tray slot of its column.',
   small_change: '2s[[fours<1: and 3s]][[fours:, 3s[[fives<1: and 4s]][[fives:, 4s and 5s]]]] scored pay {pay} credit[[pay>1:s]] each[[chance:, with a {chance_pct}% chance of 1 more]].[[replays<1: Replays do not pay.]][[replays: Replays pay too.]]',
   gold_standard: 'Diamonds score +{pips} pips for every {per} credits you hold.',
-  bonus_structure: 'Clearing a goal pays {per10} credits for every 10% your score is over it[[flat:, plus {flat}]].',
+  bonus_structure: 'Clearing a quota pays {per10} credits for every 10% your score is over it[[flat:, plus {flat}]].',
   expense_account: 'Each hand scores +{mult_per} mult for every credit gained or spent this level and last.',
   insurance_policy: 'Each card scored may replay: a 1% chance for every credit your Tricks and Sleights would sell for, +{per_credit}% for every credit gained or lost this level. Up to 100%.',
   fire_sale: 'Scales +{mult_per} mult for every credit lost or spent.',
@@ -565,6 +567,8 @@ const DESC_TEMPLATES = {
   loan_shark: 'Pays {grant} credits when you take it. While it is on the grid, every hand scores +{pips} pips and +{mult} mult. Each time it is drawn it takes {cost_add} credits, +1 for every level you have held it. Sells for nothing. Inert: it cannot be swapped or discarded, only played.',
   bogo: 'Double-tap: copies of a random card beside it replace cards in its row, one for every {per_credits} credits you hold or one for each time you gained credits this level, whichever is more[[extra:, plus {extra}]]. The copies are temp. ({charges} charges)',
   very_rewarding: 'Challenge cards pay their reward [[times<3:twice]][[times>2:{times} times]][[bonus:, plus a random [[hard<1:easy]][[hard:hard]] card’s stage [[stage<1:1]][[stage:2]] reward]].',
+  full_stack: 'Every other level, you get an extra card buff reward.[[favs: [[favs<2:A card buff you choose is]][[favs>1:Two card buffs you choose are]] {fav_mult}x as common.]][[sure<1:[[land_more: Card buffs land {land_more_pct}% more often.]]]][[sel: Card buff selectors take {sel} more card.]][[sure: Every card buff lands.]]',
+  overchoice: 'Reward picks show {more} more option.[[free_opt: One more free options reroll each level.]][[free_type: One more free reward type reroll each level.]][[refund: A paid reroll has a {refund_pct}% chance to cost nothing.]][[reskip: Skipping a pick replaces it once with new options of the same type.]][[take>1: Take {take} rewards from each pick.]]',
   deluxe_subscription: 'Tricks and Sleights you are offered have a {chance_pct}% chance to come upgraded[[chance2:, then a {chance2_pct}% chance of each further upgrade]].',
   green_station: 'Sleights have a {chance_pct}% chance to get a charge back at the end of each level[[chance2:, then a {chance2_pct}% chance of one more]]. A Sleight at 0 charges is not destroyed: it sits out of the deck until it has a charge again.',
   power_cell: 'When it enters the grid: +{focus_on_enter} Focus. While it remains on the grid: +{focus_cap} to your Focus Limit.',
@@ -591,7 +595,7 @@ const DESC_TEMPLATES = {
   ninesong: "If the hand's pip total is divisible by 3, one of the following happens: rewind the clock {seconds}s, +{mult} mult, +{focus} Focus, or all three",
   time_slip: 'Whenever the clock would pause, {chance_pct}% chance to rewind the clock that many seconds instead.',
   deja_vu: 'Playing the same ranks in two hands in a row rewinds the clock {seconds}s.',
-  clockmaker: 'Any time a single hand scores at least 30% of the level goal, rewind the clock {seconds}s.',
+  clockmaker: 'Any time a single hand scores at least 30% of the level quota, rewind the clock {seconds}s.',
   free_range_t: 'Can swap any two non-adjacent cards. When taken, sets your Swap Limit to {swaps}[[extra: (+{extra} from upgrades)]].[[four: SWAP takes 4 selected cards: the 1st and 3rd trade places, and the 2nd and 4th.]][[three: SWAP takes 3 selected cards: each moves to the cell of the card picked before it, the 1st to the last one\'s.]]',
   mockingbird: 'Every 4 hands you play without a same-type streak grants +1 swap and +1 discard',
   piggy_bank: 'Double-tap: gain {coins} credits, once per level. Becomes inert on use: it can no longer be swapped or discarded. (5 charges)',

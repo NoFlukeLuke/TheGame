@@ -234,6 +234,7 @@ function montePick(c) {
   setTimeout(() => {
     if (eventState !== s) return;
     const o = c.pz.o;
+    if (typeof tsEv === 'function') tsEv(o ? 'gain' : 'fail');
     if (o) {
       // The entity flies to its tray from the tile on the card (js/tray-fx.js).
       const tile = c.front.querySelector('.reward-cell');

@@ -34,34 +34,20 @@
   position: absolute;
   pointer-events: none;
   --rcl: #c9a84c;
-  border-radius: 2px;
-  background: linear-gradient(to right, transparent, var(--rcl) 6%, var(--rcl) 94%, transparent);
-  box-shadow: 0 0 7px 1px color-mix(in srgb, var(--rcl) 65%, transparent),
-              0 0 18px 3px color-mix(in srgb, var(--rcl) 28%, transparent);
-  opacity: 0.85;
+  display: flex; align-items: center; justify-content: space-between;
+  overflow: hidden;
+  opacity: 0.9;
 }
-.rc-line-row {
-  height: 3px;
-  transform: translateY(-50%);
-}
-.rc-line-col {
-  width: 3px;
-  transform: translateX(-50%);
-  background: linear-gradient(to bottom, transparent, var(--rcl) 6%, var(--rcl) 94%, transparent);
-}
-/* End caps: the glyph names which Trick owns the line, printed clear of the
-   cards at both ends so a doubled line is still readable. */
-.rc-line-cap {
-  position: absolute;
-  font-size: 9px;
-  line-height: 1;
+/* r885 (owner): the line is made of the Trick's own symbol, edge to edge of the board's
+   screen, clipped at it. */
+.rc-line-row { height: 11px; transform: translateY(-50%); flex-direction: row; }
+.rc-line-col { width: 11px;  transform: translateX(-50%); flex-direction: column; }
+.rc-line-g {
+  flex: none;
+  font-size: 9px; line-height: 1;
   color: var(--rcl);
   text-shadow: 0 0 5px color-mix(in srgb, var(--rcl) 70%, transparent), 0 1px 2px #000;
 }
-.rc-line-row .rc-line-cap  { left: -11px;  top: 50%; transform: translateY(-50%); }
-.rc-line-row .rc-line-cap2 { left: auto; right: -11px; }
-.rc-line-col .rc-line-cap  { top: -11px;  left: 50%; transform: translateX(-50%); }
-.rc-line-col .rc-line-cap2 { top: auto;  bottom: -11px; }
 
 /* Arrival sweep: the line draws itself from one end when the Trick is acquired.
    scaleX/scaleY compose with the centring translate above, hence the pairs. */
@@ -70,12 +56,12 @@
 @keyframes rcl-draw-row {
   from { transform: translateY(-50%) scaleX(0);   opacity: 0; }
   60%  { opacity: 1; }
-  to   { transform: translateY(-50%) scaleX(1);   opacity: 0.85; }
+  to   { transform: translateY(-50%) scaleX(1);   opacity: 0.9; }
 }
 @keyframes rcl-draw-col {
   from { transform: translateX(-50%) scaleY(0);   opacity: 0; }
   60%  { opacity: 1; }
-  to   { transform: translateX(-50%) scaleY(1);   opacity: 0.85; }
+  to   { transform: translateX(-50%) scaleY(1);   opacity: 0.9; }
 }
 .rc-line-row.rc-line-in { transform-origin: left center; }
 .rc-line-col.rc-line-in { transform-origin: center top; }

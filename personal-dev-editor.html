@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Development editor</title>
+<!-- r882: the owner's workbench for js/data/personal-dev.js (the real file is loaded below).
+     Nothing here changes the game: COPY gives the file's tail as text to hand back.
+     Logic in js/pd-editor.js. Edits are kept in this browser only. -->
+<style>
+@font-face { font-family: 'VT323 Local'; src: url('fonts/vt323-latin-400.woff2') format('woff2'); font-display: block; }
+:root { --am: #ffb02e; --am-hi: #ffd98a; --am-dim: #9a6f2a; --am-ink: #0a0d06; --bad: #ff5c5c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #070a05; color: var(--am); font-family: 'VT323 Local', 'VT323', monospace; font-size: 17px; }
+button, input, textarea { font: inherit; color: inherit; }
+#pde { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.pde-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 6px; border-bottom: 3px double var(--am-dim); }
+.pde-bar h1 { font-size: 22px; font-weight: normal; letter-spacing: 2px; margin: 0 8px 0 0; color: var(--am-hi); }
+.pde-bar button, .pde-row button, .pde-outk button { padding: 4px 10px 3px; letter-spacing: 1px; background: #0e150a; border: 1px solid var(--am-dim); border-radius: 2px; cursor: pointer; }
+.pde-bar button:hover, .pde-row button:hover { border-color: var(--am); color: var(--am-hi); }
+.pde-bar button.on { background: var(--am); color: var(--am-ink); border-color: var(--am-hi); }
+.pde-bar button.go { border-color: var(--am); color: var(--am-hi); }
+#pde-say { color: var(--am-hi); margin-left: 6px; }
+#pde-stats { flex: 0 0 auto; padding: 4px 10px; font-size: 15px; letter-spacing: .5px; color: var(--am-dim); border-bottom: 1px dashed var(--am-dim); }
+#pde-stats b { font-weight: normal; color: var(--am-hi); } #pde-stats em { font-style: normal; color: var(--bad); }
+.pde-main { flex: 1 1 auto; min-height: 0; display: flex; }
+.pde-left { flex: 1 1 auto; min-width: 0; overflow: auto; padding: 8px 10px 14px; }
+#pde-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) minmax(0, 1fr) minmax(0, .92fr) minmax(0, 1fr); grid-auto-rows: minmax(40px, auto); gap: 5px 10px; align-items: stretch; }
+#pde-lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+#pde-lines line { stroke: var(--am-dim); stroke-width: 1; opacity: .75; }
+#pde-lines line.hi { stroke: var(--am-hi); opacity: 1; stroke-width: 1.5; }
+#pde-lines line.bad { stroke: var(--bad); stroke-dasharray: 4 3; opacity: 1; }
+.pde-th { grid-row: 1; align-self: end; text-align: center; padding-bottom: 3px; border-bottom: 1px dashed var(--am-dim); }
+.pde-th input { width: 100%; text-align: center; font-size: 16px; letter-spacing: .5px; padding: 1px 0; color: var(--am-hi); background: transparent; border: 1px solid transparent; }
+.pde-th input:hover, .pde-th input:focus { border-color: var(--am-dim); outline: none; }
+.pde-th.sh { font-size: 14px; letter-spacing: 2px; color: var(--am-dim); border-bottom-color: transparent; }
+.pde-cell { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 40px; border: 1px dotted rgba(154,111,42,.28); border-radius: 2px; }
+.pde-cell.pde-over, #pde-tray.pde-over { border-color: var(--am-hi); background: rgba(255,176,46,.1); }
+.pde-node { width: 100%; max-width: 240px; min-height: 32px; padding: 2px 8px 1px; display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: left;
+  border: 1px solid var(--am); border-radius: 2px; background: #0e150a; color: var(--am-hi); font-size: 17px; line-height: .95; letter-spacing: .5px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pde-node.long { font-size: 14px; letter-spacing: 0; }
+.pde-node > span { min-width: 0; overflow-wrap: break-word; pointer-events: none; }
+.pde-node > i { flex: 0 0 auto; font-style: normal; font-size: 15px; color: var(--am-dim); pointer-events: none; }
+.pde-node.shared { border-style: double; border-width: 3px; padding: 0 6px; }
+.pde-node.new { background: #17130a; }
+.pde-node.cut > span { text-decoration: line-through; text-decoration-color: var(--bad); }
+.pde-node.sel { background: var(--am); color: var(--am-ink); border-color: var(--am-hi); box-shadow: 0 0 0 2px #070a05, 0 0 0 3px var(--am-hi); }
+.pde-node.sel > i { color: var(--am-ink); }
+.pde-node.need { box-shadow: 0 0 0 2px #070a05, 0 0 0 3px #94ecb0; }
+.pde-node.lifted { opacity: .3; }
+.pde-node.ghost { position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%, -50%); opacity: .92; box-shadow: 0 6px 18px #000; }
+#pde-grid.linking .pde-node:not(.sel) { cursor: crosshair; }
+#pde-tray { margin-top: 12px; padding: 6px; display: flex; flex-wrap: wrap; gap: 5px; border: 1px dashed var(--am-dim); border-radius: 2px; min-height: 52px; }
+#pde-tray .pde-node { width: auto; max-width: 260px; }
+.pde-tray-h { flex: 1 0 100%; font-size: 15px; letter-spacing: 1px; color: var(--am-dim); }
+#pde-panel { flex: 0 0 340px; overflow: auto; padding: 8px 10px 14px; border-left: 3px double var(--am-dim); background: #0a0f07; }
+.pde-none { color: var(--am-dim); line-height: 1.15; }
+.pde-p-h { font-size: 15px; letter-spacing: 1px; color: var(--am-hi); margin-bottom: 6px; } .pde-p-h span { color: var(--am-dim); margin-left: 6px; }
+#pde-panel label { display: block; font-size: 14px; letter-spacing: 1px; color: var(--am-dim); margin-bottom: 7px; }
+#pde-panel input:not([type=number]), #pde-panel textarea { display: block; width: 100%; margin-top: 1px; padding: 3px 6px; font-size: 18px; line-height: 1.1; color: var(--am-hi); background: #0e150a; border: 1px solid var(--am-dim); border-radius: 2px; resize: vertical; }
+#pde-panel input:focus, #pde-panel textarea:focus { outline: none; border-color: var(--am-hi); }
+.pde-row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; } .pde-row label.sm { flex: 0 0 auto; }
+.pde-step { display: flex; margin-top: 1px; } .pde-step button { padding: 2px 9px; border-radius: 0; font-size: 18px; }
+.pde-step input { width: 46px; text-align: center; font-size: 18px; color: var(--am-hi); background: #0e150a; border: 1px solid var(--am-dim); border-left: 0; border-right: 0; -moz-appearance: textfield; }
+.pde-step input::-webkit-inner-spin-button { display: none; }
+.pde-sw { display: flex; gap: 5px; margin-top: 3px; } .pde-sw button { width: 28px; height: 26px; padding: 0; border: 2px solid #070a05; border-radius: 2px; outline: 1px solid var(--am-dim); }
+.pde-sw button.on { outline: 2px solid #fff; }
+.pde-needs { font-size: 14px; letter-spacing: 1px; color: var(--am-dim); margin: 2px 0 10px; } .pde-needs i { font-style: normal; }
+.pde-chip { margin: 3px 4px 0 0; padding: 2px 7px 1px; font-size: 16px; color: var(--am-hi); background: #0e150a; border: 1px solid var(--am); border-radius: 2px; cursor: pointer; }
+.pde-hint { margin-top: 4px; letter-spacing: 0; color: var(--am); }
+.pde-row button.danger { margin-left: auto; border-color: var(--bad); color: var(--bad); }
+#pde-outwrap { display: none; position: fixed; inset: 0; z-index: 60; padding: 4vh 4vw; background: rgba(3,5,2,.92); flex-direction: column; gap: 8px; }
+#pde-outwrap.show { display: flex; }
+#pde-out { flex: 1 1 auto; width: 100%; padding: 8px; font-family: monospace; font-size: 12px; line-height: 1.3; color: var(--am-hi); background: #0e150a; border: 3px double var(--am); white-space: pre; }
+.pde-outk { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 860px) {
+  body { font-size: 15px; }
+  .pde-main { flex-direction: column; }
+  .pde-left { padding: 6px 5px 10px; }
+  #pde-grid { gap: 5px 4px; }
+  #pde-panel { flex: 0 0 auto; max-height: 44vh; border-left: 0; border-top: 3px double var(--am-dim); }
+  .pde-node { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 3px 4px 2px; font-size: 14px; letter-spacing: 0; min-height: 40px; }
+  .pde-node.long { font-size: 12px; } .pde-node.shared { padding: 1px 2px; font-size: 13px; } .pde-node > i { font-size: 12px; }
+  .pde-th input { font-size: 13px; letter-spacing: 0; } .pde-th.sh { font-size: 11px; letter-spacing: 0; }
+  .pde-bar h1 { flex: 1 0 100%; font-size: 19px; }
+}
+</style>
+</head>
+<body>
+<div id="pde">
+  <div class="pde-bar">
+    <h1>&gt; PERSONAL DEVELOPMENT EDITOR</h1>
+    <button id="pde-undo">UNDO</button>
+    <button id="pde-add">+ NODE</button>
+    <button id="pde-link">LINK</button>
+    <button id="pde-auto">AUTO LINK</button>
+    <button id="pde-row">+ ROW</button>
+    <button id="pde-rowcut">- ROW</button>
+    <button id="pde-copy" class="go">COPY</button>
+    <button id="pde-paste">PASTE</button>
+    <button id="pde-reset">RESET</button>
+    <span id="pde-say"></span>
+  </div>
+  <div id="pde-stats"></div>
+  <div class="pde-main">
+    <div class="pde-left"><div id="pde-grid"></div><div id="pde-tray"></div></div>
+    <div id="pde-panel"></div>
+  </div>
+</div>
+<div id="pde-outwrap"><textarea id="pde-out" spellcheck="false"></textarea>
+  <div class="pde-outk"><button id="pde-loadtxt">LOAD THIS TEXT</button><button id="pde-outclose">CLOSE</button></div></div>
+<script src="js/data/personal-dev.js"></script>
+<script src="js/pd-editor.js"></script>
+</body>
+</html>
