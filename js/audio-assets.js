@@ -62,7 +62,7 @@ const SFX_CATALOG = [
     note: 'r773: the banner that names the cascade before its first hand.' },
   { id: 'hand_scored',   fn: 'sfxHandScored',      group: 'Scoring', label: 'Hand scored',     args: [600] },
   { id: 'bonus_hand',    fn: 'sfxBonusHand',       group: 'Scoring', label: 'Bonus hand ping' },
-  { id: 'win_explode',   fn: 'sfxWinExplode',      group: 'Scoring', label: 'Goal blast' },
+  { id: 'win_explode',   fn: 'sfxWinExplode',      group: 'Scoring', label: 'Quota blast' },
   { id: 'multi_goal',    fn: 'sfxMultiGoal',       group: 'Scoring', label: 'Multi-goal dings', args: [2] },
 
   // Focus meter
@@ -82,7 +82,7 @@ const SFX_CATALOG = [
   // while the rest played the pack's. The step is a parameter of one sound, the
   // way heartbeat's gain is, not a second sound.
   { id: 'reward_count',  fn: 'sfxRewardCount',     group: 'Round',   label: 'Reward counter', args: [2],
-    note: 'The GOAL CLEARED x N card that holds the tally when a level-up pays more than one reward. Climbs a tone per extra reward.' },
+    note: 'The QUOTA CLEARED x N card that holds the tally when a level-up pays more than one reward. Climbs a tone per extra reward.' },
   { id: 'heartbeat',     fn: 'sfxHeartbeat',       group: 'Round',   label: 'Heartbeat (boss approach)' },
 
   // Economy

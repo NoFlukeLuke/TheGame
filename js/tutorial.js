@@ -447,7 +447,7 @@ const TUTORIAL_STEPS = [
   {
     id: 'quota', anchor: () => tutEls('#score-center', '#score-left'), side: 'bottom', hold: true, next: true,
     eyebrow: 'Scoring',
-    title: 'Score and goal',
+    title: 'Score and quota',
     body: () => tutIsFlow()
       ? `Your score and the {GOAL}.<br><br>Reach the {GOAL} and you level up. The next one is higher.`
       : `Your score this level and the {GOAL}.<br><br>Reach it and the level ends. Miss it and the run is over.`,

@@ -153,13 +153,13 @@ const SETTINGS_DEF = [
     hint: 'Every hand tallies at skip speed. The same numbers land in the same order.',
     type: 'toggle', default: false },
   { group: 'Skip', id: 'skipFinale', label: 'Level-winning finale',
-    hint: 'The hand that clears the goal skips its jitter and explosion, as if you pressed SKIP.',
+    hint: 'The hand that clears the quota skips its jitter and explosion, as if you pressed SKIP.',
     type: 'toggle', default: false },
   { group: 'Skip', id: 'skipPayout', label: 'Payout count-up',
     hint: 'The end-of-level credits land at once instead of counting up.',
     type: 'toggle', default: false },
   { group: 'Skip', id: 'skipRewardCount', label: 'Reward count-up',
-    hint: 'Flow: the GOAL CLEARED card that counts how many reward screens you earned. The count still shows as a toast.',
+    hint: 'Flow: the QUOTA CLEARED card that counts how many reward screens you earned. The count still shows as a toast.',
     type: 'toggle', default: false },
   { group: 'Skip', id: 'skipIntro', label: 'Opening camera move',
     hint: 'The slow push in on the office monitor when the game loads.',
@@ -224,7 +224,7 @@ const SETTINGS_DEF = [
   // translated on the way to the screen, so the toggle is live and needs no
   // second copy of anything.
   { group: 'Display', id: 'lexicon', label: 'Wording',
-    hint: 'Gamer: pips, mult, score, goal, Tricks and Sleights. Corporate: work, skill, output, quota, Utilities and Vendors.',
+    hint: 'Gamer: pips, mult, score, quota, Tricks and Sleights. Corporate: work, skill, output, quota, Utilities and Vendors.',
     type: 'select', default: 'gamer', options: [['gamer','Gamer'], ['corporate','Corporate']],
     apply: v => { if (typeof setLexicon === 'function') setLexicon(v); } },
   // The room the cabinet sits in on the menu (js/camera.js + css/room.css).
@@ -282,13 +282,13 @@ const SETTINGS_DEF = [
   // stored preference, so they are skipped by loadSettings/resetSettings.
   // No label or hint: the group title says RUN and the buttons say the rest.
   // r761 (owner): the four goal scales to test. Views of the feature's own stores (js/flow-mode.js).
-  { group: 'Run', id: 'flowGoalScale', label: 'Flow goal scale',
-    hint: 'Which table of level goals Flow asks. Takes effect from the next goal.',
+  { group: 'Run', id: 'flowGoalScale', label: 'Flow quota scale',
+    hint: 'Which table of level quotas Flow asks. Takes effect from the next quota.',
     type: 'select', default: 'goldilocks',
     options: [['goldilocks', 'Goldilocks'], ['balatro', 'Balatro-like'], ['step', '1.5x then 1.25x'], ['taper', 'xN minus 0.1']],
     get: () => typeof flowGoalScale === 'function' ? flowGoalScale() : 'goldilocks',
     apply: v => { if (typeof setFlowGoalScale === 'function') setFlowGoalScale(v); } },
-  { group: 'Run', id: 'mapGoalScale', label: 'Schedule goal scale',
+  { group: 'Run', id: 'mapGoalScale', label: 'Schedule quota scale',
     hint: 'The Schedule\'s own curve, or one of Flow\'s tables read by the tile\'s level. Takes effect at the next schedule.',
     type: 'select', default: 'curve',
     options: [['curve', 'Curve'], ['goldilocks', 'Goldilocks'], ['balatro', 'Balatro-like'], ['step', '1.5x then 1.25x'], ['taper', 'xN minus 0.1']],

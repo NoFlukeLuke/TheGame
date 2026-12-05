@@ -6,7 +6,7 @@
 // TWO VOCABULARIES, one switch (Settings -> Display -> Wording):
 //   corporate - WORK / SKILL / OUTPUT / QUOTA, Utilities / Vendors / Certs,
 //               Lite / Standard / Plus / Deluxe
-//   gamer     - PIPS / MULT / SCORE / GOAL, Tricks / Sleights / Knacks,
+//   gamer     - PIPS / MULT / SCORE / QUOTA, Tricks / Sleights / Knacks,
 //               Common / Rare / Epic / Legendary
 //
 // The rule that makes all of this cheap: CODE IDS ARE FROZEN. 'epic' stays
@@ -65,7 +65,7 @@ const LEXICONS = {
     label: 'Gamer',
     terms: {
       pips: 'PIPS', mult: 'MULT', focus: 'FOCUS',
-      score: 'SCORE', goal: 'GOAL', credits: 'COINS',
+      score: 'SCORE', goal: 'QUOTA', credits: 'COINS',
     },
     entities: {
       trick:   { one: 'Trick',   many: 'Tricks'   },

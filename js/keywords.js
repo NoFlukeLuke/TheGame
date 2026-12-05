@@ -41,9 +41,9 @@ const KEYWORD_DEFS = [
   { key:'speed_bonus', cls:'kw-focus', terms:['speed bonus'],
     name:'Speed bonus', def:'Extra Focus for playing a hand quickly after the previous one. It is largest the moment a hand lands and fades over the next few seconds. Pair, Flush of 3 and Flush of 4 earn only half of it.' },
   { key:'score',     cls:'kw-score',   terms:['score'], broad:true, basic:true,
-    name:'Score',    def:'Your points this level. Reach the level Goal to move on.' },
-  { key:'goal',      cls:'kw-score',   terms:['goal'],
-    name:'Goal',     def:'The score you must reach before the clock runs out to finish the level.' },
+    name:'Score',    def:'Your points this level. Reach the level\'s quota to move on.' },
+  { key:'goal',      cls:'kw-score',   terms:['quota','quotas'],
+    name:'Quota',     def:'The score you must reach before the clock runs out to finish the level.' },
 
   // ── economy / resources ──
   { key:'credits',   cls:'kw-credits', terms:['credits','credit','gold'],
@@ -145,8 +145,8 @@ const KEYWORD_DEFS = [
   // r814: "round" is "level" in every player-facing line; one keyword.
   { key:'level',     cls:'kw-round',   terms:['level','levels'], broad:true,
     name:'Level',    get def() { return (typeof flowActive === 'function' && flowActive())
-      ? 'One goal to clear. In Flow the clock runs across the whole quarter, not a level.'
-      : 'One goal to clear against the clock. Goals grow level by level.'; },
+      ? 'One quota to clear. In Flow the clock runs across the whole quarter, not a level.'
+      : 'One quota to clear against the clock. Quotas grow level by level.'; },
     live:() => `You are on level ${level}.` },
   { key:'reward',    cls:'kw-reward',  terms:['reward','rewards'],
     name:'Reward',   def:'The pick-a-tile grid between levels. Skipping the whole grid pays credits instead.' },

@@ -202,8 +202,8 @@ function stkOpenStart() {
   const rail = document.getElementById('picker-rail'), body = document.getElementById('picker-body'), foot = document.getElementById('picker-foot');
   rail.innerHTML = `<button class="pk-rail-step on"><span class="pk-rail-n">1</span><span class="pk-rail-l">CLOCK</span></button>`;
   const opts = [
-    { id: 'untimed', name: 'No clock',  tag: 'UNTIMED', desc: 'Play until the goal is met or no hand is left. The cards are the limit.' },
-    { id: 'timed',   name: '5:00',      tag: 'TIMED',   desc: 'A five minute level. Miss the goal before it runs out and the run ends. Swaps and discards cost no time.' },
+    { id: 'untimed', name: 'No clock',  tag: 'UNTIMED', desc: 'Play until the quota is met or no hand is left. The cards are the limit.' },
+    { id: 'timed',   name: '5:00',      tag: 'TIMED',   desc: 'A five minute level. Miss the quota before it runs out and the run ends. Swaps and discards cost no time.' },
   ];
   const paint = () => {
     body.innerHTML = `<div class="pk-q">Is there a clock?</div>` +

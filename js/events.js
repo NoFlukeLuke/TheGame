@@ -822,7 +822,7 @@ function renderTwinPath() {
     { icon:'☁', name:'Five seconds', desc:'Five seconds come off the clock now.',     apply:()=>{roundSeconds=Math.max(1,roundSeconds-5);updateClockUI();showMessage('The catch: −5s','var(--red)');} },
     { icon:'☠', name:'One less discard', desc:'-1 Discard Limit.',      apply:()=>{limits.discards.current=Math.max(1,limits.discards.current-1);discards=Math.min(discards,limits.discards.current);render();showMessage('The catch: −1 Discard Limit','var(--red)');} },
     { icon:'✖', name:'One less swap', desc:'-1 Swap Limit.',         apply:()=>{limits.swaps.current=Math.max(0,limits.swaps.current-1);swaps=Math.min(swaps,limits.swaps.current);render();showMessage('The catch: −1 Swap Limit','var(--red)');} },
-    { icon:'🌑', name:'Goal +15%', desc:'This level needs 15% more score.', apply:()=>{roundGoal=Math.floor(roundGoal*1.15);showMessage('The catch: goal +15%','var(--red)');} },
+    { icon:'🌑', name:'Quota +15%', desc:'This level needs 15% more score.', apply:()=>{roundGoal=Math.floor(roundGoal*1.15);showMessage('The catch: quota +15%','var(--red)');} },
   ];
   eventState.shadow = shadow[Math.floor(Math.random()*shadow.length)];
   eventState.twinTricks = picks;
@@ -1508,8 +1508,8 @@ const CLEAN_SLATE_FIXES = [
   { id:'goal',   icon:'📉', rarity:'epic',
     name:'Quota revision',
     has:  () => goalPenaltyMult > 1,
-    desc: () => `Every goal is raised ${Math.round((goalPenaltyMult - 1) * 100)}%.`,
-    fix:  () => { goalPenaltyMult = 1; return 'Goals back to normal'; } },
+    desc: () => `Every quota is raised ${Math.round((goalPenaltyMult - 1) * 100)}%.`,
+    fix:  () => { goalPenaltyMult = 1; return 'Quotas back to normal'; } },
   { id:'time',   icon:'⏱', rarity:'rare',
     name:'Shortened levels',
     has:  () => roundPenaltySeconds > 0,

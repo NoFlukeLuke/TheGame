@@ -923,8 +923,8 @@ function bossBriefHTML(preset, intro) {
   // The bar is THIS ROUND'S GOAL (r155). objective.target is vestigial for score
   // bosses, and quoting it here was showing a number nothing compares against.
   const objText = (obj.type === 'hand')
-    ? `OBJECTIVE - REACH THE GOAL, AND PLAY ${obj.count} × ${obj.handName.toUpperCase()}`
-    : `OBJECTIVE - REACH THE GOAL (${roundGoal.toLocaleString()})`;
+    ? `OBJECTIVE - REACH THE QUOTA, AND PLAY ${obj.count} × ${obj.handName.toUpperCase()}`
+    : `OBJECTIVE - REACH THE QUOTA (${roundGoal.toLocaleString()})`;
   return `<button class="bp-x" aria-label="Close briefing">&#10005;</button>` +
     `<div class="bp-sigil">&#9760;</div>` +
     `<div class="bp-eyebrow">Boss level</div>` +

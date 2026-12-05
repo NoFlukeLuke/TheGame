@@ -269,8 +269,8 @@ function rewardDebuffList() {
     // costs aimed at the other three things a run runs on - the goal you are
     // chasing, the Focus multiplier, the credits, and the loadout itself.
     { weight: 7, perm: true, serious: true, icon: '📈', label: 'Quota Revision', tier: 'penalty',
-      desc: `Every future level goal rises by 5% (now ×${goalPenaltyMult.toFixed(2)} → ×${(goalPenaltyMult * 1.05).toFixed(2)}) · permanent, stacks`,
-      apply: () => { goalPenaltyMult *= 1.05; noteMessage('Goals +5% (permanent)', 'var(--red)'); } },
+      desc: `Every future level quota rises by 5% (now ×${goalPenaltyMult.toFixed(2)} → ×${(goalPenaltyMult * 1.05).toFixed(2)}) · permanent, stacks`,
+      apply: () => { goalPenaltyMult *= 1.05; noteMessage('Quotas +5% (permanent)', 'var(--red)'); } },
     { weight: 7, perm: true, serious: true, icon: '📋', label: 'Red Tape', tier: 'penalty',
       desc: `Hands generate ${Math.round(100 / (focusRatePenalty * 1.25))}% of their listed Focus (now ${Math.round(100 / focusRatePenalty)}%) · permanent, stacks`,
       apply: () => { focusRatePenalty *= 1.25; noteMessage('Focus gain reduced (permanent)', 'var(--red)'); } },

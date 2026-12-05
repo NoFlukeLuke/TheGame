@@ -10,7 +10,7 @@ Open `index.html` in a browser and it runs.
   **No em dashes anywhere**, prose or comments. A lone placeholder dash is a middot.
 - **Platform:** desktop / landscape first (`#stage.landscape`). Portrait still runs and is
   kept working, but new layout work goes under `#stage.landscape` unless asked otherwise.
-- **Wording:** gamer vocabulary is the resting state (PIPS / MULT / SCORE / GOAL, Tricks /
+- **Wording:** gamer vocabulary is the resting state (PIPS / MULT / SCORE / QUOTA, Tricks /
   Sleights / Knacks). The corporate set is a setting the game is moved into. Structural labels
   (Q1-Q4, the Schedule's obligations, COMPANY STORE, QUOTA CLEARED) stay corporate on purpose.
 
@@ -6791,3 +6791,11 @@ without one; the editor's AUTO LINK then COPY equals the file. No page errors.
 A to-do doc, no code: ten groups of game systems (limits, Focus, scoring, cards and deck, entities, credits,
 clock, rewards, threats, information and story), the nodes that touch each and what none does. Cards and
 the deck, and threats, have no node at all. The owner settles them one group at a time, limits first.
+
+## r885 - "goal" reads "quota" (owner)
+Every player-facing goal / goals reads quota / quotas: the HUD label (the gamer lexicon's `goal` term is
+QUOTA, so `{GOAL}` placeholders print QUOTA), QUOTA CLEARED, the Schedule's stake lines, Trick / Knack /
+boss / event text, the handbook, tips, the walkthrough, Settings. The keyword `goal` (key frozen) is named
+Quota and lights "quota" / "quotas". Left alone: code names and ids, the dev panel, labs and tours, a
+Trick's UNLOCK goal (Builds' TRACK GOAL, the printer's tracked goal line) and the Knack name Stretch Goal.
+**A new player-facing line says "quota".**

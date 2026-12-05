@@ -73,7 +73,7 @@ function updateScoreUI() {
   if (totalLabel) totalLabel.textContent = between ? 'Last level' : 'Score';
   // lexTerm, never a literal: this label is the one r293 flipped from a
   // hardcoded QUOTA, and hardcoding GOAL instead is the same bug mirrored.
-  const goalWord = (typeof lexTerm === 'function') ? lexTerm('goal') : 'GOAL';
+  const goalWord = (typeof lexTerm === 'function') ? lexTerm('goal') : 'QUOTA';
   if (goalLabel)  goalLabel.textContent  = between ? ('NEXT ' + goalWord) : goalWord;
   if (barWrap)    barWrap.style.visibility = between ? 'hidden' : '';
 
@@ -224,7 +224,7 @@ function creditsTipFill() {
   const bonus = flow ? flowOverGoalPay(Math.max(0, score - roundGoal), roundGoal)
     : withheld ? 0 : earlyFinishCredits(roundSeconds);
   document.getElementById('ci-interest').textContent = '+' + interest;
-  document.getElementById('ci-bonus-name').textContent = flow ? 'Over the goal' : payoutEfficiencyName();
+  document.getElementById('ci-bonus-name').textContent = flow ? 'Over the quota' : payoutEfficiencyName();
   document.getElementById('ci-bonus').textContent = '+' + bonus;
 }
 (function creditsTipBind() {
