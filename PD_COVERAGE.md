@@ -1,0 +1,90 @@
+# Personal Development: what the tree covers, and what it does not (r884)
+
+A to-do list for the owner. Ten groups of game systems. For each: the nodes that touch it today,
+what is not touched, and the open questions. We work through them one group at a time, in order.
+Tick a box when it is settled. Node names are the owner's; nothing here is built.
+
+## 1. Limits  (START HERE)
+Today in the game (start / max): Hand 3 / 9 · Row 4 / 7 · Column 4 / 7 · Swap 4 / 8 · Discard 4 / 8 ·
+Time 180s / 300s · Trick 5 / 10 · Focus 30 / 60 · Luck 0 / 100.
+Nodes: Three Square Meals (+1 Discard start), Soft Skills (+1 Swap start), Get Up Early (+1 Trick start),
+Beat the Alarm (+3 Trick max), Aydz (Hand start 4), Firm Handshake (+3 Hand max), No Snooze (+5 Focus Limit),
+Power Lunch (a row or a column), Meal Prep (longer clock), Strangest Secret / Psycho-Cybernetic (+5 Luck each).
+Not touched: Swap max, Discard max, Row / Column max, Focus max, Time max, Luck max.
+- [ ] For each limit: what a brand new player starts with, what the tree adds, what the max is before and after
+- [ ] Do "+3 max" nodes mean the base game's max drops by 3 first (Trick 7, Hand 6), or goes above today's?
+- [ ] Is Power Lunch a choice each run, or one fixed pick?
+
+## 2. Focus
+Nodes: Deep Work, Monk Mode, Habit Stack, Iron Will, No Snooze, Intermittent Fasting.
+Not touched: the speed bonus, the Reserve (double-tap the Focus bar), how many times Focus applies.
+- [ ] Deep Work needs a number
+- [ ] Anything for the Reserve or the speed bonus?
+
+## 3. How hands score and grow
+Nodes: Alpha Level, Bigger Plates (the mult ladder), Body Language (layered hands).
+Not touched: kickers, pick order, primes and forced triggers, the quarter resource limit (QRL: in quarter N
+a card holds N buffs, N replay sources, N primes go off), 6 and 7 card hands, flushes of 3 or 4, the pip side
+of natural scaling.
+- [ ] QRL is the biggest untouched rule. A node that counts you as one quarter ahead?
+- [ ] A node for kickers (a second free one)?
+- [ ] A node for the pip side of scaling?
+
+## 4. Cards and the deck  (the owner's find: nothing touches it)
+Nodes: none.
+In the game: card buffs, the deck editor, card packs, wild cards, second suit / rank, card states, Fodder,
+cutting cards, deck size, Crowns and Crescents.
+- [ ] The owner's idea: a card editor choice after each boss, or every 5th level. Medium to high on the tree
+- [ ] A start-of-run deck node (cut 4 cards, or 2 buffed cards, or an extra wild)?
+- [ ] Buff landing chance (50% a card today)?
+
+## 5. Tricks, Knacks, Sleights
+Nodes: Networking, Polyphasic Sleep (unlocks), Win Friends / Washroom Key / Salesmanship (upgrade caps),
+See You at the Top, Company Bowling League (Legendaries), Rolodecks (Inseparables), Morning Routine (a Knack).
+Not touched: Sleight charges, starting with a Trick or a Sleight, the rarity odds below Legendary,
+discovery (UNDISCOVERED names), how the existing Trick unlock goals and win tokens fit beside the tree.
+- [ ] What does "Vendors" mean (Sleights?)
+- [ ] Which of the take-aways (upgrade caps, Inseparables, Legendaries) really get cut from the base game
+- [ ] Anything for Sleights beyond upgrades
+
+## 6. Credits and the store
+Nodes: Think and Grow Richard, The Institute (interest), Cider Vinegar (sale price), Last Chance Diet,
+Drinking Man's Diet (rerolls).
+Not touched: starting credits, store prices, how many things the store shelves, the interest cap,
+the Early Finish Bonus.
+- [ ] Define "5% interest" against today's 1 credit per 10 held, capped at 10
+- [ ] Starting credits node?
+- [ ] A store node (one more shelf item, or a first free reroll of a shelf)?
+
+## 7. The clock
+Nodes: Meal Prep (longer clock), Iron Will (half-rate time at max Focus).
+Not touched: rewinds and the rewind cap, pauses, the seconds a swap or discard costs on higher difficulties.
+- [ ] One node for rewinds or pauses?
+
+## 8. Rewards and the shape of a run
+Nodes: Morning Routine, Self Hypnosis.
+Not touched: how many rewards a Flow level-up pays, the pick showing a 4th option, events (how often,
+skip prices), the Schedule (R&R, side projects, mysteries, reviews), departments, the Balance Sheet's path
+length, challenge card rewards.
+- [ ] One Flow node and one Schedule node, so each mode has something of its own?
+- [ ] An events node?
+
+## 9. Threats
+Nodes: none.
+In the game: bosses and reviews, challenge cards, curse cards (the horsemen), penalty tiles, forced penalty
+picks on higher difficulties.
+- [ ] A defensive node: see the next boss early, a curse card leaves one draw sooner, or one penalty refused a run?
+- [ ] Or leave threats alone on purpose, so the tree never makes the game easier to survive, only richer?
+
+## 10. Information and the story
+Nodes: none.
+In the game: the next-boss peek, the Card Counter's queue, Records, the notice drawer.
+Story: a memory file every 3 nodes (the owner's plan); node messages; the Individual Value bar.
+- [ ] Memory files: every 3 nodes confirmed, or at fixed nodes?
+- [ ] What happens when the tree is complete
+
+## Also open
+- [ ] Tokens: how they are earned (see the r883 reply: 1 a win, +2 first protocol win, tier bonuses)
+- [ ] Second and third tiers on a few nodes at large prices
+- [ ] The five warm colours
+- [ ] Text triage export for the owner's rewrite

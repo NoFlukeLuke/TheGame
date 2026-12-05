@@ -34,6 +34,7 @@ superseded is history, not current code. The other reference docs:
 | `UNLOCKS.md` | every Trick's unlock goal, the Licensing and lore events, the unique goals awaiting the owner's verdict (r706) |
 | `CHALLENGE_REWARDS.md` | rule Sleights, a department a quarter, two-stage challenges and their rewards, a Trick and a Sleight that change every round, the challenge knacks; built r671-r685 |
 | `RENAMES.md` | the corporate rename sweep (r711, r714): phrase bank, six languages, proposed names, the Inseparable synergy review, the id sweep plan, the owner's answers. `RENAMES.xlsx` is the review sheet; draft |
+| `PD_COVERAGE.md` | r884: the Personal Development tree against ten groups of game systems, what each group lacks, the owner's to-do boxes; worked through one group at a time |
 | `SELF_IMPROVEMENT.md` + `.xlsx` | the meta shop (r715): token tree, Morning Routine / Breakfast / Lunch picks, base nerfs; draft, the sheet is for the owner to fill in |
 | `SCORING_REWORK.md` | moving Tricks from `hasTrick` checks inside calcScore to per-Trick behaviours walked in tray order (the Godot shape); the stages, the golden test, the owner's open calls (r720, in progress) |
 | `MILESTONES.md` | how the sim bot plays and where it is weak, the r724 probes (pace, Tricks held, natural scaling's share, Schedule and Flow round by round), the forum research, and the owner's open questions on the goal curve, specialisation and 6-7 card hands |
@@ -6785,3 +6786,8 @@ and tap the cell instead.
 Measured in a served headless Chromium at 1440x820 and 420x900: 34 nodes, 73 lines, three open at the
 start, every node reachable; a respec with a saved run was refused with the line and went through
 without one; the editor's AUTO LINK then COPY equals the file. No page errors.
+
+## r884 - PD_COVERAGE.md (owner)
+A to-do doc, no code: ten groups of game systems (limits, Focus, scoring, cards and deck, entities, credits,
+clock, rewards, threats, information and story), the nodes that touch each and what none does. Cards and
+the deck, and threats, have no node at all. The owner settles them one group at a time, limits first.

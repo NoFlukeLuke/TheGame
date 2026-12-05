@@ -1,4 +1,4 @@
-const BUILD = "2026-12-05 · r883 · Personal Development: the owner's layout, links by position, respec barred while a run is saved";
+const BUILD = "2026-12-05 · r884 · PD_COVERAGE.md: what the Personal Development tree covers and does not";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
