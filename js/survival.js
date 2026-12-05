@@ -391,7 +391,7 @@ function survivalPickOptions(isReroll) {
   }
 
   let guard = 0;
-  while (chosen.length < 3 && guard++ < 80) {
+  while (chosen.length < pickOfferN() && guard++ < 80) {
     const type = survivalWeightedType(pools, used);
     if (!type) break;
     const o = survivalDrawOne(type, pools, used);
@@ -468,6 +468,10 @@ function survivalRenderPick() {
     title: survivalPickKicker === 'BOSS DEFEATED' ? 'BOSS REWARD' : 'CHOOSE ONE',
     tone: 'reward', offers, actions,
     onChoose: (i) => survivalChoose(i),
+    // r885: Overchoice v6 takes a first reward in place.
+    grant: (i) => { const o = (survivalPickOffered || [])[i];
+      if (!o || o.owned || !['trick', 'sleight', 'knack', 'limit'].includes(o.type)) return false;
+      return survivalGrant(o) === false ? 'no' : true; },
     onSkip: () => survivalSkip(),
   });
 }
@@ -620,6 +624,7 @@ function survivalReroll() {
 // Rain Check (r362): skipping a reward adds time - to the next round in
 // Survival, straight onto the session clock in Flow (Flow does not refill).
 function rainCheckPay() {
+  if (typeof gridPickTookOne === 'function' && gridPickTookOne()) return;   // r885: one reward was already taken from this pick
   if (!hasTrick('rain_check') && !hasKnack('rain_check')) return;   // r625: a Knack
   const s = BAL.rain_check.seconds * trickFires('rain_check');
   if (typeof flowActive === 'function' && flowActive()) rewindTime(s, null, 'rain_check', 'trick');

@@ -333,7 +333,7 @@ function mapResetBoard() {
   if (typeof spQuarterEnd === 'function') spQuarterEnd();   // r834: last quarter's side project lets go
   mapTiles = []; mapPos = null; mapVisits = 0; mapSkips = 0;
   mapBossArmed = false; mapPosTileId = null;
-  if (typeof tsReset === 'function') tsReset();   // r886: a new quarter, a new timesheet
+  if (typeof tsReset === 'function') tsReset();   // r887: a new quarter, a new timesheet
   mapScreenOpen = false; mapSelected = null;
   if (typeof mapDrawStrokes !== 'undefined') { mapDrawStrokes = []; mapPenOn = false; }
   mapApplyLayout();
@@ -1011,6 +1011,8 @@ function mapMoveFor(tileId) {
 // ══════════════════════════════════════════════
 function mapOpen() {
   if (mapScreenOpen) { mapRender(true); mapRenderBar(); return; }
+  // r885: Full Stack's card buff reward comes before the schedule does.
+  if (typeof fullStackTakeOwed === 'function' && fullStackTakeOwed()) { fullStackCardPick(() => mapOpen()); return; }
   mapScreenOpen = true;
   mapSelected = null;
   gameTimerPaused = true;
@@ -1238,7 +1240,7 @@ function mapListScrollSync() {
   list.scrollTop = Math.max(0, top);
 }
 function mapTileTap(t) {
-  if (typeof tsSheetUp === 'function' && tsSheetUp()) return;   // r886: the review is booked; the timesheet is up
+  if (typeof tsSheetUp === 'function' && tsSheetUp()) return;   // r887: the review is booked; the timesheet is up
   const move = mapMoveFor(t.id);
   if (move && !move.doomed) {
     mapSelected = (mapSelected === t.id) ? null : t.id;
@@ -1291,7 +1293,7 @@ function mapHelpRows() {
   rows.push(['Two reviews', mapBossRule() === 'lanes'
     ? `Each review unlocks at ${mapBossNeedN()} bookings in its two lanes. Neither unlocked: a random manager.`
     : `One review unlocks at ${MAP_BOSS_NEED.kinds} levels booked, the other at ${MAP_BOSS_NEED.kinds} other obligations. A mystery counts as another obligation, and as a level too if it is one. Neither: a random manager.`]);
-  rows.push(['Timesheet', `Clocking in on the review prints every booking. Levels cleared in ${typeof TS_CLEAN_SECS !== 'undefined' ? TS_CLEAN_SECS : 90}s and events with no bad result make a clean quarter: ${typeof TS_BONUS_PICKS !== 'undefined' ? TS_BONUS_PICKS : 2} picks, no commons, after the review.`]);   // r886
+  rows.push(['Timesheet', `Clocking in on the review prints every booking. Levels cleared in ${typeof TS_CLEAN_SECS !== 'undefined' ? TS_CLEAN_SECS : 90}s and events with no bad result make a clean quarter: ${typeof TS_BONUS_PICKS !== 'undefined' ? TS_BONUS_PICKS : 2} picks, no commons, after the review.`]);   // r887
   const sp = (typeof spHelpRow === 'function') ? spHelpRow() : null;   // r834: this quarter's side project
   if (sp) rows.push(sp);
   const d = (typeof deptHelpRow === 'function') ? deptHelpRow() : null;   // r673: this quarter's department
@@ -1524,7 +1526,7 @@ function mapKeysReturn() {
 }
 function mapKeyPress(i) {
   if (!mapKeysLive()) return;
-  if (typeof tsSheetUp === 'function' && tsSheetUp()) { if (i === 0) tsProceed(); else refuse(); return; }   // r886: PLAY proceeds to the review
+  if (typeof tsSheetUp === 'function' && tsSheetUp()) { if (i === 0) tsProceed(); else refuse(); return; }   // r887: PLAY proceeds to the review
   if (i === 0) {                      // PLAY: CLOCK IN, or UNDO with the pen out
     if (mapPenOn) { if (mapHasInk()) mapDrawUndo(); else refuse(); return; }
     const move = mapSelected ? mapMoveFor(mapSelected) : null;
@@ -1625,6 +1627,7 @@ function mapConfirm() {
     refuse('Not enough time on the clock');
     return;
   }
+  if (typeof fullStackDue === 'function' && fullStackDue()) fullStack.owed = (fullStack.owed || 0) + 1;   // r885: every other stop
 
   // Mystery reveals AT COMMIT - that is the gamble it is.
   if (t.mystery && !t.revealed) {
@@ -1653,7 +1656,7 @@ function mapConfirm() {
   if (t.span === 2 && move.after && (!move.from || move.after.set > move.from.set + 1)) {
     for (let n = mapSlotCap(); n > 0; n--) guidedAdvanceCurve();
   }
-  if (typeof tsClose === 'function') tsClose();   // r886: the last booking's row ends here, before R&R pays
+  if (typeof tsClose === 'function') tsClose();   // r887: the last booking's row ends here, before R&R pays
   if (move.from && move.after.set > move.from.set && move.from.visits < mapSlotCap()
       && !(typeof crunchActive === 'function' && crunchActive())) {
     mapSkips++;
@@ -1661,7 +1664,7 @@ function mapConfirm() {
     // own more often (r673 paid the department's Standard reward).
     const said = (typeof longLunch === 'function') ? longLunch() : (coins += 10, updateCoinsUI?.(), '+10 credits');
     showMessage(`R&R · ${said}`, 'var(--gold)');
-    if (typeof tsSkip === 'function') tsSkip(said);   // r886: its own timesheet row
+    if (typeof tsSkip === 'function') tsSkip(said);   // r887: its own timesheet row
   }
 
   // Crunch: the obligation's time fee, debited at CONFIRM. A level, a priority
@@ -1670,7 +1673,7 @@ function mapConfirm() {
 
   if (typeof spOnBook === 'function') spOnBook(t, move.after);   // r834: a side project starts, or is walked away from
   t.visited = true;
-  // r886: the timesheet. A booking opens its row (closing the last one); the review prints the sheet.
+  // r887: the timesheet. A booking opens its row (closing the last one); the review prints the sheet.
   if (typeof tsOpen === 'function' && t.kind !== 'boss') tsOpen(t);
   // The walked route is drawn from this (mapRender's trail), so the tile has to
   // remember WHEN it was taken. A plain number keeps mapTiles JSON-safe.
@@ -1790,7 +1793,7 @@ function mapAfterLevel() {
   const done = () => mapOpen();
   if (!mapPos) { done(); return; }   // resumed pre-map edge: straight back to the map
   const t = mapTiles.find(x => x.id === mapPosTileId);
-  if (typeof tsLevelDone === 'function') tsLevelDone(t);   // r886: % over quota and live seconds, before the level's reward
+  if (typeof tsLevelDone === 'function') tsLevelDone(t);   // r887: % over quota and live seconds, before the level's reward
   // r707: a round that fills its slot (Q1's whole-row opener) is that many
   // bookings, so it moves the curve that many levels; the round itself took one.
   if (t && !t._lvFill && mapTileBookings(t) > 1) { t._lvFill = true; level += mapTileBookings(t) - 1; }

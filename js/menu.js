@@ -1,4 +1,4 @@
-const BUILD = "2026-12-05 · r886 · the timesheet and a clean quarter";
+const BUILD = "2026-12-05 · r887 · the timesheet and a clean quarter";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -78,7 +78,7 @@ const PROB_TABLES = [
     how: 'Ratios. A higher weight means that operation shows up more often among the three. Operations missing from the table count as 8.',
     rows: () => _ptObjRows(FLOWR_OP_WEIGHTS) },
   { id: 'dual', group: 'Deck editing', type: 'p1', title: 'Card buff landing chance',
-    desc: 'When a card buff or a Second Suit / Second Rank operation is applied, the chance each selected card actually takes it. Luck raises it.',
+    desc: 'When a card buff or a Second Suit / Second Rank operation is applied, the chance each selected card actually takes it. One card always does. Luck raises it; Full Stack raises it by a quarter.',
     how: '100% means every selected card always takes it.',
     rows: () => [{ k: 'v', label: 'Chance per card', get: () => FLOWR_DUAL_CHANCE, set: v => { FLOWR_DUAL_CHANCE = v; } }] },
   { id: 'growgrid', group: 'Pick of three', type: 'p1', title: 'Growing Balance Sheet (Classic)',

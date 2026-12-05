@@ -244,6 +244,9 @@ const IMPROVE_PLAN = {
   very_rewarding:   t => ({ times: t >= 1 ? 3 : 2, bonus: t >= 2 ? 1 : 0, stage: (t === 3 || t === 5) ? 1 : 0, hard: t >= 4 ? 1 : 0 }),
   green_station:    t => ({ chance: 0.3 + 0.1 * [0, 1, 2, 3, 4, 4][t], chance2: t >= 5 ? 0.3 : 0 }),
   // owner: +15% a tier to 75%; the 5th keeps 75% and rolls 50% for each further improvement
+  // r885: Full Stack and Overchoice (js/pick-knacks.js).
+  full_stack: t => ({ every: 2, fav_mult: 3, favs: t >= 4 ? 2 : t >= 1 ? 1 : 0, land_more: t >= 2 ? 0.25 : 0, sel: t >= 3 ? 1 : 0, sure: t >= 5 ? 1 : 0 }),
+  overchoice: t => ({ more: 1, free_opt: t >= 1 ? 1 : 0, free_type: t >= 2 ? 1 : 0, refund: t >= 3 ? 0.5 : 0, reskip: t >= 4 ? 1 : 0, take: t >= 5 ? 2 : 1 }),
   deluxe_subscription: t => ({ chance: 0.15 * (1 + Math.min(t, 4)), chance2: t >= 5 ? 0.5 : 0 }),
   // the number is not the point: each improvement grows the cards' buffs (IMPROVE_HOOKS.yoked)
   yoked:            () => ({}),
@@ -303,6 +306,7 @@ const IMPROVE_PLAN = {
 // the owned Trick, cards into the deck. Run by improveEntity after the tiers are
 // applied, with the tier just reached. The owned Trick object (if any) is passed.
 const IMPROVE_HOOKS = {
+  full_stack: tier => { if (typeof fullStackUpgrade === 'function') fullStackUpgrade(tier); },   // r885: the 1st and 4th upgrade choose a buff
   // r780: Jeitinho's 1st and 2nd improvements each raise the swap limit by 1 and give the swap now.
   free_range_t: tier => { if (tier <= 2 && typeof hasKnack === 'function' && hasKnack('free_range_t') && incrementLimit('swaps')) swaps = Math.min(99, swaps + 1); },
   shape_line: tier => (tier >= 1 && tier < 5) ? 5 : undefined,   // r767: one improvement, straight to v6 (buffs count from the start)

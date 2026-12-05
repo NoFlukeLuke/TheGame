@@ -557,7 +557,7 @@ function guidedSettleChallenge() {
 // outcome and a pick with no Knack in it is the usual one. A reroll runs the
 // same draw, so the weighting applies there for free.
 const GUIDED_PICK_WEIGHTS = { trick: 60, sleight: 25, knack: 15, event: 2 };   // r795: event, 2 in 102
-// r886: the clean quarter bonus (js/timesheet.js) opens picks with no commons and no event.
+// r887: the clean quarter bonus (js/timesheet.js) opens picks with no commons and no event.
 let guidedPickNoCommon = false;
 
 // The three pools, filtered exactly as every other offer path filters them -
@@ -647,7 +647,7 @@ function guidedPickThreeOffers() {
   const gift = (!guidedPickNoCommon && typeof overtimeTakeGift === 'function') ? overtimeTakeGift() : null;
   const go = gift && guidedPickOffer(gift.type, gift.def);
   if (go) { out.push(go); if (pools[gift.type]) pools[gift.type] = pools[gift.type].filter(x => x.id !== gift.def.id); }
-  for (let i = out.length; i < 3; i++) {
+  for (let i = out.length; i < pickOfferN(); i++) {
     const type = guidedPickType(pools);
     if (!type) break;
     const tierOf = (type === 'trick') ? (e => e.tier || 'common') : (e => e.rarity || 'common');
@@ -725,6 +725,7 @@ function guidedOpenKindPick(kind, done) {
       if (o && o.type === 'trick' && typeof trickTrayFullFor === 'function' && trickTrayFullFor(o.id)) { refuseTrickCapacity(); guidedOpenKindPick(kind, done); return; }
       flowrGrantOffer(o); done();
     },
+    grant: i => { const o = offers[i]; if (!o || o.owned) return false; flowrGrantOffer(o); return true; },   // r885: Overchoice v6
     onSkip: () => done(),
   });
 }
@@ -777,6 +778,7 @@ function guidedOpenPickThree(done, _rerolled) {
       if (p.owned && typeof ownedTake === 'function') { ownedTake(p.owned.type, p.owned.def, done); return; }   // r809
       try { p.apply?.(); } catch (e) {} done();
     },
+    grant: (i, p) => { if (!p || p.event || p.owned || !p.apply) return false; try { p.apply(); } catch (e) {} return true; },   // r885
     onSkip: () => { closePanel(); done(); },
   });
 }

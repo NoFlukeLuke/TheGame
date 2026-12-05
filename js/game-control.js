@@ -749,6 +749,7 @@ function startGame() {
   if (typeof squaresActive === 'function' && squaresActive()) squaresBeginRun();
   // r706: counting starts (js/unlocks.js); a restore overwrites unlockRun from its save right after.
   if (typeof unlockRunStarted === 'function') unlockRunStarted();
+  if (typeof fullStackReset === 'function') fullStackReset();   // r885: Full Stack (js/pick-knacks.js)
   if (typeof moneyResetRun === 'function') moneyResetRun();   // r722: credit flow, Firesale, Buyback (js/money.js)
   if (typeof difficultyRunSetup === 'function') difficultyRunSetup();   // r728: the tier's starting curse card (the deck is built by now)
   if (typeof protocolRunSetup === 'function') protocolRunSetup();       // r748: Precision starts with Meditation (js/protocols.js)
