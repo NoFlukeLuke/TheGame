@@ -1010,6 +1010,8 @@ function mapMoveFor(tileId) {
 // ══════════════════════════════════════════════
 function mapOpen() {
   if (mapScreenOpen) { mapRender(true); mapRenderBar(); return; }
+  // r885: Full Stack's card buff reward comes before the schedule does.
+  if (typeof fullStackTakeOwed === 'function' && fullStackTakeOwed()) { fullStackCardPick(() => mapOpen()); return; }
   mapScreenOpen = true;
   mapSelected = null;
   gameTimerPaused = true;
@@ -1620,6 +1622,7 @@ function mapConfirm() {
     refuse('Not enough time on the clock');
     return;
   }
+  if (typeof fullStackDue === 'function' && fullStackDue()) fullStack.owed = (fullStack.owed || 0) + 1;   // r885: every other stop
 
   // Mystery reveals AT COMMIT - that is the gamble it is.
   if (t.mystery && !t.revealed) {

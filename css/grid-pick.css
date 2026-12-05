@@ -382,3 +382,15 @@ body.gp-active #grid:has(.gp-sel) { z-index: 9; }
    panel's title band and queued tabs take the room the topline used. The left
    column already shows the level and credits. */
 body.gp-samebox #stage.landscape #grid-topline { opacity: 0 !important; pointer-events: none; }
+
+/* r885: FOUR OPTIONS (Overchoice) are laid 2 x 2: each is half the board wide and one
+   row tall, the entity on the left and its words on the right. */
+#grid .gp-opt.gp-wide { flex-direction: row; }
+#grid .gp-opt.gp-wide .gp-head { flex: 0 0 40%; width: 40%; min-height: 0; height: 100%; }
+#grid .gp-opt.gp-wide .gp-body { flex: 1 1 0; width: auto; min-width: 0; height: 100%; }
+#grid .gp-opt.gp-wide .gp-art { width: min(100%, (100cqh - 40px) * (var(--gp-ar))); }
+#grid .gp-opt.gp-wide .gp-name { font-size: 9px; }
+/* An option already taken (Overchoice v6). */
+#grid .gp-opt.gp-taken { opacity: .32; pointer-events: none; filter: grayscale(1); }
+/* Full Stack's chooser (a board screen): room between the note and the rows. */
+.fs-choose .bs-lines { margin-top: 14px; }

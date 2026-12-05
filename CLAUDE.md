@@ -6791,3 +6791,39 @@ without one; the editor's AUTO LINK then COPY equals the file. No page errors.
 A to-do doc, no code: ten groups of game systems (limits, Focus, scoring, cards and deck, entities, credits,
 clock, rewards, threats, information and story), the nodes that touch each and what none does. Cards and
 the deck, and threats, have no node at all. The owner settles them one group at a time, limits first.
+
+## r885 - Full Stack and Overchoice; wilds in the deck editor; a card buff lands 60% a card, one always (`js/pick-knacks.js`, owner)
+- **Landing** (supersedes r879's 50% and "nothing is guaranteed"): `FLOWR_DUAL_CHANCE` 0.6. **`cardBuffLandRoll(n)`**
+  is the one roll for a card buff the player aims (the deck editor's buff ops, Second Suit / Second Rank, the
+  Schedule's Full Stack pick): each card rolls on its own and at least one always lands. `cardBuffLandChance()` is
+  x1.25 with Full Stack v3 (75%) and 1 at v6. Measured, 3 cards at 60%: one 35%, two 43%, three 21%, never none.
+- **Wilds in the deck editor**: a wild can be selected, so it can be swapped or discarded there (`flowrDeckTap`).
+  APPLY with a wild selected refuses with "Wilds cannot be buffed in this way" (`flowrDeckConfirm`) unless the
+  Stand-In Knack is owned and the op is a buff or Fodder; suit, rank and adjacency ops never take a wild.
+- **Full Stack** (common Knack `full_stack`; state `fullStack` { n, owed, fav, picks } in SAVE_VARS, reset in
+  startGame): an extra card buff reward every other level. Flow: a `buffs` step (a FLOWR_KINDS row kept out of
+  FLOWR_KIND_IDS; `flowrShowDeckPick(true)` offers only the buff rows and Fodder) pushed onto the level-up chain
+  in `flowrMaybeStart`, after Turbo's doubling. The Schedule: `mapConfirm` counts stops, every other one owes a
+  pick that `mapOpen` shows first (`fullStackCardPick`: one rolled buff, cards chosen in the deck picker on a board
+  screen). Ladder (`IMPROVE_PLAN`): v2 a buff you choose is 3x as common (`fullStackChoose`, a board screen of the
+  buff rows with their current share, opened from `IMPROVE_HOOKS` once the upgrade screen is done, clock held;
+  read by `flowrOpWeight`, so it holds wherever a buff op is drawn), v3 card buffs land 25% more often, v4 one
+  more card in every buff selector (`flowrSelMax`), v5 a second chosen buff, v6 every card buff lands.
+- **Overchoice** (rare Knack `overchoice`): reward picks show one more option. **`pickOfferN()`** (3, or 4) is what
+  every offer builder reads (Flow's entity / limits / upgrade / deck steps, the pick of three in Flow and on the
+  Schedule); Limitless shows 3. Four options are laid 2 x 2 (`gridPickRender`, `.gp-wide`: half the board wide, one
+  row tall, the entity beside its words). Card packs still show three. Ladder: v2 one more free options reroll a
+  level and v3 one more free reward type reroll (`flowRrSnapshot`), v4 a paid reroll costs nothing half the time
+  (`overchoiceRefund`, in `flowRrSpend` and `pickRerollSpend`), v5 the first SKIP on a screen redraws its options
+  instead (`overchoiceReskip` in `gridPickSkipNow`; no skip payout; the second skip is a skip), v6 two rewards a
+  pick: a pick opened with `grant(i, offer)` grants the first CONFIRM in place (the tile greys, `.gp-taken`) and the
+  second CONFIRM is the ordinary choice; a skip after one was taken pays no Rain Check (`gridPickTookOne`). A deck
+  edit, a card pack, an event offer and an owned (Old Tricks) offer cannot be taken in place, so they end the pick.
+- Icons: delapouite/files, delapouite/choice (sheet 171 cells).
+Measured in a served headless Chromium at 1440x820 and 420x900 (Flow and the Schedule): 20,000 rolls of 3 cards
+never landed none; a wild was selected, APPLY refused, and with Stand-In it took a Focus buff; Full Stack was due
+on every second level, its chooser listed eight buffs with their shares and the chosen one went 10% to 26%, the
+six sentences, landing 0.75 at v3 and 1 at v6, selectors 3 then 4; the buffs step offered only buffs and went on to
+the next step; the Schedule opened the card pick before the schedule. Overchoice: four tiles inside the board at
+both sizes, the six sentences, a first Trick taken in place with the pick still open, the first skip redrew the
+options and the second moved on, 181 of 400 paid rerolls refunded. Golden: 838 match. No page errors.

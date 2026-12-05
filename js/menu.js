@@ -1,4 +1,4 @@
-const BUILD = "2026-12-05 · r884 · PD_COVERAGE.md: what the Personal Development tree covers and does not";
+const BUILD = "2026-12-05 · r885 · Full Stack and Overchoice; wilds in the deck editor; card buffs land 60% a card, one always";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

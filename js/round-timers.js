@@ -61,6 +61,7 @@ function startRoundTimer(opts) {
   if (typeof roundQuotaAnnounce === 'function') { roundQuotaAnnounce(); roundQuotaPaint(); }
   if (typeof crOnRoundStart === 'function') crOnRoundStart();   // a challenge round's first card
   if (typeof curioRoundStart === 'function') curioRoundStart(); // r777: Curio adds its card
+  if (typeof fullStackChooseSoon === 'function') fullStackChooseSoon();   // r885: a Full Stack choice still owed (a resumed run)
   if (typeof investmentRoundStart === 'function') investmentRoundStart(); // r805: an invested Trick rolls to improve
   if (typeof chgRoundStart === 'function') chgRoundStart();     // r676: Temp and Floater change (once a level, before the save point)
   if (typeof stkScheduleCheck === 'function') stkScheduleCheck(1500);   // r730: a Stacked board dealt with no hand on it ends at once

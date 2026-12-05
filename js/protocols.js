@@ -352,9 +352,10 @@ function limitlessSay(base) {
 // Every pick of three is a pick of two (openGridPick, gridPickRefresh). A forced
 // penalty pick keeps its three.
 function protoTrimOffers(offers) {
-  if (!limitlessOn() || !Array.isArray(offers) || offers.length <= LIMITLESS.options) return offers;
+  const n = LIMITLESS.options + (typeof pickOfferN === 'function' ? pickOfferN() - 3 : 0);   // r885: Overchoice adds its one
+  if (!limitlessOn() || !Array.isArray(offers) || offers.length <= n) return offers;
   if (offers.some(o => o && (o.type === 'penalty' || o.rarity === 'penalty'))) return offers;
-  return offers.slice(0, LIMITLESS.options);
+  return offers.slice(0, n);
 }
 // Back-half goals are `backMult` (2) times what they would be. The Schedule's back
 // half is Q3 on; Flow's is after the second boss (its level goals from the level
