@@ -6791,3 +6791,13 @@ without one; the editor's AUTO LINK then COPY equals the file. No page errors.
 A to-do doc, no code: ten groups of game systems (limits, Focus, scoring, cards and deck, entities, credits,
 clock, rewards, threats, information and story), the nodes that touch each and what none does. Cards and
 the deck, and threats, have no node at all. The owner settles them one group at a time, limits first.
+
+## r885 - line marks are made of the symbol; the combo floats are gone; the limits table settled (owner)
+- **Position Trick lines** (`renderLineMarkers`, js/entity-fx.js; css/entity-fx.css): a line is its Trick's
+  symbol repeated every `RC_LINE_STEP` (11) design px from one edge of `#grid` to the other, clipped at
+  it. No solid line, no end caps outside the board. Still behind the cards, still one lane per Trick.
+- **The yellow labels that rose off SCORE after a tally are gone** (`showComboFloats`, its CSS and its call).
+- PD_COVERAGE.md: group 1 (limits) holds the owner's table; the owner's new node ideas; group 11, the
+  store's job. No limit in the game was changed: the lower starts wait for the tree to be wired.
+Measured at 1440x820 and 420x900 through `?lab`: two row lines and a column line drew 26 to 33 symbols
+each, starting 1px inside the board's edge; no page errors.

@@ -4,16 +4,29 @@ A to-do list for the owner. Ten groups of game systems. For each: the nodes that
 what is not touched, and the open questions. We work through them one group at a time, in order.
 Tick a box when it is settled. Node names are the owner's; nothing here is built.
 
-## 1. Limits  (START HERE)
-Today in the game (start / max): Hand 3 / 9 · Row 4 / 7 · Column 4 / 7 · Swap 4 / 8 · Discard 4 / 8 ·
-Time 180s / 300s · Trick 5 / 10 · Focus 30 / 60 · Luck 0 / 100.
-Nodes: Three Square Meals (+1 Discard start), Soft Skills (+1 Swap start), Get Up Early (+1 Trick start),
-Beat the Alarm (+3 Trick max), Aydz (Hand start 4), Firm Handshake (+3 Hand max), No Snooze (+5 Focus Limit),
-Power Lunch (a row or a column), Meal Prep (longer clock), Strangest Secret / Psycho-Cybernetic (+5 Luck each).
-Not touched: Swap max, Discard max, Row / Column max, Focus max, Time max, Luck max.
-- [ ] For each limit: what a brand new player starts with, what the tree adds, what the max is before and after
-- [ ] Do "+3 max" nodes mean the base game's max drops by 3 first (Trick 7, Hand 6), or goes above today's?
-- [ ] Is Power Lunch a choice each run, or one fixed pick?
+## 1. Limits  (SETTLED r885, not built)
+The owner's table. "New player" is what the game starts at once the tree is wired; the base game is
+NOT changed yet (today: Trick 5, Swap 4, Discard 4, Focus 30 / 60).
+
+| Limit | New player | Max | Nodes |
+|---|---|---|---|
+| Hand | 3 | 9 | Aydz (start 4; a second tier, start 5, at about 30), Firm Handshake (+3 max) |
+| Trick | 4 | 10 | Get Up Early (4 to 5), Beat the Alarm (+3 max; a second +3 tier?) |
+| Swap | 3 | 8, 10 with the node | Soft Skills (+1 start, +2 max) |
+| Discard | 3 | 8, 10 with the node | Three Square Meals (+1 start, +2 max) |
+| Row / Column | 4 | 7 | Power Lunch: a row OR a column, rolled at each run's start, never stated |
+| Time | 3:00 | 5:00 | Meal Prep (Flow 9 min, Schedule +10%) |
+| Focus | 15 | 50, 100 with a node | No Snooze (+5 start), a NEW node (more start), a NEW node (max 50 to 100). Both early, both modes |
+| Luck | 0 | 100 | Strangest Secret, Psycho-Cybernetic (+5 each) |
+
+- [x] Starts and maxes (above)
+- [x] Aydz is late and dear on purpose
+- [x] Power Lunch is random each run and unannounced
+- [x] Row and Column max stay
+- [ ] Still open: "Beat the Alarm +3 max" and "Firm Handshake +3 max" against a max of 10 and 9: does the
+      new player's max drop to 7 and 6, or do the nodes go to 13 and 12?
+- [ ] The new Focus start node: how much (+5 again, to 25)?
+- [ ] Focus 15 is half of today's 30; Flow's and the protocols' own Focus numbers need a look when built
 
 ## 2. Focus
 Nodes: Deep Work, Monk Mode, Habit Stack, Iron Will, No Snooze, Intermittent Fasting.
@@ -82,6 +95,30 @@ In the game: the next-boss peek, the Card Counter's queue, Records, the notice d
 Story: a memory file every 3 nodes (the owner's plan); node messages; the Individual Value bar.
 - [ ] Memory files: every 3 nodes confirmed, or at fixed nodes?
 - [ ] What happens when the tree is complete
+
+## New node ideas from the owner (r885), by group
+- Clock: rewinds can take the clock past the limit (today this is the Time Theft Knack, epic: the Knack
+  would go or change)
+- Focus: the Reserve holds 5 cards, not 3 (no Knack changes the count today; five Knacks REPLACE the Reserve)
+- Scoring: a late node removes the QRL (today this is the Undersight Knack and protocol)
+- Store: open the store at any time in Flow or the Schedule for 10 credits (Flow loses its Shop tile
+  until the node; the Schedule gains it with the node)
+- Entities: each "unlock 5 entities" node is 5 that share a keyword or theme
+- Hands: Sandwich (early / mid): a pair with one card between is a hand, scored as a Pair, the middle card
+  a kicker with no penalty (overlaps the Pip In Knack, which makes every kicker free)
+- Events: each event pays 10 credits, printed on the Schedule's event line and Flow's event tile
+  (today the Excursion Fund Knack pays 5 an event)
+- Threats: the owner does not want to address them
+- Cards: a card editor choice after each boss or every 5th level (frequency open)
+- The finished tree reveals whatever lore is left
+
+## 11. The store's job  (new group, owner)
+The owner's idea: the store stops selling the common things and sells the niche ones (card editing,
+upgrades, Knacks), so a run is BUILT from rewards and REFINED at the store. Pairs with the store being
+closed between visits until the anytime node.
+- [ ] Is the card editor in the store today? (cards with buffs are; the editor's ops are not)
+- [ ] What leaves the shelves, what joins
+- [ ] Fewer reward types elsewhere so a deck build is reachable
 
 ## Also open
 - [ ] Tokens: how they are earned (see the r883 reply: 1 a win, +2 first protocol win, tier bonuses)

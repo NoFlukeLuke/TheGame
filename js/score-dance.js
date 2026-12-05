@@ -2194,7 +2194,6 @@ async function playPreviewDance(result, toRemove, isGoalHand = false){
   // its round is over and the screen changes). The goal hand clears at once, as before.
   if(isGoalHand){ stage.classList.remove('dnc-active'); dncStageClear(stage); }
   if(scoreEl && !_riseOwns()) scoreEl.textContent=scoreTxt(scoreAfter);
-  showComboFloats(hand, handCells, result);
   const scoreBoxEl=document.getElementById('score-mid');
   if(scoreBoxEl){ scoreBoxEl.classList.remove('box-popping'); void scoreBoxEl.offsetWidth; scoreBoxEl.classList.add('box-popping'); }
   const _fell = !isGoalHand && await dncFallOut(stage);
