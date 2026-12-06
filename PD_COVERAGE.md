@@ -4,29 +4,35 @@ A to-do list for the owner. Ten groups of game systems. For each: the nodes that
 what is not touched, and the open questions. We work through them one group at a time, in order.
 Tick a box when it is settled. Node names are the owner's; nothing here is built.
 
-## 1. Limits  (SETTLED r885, not built)
+## 1. Limits  (SETTLED, not built)
 The owner's table. "New player" is what the game starts at once the tree is wired; the base game is
 NOT changed yet (today: Trick 5, Swap 4, Discard 4, Focus 30 / 60).
 
 | Limit | New player | Max | Nodes |
 |---|---|---|---|
-| Hand | 3 | 9 | Aydz (start 4; a second tier, start 5, at about 30), Firm Handshake (+3 max) |
-| Trick | 4 | 10 | Get Up Early (4 to 5), Beat the Alarm (+3 max; a second +3 tier?) |
+| Hand | 3 | 5, then 7 and 9 | Aydz (start 4; a second tier, start 5, at about 30), Firm Handshake (2 tiers) |
+| Trick | 4 | 6, then 8 and 10 | Get Up Early (4 to 5), Beat the Alarm (2 tiers) |
 | Swap | 3 | 8, 10 with the node | Soft Skills (+1 start, +2 max) |
 | Discard | 3 | 8, 10 with the node | Three Square Meals (+1 start, +2 max) |
 | Row / Column | 4 | 7 | Power Lunch: a row OR a column, rolled at each run's start, never stated |
 | Time | 3:00 | 5:00 | Meal Prep (Flow 9 min, Schedule +10%) |
-| Focus | 15 | 50, 100 with a node | No Snooze (+5 start), a NEW node (more start), a NEW node (max 50 to 100). Both early, both modes |
+| Focus | 15 | 50, 100 with a node | No Snooze (+5, then +2), a NEW node (+5, then +3), a NEW node (max 50 to 100). Early, both modes |
 | Luck | 0 | 100 | Strangest Secret, Psycho-Cybernetic (+5 each) |
 
 - [x] Starts and maxes (above)
 - [x] Aydz is late and dear on purpose
 - [x] Power Lunch is random each run and unannounced
 - [x] Row and Column max stay
-- [ ] Still open: "Beat the Alarm +3 max" and "Firm Handshake +3 max" against a max of 10 and 9: does the
-      new player's max drop to 7 and 6, or do the nodes go to 13 and 12?
-- [ ] The new Focus start node: how much (+5 again, to 25)?
+- [x] Trick Limit max: a new player's is 6. Beat the Alarm has 2 tiers, +2 each (8, then 10): about 3, then 7
+- [x] Hand Limit max: a new player's is 5. Firm Handshake has 2 tiers, +2 each (7, then 9), priced alike
+- [x] Focus Limit start 15. No Snooze +5 (20), tier 2 +2 for 1 more. The second node +5, tier 2 +3 for 2 more.
+      All four bought: 30, today's start
 - [ ] Focus 15 is half of today's 30; Flow's and the protocols' own Focus numbers need a look when built
+- [ ] The Focus max node (50 to 100): name and price
+
+**A node that does what a Knack does** (owner): the node UNLOCKS that Knack, and unlocked Knacks are what
+Morning Routine offers at a run's start (it needs a set list anyway). Case by case: Time Theft (rewinds
+past the limit), Undersight (no QRL), Excursion Fund (events pay), Pip In (Sandwich's free kicker).
 
 ## 2. Focus
 Nodes: Deep Work, Monk Mode, Habit Stack, Iron Will, No Snooze, Intermittent Fasting.

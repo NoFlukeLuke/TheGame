@@ -1,4 +1,4 @@
-const BUILD = "2026-12-05 · r890 · 2d20, Natural 20, dice icons; merged with r880-r889";
+const BUILD = "2026-12-06 · r891 · PD_COVERAGE: limits settled (maxes, Focus tiers, Knack nodes)";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
