@@ -1857,12 +1857,21 @@ function cellHasRowColBonus(r, c, id) {
 // feeding Ley Line, Temporal Rift and Feng Shui. Pruned from renderTrickTray -
 // the one call every tray change ends in - and the Trick's flag is cleared so
 // taking it again marks a fresh line.
+//
+// r892: "held" is a Trick IN THE TRAY with that id, not hasTrick(). hasTrick is
+// also true for a fused Trick's parts (so a fusion left both parts' lines beside
+// the fused Trick's own: three lines, two of them paying for the parts) and false
+// while a boss, Famine or a Suspension switches the Trick off (so its line was
+// deleted for the rest of the run). Temp's and a fused Trick's lines carry their
+// own id, so they are held. A form's second line (`_extra`, marked by its
+// upgrade hook under the form's id) is held while Temp still acts as that form.
+function lineHeld(b) { return trickTray.some(t => t && (t.id === b.id || (b._extra && t.acts && t.acts.includes(b.id)))); }
 function pruneRowColBonuses() {
-  if (typeof rowColBonuses === 'undefined' || !rowColBonuses.length || typeof hasTrick !== 'function') return;
-  const gone = rowColBonuses.filter(b => !hasTrick(b.id));
+  if (typeof rowColBonuses === 'undefined' || !rowColBonuses.length || typeof trickTray === 'undefined') return;
+  const gone = rowColBonuses.filter(b => !lineHeld(b));
   if (!gone.length) return;
   gone.forEach(b => { if (b._trickRef) { delete b._trickRef._posAssigned; } });
-  rowColBonuses = rowColBonuses.filter(b => hasTrick(b.id));
+  rowColBonuses = rowColBonuses.filter(lineHeld);
   if (typeof renderLineMarkers === 'function') renderLineMarkers();
 }
 

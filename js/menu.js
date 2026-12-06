@@ -1,4 +1,4 @@
-const BUILD = "2026-12-06 · r891 · PD_COVERAGE: limits settled (maxes, Focus tiers, Knack nodes)";
+const BUILD = "2026-12-06 · r892 · Line Shift closes on confirm and pays once";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

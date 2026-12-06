@@ -6901,3 +6901,21 @@ Measured in headless Chromium at 1440x820 and 420x900 through `?lab` and a Flow 
 rolled dice at cards 24, 30, 36, 40, 42; no timeline drift, no page errors. Golden: the 838 old
 cases match with the two new Tricks held out; baseline rewritten with the merge (r890).
 
+
+## r892 - Line Shift closes on confirm; marked lines belong to the tray (owner's bugs)
+- **Line Shift** (`confirmLineShift`, js/events.js) never called `closeEvent()`: `confirmEvent` closes only
+  for an id with no handler, so every handler closes its own event. CONFIRM left it open, and with fewer
+  than two line Tricks each press paid the consolation credits again. It closes now and pays once.
+  **A new event's confirm handler ends in `closeEvent()`** (or hands the event on); Card Slots' PULL and
+  Reschedule's reroll stay open on purpose.
+- **The two Gamble bugs** (a staked Trick left in the tray, a door that did nothing) were in the r590
+  Gamble that r866's Stock Options replaced; nothing left to fix. Trick Gamble removes its loser.
+- **`pruneRowColBonuses`** (js/scoring.js) kept a line while `hasTrick(id)` was true. A fused Trick
+  answers true for its parts, so a fusion of two line Tricks kept both parts' lines beside its own (three
+  lines; measured: Short Circuit scored a hand on its row 3,456 instead of 1,836). And `hasTrick` is false
+  while a boss, Famine or a Suspension switches a Trick off, so its line was deleted for the rest of the
+  run. `lineHeld(b)`: a Trick with that id is IN THE TRAY (Temp's and a fused Trick's lines carry their
+  own id; a form's `_extra` second line is held while Temp acts as that form).
+Measured in headless Chromium at 1440x820 and 420x900: Line Shift paid 15 once and closed, and with two
+line Tricks moved one and closed paying nothing; a fusion left one line; a suspended Power Line kept its
+line; a sale removed it. Golden: 846 match. No page errors.

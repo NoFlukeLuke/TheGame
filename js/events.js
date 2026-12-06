@@ -1667,10 +1667,15 @@ function renderLineShiftBody() {
     lines.appendChild(b);
   }
 }
+// r892: every confirm handler closes its own event (confirmEvent only closes for
+// an id with no handler). This one never did, so CONFIRM left it open and each
+// press paid the consolation credits again.
 function confirmLineShift() {
   if (eventState.lineShiftPayout) {
-    coins += eventState.lineShiftPayout; updateCoinsUI();
-    noteMessage(`+${eventState.lineShiftPayout} credits`, 'var(--gold)');
+    const pay = eventState.lineShiftPayout; eventState.lineShiftPayout = 0;
+    coins += pay; updateCoinsUI();
+    noteMessage(`+${pay} credits`, 'var(--gold)');
+    closeEvent();
     return;
   }
   const L = eventState.lines || [];
@@ -1681,4 +1686,5 @@ function confirmLineShift() {
     noteMessage(`${l.trick.name} → ${l.axis === 'row' ? 'row' : 'column'} ${l.index + 1}`, 'var(--gold)');
   });
   if (!moved) noteMessage('Lines kept', 'var(--cream-dim)');
+  closeEvent();
 }
