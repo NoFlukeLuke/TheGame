@@ -6920,7 +6920,23 @@ Measured in headless Chromium at 1440x820 and 420x900: Line Shift paid 15 once a
 line Tricks moved one and closed paying nothing; a fusion left one line; a suspended Power Line kept its
 line; a sale removed it. Golden: 846 match. No page errors.
 
-## r893 - the PAUSE key resumes (owner's bug)
+## r893 - scoring sounds climb on a looping scale (owner)
+The sound packs' pip and mult sounds stepped up a scale once per trigger with no ceiling (5 or 7
+triggers an octave), so a long hand ran past hearing and went silent; the eight Scoring sounds pairs
+stopped at 12 steps instead. Both now climb a Shepard scale: **`dShep(semi, fn)`** (js/audio-dsp.js)
+plays the note as two layers an octave apart inside one fixed two-octave window round the root, each
+as loud as it is close to the middle (`cos`, equal power; a layer under 6% is skipped), calling
+`fn(semi, w)` per layer. Step 0 is the root alone, so a hand starts as before; the line keeps rising
+and the register never moves. Readers: all four packs' `particle_pip` / `particle_mult`
+(js/audio-packs.js), the classic `sfxParticleStep` (a whole tone a step; was +55 / +70 Hz), and
+`ssPlay` (js/score-sounds.js: `ssSemi` has no clamp, primes and the wild's fifth down shift the same
+looped note). Vegas's detent click loops its own pitch every 10 steps. **A new sound that climbs per
+trigger goes through `dShep`.** Measured in headless Chromium at 1440x820 and 420x900: 80 steps of every
+pack sound and every pair built with no error and no silent step, and the highest oscillator frequency
+is the same however long the run. Not heard by ear here: the owner should listen.
+
+## r894 - the PAUSE key resumes (owner's bug)
+Built as r893 while main shipped its own r893 (above).
 The pause menu's clear full-screen overlay (r509) covers the PAUSE key, so a second press landed on the
 overlay and only the menu's own Resume worked. (It worked "sometimes" because a pause with no menu,
 such as leaving the tab, shows no overlay.) A click on the bare overlay inside `#btn-pause`'s box now

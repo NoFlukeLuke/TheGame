@@ -108,7 +108,7 @@ function togglePauseMenu() {
   else pauseGame(true);
 }
 document.getElementById('btn-pause').addEventListener('click', togglePauseMenu);
-// r893: the pause menu's clear overlay covers the whole screen, PAUSE key included, so
+// r894: the pause menu's clear overlay covers the whole screen, PAUSE key included, so
 // a press on the key (it reads Resume) landed on the overlay and did nothing. A click
 // on the bare overlay inside the key's box is a press of the key.
 document.getElementById('pause-overlay').addEventListener('click', e => {
