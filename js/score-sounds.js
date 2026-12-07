@@ -8,7 +8,8 @@
 //
 // A PAIR is a card sound and a Trick sound in one key: the card is the short dry
 // hit (what happened), the Trick the brighter answer (what it set off). Both climb
-// a scale through the hand (ssStep, reset per hand), so a long hand rises.
+// a scale through the hand (ssStep, reset per hand), so a long hand rises; the
+// climb is a Shepard loop (dShep, r893), so it never runs out of register.
 // Settings -> Audio -> Scoring sounds; 'pack' is the sound pack's old pip and mult
 // sounds, on the card and the Trick.
 //
@@ -31,7 +32,8 @@ const SS_ROOT = 261.63;            // C4
 const SS_SCALE = 'majPent';
 let _ssStep = 0, _ssLast = null;
 function ssReset() { _ssStep = 0; }
-const ssSemi = (k, up = 0) => dDegree(SS_SCALE, Math.min(Math.max(0, k), 12)) + up;
+// r893: no ceiling. The step keeps counting and dShep (js/audio-dsp.js) loops the register.
+const ssSemi = (k, up = 0) => dDegree(SS_SCALE, Math.max(0, k)) + up;
 
 // One trigger sound as one voice the next can push away.
 function ssVoice(build) {
@@ -142,9 +144,8 @@ function ssPlay(kind, o, setId) {
   const set = SCORE_SETS[setId && SCORE_SETS[setId] ? setId : scoreSetId()];
   const k = _ssStep++;
   const up = (o.prime ? 2 * Math.min(o.prime, 8) : 0) + (o.dull ? -7 : 0);
-  const base = dHz(ssSemi(k, up), SS_ROOT);
-  const f = n => base * Math.pow(2, n / 12);
-  const lv = { L: o.dull ? 0.6 : 1 };
+  const semi = ssSemi(k, up);
+  const lvl = o.dull ? 0.6 : 1;
   ssPushAway(_ssLast);
   _ssLast = ssVoice(() => {
     if (kind === 'trick' && o.prime) dClick({ dur: 0.008, freq: 6200, q: 1, gain: 0.05, kind: 'metal', rate: 2.6 });
@@ -152,9 +153,13 @@ function ssPlay(kind, o, setId) {
       dThump({ freq: 170, to: 52, dur: 0.14, gain: 0.16, sat: 0.5 });
       dNoise({ kind: 'white', dur: 0.07, gain: 0.03, type: 'bandpass', freq: 700, to: 3600, q: 1.4, up: true });
     }
-    if (set.card) (kind === 'card' ? set.card : set.trick)(f, lv); else _ssPack(kind);
+    if (!set.card) { _ssPack(kind); return; }      // the pack's own sounds loop themselves
     const tail = kind === 'trick' && !o.prime && SS_TAILS[scoreVoiceFor(o.id)];
-    if (tail) tail(f, lv);
+    dShep(semi, (n, w) => {
+      const base = dHz(n, SS_ROOT), f = x => base * Math.pow(2, x / 12), lv = { L: lvl * w };
+      (kind === 'card' ? set.card : set.trick)(f, lv);
+      if (tail) tail(f, lv);
+    });
   });
 }
 // The catalog rows 'score_card' / 'score_trick' (js/audio-assets.js) wrap these two.

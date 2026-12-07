@@ -167,12 +167,12 @@ const VEGAS_PACK = {
   // objects, so a mixed run is legible as two streams rather than one ramp.
   particle_pip: () => {
     const i = packParticleIndex();
-    vgCoin(dDegree('majPent', i), { gain: 0.13, verb: 0.24 });
-    vgDetent({ gain: 0.045, pitch: 1 + i * 0.03, verb: 0.08 });
+    dShep(dDegree('majPent', i), (n, w) => vgCoin(n, { gain: 0.13 * w, verb: 0.24 }));
+    vgDetent({ gain: 0.045, pitch: 1 + (i % 10) * 0.03, verb: 0.08 });
   },
   particle_mult: () => {
     const i = packParticleIndex();
-    vgBell(dDegree('majPent', i), { dur: 0.42, gain: 0.14, verb: 0.3 });
+    dShep(dDegree('majPent', i), (n, w) => vgBell(n, { dur: 0.42, gain: 0.14 * w, verb: 0.3 }));
   },
 
   // One notch. Deliberately tiny: it fires many times a second during a climb.
@@ -452,13 +452,15 @@ const HIGHROLLER_PACK = {
 
   particle_pip: () => {
     const i = packParticleIndex();
-    dPluck({ freq: dHz(dDegree('lydian', i), HR_MID * 2), dur: 0.2, gain: 0.17,
-             cutFrom: 7, cutTo: 2.4, q: 4, sat: 0.3, verb: 0.2 });
-    dSub({ freq: dHz(dDegree('lydian', i) - 24, HR_MID), dur: 0.14, gain: 0.09, sat: 0.4 });
+    dShep(dDegree('lydian', i), (n, w) => {
+      dPluck({ freq: dHz(n, HR_MID * 2), dur: 0.2, gain: 0.17 * w,
+               cutFrom: 7, cutTo: 2.4, q: 4, sat: 0.3, verb: 0.2 });
+      dSub({ freq: dHz(n - 24, HR_MID), dur: 0.14, gain: 0.09 * w, sat: 0.4 });
+    });
   },
   particle_mult: () => {
     const i = packParticleIndex();
-    hrChime(dDegree('lydian', i), { dur: 0.5, gain: 0.15, verb: 0.3 });
+    dShep(dDegree('lydian', i), (n, w) => hrChime(n, { dur: 0.5, gain: 0.15 * w, verb: 0.3 }));
   },
 
   score_tick: () => dClick({ dur: 0.012, freq: 3200, q: 1.0, gain: 0.062, kind: 'white', verb: 0.05 }),
@@ -699,8 +701,8 @@ const NEON_PACK = {
   // defines only card_discard leaves the forced one playing the classic sound.
   card_discard_forced: () => NEON_PACK.card_discard(true),
 
-  particle_pip:  () => { const i = packParticleIndex(); neBlip(dDegree('lydian', i), { dur: 0.07, gain: 0.32, duty: 0.22, verb: 0.16 }); },
-  particle_mult: () => { const i = packParticleIndex(); neBell(dDegree('lydian', i), { dur: 0.32, gain: 0.17, verb: 0.26 }); },
+  particle_pip:  () => { const i = packParticleIndex(); dShep(dDegree('lydian', i), (n, w) => neBlip(n, { dur: 0.07, gain: 0.32 * w, duty: 0.22, verb: 0.16 })); },
+  particle_mult: () => { const i = packParticleIndex(); dShep(dDegree('lydian', i), (n, w) => neBell(n, { dur: 0.32, gain: 0.17 * w, verb: 0.26 })); },
 
   score_tick: () => neBlip(31, { dur: 0.016, gain: 0.035, duty: 0.1, verb: 0.05 }),
 
@@ -915,8 +917,8 @@ const LOUNGE_PACK = {
   // defines only card_discard leaves the forced one playing the classic sound.
   card_discard_forced: () => LOUNGE_PACK.card_discard(true),
 
-  particle_pip:  () => { const i = packParticleIndex(); loKey(dDegree('majPent', i), { dur: 0.3, gain: 0.17, verb: 0.24, bright: 1.1 }); },
-  particle_mult: () => { const i = packParticleIndex(); loVibe(dDegree('majPent', i), { dur: 0.5, gain: 0.15, verb: 0.3 }); },
+  particle_pip:  () => { const i = packParticleIndex(); dShep(dDegree('majPent', i), (n, w) => loKey(n, { dur: 0.3, gain: 0.17 * w, verb: 0.24, bright: 1.1 })); },
+  particle_mult: () => { const i = packParticleIndex(); dShep(dDegree('majPent', i), (n, w) => loVibe(n, { dur: 0.5, gain: 0.15 * w, verb: 0.3 })); },
 
   score_tick: () => loBrush({ dur: 0.014, gain: 0.07, freq: 3600, to: 2400, verb: 0.05 }),
 
