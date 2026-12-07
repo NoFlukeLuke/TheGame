@@ -113,6 +113,12 @@ before you accept it.
 
 ## 1. THE SCHEDULE - the owner's plan, in chunks (r656)
 
+**Agenda rows (r893, owner's idea, previewed by screenshot, not built).** A slot whose bookings are done
+stops being four tiles and becomes agenda lines, one a booking, an hour apart (09:00, 10:00; the next slot
+11:00, 12:00), each with the timesheet's columns: booking, % over quota, outcome, clean. Done rows take only
+the height of their lines, so the slots still to book get the room. The list would then BE the timesheet
+when the boss meeting is booked. Open: what a slot left early shows, and a two-slot event.
+
 The 4 x 4 to-do list shipped in r655 and its line items (idea 1) in r656. The owner's verdicts
 on the rest of `SCHEDULE_IDEAS.md`, taken one chunk at a time, questions first:
 

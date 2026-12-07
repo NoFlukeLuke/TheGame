@@ -49,10 +49,10 @@ const SIDE_PAYS = {
   slot:       { short: 'TRICKS +1',  say: () => '+1 Trick Limit', can: () => limits.trick_slots.current < limits.trick_slots.max },
 };
 const SIDE_PENS = {
-  review:  { short: 'REVIEW +10%', say: () => 'this quarter’s review asks 10% more' },
+  review:  { short: 'BOSS +10%', say: () => 'this quarter’s boss meeting asks 10% more' },
   credits: { short: '-' + creditsTxt(SIDE_PEN_CREDITS), say: () => `you lose ${SIDE_PEN_CREDITS} credits` },
   tier:    { short: '-1 TIER',     say: () => 'something you upgraded loses an upgrade' },
-  stays:   { short: 'COST STAYS',  say: () => 'the cost lasts until the review' },
+  stays:   { short: 'COST STAYS',  say: () => 'the cost lasts until the boss meeting' },
 };
 
 function _spRoll(W, ok) {

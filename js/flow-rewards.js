@@ -1449,7 +1449,7 @@ function flowrPlayCounter(n, done, opts) {
 // "BOSS PASSED!" or "REVIEW PASSED!", by the live wording (Settings -> Display
 // -> Wording). In corporate the boss is the manager review.
 function flowrBossPassedText() {
-  return (typeof activeLexicon !== 'undefined' && activeLexicon === 'corporate') ? 'REVIEW PASSED!' : 'BOSS PASSED!';
+  return (typeof activeLexicon !== 'undefined' && activeLexicon === 'corporate') ? 'MEETING PASSED!' : 'BOSS PASSED!';
 }
 
 // ══════════════════════════════════════════════

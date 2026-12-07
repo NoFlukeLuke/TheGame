@@ -171,8 +171,8 @@ function tsPrint(go) {
     + `<div class="ts-table"><div class="ts-row ts-th">${cell('ts-b', 'BOOKING')}${cell('ts-o', '% OVER QUOTA')}${cell('ts-p', 'OUTCOME')}${cell('ts-k', 'CLEAN')}</div>`
     + S.rows.map(rowHTML).join('') + `</div>`
     + `<div class="ts-foot ${clean ? 'ts-clean' : 'ts-dirty'}">${clean ? 'CLEAN QUARTER' : 'NOT A CLEAN QUARTER'}</div>`
-    + (clean ? `<div class="ts-note">Collect your bonus after your boss review.</div>` : '')
-    + `<button class="ts-go">PROCEED TO BOSS REVIEW</button></div>`;
+    + (clean ? `<div class="ts-note">Collect your bonus after your boss meeting.</div>` : '')
+    + `<button class="ts-go">PROCEED TO BOSS MEETING</button></div>`;
   layer.appendChild(el);
   el.firstChild.style.maxHeight = Math.max(160, layer.offsetHeight - 16) + 'px';
   el.addEventListener('pointerdown', e => e.stopPropagation());

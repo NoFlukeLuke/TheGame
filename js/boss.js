@@ -472,7 +472,7 @@ function applyBossModifiers(preset) {
           // shared fall pass animate them out and refill behind them.
           taken.forEach(([r, c]) => { const cd = gridData[r]?.[c]; if (cd) discardToDrawPile(cd); });
           selected = selected.filter(([r, c]) => !taken.some(([tr, tc]) => tr === r && tc === c));
-          showMessage('The Hollow claims a card', 'var(--red)');
+          showMessage(`${(BOSS_PRESETS.find(p => p.id === 'the_hollow') || {}).name || 'The boss'} takes a card`, 'var(--red)');
           removeAndFall(taken, 'discard');
         });
         break;
@@ -930,7 +930,7 @@ function bossBriefHTML(preset, intro) {
     `<div class="bp-eyebrow">Boss level</div>` +
     `<div class="bp-name">${preset.name}</div>` +
     `<div class="bp-flavor">${preset.flavor || ''}</div>` +
-    `<div class="bp-brief">${preset.brief || 'Survive the review.'}</div>` +
+    `<div class="bp-brief">${preset.brief || 'Survive the boss meeting.'}</div>` +
     `<div class="bp-obj">${objText}</div>` +
     `<div id="boss-trick-pools">${(preset.modifiers || []).includes('trick_pool_split') ? bossTrickPoolsHTML() : ''}</div>` +
     (intro ? `<button class="bp-go">PROCEED</button>`

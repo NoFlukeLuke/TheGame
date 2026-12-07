@@ -225,8 +225,8 @@ function rewardDebuffList() {
         apply: () => { flowLevelAdvance += 10; noteMessage(`Level-ups take ${flowLevelAdvance}s (permanent)`, 'var(--red)'); } },
     ] : [
       { weight: 8, perm: true, icon: '☁', label: '-15s Time Limits', tier: 'penalty',
-        desc: `Levels and reviews are 15s shorter. Level: ${formatTime(_capNow)} → ${formatTime(Math.max(10, _capNow - 15))}. Permanent, stacks.`,
-        apply: () => { roundPenaltySeconds += 15; noteMessage('Levels and reviews -15s (permanent)', 'var(--red)'); } },
+        desc: `Levels and boss meetings are 15s shorter. Level: ${formatTime(_capNow)} → ${formatTime(Math.max(10, _capNow - 15))}. Permanent, stacks.`,
+        apply: () => { roundPenaltySeconds += 15; noteMessage('Levels and boss meetings -15s (permanent)', 'var(--red)'); } },
     ]),
     // r869 (owner): each takes 1 or 2, rolled when the tile is made.
     (() => { const n = 1 + Math.floor(Math.random() * 2);

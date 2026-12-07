@@ -164,7 +164,7 @@ function mapBossPips(b) {
   return `<span class="mt-pips">${Array.from({ length: need }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
 }
 function mapBossCondSay(b) {
-  if (b.hidden) return 'Neither review was unlocked, so a random manager holds it.';
+  if (b.hidden) return 'Neither boss meeting was unlocked, so a random boss holds it.';
   const n = mapBossProgress(b), need = mapBossNeed(b);
   const what = mapBossRule() === 'lanes'
     ? `${need} bookings in lanes ${b.lanes.map(l => l + 1).join(' and ')}`
@@ -403,7 +403,7 @@ const MAP_KIND_META = {
                 blurb: `A level with a raised quota and one extra ask. Pays credits and ${gridName('reward', { a: true })}.` },
   // r690: a priority account whose ask is a boss handicap (CHALLENGE_DEFS' `mini`).
   mini:       { icon: '⚔\uFE0E', name: '1-ON-1', full: 'One-on-One', cls: 'mk-mini',
-                blurb: 'A level with a raised quota and a review\u2019s handicap at half strength. Pays credits and an upgrade you pick.' },
+                blurb: 'A level with a raised quota and a boss\u2019s handicap at half strength. Pays credits and an upgrade you pick.' },
   // r444: half the challenge tiles are an AUDIT instead - a challenge round
   // (js/challenge-round.js). Same tile kind; `t.audit` picks the face.
   audit:      { icon: '⚑\uFE0E', name: 'AUDIT', full: 'Audit', cls: 'mk-audit',
@@ -418,7 +418,7 @@ const MAP_KIND_META = {
                 blurb: 'A Limit Break: pick 1 of 3 limits to raise.' },
   blank:      { icon: '',  name: '',          full: 'Not scheduled',    cls: 'mk-blank',
                 blurb: 'Nothing booked there, and no way through it.' },
-  boss:       { icon: '☠\uFE0E', name: 'REVIEW',    full: 'Manager Review',   cls: 'mk-boss',
+  boss:       { icon: '☠\uFE0E', name: 'BOSS',      full: 'Boss Meeting',   cls: 'mk-boss',
                 blurb: 'The end of the schedule, on its own quota.' },
 };
 
@@ -1109,7 +1109,7 @@ function mapRender(animateIn) {
     const booked = (s === curSet && mapPos && !isReview && mapSlotCap() > 1) ? `<i>${mapVisits}/${mapSlotCap()}</i>` : '';
     // r702: the review row's gutter carries the quota (the two review tiles have no room for it).
     const quota = isReview ? `<i>${mapNum(mapReviewGoalShown())}</i>` : '';
-    time.innerHTML = `<b>${mapSlotTimes()[s] || ''}</b><span>${isReview ? 'REVIEW' : 'SLOT ' + (s + 1)}</span>${booked}${quota}`;
+    time.innerHTML = `<b>${mapSlotTimes()[s] || ''}</b><span>${isReview ? 'BOSS' : 'SLOT ' + (s + 1)}</span>${booked}${quota}`;
     list.appendChild(time);
   }
 
@@ -1195,7 +1195,7 @@ function mapRender(animateIn) {
       + `<span class="mt-name">${p ? p.name : '???'}</span></span>`
       + `<span class="mt-cond">${mapBossCondShort(t)}</span>`
       + mapBossPips(t);
-    div.title = 'Manager Review - ' + mapTileDesc(t, legalIds);
+    div.title = 'Boss Meeting - ' + mapTileDesc(t, legalIds);
     div.onclick = () => mapTileTap(t);
     // r793: a MOUSE hover only. A tap fires a hover first, and the description it
     // wrote grew the toolbar, which moved the tile out from under the finger before
@@ -1269,7 +1269,7 @@ const MAP_HELP = [
   ['Move', 'Take a lit obligation touching where you stand. Everything you take happens.'],
   ['Two a slot', 'A time slot will book you for two obligations at most.'],
   ['R&R', 'Leaving a slot after only one obligation earns R&R: a perk, the department\u2019s own more often than the rest (tap R&R on the bar).'],
-  ['Last slot', 'Book it like any other, then the review.'],
+  ['Last slot', 'Book it like any other, then the boss meeting.'],
   ['Blocked out', 'Nothing scheduled there, and no way through.'],
 ];
 // r648: the pick rule's card (the default). MAP_HELP is the old rule's.
@@ -1278,7 +1278,7 @@ const MAP_HELP_PICK = [
   ['Two a slot', 'Book any two obligations in a slot, next to each other or not. Then move on.'],
   ['Moving on', 'You can start the next slot on any obligation in it.'],
   ['R&R', 'Leaving a slot after only one obligation earns R&R: a perk, the department\u2019s own more often than the rest (tap R&R on the bar).'],
-  ['Last slot', 'Book it like any other, then the review.'],
+  ['Last slot', 'Book it like any other, then the boss meeting.'],
   ['Blocked out', 'Nothing scheduled there.'],
 ];
 // r679: the tall shape's card, one booking a slot.
@@ -1290,10 +1290,10 @@ const MAP_HELP_ONE = [
 function mapHelpRows() {
   const rows = (mapSlotCap() < 2 ? MAP_HELP_ONE : mapPickRule() ? MAP_HELP_PICK : MAP_HELP).slice();
   // r702: the two reviews.
-  rows.push(['Two reviews', mapBossRule() === 'lanes'
-    ? `Each review unlocks at ${mapBossNeedN()} bookings in its two lanes. Neither unlocked: a random manager.`
-    : `One review unlocks at ${MAP_BOSS_NEED.kinds} levels booked, the other at ${MAP_BOSS_NEED.kinds} other obligations. A mystery counts as another obligation, and as a level too if it is one. Neither: a random manager.`]);
-  rows.push(['Timesheet', `Clocking in on the review prints every booking. Levels cleared in ${typeof TS_CLEAN_SECS !== 'undefined' ? TS_CLEAN_SECS : 90}s and events with no bad result make a clean quarter: ${typeof TS_BONUS_PICKS !== 'undefined' ? TS_BONUS_PICKS : 2} picks, no commons, after the review.`]);   // r887
+  rows.push(['Two bosses', mapBossRule() === 'lanes'
+    ? `Each boss meeting unlocks at ${mapBossNeedN()} bookings in its two lanes. Neither unlocked: a random boss.`
+    : `One boss meeting unlocks at ${MAP_BOSS_NEED.kinds} levels booked, the other at ${MAP_BOSS_NEED.kinds} other obligations. A mystery counts as another obligation, and as a level too if it is one. Neither: a random boss.`]);
+  rows.push(['Timesheet', `Clocking in on the boss meeting prints every booking. Levels cleared in ${typeof TS_CLEAN_SECS !== 'undefined' ? TS_CLEAN_SECS : 90}s and events with no bad result make a clean quarter: ${typeof TS_BONUS_PICKS !== 'undefined' ? TS_BONUS_PICKS : 2} picks, no commons, after the boss meeting.`]);   // r887
   const sp = (typeof spHelpRow === 'function') ? spHelpRow() : null;   // r834: this quarter's side project
   if (sp) rows.push(sp);
   const d = (typeof deptHelpRow === 'function') ? deptHelpRow() : null;   // r673: this quarter's department
@@ -1313,7 +1313,7 @@ function mapRenderBar() {
   const done = mapPos ? Math.min(mapPos.set, MAP_SETS) : 0;
   const crunch = (typeof crunchActive === 'function') && crunchActive();
   // Every slot books two, the last one included (r293) - so the cap is flat.
-  const visits = mapBossArmed ? 'REVIEW NEXT'
+  const visits = mapBossArmed ? 'BOSS NEXT'
     : `BOOKED ${mapPos ? (mapFreeBranchOn() ? mapVisitsInSet(mapPos.set) : mapVisits) : 0}/${mapSlotCap()}${mapFreeBranchOn() ? ' FREE' : ''}`;
   const pips = Array.from({ length: MAP_SETS }, (_, i) =>
     `<i class="${i < done ? 'on' : i === done && !mapBossArmed ? 'cur' : ''}"></i>`).join('');
@@ -1438,7 +1438,7 @@ function mapBarInfo(t, move) {
         : ` <i>costs ${_cost}s · not enough time</i>`;
     }
   } else if (t.visited) s += ' <i>done</i>';
-  else if (move && move.doomed) s += ' <i>dead-ends before the review</i>';
+  else if (move && move.doomed) s += ' <i>dead-ends before the boss meeting</i>';
   else if (t.kind === 'boss') { if (t.slot && !mapBossUnlocked(t) && !t.hidden) s += ' <i>locked</i>'; }
   else s += ' <i>not reachable from here</i>';
   el.innerHTML = s;
@@ -1701,7 +1701,7 @@ function mapConfirm() {
     case 'boss':
       // r702: the review you booked is the one you face (takeActBoss hands it over).
       if (t.presetId && typeof actBossId !== 'undefined' && (t.slot !== 'a' || !actBossId)) actBossId = t.presetId;
-      if (t.hidden) { const hp = mapBossPreset(t); if (hp) { _mapReveal = { label: 'THE REVIEW', name: hp.name.toUpperCase(), cls: 'mk-boss' }; noteMessage(`The review: ${hp.name}`); } }
+      if (t.hidden) { const hp = mapBossPreset(t); if (hp) { _mapReveal = { label: 'YOUR BOSS', name: hp.name.toUpperCase(), cls: 'mk-boss' }; noteMessage(`Your boss: ${hp.name}`); } }
       mapBossArmed = true;
       nodeInAct = 5; updateActProgressUI?.();
       if (typeof bossesEnabled !== 'function' || bossesEnabled()) forceBossNextRound = true;

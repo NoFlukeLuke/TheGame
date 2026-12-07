@@ -6919,3 +6919,17 @@ cases match with the two new Tricks held out; baseline rewritten with the merge 
 Measured in headless Chromium at 1440x820 and 420x900: Line Shift paid 15 once and closed, and with two
 line Tricks moved one and closed paying nothing; a fusion left one line; a suspended Power Line kept its
 line; a sale removed it. Golden: 846 match. No page errors.
+
+## r893 - the review is the BOSS MEETING (owner)
+- **Boss names are the owner's to pick**: `BOSS_NAMES.md` lists every boss with what it does, overly wordy
+  job titles and name ideas (very common 1970s names, slightly changed famous people of the decade, the
+  Personal Development authors). Nothing is renamed yet. The Hollow's notice reads the preset's name.
+- **Wording:** the quarter ends in a **boss meeting** (was manager review / review): the handbook, tips,
+  walkthrough, the Schedule (gutter and legend read BOSS, the tile's title Boss Meeting, BOSS NEXT, the
+  hidden one "YOUR BOSS"), the timesheet (PROCEED TO BOSS MEETING), Flow's banner (MEETING PASSED! in the
+  corporate lexicon), protocols, penalties. "A random manager" is "a random boss". A one-on-one is "a
+  boss's modifier at half strength". Code names (`MAP_REVIEW_LEVEL`, `.mtm-review`, `mt-review`, the
+  `review` side-project penalty id) and the Review card state are unchanged. **A new line says "boss
+  meeting".**
+- Not built: the owner's agenda idea (a finished Schedule slot turns into timesheet lines, 09:00 / 10:00,
+  with % over quota, outcome and clean). Previewed by screenshot only; TODO.md section 1.

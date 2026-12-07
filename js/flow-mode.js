@@ -129,7 +129,7 @@ function flowBossAheadPay() {
   const pay = n * FLOW_AHEAD_PAY;
   if (typeof grantEntityCoins === 'function') grantEntityCoins(pay, 'flow_ahead', null); else { coins += pay; if (typeof updateCoinsUI === 'function') updateCoinsUI(); }
   const cr = (typeof creditsTxt === 'function') ? creditsTxt(pay) : pay + ' credits';
-  showMessage(`Ahead of schedule: +${cr} (${n} level${n === 1 ? '' : 's'} past the review's level)`, 'var(--gold)');
+  showMessage(`Ahead of schedule: +${cr} (${n} level${n === 1 ? '' : 's'} past the boss meeting's level)`, 'var(--gold)');
   return pay;
 }
 

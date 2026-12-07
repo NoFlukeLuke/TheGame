@@ -34,7 +34,7 @@ const OVERTIME_COSTS = [
     apply: () => 'leftover time pays less' },
   { id: 'interest',   icon: '🏦', name: 'Interest capped',     desc: `The interest cap is halved.`,
     apply: () => 'interest cap halved' },
-  { id: 'boss_hard',  icon: '☠', name: 'Tough reviews',       desc: `Boss levels need ${Math.round((OVERTIME_BOSS_GOAL - 1) * 100)}% more score.`,
+  { id: 'boss_hard',  icon: '☠', name: 'Tough bosses',              desc: `Boss levels need ${Math.round((OVERTIME_BOSS_GOAL - 1) * 100)}% more score.`,
     apply: () => 'boss levels need more' },
   { id: 'clock_miss', icon: '🎲', name: 'Unreliable clock',    desc: `Rewinds and pauses have a ${Math.round(OVERTIME_MISS * 100)}% chance not to happen.`,
     apply: () => 'rewinds and pauses can miss' },

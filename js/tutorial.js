@@ -343,7 +343,7 @@ const TUTORIAL_STEPS = [
     when: () => tutMapOpen(),
     eyebrow: 'The schedule',
     title: 'Your schedule',
-    body: `Time slots run top to bottom. Each line is an <b>obligation</b>: a level, a shop, an event.<br><br>The bottom row is the <b>manager review</b>. Each review there shows what unlocks it.`,
+    body: `Time slots run top to bottom. Each line is an <b>obligation</b>: a level, a shop, an event.<br><br>The bottom row is the <b>boss meeting</b>. Each boss meeting there shows what unlocks it.`,
   },
   {
     // r662: the legend is the DISCARD key while the schedule is up (js/map-mode.js mapKeysSync).
@@ -467,13 +467,13 @@ const TUTORIAL_STEPS = [
     only: 'crunch',
     eyebrow: 'The clock',
     title: 'One clock, all quarter',
-    body: () => `This is the whole quarter's time, not this level's. It does not refill.<br><br>Playing a hand is free. ${tutCostLine()} Booking anything that is not a level costs a flat fee.<br><br>Clear a level under <b>${formatTime(CRUNCH_PAR_SECONDS)}</b> and you are paid for every ${efficiencySecondsPerCoin()}s you came in under.<br><br>The manager review is fought on whatever is left. Run the clock to zero and the run is over.`,
+    body: () => `This is the whole quarter's time, not this level's. It does not refill.<br><br>Playing a hand is free. ${tutCostLine()} Booking anything that is not a level costs a flat fee.<br><br>Clear a level under <b>${formatTime(CRUNCH_PAR_SECONDS)}</b> and you are paid for every ${efficiencySecondsPerCoin()}s you came in under.<br><br>The boss meeting is fought on whatever is left. Run the clock to zero and the run is over.`,
   },
   {
     id: 'flow-clock', only: 'flow', anchor: () => tutEl('#vclock', '#clock-area'), side: 'bottom', hold: true, next: true,
     eyebrow: 'The clock',
-    title: 'Time until the review',
-    body: () => `A quarter is ${Math.round(flowQuarterSeconds() / 60)} minutes. The last ${Math.round(FLOW_BOSS_SHARE * 100)}% is the <b>review</b>: it starts at the skull. Tap the skull to see which one.<br><br>${tutCostLine()}`,
+    title: 'Time until the boss meeting',
+    body: () => `A quarter is ${Math.round(flowQuarterSeconds() / 60)} minutes. The last ${Math.round(FLOW_BOSS_SHARE * 100)}% is the <b>boss meeting</b>: it starts at the skull. Tap the skull to see which one.<br><br>${tutCostLine()}`,
   },
   {
     // Interactive. The board was audited at deal time to guarantee an exchange
@@ -564,13 +564,13 @@ const TUTORIAL_STEPS = [
     only: 'nodes',
     eyebrow: 'The run',
     title: 'Where you are',
-    body: () => `Five levels, then a <b>manager review</b>. Do that ${(typeof QUARTERS_PER_RUN === 'number') ? QUARTERS_PER_RUN : 4} times to win.`,
+    body: () => `Five levels, then a <b>boss meeting</b>. Do that ${(typeof QUARTERS_PER_RUN === 'number') ? QUARTERS_PER_RUN : 4} times to win.`,
   },
   {
     id: 'flow-review', only: 'flow', side: 'float', next: true,
     eyebrow: 'The run',
-    title: 'The review',
-    body: () => `The review is a boss level with its own {GOAL}, played on what the quarter has left. Fail it and the run ends. Pass it and the clock refills.<br><br>Pass ${(typeof SURVIVAL_BOSS_COUNT === 'number') ? SURVIVAL_BOSS_COUNT : 4} to win.`,
+    title: 'The boss meeting',
+    body: () => `The boss meeting is a level with its own {GOAL}, played on what the quarter has left. Fail it and the run ends. Pass it and the clock refills.<br><br>Pass ${(typeof SURVIVAL_BOSS_COUNT === 'number') ? SURVIVAL_BOSS_COUNT : 4} to win.`,
   },
   {
     id: 'clear', side: 'float',
