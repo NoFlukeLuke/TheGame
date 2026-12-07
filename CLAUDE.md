@@ -6919,3 +6919,9 @@ cases match with the two new Tricks held out; baseline rewritten with the merge 
 Measured in headless Chromium at 1440x820 and 420x900: Line Shift paid 15 once and closed, and with two
 line Tricks moved one and closed paying nothing; a fusion left one line; a suspended Power Line kept its
 line; a sale removed it. Golden: 846 match. No page errors.
+
+## r893 - the PAUSE key resumes (owner's bug)
+The pause menu's clear full-screen overlay (r509) covers the PAUSE key, so a second press landed on the
+overlay and only the menu's own Resume worked. (It worked "sometimes" because a pause with no menu,
+such as leaving the tab, shows no overlay.) A click on the bare overlay inside `#btn-pause`'s box now
+resumes (js/game-control.js). Everything else under the overlay is still blocked.
