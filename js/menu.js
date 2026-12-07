@@ -1,4 +1,4 @@
-const BUILD = "2026-12-06 · r892 · Line Shift closes on confirm and pays once";
+const BUILD = "2026-12-07 · r893 · LED numbers fit their screen; the hand count is on the PLAY key";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

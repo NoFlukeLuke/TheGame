@@ -48,10 +48,14 @@ function pxfDotsOf(el, text, rect) {
   if (!t || !tr || !tr.width || typeof kdGlyph !== 'function') return { P: 2, dots: [], rgb };
   const glyphs = [...t].map(ch => ch === ' ' ? null : kdGlyph(7, ch));
   let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : 3) + (i < glyphs.length - 1 ? 1 : 0); });
-  let P = Math.floor(tr.height * dpr * .72 / 7);
-  const room = tr.width * dpr;
-  if (cols && cols * P > room) P = Math.floor(room / cols);
-  P = Math.max(2, P);
+  let P;
+  if (typeof ledIsHost === 'function' && ledIsHost(el)) P = ledPitch(el, cols, tr, dpr);   // r893: the drawn readout's own pitch
+  else {
+    P = Math.floor(tr.height * dpr * .72 / 7);
+    const room = tr.width * dpr;
+    if (cols && cols * P > room) P = Math.floor(room / cols);
+    P = Math.max(2, P);
+  }
   const x0 = Math.round((tr.left + tr.width / 2) * dpr - cols * P / 2), y0 = Math.round((tr.top + tr.height / 2) * dpr - 7 * P / 2);
   const dots = []; let gx = x0;
   glyphs.forEach(g => {

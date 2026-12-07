@@ -6919,3 +6919,23 @@ cases match with the two new Tricks held out; baseline rewritten with the merge 
 Measured in headless Chromium at 1440x820 and 420x900: Line Shift paid 15 once and closed, and with two
 line Tricks moved one and closed paying nothing; a fusion left one line; a suspended Power Line kept its
 line; a sale removed it. Golden: 846 match. No page errors.
+
+## r893 - LED numbers fit their screen and stay sharp; the hand count is on the PLAY key (owner)
+- **LED readouts** (js/led-matrix.js). Two faults made the quota look wrong. (1) Its squares were
+  fitted to `#score-to-go`, which hugs the hidden text, so 152,450 drew at a 3px pitch and
+  1,000,000 at 4. `ledPitch(el, cols, tr, dpr)` is the ONE pitch now: a scoring number
+  (`LED_BOXES`: `#score-center`, `#score-left`, `.score-subbox`) is fitted to its screen, starting
+  from the height its text had before `chipValFit` shrank it (`_ledBaseH`). The squares that fly
+  onto a readout (js/pmf-merge.js `_pmfDotsOf`, js/pixel-flow.js `pxfDotsOf`) read it too. (2) The
+  canvas size used a small box's rect over its whole-number offsetWidth as the zoom (up to 1% off),
+  and was snapped to whole pixels of its parent, which itself sits at a fraction: the squares came
+  out uneven. `ledZoom(el)` (`currentCSSZoom`, else the stage) and a snap to the display's pixels.
+  Measured at 1440x820: quota pitch 5 / 5 / 4 / 4 for 2,500 / 152,450 / 1,000,000 / 25,000,000.
+- **The hand count is on the PLAY key** in every look. `selTally()` (js/hud.js) is the one tally
+  (picked, cap, minimum, whether a count means anything). Stock display on **Squares**: the hand
+  squares stay on the key on the Balance Sheet (CONFIRM: the path) and in the store (BUY); swap,
+  discard and Trick squares are still hidden there (`sbGridScreen`, `sbHandStock`). On **Numbers**:
+  `playCountSync()` keeps a `#play-count` span ("2/3") in the key's own markup under its word, so
+  the dot words draw it; an observer puts it back when a screen rewrites the key. Not on a pick
+  of three, the deck editor, a borrowed key or Poker Squares. The old x/y readout
+  (`#sel-count-val`) is hidden in both settings now.

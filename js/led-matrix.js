@@ -27,6 +27,39 @@ const LED_TARGETS = [
 const LED_CFG = { ink: .72, gap: 1, minP: 2, glow: .9, fit: .94 };   // ink: the glyph's 7 rows over the text's line height
 const _led = new Map();      // host -> state
 let _ledRaf = 0;
+// r893: a scoring number is fitted to the SCREEN it sits on, not to its own hidden text
+// (the quota's box hugs its text, so 152,450 drew smaller than 1,000,000).
+const LED_BOXES = '#score-center, #score-left, .score-subbox';
+function ledIsHost(el) { return _led.has(el); }
+// The one pitch (device px a square) for a readout: the glyph's 7 rows fill LED_CFG.ink of
+// the text's height, never wider than its screen. Read by ledDraw and by the squares that
+// fly onto a readout (js/pmf-merge.js, js/pixel-flow.js), so they land on the drawn ones.
+// The HUD's fitter (chipValFit, js/hud.js) shrinks a long number's hidden text to fit; the
+// squares are fitted to the screen themselves, so on a screen they start from the height the
+// text had before it was shrunk (kept per readout, per zoom).
+const _ledBaseH = new WeakMap();
+function ledPitch(el, cols, tr, dpr) {
+  const box = el.closest(LED_BOXES), par = box || el.parentElement, hr = el.getBoundingClientRect();
+  let th = tr.height;
+  if (box) {
+    const key = ledZoom(el).toFixed(4) + '|' + dpr, b = _ledBaseH.get(el);
+    if (!el.style.fontSize) _ledBaseH.set(el, { key, h: th });
+    else if (b && b.key === key) th = Math.max(th, b.h);
+  }
+  let P = Math.floor(th * dpr * LED_CFG.ink / 7);
+  const fits = (par ? par.getBoundingClientRect().width : hr.width) * dpr * LED_CFG.fit;
+  const room = box ? fits : Math.min(Math.max(hr.width, tr.width) * dpr, fits);
+  if (cols && cols * P > room) P = Math.floor(room / cols);
+  return Math.max(cols * LED_CFG.minP > fits ? 1 : LED_CFG.minP, P);
+}
+// The cabinet's zoom. Not a small box's rect over its offsetWidth: offsetWidth is a whole
+// number, so that ratio is up to 1% off, the canvas was drawn a pixel wide or narrow and
+// its squares came out uneven.
+function ledZoom(el) {
+  if (el.currentCSSZoom > 0) return el.currentCSSZoom;
+  const s = document.getElementById('stage');
+  return s && s.offsetWidth ? s.getBoundingClientRect().width / s.offsetWidth : 1;
+}
 
 // r834 (owner): on a desktop (landscape) the scoring numbers (score, goal, PIPS / MULT / FOCUS)
 // are always drawn this way; the switch adds the cards, the clock, the level and the credits.
@@ -109,29 +142,23 @@ function ledDraw(st) {
   if (!hr.width || !el.offsetWidth) { if (st.sig) { st.sig = ''; c.width = c.height = 0; } return; }
   const text = ledText(st).toUpperCase();
   const tr = ledTextRect(el);
-  const z = hr.width / el.offsetWidth, dpr = window.devicePixelRatio || 1;
+  const z = ledZoom(el), dpr = window.devicePixelRatio || 1;
   const ink = ledInk(st);
   const sig = [text, Math.round(pr.width), Math.round(hr.left - pr.left), Math.round(hr.top - pr.top), Math.round(hr.width), Math.round(hr.height),
     Math.round(tr.left), Math.round(tr.width), Math.round(tr.height), ink, dpr].join('|');
   if (sig === st.sig) return;
   st.sig = sig;
-  // Pitch in device px: the glyph's 7 rows fill LED_CFG.ink of the text's height, never
-  // wider than the host can show.
   const glyphs = [...text].map(ch => ch === ' ' ? null : kdGlyph(7, ch));
   let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : 3) + (i < glyphs.length - 1 ? 1 : 0); });
-  let P = Math.floor(tr.height * dpr * LED_CFG.ink / 7);
-  // r836: never wider than the screen it sits on (a 19-digit score ran across the goal screen)
-  const fits = pr.width * dpr * LED_CFG.fit;
-  const room = Math.min(Math.max(hr.width, tr.width) * dpr, fits);
-  if (cols && cols * P > room) P = Math.floor(room / cols);
-  P = Math.max(cols * LED_CFG.minP > fits ? 1 : LED_CFG.minP, P);
+  const P = ledPitch(el, cols, tr, dpr);
   const pad = Math.ceil(P * 2);   // room for the glow
   const W = cols * P + pad * 2, H = 7 * P + pad * 2;
   // centred on where the text was drawn, placed in the parent's padding box
   const ox = pr.left + p.clientLeft * z, oy = pr.top + p.clientTop * z;
   const wide = tr.width > pr.width;   // text wider than its screen: centre on the screen
   const cx = (wide ? pr.width / 2 : tr.left + tr.width / 2 - ox) * dpr, cy = (tr.top + tr.height / 2 - oy) * dpr;
-  const left = Math.round(cx - W / 2), top = Math.round(cy - H / 2);   // whole device px, so the squares stay sharp
+  // whole device px ON THE DISPLAY (the parent itself sits at a fraction), so the squares stay sharp
+  const left = Math.round(ox * dpr + cx - W / 2) - ox * dpr, top = Math.round(oy * dpr + cy - H / 2) - oy * dpr;
   c.width = Math.max(1, Math.round(W)); c.height = Math.max(1, Math.round(H));
   const css = v => (v / dpr / z) + 'px';
   c.style.left = css(left); c.style.top = css(top); c.style.width = css(W); c.style.height = css(H);
