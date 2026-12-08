@@ -170,6 +170,7 @@ function startRoundTimer(opts) {
     if (typeof sleightLifeTick === 'function') sleightLifeTick();
     if (typeof autopilotTick === 'function') autopilotTick();
     if (typeof ruleSleightsScan === 'function') ruleSleightsScan();   // r675: a rule Sleight that landed without a render
+    if (typeof tradeInTick === 'function') tradeInTick();           // r897: Trade In leaves after its trades
     if (typeof ruleFacesTick === 'function') ruleFacesTick();   // r859: In Your Face leaves after its seconds or charges
     if (typeof moneySleightsScan === 'function') moneySleightsScan(); // r722
     if (typeof focusKnacksTick === 'function') focusKnacksTick();

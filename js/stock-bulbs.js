@@ -110,6 +110,7 @@ function sbPlaces(st, z, sr) {
   // key that reads CONFIRM / BUY there.
   const gs = sbGridScreen();
   if (gs) { s.swap = s.disc = s.trick = null; }
+  if (typeof keysTaken === 'function' && keysTaken()) { s.swap = s.disc = s.hand = null; }   // r897: a screen has borrowed the keys (an event, the end screen)
   // r662: with a key look on, a key another screen has borrowed (REROLL, CONFIRM, BUY...)
   // shows that screen's words alone; the squares would sit on them.
   const own = id => !sbKeyLook() || (id === 'swap-indicator' ? !!document.querySelector('#swap-indicator .swap-word')
@@ -135,7 +136,7 @@ function sbPlaces(st, z, sr) {
   if (s.hand && (machine || sbKeyLook() || gs)) { if (gs || (!document.body.classList.contains('grid-screen') && own('btn-play'))) out.hand = keyCol('btn-play', s.hand.n); }
   else if (s.hand) out.hand = hp
     ? trayRow(hp, s.hand.n, sbCfg.trick, roomBelow(hp, land ? ['trick-tray-area'] : ['sel-count', 'grid', 'trick-tray-area']))
-    : trayRow(document.getElementById('sel-count'), s.hand.n, 'mid');
+    : null;   // r897 (owner): never on the board's top edge
   return out;
 }
 

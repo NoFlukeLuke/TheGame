@@ -333,6 +333,9 @@ function crCardFaceHTML(card) {
   const more = !crCanRaise(q) ? '' : crFxOn('prompt') ? crMoreHTML(q)
              : `<div class="cr-more">▲ MORE?<i>tap take · 2× raise</i></div>`;
   const pay = (typeof crrFaceHTML === 'function') ? crrFaceHTML(q) : '';
+  // r897 (owner): on a phone, a card too small for its words shows the progress alone; the
+  // words are in a bubble beside it (crBubbleSync). A cleared card keeps its TAP / 2-TAP face.
+  if (crCompact() && !more && !q.done) return bg + `<div class="cr-mini"><span class="cr-stage d${crDiff(q)}">${q.ladder.length < 2 ? '1' : q.tier + 1}</span>${prog}</div>`;
   return bg + `<div class="cr-head">${head}</div>`
        + `<div class="cr-req">${crReqShort(q)}</div>`
        + prog + pay + more;
@@ -353,6 +356,7 @@ function crRepaint(cd) {
   const el = crCardEl(cd);
   if (!el) return;
   el.innerHTML = crCardFaceHTML(cd);
+  crBubbleSync();
   el.classList.toggle('cr-low', !!(crTimed(cd.cr.src) && !cd.cr.done && cd.cr.timeLeft <= 10));
   el.classList.toggle('cr-cleared', crCanRaise(cd.cr));
   el.classList.toggle('cr-raised', crRaisedLive(cd.cr));
@@ -377,7 +381,7 @@ function crTap(r, c) {
   const cd = gridData[r]?.[c];
   if (!cd || !cd.cr) return;
   if (crFxOn('press') && !cd.cr.done) crFxPress(cd);
-  if (!crCanRaise(cd.cr)) { crShowInfo(r, c); return; }
+  if (!crCanRaise(cd.cr)) { if (crCompact() && !cd.cr.done) { cd.cr.bub = cd.cr.bub === false; crBubbleSync(); } else crShowInfo(r, c); return; }
   const now = Date.now();
   if (_crTapId === cd._id && now - _crTapAt < CR_TAP_WAIT_MS) {
     clearTimeout(_crTapTimer); _crTapId = null;
@@ -600,9 +604,57 @@ function crDiscardLocked(cells) {
   return null;
 }
 // The locked line, drawn behind the cards. Called from render's tail.
+// ── The phone bubble (r897, owner) ──────────────────────────────────────────
+// Portrait, and the drawn card under CR_COMPACT_W / _H design px: the face is the stage
+// number and the progress boxes; the ask and the pay line are in a bubble two cells wide
+// beside the card, on the side where it covers the fewest cards (above, below, right, left;
+// inside the board). It is up when the card lands; a tap on the card or the bubble hides
+// it, a tap on the card brings it back (`cr.bub`, on the card's own state).
+const CR_COMPACT_W = 60, CR_COMPACT_H = 78;
+function crCompact() {
+  if (document.getElementById('stage')?.classList.contains('landscape')) return false;
+  const w = typeof CARD_VIS_W !== 'undefined' ? CARD_VIS_W : CARD_W, h = typeof CARD_VIS_H !== 'undefined' ? CARD_VIS_H : CARD_H;
+  return w < CR_COMPACT_W || h < CR_COMPACT_H;
+}
+function crBubbleSync() {
+  const g = document.getElementById('grid'); if (!g) return;
+  const want = new Map();
+  if (crCompact() && typeof cellLeft === 'function' && !(typeof roundEnded !== 'undefined' && roundEnded))
+    for (const [r, c, cd] of crCards()) { const q = cd.cr; if (q && q.ladder && !q.done && !crCanRaise(q) && q.bub !== false && crCardEl(cd)) want.set(String(cd._id), [r, c, cd]); }
+  g.querySelectorAll('.cr-bub').forEach(e => { if (!want.has(e.dataset.id)) e.remove(); });
+  want.forEach(([r, c, cd], id) => {
+    const q = cd.cr;
+    let el = g.querySelector(`.cr-bub[data-id="${id}"]`);
+    if (!el) {
+      el = document.createElement('div'); el.className = 'cr-bub'; el.dataset.id = id;
+      const hide = e => { e.stopPropagation(); e.preventDefault(); const h = crCards().find(x => String(x[2]._id) === id); if (h) h[2].cr.bub = false; el.remove(); };
+      ['pointerdown', 'pointerup', 'pointermove'].forEach(t => el.addEventListener(t, e => e.stopPropagation()));
+      el.addEventListener('click', hide);
+      g.appendChild(el);
+    }
+    const stage = q.ladder.length < 2 ? 'ONE STAGE' : `STAGE ${q.tier + 1}`;
+    const html = `<div class="cr-head"><span class="cr-stage d${crDiff(q)}">${stage}</span></div><div class="cr-req">${crReqShort(q)}</div>${(typeof crrFaceHTML === 'function') ? crrFaceHTML(q) : ''}`;
+    if (el._html !== html) { el.innerHTML = html; el._html = html; }
+    el.className = 'cr-bub ' + (crCardEl(cd).className.match(/cr-(slap|tap|thud)/) || [''])[0];
+    // Where: two cells wide, one tall. Count the cards each place would cover.
+    const cols = Math.min(2, gridCols), opts = [];
+    const add = (rr, c0, side) => { if (rr < 0 || rr >= gridRows || c0 < 0 || c0 + cols > gridCols) return;
+      let n = 0; for (let k = 0; k < cols; k++) { if (rr === r && c0 + k === c) return; const x = gridData[rr]?.[c0 + k]; if (x) n += x._isChallenge ? 3 : 1; }
+      opts.push({ rr, c0, n, side }); };
+    [c, c - 1].forEach(c0 => { add(r - 1, c0, 'up'); add(r + 1, c0, 'down'); });
+    add(r, c + 1, 'right'); add(r, c - cols, 'left');
+    if (!opts.length) { el.remove(); return; }
+    opts.sort((p1, p2) => p1.n - p2.n);
+    const o = opts[0];
+    el.dataset.side = o.side;
+    el.style.left = cellLeft(o.c0) + 'px'; el.style.top = cellTop(o.rr) + 'px';
+    el.style.width = (cellLeft(o.c0 + cols - 1) + CARD_W - cellLeft(o.c0)) + 'px'; el.style.height = CARD_H + 'px';
+  });
+}
 function crPaintLocks() {
   const g = document.getElementById('grid'); if (!g) return;
   if (crTele.length && g.querySelector('[data-card-id]')) crTeleTrack();
+  crBubbleSync();
   g.querySelectorAll('.cr-lock').forEach(e => e.remove());
   if (!g.querySelector('[data-card-id]') || typeof cellLeft !== 'function') return;
   const W = cellLeft(gridCols - 1) + CARD_W - cellLeft(0), H = cellTop(gridRows - 1) + CARD_H - cellTop(0);

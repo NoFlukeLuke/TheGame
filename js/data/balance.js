@@ -297,7 +297,8 @@ const BAL = {
   expense_account: { mult_per: 1 },            // +mult per credit gained or spent this level and last
   insurance_policy: { per_credit: 3 },         // replay chance: 1% a credit of sell value + per_credit % a credit moved this level
   fire_sale: { mult_per: 0.25 },               // +mult per credit spent or lost, for the run
-  trade_in: { cost: 10 },                      // credits a trade costs
+  trade_in: { cost: 10 },                      // the retired Trick (saved runs)
+  trade_in_s: { charges: 5, per_landing: 2, sleights: 0, knacks: 0, up: 0, payoff: 0, luck: 10, payoff_n: 5 },   // r897 Sleight: trades per landing; upgrades open Sleights, Knacks, upgraded arrivals, the payoff                      // credits a trade costs
   four_oh_one: { step: 0.2, both: 0 },         // each sale: +x step mult or pips (both at v6)
   time_and_a_half: { window: 0.333, pay: 1, chance: 0, extra: 1, replays: 0 },   // knack (r722): late hands pay per card
   excursion_fund: { credits: 5 },              // knack: each event opened
@@ -556,7 +557,7 @@ const DESC_TEMPLATES = {
   expense_account: 'Each hand scores +{mult_per} mult for every credit gained or spent this level and last.',
   insurance_policy: 'Each card scored may replay: a 1% chance for every credit your Tricks and Sleights would sell for, +{per_credit}% for every credit gained or lost this level. Up to 100%.',
   fire_sale: 'Scales +{mult_per} mult for every credit lost or spent.',
-  trade_in: 'Selling another common or rare Trick puts a random Trick one rarity higher in its slot. [[cost:It costs {cost} credits instead of paying.]][[cost<1:It pays nothing.]] Epic Tricks sell as usual.',
+  trade_in_s: 'While on the grid, selling a Trick[[sleights:[[knacks<1: or Sleight]]]][[knacks:, Sleight or Knack]] puts a random one a rarity higher in its place[[up:, upgraded [[up<2:once]][[up>1:twice]]]]. An epic gives another epic. The sale pays nothing. Each trade spends a charge. After {per_landing} trades it is discarded.[[payoff: When it runs out of charges, +{luck} Luck and {payoff_n} random entities are upgraded.]]',
   four_oh_one: 'Scales ×{step} [[both<1:mult or ×{step} pips, at random,]][[both:mult and ×{step} pips]] every time you sell a Trick, Knack or Sleight.',
   time_and_a_half: 'Hands played in the last [[window<0.4:third]][[window>0.4:[[window<0.6:half]][[window>0.6:two thirds]]]] of the level pay {pay} credit[[pay>1:s]] a card[[chance:, with a {chance_pct}% chance of 1 more]].[[replays<1: Replays do not pay.]][[replays: Replays pay too.]]',
   excursion_fund: 'Each event you go to pays {credits} credits.',
@@ -618,6 +619,7 @@ const DESC_TEMPLATES = {
   night_owl: 'Hands played in the last third of the level score +{mult_per_card} mult per card',
   ticktock: 'Every time the clock ends in a 0, gain +{focus} Focus',
   kindling: 'Same-hand streaks score +{mult_per_streak} mult × the streak count',
+  wildfire: 'Reaching a hand type streak of 3 adds +{focus} Focus, 6-streak +{focus_x2}, 9-streak +{focus_x3}, etc.',
   even_score: 'Even-ranked cards score +{pips_per_card} pips',
   rowcol_mult: 'Cards scored in a marked row or column score +{mult} mult',
   more_better: 'Scales +{mult} mult every time you select {min_tiles}+ tiles on a ' + gridName('reward'),
@@ -698,7 +700,7 @@ const DESC_TEMPLATES = {
   two_d20: 'Each 4, 6, 8, 10 and Queen scores a random +{lo}–{hi} pips and +{lo}–{hi} mult',
   natural_20: 'Each 4, 6, 8, 10 and Queen scores a random +{lo}–{hi} pips and +{lo}–{hi} mult, each plus a random 1–{d6}. Every {interval}th card scored permanently gains a random +{roll_min}–{roll_max} pips or mult, and every {interval2}th a random +{roll2_min}–{roll2_max}',
   can_even: 'Even-ranked cards score +{pips_per_card} pips and have a {chance_pct}% chance to score x{pip_mult} pips[[replay: and replay once]]',
-  inferno: 'Same-hand streaks score +{mult_per_streak} mult × the streak count; reaching a streak of 3 adds +{focus} Focus',
+  inferno: 'Same-hand streaks score +{mult_per_streak} mult × the streak count; reaching a streak of 3 adds +{focus} Focus, 6-streak +{focus_x2}, 9-streak +{focus_x3}, etc.',
   serenity: 'A hand that is not a straight line scores +{mult} mult and adds +{focus} Focus',
   working_class: 'Each club scored this level adds more and more pips: doubles each time, starting at {base}; score +{mult_per} mult for every swapped or discarded card this game',
   separation_anxiety: 'When an inseparable Trick triggers, {chance_pct}% chance to prime the Tricks beside it.',
@@ -778,6 +780,7 @@ function fillDescTemplate(t, p) {
   return t.replace(/\{(\w+)\}/g, (m, k) => {
     if (k in p) return p[k];
     if (k.endsWith('_pctover')) { const b = k.slice(0, -8); if (b in p) return Math.round((p[b] - 1) * 100); }
+    { const mx = /^(\w+)_x(\d)$/.exec(k); if (mx && mx[1] in p) return p[mx[1]] * +mx[2]; }   // r897: {focus_x2} = twice the number
     if (k.endsWith('_pct')) { const b = k.slice(0, -4); if (b in p) return Math.round(p[b] * 100); }
     return m;
   });

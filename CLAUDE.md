@@ -6986,3 +6986,67 @@ The icons pass (below) was built as r895 while main shipped its own r895 (above)
 Measured at 1440x820 and 420x900 through `?lab`: every Trick, Knack and Sleight glyph has a cell on the
 sheet; a Queen paid +3 pips +11 mult, a King nothing; no page errors. Golden: only the 2d20 and Natural
 20 cases move (8); baseline rewritten in this commit.
+
+## r897 - Trade In is a Sleight; leaving the end screen; the dark veil; LED chips; departments; the phone challenge bubble (owner)
+- **Trade In is a Sleight** (`trade_in_s`, rare, passive, 5 charges; js/money.js; the Trick `trade_in` is retired).
+  While it is ON THE GRID (`tradeInOnGrid`), selling a Trick puts a random one a rarity higher in its slot; an
+  epic gives another epic; a legendary sells as usual. The sale pays nothing. `tradeInTake(kind, ent)` is asked
+  first by the three sell doors (`sellTrick`, `sellKnack`, `doShopSell`). Each trade spends a charge; after
+  `per_landing` (2) trades in one landing it leaves the grid (`_tiUsed` / `_tiOut`, `tradeInTick` from the round
+  tick, once the board is still). Ladder (`IMPROVE_PLAN`): v2 Sleights too, v3 Knacks too, v4 the new entity
+  arrives upgraded once, v5 twice, v6 out of charges it gives +10 Luck and upgrades 5 random entities.
+  **Never printed (owner):** selling Trade In itself upgrades one random entity (`tradeInSold`, from
+  `sellOwnedSleight`). Mine, to confirm: "the sale pays nothing" (the Trick cost 10 credits a trade).
+- **Leaving the end screen** (`finaleLeave`, js/finale.js). The board under the glass is blanked
+  (`#grid.fn-blank`) and the end screen falls out of the bottom of its box (`finaleFallOut`), so the old board
+  is never shown. **AGAIN** (the key's word; was PLAY AGAIN, nine stacked letters the dots could only draw
+  faint): `startGame()` sets every area back to base, then 3-2-1 and the deal (`show321Countdown`); a mode
+  that opens on its own screen (the Schedule, Poker Squares, a walkthrough) deals itself. **HOME**: the
+  channel change glitch, the stage blanked at its collapse (`body.fn-home`), then the reload to the menu.
+  **`keysHold(on)`** (js/key-fit.js): the end screen holds the keys; `keysTake` / `keysReturn` from anything
+  else do nothing until it lets go. Before, a screen closing late under the finale (an event, a briefing)
+  gave the keys back, the key read PLAY and pressing it did nothing: the "sometimes doesn't work".
+- **Borrowed key labels** (every `keysTake` screen): the icon (`.kb-ico`) was transparent under the key look
+  and still took its room, so every word sat low; it is drawn now. A single word is 20px, the PLAY key's own
+  size (was 14, which drew hollow dots); two or more words stack at 14 (`.kb-multi`). No stock squares on a
+  borrowed key (`keysTaken()` in `sbLive`).
+- **The dark screen round reward picks:** `closeRewardGrid` in the interlude puts the between-levels veil
+  (`#next-goal-bg.show`, 90% black, full screen) up for the deal it expects. When a pick, an event or a board
+  screen came next instead (the Schedule's pick after a priority account, the bonus picks and the quarter
+  card after a review), the veil stayed over it. `openGridPick`, `evShow` and `boardScreenOpen` drop it.
+  **A new between-levels screen drops the veil when it opens.**
+- **Score chips are lit squares** (`ptLedHTML`, js/score-dance.js; `.pt-led`): the label is an SVG of the
+  keys' 5x7 grid, half an em tall, and `pxfPlate` flows from those squares (`lab.dataset.t`). A label with a
+  character the grid lacks keeps its text.
+- **Departments have colours** (`color` on `DEPARTMENTS`, `deptColor()`): the Schedule's glass is tinted with
+  it (`.map-term.mtm-dept`, `--dept`) and the quarter block names the department in it during play
+  (`.rp-dept`, written by `updateRunProgressUI`; the Schedule only). Sales green, Marketing rose, Accounting
+  gold, HR sky, Legal violet, Operations orange, R&D teal, IT lime.
+- **The phone challenge bubble** (`crCompact`, `crBubbleSync`, js/challenge-round.js): in portrait, a drawn
+  card under 60 x 78 design px shows the stage number and the progress boxes only; the ask and the pay line
+  are in a bubble two cells wide beside it, placed where it covers the fewest cards (above, below, right,
+  left; another challenge card counts 3). Up when the card lands; a tap on the card or the bubble hides it,
+  a tap on the card brings it back (`cr.bub`). A cleared card keeps its TAP / 2-TAP face.
+- **Line marks:** r888's symbol lines are reverted to the solid coloured lines. No end caps: the Trick's
+  symbol sits on the line in each gap between two cards (`.rc-line-g`), so a tight board hides it.
+- **Hand outlines** (`js/hand-ghost.js`, `#hp-ghosts`): one faint outline per card of the Hand Limit in the
+  desktop hand preview, where played cards land; the first n light as n cards are picked, and they stay
+  under a scoring hand (a 3-card hand at a limit of 5 leaves two to its right; `hgNote` reads the dance's
+  own slots). Past five they overlap. `setHandGhost('outline' | 'both' | 'frac' | 'off')` or
+  `index.html?ghost=both` adds a faint "2/5". **A phone shows none:** its preview strip is hidden at rest
+  (Knacks have it), and a played hand is centred and squeezed there. The old x/y readout on the board's top
+  edge has no fallback left (`#sel-count-val` / `-hand` always hidden).
+- **The store:** the row pin is 8 x 8 pixels in one colour (`SHOP_PIN_SVG`); the upgrade row's arrow is small
+  in the tile's corner and the tile reads the type alone (no "Random"); a tile under 60 x 78 design px
+  (`shop-tight`) shrinks its price chip and drops the card row's face clear of it. Not capped: TODO.md 9.
+- **加油** pays on every 3rd hand of a streak, one step more each time (3rd +5, 6th +10, 9th +15); it paid
+  only the 3rd. `{key_x2}` / `{key_x3}` in a template print a multiple. Inferno follows.
+- **Dead Drop** says "quarter".
+Measured in headless Chromium at 1440x820 and 420x900 (phone at DPR 2): Trade In traded two Tricks up a
+rarity for 2 charges and left the grid with 3; at v6 a Knack sale gave a rare Knack at v3, +10 Luck and the
+upgrades; AGAIN showed 0 old cards, counted 3 2 1 and dealt 16; HOME reloaded; HOME / SKIP / AGAIN drawn
+centred at full size; the veil came down as a pick opened; chips read +10 / +1 in squares and the score
+landed on the banked total; the Schedule under R&D was teal with R&D in the block; the bubble on a 6x6
+phone board showed, hid on a tap of the card, came back, hid on a tap of itself with nothing selected; three
+Pairs made +1, +1, +6 Focus. Golden: retiring the Trick moves the harness's line placement (all 846 matched
+with it put back); baseline rewritten, 842 cases. No page errors.

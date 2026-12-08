@@ -168,3 +168,15 @@ body.reduced-motion #dnc-ff { transition: none; }
    (.dnc-particle 200; #mc-fly 260 in console mode), which leave the hand in front. */
 .dnq-fly{position:fixed;inset:0;z-index:199;pointer-events:none;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;}
 #grid .card-leaving{pointer-events:none;}
+
+/* r897 (owner): a chip's number in lit squares, the font it dissolves into (ptLedHTML). */
+.dnc-particle .pt-led{ display:block; height:.5em; width:calc(.5em * var(--ptl-ar,1)); fill:currentColor; overflow:visible;
+  filter:drop-shadow(0 0 2px color-mix(in srgb, currentColor 60%, transparent)); }
+
+/* r897 (owner): the Hand Limit as faint outlines in the hand preview (js/hand-ghost.js). */
+#hp-ghosts { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+#hp-ghosts .hg-o { position: absolute; box-sizing: border-box; border: 1px dashed rgba(255, 176, 46, .22); border-radius: 3px; transition: border-color .12s, background .12s; }
+#hp-ghosts .hg-o.on { border: 1px solid rgba(255, 196, 92, .6); background: rgba(255, 176, 46, .07); }
+#hp-ghosts .hg-f { position: absolute; right: 7px; bottom: 4px; font: normal 13px/1 'VT323 Local', 'VT323', monospace; color: rgba(255, 176, 46, .35); letter-spacing: .5px; }
+#hp-ghosts .hg-f.full { color: rgba(255, 210, 120, .7); }
+#stage:not(.landscape) #hand-preview-area:has(> #hp-ghosts) { position: relative; }

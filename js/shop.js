@@ -31,7 +31,7 @@ function sellTrick(trick) {
   if (!trick) return;
   if (typeof altarTrickLocked === 'function' && altarTrickLocked(trick.id)) { refuse('That Trick is locked by The Investment'); return; }
   if (typeof feelinLuckyIntercept === 'function' && feelinLuckyIntercept(trick)) { if (typeof hideTrickTooltip === 'function') hideTrickTooltip(); return; }
-  if (typeof tradeInIntercept === 'function' && tradeInIntercept(trick)) { if (typeof hideTrickTooltip === 'function') hideTrickTooltip(); shopOrBoardRepaint(); return; }   // r722
+  if (typeof tradeInTake === 'function' && tradeInTake('trick', trick)) { if (typeof hideTrickTooltip === 'function') hideTrickTooltip(); shopOrBoardRepaint(); return; }   // r722
   if (typeof ulBump === 'function') ulBump('sells');   // r706: a sale that went through
   const idx = trickTray.findIndex(b => b.id === trick.id);
   if (idx >= 0) trickTray.splice(idx, 1);
@@ -50,6 +50,7 @@ function sellTrick(trick) {
 
 function sellKnack(knack) {
   if (!knack) return;
+  if (typeof tradeInTake === 'function' && tradeInTake('knack', knack)) { if (typeof hideKnackTooltip === 'function') hideKnackTooltip(); shopOrBoardRepaint(); return; }   // r897
   if (typeof ulBump === 'function') ulBump('sells');   // r706
   const aidx = acquiredKnacks.findIndex(t => t.id === knack.id);
   if (aidx >= 0) acquiredKnacks.splice(aidx, 1);

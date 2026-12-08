@@ -173,8 +173,8 @@ function showFinale(kind) {
   if (typeof boardScreenOpen !== 'function' || !bsStage()) { finaleFallback(F); return; }
   if (typeof keysReturn === 'function') keysReturn();
   if (typeof mapKeysReturn === 'function') mapKeysReturn();   // the Schedule's tools, if its screen was still up
-  const again = () => { closeFinale(); if (F.drive) { try { sessionStorage.setItem('lethe.openBuilds.v1', '1'); } catch (e) {} location.reload(); } else startGame(); };
-  const home = () => { closeFinale(); location.reload(); };
+  const again = () => { if (F.drive) { closeFinale(); try { sessionStorage.setItem('lethe.openBuilds.v1', '1'); } catch (e) {} location.reload(); } else finaleLeave('again'); };
+  const home = () => finaleLeave('home');
   const canEndless = F.won && !F.drive && typeof endlessOfferable === 'function' && endlessOfferable();
   const ctl = boardScreenOpen({
     head: `> ${F.title}${F.mode ? ' · ' + F.mode.toUpperCase() : ''}${F.drive && typeof testDrive !== 'undefined' && testDrive && testDrive.name ? ' · ' + testDrive.name.toUpperCase() : ''}`,
@@ -189,12 +189,60 @@ function showFinale(kind) {
   _fnCtl = ctl;
   finaleFitStats(ctl);
   const _place = ctl.place; ctl.place = () => { _place(); finaleFitStats(ctl); };
+  if (typeof keysHold === 'function') keysHold(false);
   if (typeof keysTake === 'function') keysTake({
-    play: { ico: '&#9654;', word: F.drive ? 'BACK TO BUILDS' : 'PLAY AGAIN', title: F.drive ? 'Back to Builds' : 'Start a new run', fn: again },
+    play: { ico: '&#9654;', word: F.drive ? 'BUILDS' : 'AGAIN', title: F.drive ? 'Back to Builds' : 'Play again: start a new run', fn: again },
     disc: { ico: '&#8962;', word: 'HOME', title: 'The main menu', fn: home },
     swap: canEndless ? { ico: '&#8623;', word: 'ENDLESS', title: 'Keep going: Q5 and on, quotas climbing faster', fn: () => { closeFinale(); endlessContinue(); } } : { word: '', off: true },
   });
+  if (typeof keysHold === 'function') keysHold(true);   // r897: nothing else may take or return the keys now
   if (F.won && typeof sfxVictory === 'function') sfxVictory();
+}
+// r897 (owner): leaving the end screen never shows the old board. The board under the glass
+// is blanked, the end screen falls out of the bottom of its box, and then:
+// PLAY AGAIN: the new run is set up (every screen area back to base), 3-2-1, the cards fall in.
+// HOME: the picture glitches out (the channel change) and the page goes back to the menu.
+let _fnLeaving = false;
+function finaleFallOut() {
+  const el = _fnCtl && _fnCtl.el;
+  const quick = !el || (typeof skipOn === 'function' && skipOn('transitions')) || document.body.classList.contains('reduced-motion');
+  if (quick) return Promise.resolve();
+  if (_fnCtl.finishTyping) _fnCtl.finishTyping();
+  try { if (typeof sfxScreenFallOut === 'function') sfxScreenFallOut(); } catch (e) {}
+  // translate moves the screen down while the clip (in its own box) rises by the same amount,
+  // so it leaves through the bottom edge of the board's box and never covers the keys below.
+  try { return el.animate([{ translate: '0 0', clipPath: 'inset(0 0 0 0)' }, { translate: '0 100%', clipPath: 'inset(0 0 100% 0)' }],
+    { duration: 420, easing: 'cubic-bezier(.55,0,.9,.4)', fill: 'forwards' }).finished.catch(() => {}); } catch (e) { return Promise.resolve(); }
+}
+async function finaleLeave(kind) {
+  if (_fnLeaving) return;
+  _fnLeaving = true;
+  const grid = document.getElementById('grid');
+  if (grid) grid.classList.add('fn-blank');
+  try {
+    await finaleFallOut();
+    if (kind === 'home') {
+      const black = () => { document.body.classList.add('fn-home'); setTimeout(() => location.reload(), 80); };
+      if (typeof channelChange === 'function') channelChange(black); else black();
+      setTimeout(() => location.reload(), 1500);   // a net: the picture never came back
+      return;
+    }
+    closeFinale();
+    startGame();
+    // A mode that opens on its own screen (the Schedule, Poker Squares, a walkthrough) deals itself.
+    const own = (typeof mapScreenOpen !== 'undefined' && mapScreenOpen) || (typeof squaresActive === 'function' && squaresActive())
+      || (typeof tutorialActive === 'function' && tutorialActive()) || (typeof bossActive !== 'undefined' && bossActive);
+    if (own || typeof show321Countdown !== 'function') { if (grid) grid.classList.remove('fn-blank'); return; }
+    gameTimerPaused = true;
+    if (grid) { grid.querySelectorAll('[data-card-id]').forEach(e => e.remove()); grid.classList.remove('fn-blank'); }
+    await show321Countdown();
+    gameTimerPaused = false;
+    try { if (typeof sfxRoundStart === 'function') sfxRoundStart(); } catch (e) {}
+    updateClockUI(); render();
+  } finally {
+    _fnLeaving = false;
+    if (grid && kind !== 'home') grid.classList.remove('fn-blank');
+  }
 }
 // A stat's value shrinks to its box ("Three of a Kind" in a 90px box); words never break.
 function finaleFitStats(ctl) {
@@ -207,6 +255,7 @@ function finaleFitStats(ctl) {
 }
 function closeFinale() {
   runOver = false;
+  if (typeof keysHold === 'function') keysHold(false);
   if (typeof keysReturn === 'function') keysReturn();
   if (_fnCtl) { const c = _fnCtl; _fnCtl = null; c.close(true); }
 }

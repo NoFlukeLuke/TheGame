@@ -67,6 +67,7 @@ const SLEIGHT_POOL = [
   { id:'rule_evens', name:'Even Keel',    emoji:'⚖️', rarity:'common', activation:'passive', durability:5, defaultRank:null, defaultSuit:null, tags:['focus','card','rank','scores'],  desc:'' },
   { id:'rule_faces', name:'In Your Face', emoji:'🫅', rarity:'rare',   activation:'passive', durability:15, defaultRank:null, defaultSuit:null, tags:['time','card','rank','scores'],   desc:'' },
   // r722 (owner): money Sleights (js/money.js). Descriptions from DESC_TEMPLATES.
+  { id:'trade_in_s', name:'Trade In',   emoji:'🔄', rarity:'rare', activation:'passive',    durability:5, defaultRank:null, defaultSuit:null, tags:['tricks','other','shop','charges'], desc:'' },   // r897: was a Trick
   { id:'nest_egg',   name:'Nest Egg',   emoji:'💰', rarity:'rare', activation:'passive',    durability:'infinite', defaultRank:null, defaultSuit:null, tags:['credits','other','shop','scaling'], desc:'' },
   { id:'loan_shark', name:'Loan Shark', emoji:'💸', rarity:'rare', activation:'passive',    durability:'infinite', defaultRank:null, defaultSuit:null, tags:['pips','mult','credits','hand','scores','cost'], desc:'' },
   { id:'bogo',       name:'BOGO',       emoji:'🎁', rarity:'epic', activation:'double_tap', durability:3,          defaultRank:null, defaultSuit:null, tags:['board','other','position','buffed','credits'], desc:'' },

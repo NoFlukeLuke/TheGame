@@ -535,6 +535,21 @@ function ptOrientScale(){
   const st = document.getElementById('stage');
   return (st && st.classList.contains('landscape')) ? DANCE_CFG.pScaleLand : DANCE_CFG.pScalePort;
 }
+// A chip's label as lit squares: the keys' 5x7 grid (kdGlyph, js/key-dots.js), one rect a
+// square, in the label's own colour. '' when a character has no glyph (the text is kept).
+function ptLedHTML(label) {
+  if (typeof kdGlyph !== 'function') return '';
+  const t = String(label).trim().toUpperCase(); if (!t) return '';
+  const gl = [...t].map(ch => ch === ' ' ? null : kdGlyph(7, ch));
+  if (gl.some((g, i) => !g && t[i] !== ' ')) return '';
+  let x = 0, r = '';
+  gl.forEach(g => {
+    if (g) g.rows.forEach((row, ry) => row.forEach((on, rx) => { if (on) r += `<rect x="${x + rx + .1}" y="${ry + .1}" width=".8" height=".8"/>`; }));
+    x += (g ? g.w : 3) + 1;
+  });
+  const cols = Math.max(1, x - 1);
+  return `<svg class="pt-led" viewBox="0 0 ${cols} 7" style="--ptl-ar:${(cols / 7).toFixed(3)}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
 function ptPlateEl(kind, label, scale, color, icon){
   const C = PARTICLE_CFG, col = (C.colors && C.colors[kind]) || color || '#d4a857', bg = C.plate || col;
   const zs = DANCE_CFG.pScaleMul * ptOrientScale() * scale;
@@ -542,8 +557,12 @@ function ptPlateEl(kind, label, scale, color, icon){
   el.className = 'dnc-particle pt-' + ptShape(kind);
   el.innerHTML = '<span class="pt-box"><span class="pt-lab"></span></span>';
   const lab = el.querySelector('.pt-lab');
-  if (icon && PT_ICONS[icon]) { lab.classList.add('pt-has-ico'); lab.innerHTML = PT_ICONS[icon]; if (label) lab.appendChild(document.createTextNode(label)); }
+  // r897 (owner): the number is drawn in the lit-square font it dissolves into (ptLedHTML).
+  const led = label ? ptLedHTML(label) : '';
+  if (icon && PT_ICONS[icon]) { lab.classList.add('pt-has-ico'); lab.innerHTML = PT_ICONS[icon] + led; if (label && !led) lab.appendChild(document.createTextNode(label)); }
+  else if (led) lab.innerHTML = led;
   else lab.textContent = label;
+  if (led) lab.dataset.t = label;
   el.style.color = color || bg;               // only read by the no-plate shape
   el.style.setProperty('--dnc-pscale', DANCE_CFG.pScale);
   el.style.setProperty('--pt-size', (C.size * zs) + 'px');
@@ -1046,7 +1065,7 @@ function dncQueueHost(){
 const dnqAnchorEl = () => dncQueueHost().firstElementChild;
 // The preview is cleared at a dance's start and end; the queue's strips are the
 // one thing in it that must survive that.
-function dncStageClear(stage){ if(!stage) return; [...stage.children].forEach(ch => { if(ch.id !== 'dnc-queue') ch.remove(); });
+function dncStageClear(stage){ if(!stage) return; [...stage.children].forEach(ch => { if(ch.id !== 'dnc-queue' && ch.id !== 'hp-ghosts') ch.remove(); });
   const ff = document.getElementById('dnc-ff'); if(ff) ff.remove(); }   // r721: the key may live on the phone's screen
 // The strips live INSIDE the preview (z -1: over its glass, under its rows), anchored on
 // the live hand's first card, each waiting hand further up and right, smaller and
@@ -1560,6 +1579,7 @@ async function playPreviewDance(result, toRemove, isGoalHand = false){
   // each slot's rect to land the clone on it.
   if (typeof fitPortraitPreviewCards === 'function') fitPortraitPreviewCards();
   dncQueueLayout();   // r661: the queue's strips anchor on this hand's first card
+  if (typeof hgNote === 'function') { hgNote(); handGhostSync(); }   // r897: the Hand Limit's outlines sit under this row
   dncRealEls = entityEls.slice();
   // Every hand gets SPEED UP / SKIP in the preview, live from its first frame (owner;
   // r280 gave the goal hand alone a SKIP).

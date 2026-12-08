@@ -170,6 +170,7 @@ function updateSelectionUI() {
 
   // Board margin: the live tally.
   playCountSync();
+  if (typeof handGhostSync === 'function') handGhostSync();   // r897: the outlines in the hand preview
   const cEl = document.getElementById('sel-count');
   const vEl = document.getElementById('sel-count-val');
   if (!cEl || !vEl) return;
@@ -307,6 +308,15 @@ function updateRunProgressUI() {
     const ln = rp.querySelector('.rp-lnum'); if (ln) ln.innerHTML = 'LV<b>' + level + '</b>';
     const act = rp.querySelector('.rp-act');
     if (act) act.textContent = quarter ? ('Q' + quarter) : bossOn ? 'BOSS' : '';
+    // r897 (owner): the quarter's department, in its colour (the Schedule only).
+    const dp = (typeof mapDept === 'function') ? mapDept() : null;
+    let de = rp.querySelector('.rp-dept');
+    if (dp && !bossOn) {
+      if (!de) { de = document.createElement('div'); de.className = 'rp-dept'; rp.appendChild(de); }
+      if (de.textContent !== dp.name.toUpperCase()) de.textContent = dp.name.toUpperCase();
+      de.style.color = dp.color || '';
+      rp.title = 'Q' + quarter + ' · ' + dp.name;
+    } else if (de) de.remove();
     rp.querySelectorAll('.rp-qpips span').forEach((s, i) => {
       s.classList.toggle('on', i < quarter - 1 || quarter > 4);
       s.classList.toggle('cur', i === quarter - 1);

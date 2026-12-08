@@ -86,3 +86,6 @@ html.skin-machine:not(.stock-bulbs) #cabinet #cab-screen #stage #btn-discard #di
 /* 12px keeps it on the dot words' 5x7 letters (js/key-dots.js: under 11.5px is small print) */
 html.kl #cabinet #cab-screen #stage #btn-play #play-count { font-size: 12px !important; }
 html:not(.stock-bulbs) #stage :is(#sel-count-val, #sel-count-hand) { visibility: hidden; }
+
+/* r897 (owner): no hand count on the board's top edge, in any setting. */
+#stage :is(#sel-count-val, #sel-count-hand) { visibility: hidden !important; }

@@ -159,10 +159,11 @@ body.kb-keys .kb {
 }
 body.kb-keys .kb-ico { font-size: 17px; line-height: 1; font-family: 'DejaVu Sans', 'Segoe UI Symbol', sans-serif; }
 body.kb-keys .kb-ico:empty { display: none; }
-body.kb-keys .kb-word { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 14px; }
+body.kb-keys .kb-word { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 20px; }   /* r897: one word reads at the PLAY key's own size */
+body.kb-keys .kb-word.kb-multi { font-size: 14px; gap: 4px; }   /* two or more words (PLAY AGAIN) stack smaller so they stay inside the glass */
 body.kb-keys .kb-w { display: block; white-space: pre; line-height: .9; text-align: center; letter-spacing: 0; }
 body.kb-keys .kb-sub { font-size: 8px; line-height: 1; letter-spacing: 0; white-space: pre; text-align: center; opacity: .85; }
-body.kb-keys #swap-indicator .kb-word { font-size: 13px; }
+body.kb-keys #swap-indicator .kb-word { font-size: 16px; }
 body.kb-keys #swap-indicator .kb-ico { font-size: 14px; }
 body.kb-keys :is(#btn-play, #btn-discard, #swap-indicator).kb-off .kb { opacity: .45; }
 body.kb-keys #stage :is(#btn-play, #btn-discard, #swap-indicator).kb-on { transform: translateY(3px) !important; filter: brightness(.94); }

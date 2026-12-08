@@ -1,4 +1,4 @@
-const BUILD = "2026-12-08 · r896 · icons that fit; 2d20 counts Queens, unlocks at 400 hands; merged with main r895";
+const BUILD = "2026-12-08 · r897 · Trade In is a Sleight; end screen keys; dark veil; LED chips; department colours; phone challenge bubble; hand outlines";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

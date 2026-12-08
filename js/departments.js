@@ -16,21 +16,21 @@
 // quarter card.
 
 const DEPARTMENTS = [
-  { id: 'sales', lunch: 'improve',      name: 'Sales',      tile: 'level',      fav: 2, focus: ['run', 'set', 'flush', 'size', 'streak'], focusWord: 'hand types',
+  { id: 'sales', color: '#7be8a0', lunch: 'improve',      name: 'Sales',      tile: 'level',      fav: 2, focus: ['run', 'set', 'flush', 'size', 'streak'], focusWord: 'hand types',
     pay: { std: 'credits', hard: 'growth' },   events: ['hot_streak', 'prize_ladder', 'keep_it', 'static_bonus', 'rehearsal'] },
-  { id: 'marketing', lunch: 'cardbuff',  name: 'Marketing',  tile: 'event',      fav: 1, focus: ['focus'], focusWord: 'Focus',
+  { id: 'marketing', color: '#ff8fb8', lunch: 'cardbuff',  name: 'Marketing',  tile: 'event',      fav: 1, focus: ['focus'], focusWord: 'Focus',
     pay: { std: 'focus2', hard: 'focus' },     events: ['plinko', 'the_draw', 'confluence', 'merchant', 'luck_dice'] },
-  { id: 'accounting', lunch: 'credits', name: 'Accounting', tile: 'shop',       fav: 4, focus: ['credits', 'held', 'shop'], focusWord: 'credits',
+  { id: 'accounting', color: '#ffd23f', lunch: 'credits', name: 'Accounting', tile: 'shop',       fav: 4, focus: ['credits', 'held', 'shop'], focusWord: 'credits',
     pay: { std: 'interest', hard: 'boss' },    events: ['altar', 'market', 'deck_trim', 'pairs'] },
-  { id: 'hr', lunch: 'charges',         name: 'HR',         tile: 'limitbreak', fav: 3, focus: ['tricks', 'sleights', 'charges'], focusWord: 'your loadout',
+  { id: 'hr', color: '#5cc8ff', lunch: 'charges',         name: 'HR',         tile: 'limitbreak', fav: 3, focus: ['tricks', 'sleights', 'charges'], focusWord: 'your loadout',
     pay: { std: 'charges', hard: 'limit' },    events: ['reassignment', 'shift_change', 'trick_gamble', 'merchant', 'restructure'] },
-  { id: 'legal', lunch: 'pick',      name: 'Legal',      tile: 'audit',      fav: 4, focus: ['time', 'clock', 'pause'], focusWord: 'time',
+  { id: 'legal', color: '#cf8cff', lunch: 'pick',      name: 'Legal',      tile: 'audit',      fav: 4, focus: ['time', 'clock', 'pause'], focusWord: 'time',
     pay: { std: 'time', hard: 'knacks' },      events: ['overtime', 'reschedule', 'clean_slate', 'call_it'] },
-  { id: 'operations', lunch: 'stock', name: 'Operations', tile: 'priority',   fav: 2, focus: ['stock', 'swap', 'discard'], focusWord: 'swaps and discards',
+  { id: 'operations', color: '#ff9a52', lunch: 'stock', name: 'Operations', tile: 'priority',   fav: 2, focus: ['stock', 'swap', 'discard'], focusWord: 'swaps and discards',
     pay: { std: 'stock', hard: 'sleights' },   events: ['workshop', 'line_shift', 'spring'] },
-  { id: 'rnd', lunch: 'permaprime',        name: 'R&D',        tile: 'mystery',    fav: 1, focus: ['scaling'], focusWord: 'growth',
+  { id: 'rnd', color: '#5ff0dc', lunch: 'permaprime',        name: 'R&D',        tile: 'mystery',    fav: 1, focus: ['scaling'], focusWord: 'growth',
     pay: { std: 'prime', hard: 'improve' },  events: ['forge', 'rewire', 'state_change', 'gamble', 'wild_cards'] },
-  { id: 'it', lunch: 'path',         name: 'IT',         tile: 'reward',     fav: 3, focus: ['position', 'line', 'board'], focusWord: 'the board and its lines',
+  { id: 'it', color: '#b8e04a', lunch: 'path',         name: 'IT',         tile: 'reward',     fav: 3, focus: ['position', 'line', 'board'], focusWord: 'the board and its lines',
     pay: { std: 'cardbuff', hard: 'tricks' },      events: ['grid_spinner', 'the_payline', 'the_floor', 'line_shift'] },
 ];
 // Tuned live from dev -> Probabilities (js/prob-tables.js).
@@ -58,6 +58,9 @@ function deptForQuarter(q) {
   return pick;
 }
 // The live quarter's department: the Schedule only.
+// r897 (owner): every department has a colour (`color` on its row). The Schedule's glass is
+// tinted with it (mapRender writes --dept) and the quarter block names the department in it.
+function deptColor() { const d = mapDept(); return d ? d.color : ''; }
 function mapDept() {
   if (typeof mapActive !== 'function' || !mapActive()) return null;
   return deptForQuarter(typeof actNumber === 'number' ? actNumber : 1);

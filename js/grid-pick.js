@@ -914,6 +914,9 @@ function gridPickLeave(i, go) {
 function openGridPick(opts) {
   if (typeof runIsOver === 'function' && runIsOver()) return;   // r817: the run is over
   if (typeof rsScreen === 'function') rsScreen('pick');   // r755: run stats
+  // r897: a reward board that closed just before this put the dark between-levels veil up
+  // (closeRewardGrid, for the deal it expects next). A pick is a screen of its own: the veil goes.
+  document.getElementById('next-goal-bg')?.classList.remove('show');
   // r749: Limitless shows two options (js/protocols.js).
   let offers = (typeof protoTrimOffers === 'function') ? protoTrimOffers(opts.offers || []) : (opts.offers || []);
   if (typeof hiringFreezeTrim === 'function') offers = hiringFreezeTrim(offers, true);   // r869: Hiring Freeze

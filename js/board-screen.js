@@ -75,6 +75,7 @@ function bsType(el, ctl) {
 function boardScreenOpen(opts) {
   const S = bsStage(); if (!S) return null;
   if (_bsOpen) _bsOpen.close(true);
+  document.getElementById('next-goal-bg')?.classList.remove('show');   // r897: a board screen never sits under the between-levels veil
   const layer = bsLayer(S);
   if (opts.zIndex) layer.style.zIndex = opts.zIndex; else layer.style.removeProperty('z-index');
   const el = document.createElement('div'); el.className = 'bs-screen' + (opts.cls ? ' ' + opts.cls : '');

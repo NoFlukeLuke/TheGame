@@ -81,7 +81,7 @@ const TRICK_POOL = [
   { id:'phoenix',        name:'The Phoenix',         tier:'legendary',    desc:'While the clock is paused, the Focus multiplier applies twice (hands that trigger a pause count)', tags:['focus','hand','pause','scores'] },
   // ── Streaks ──
   { id:'kindling',       name:'Tried and True',            tier:'common',    desc:'Same-hand streaks score +8 mult × the streak count', tags:['mult','hand','streak','scores'] },
-  { id:'wildfire',       name:'加油',            tier:'rare',      desc:'Reaching a hand-type streak of 3 adds +5 Focus', tags:['focus','hand','streak'] },
+  { id:'wildfire',       name:'加油',            tier:'rare',      desc:'Reaching a hand type streak of 3 adds +5 Focus, 6-streak +10, 9-streak +15, etc.', tags:['focus','hand','streak'] },
   { id:'echo_hand',      name:'Same Old',              tier:'common',    desc:'Same-hand streaks of 3 or more replay each card', tags:['replay','card','streak','scores'] },
   // ── Suit conditions ──
   { id:'club_double',    name:'Hard Labour',         tier:'legendary',    tags:['pips','card','suit','scores'], desc:'Each club scored this level adds more and more pips: doubles each time, starting at 1' },
@@ -146,7 +146,7 @@ const TRICK_POOL = [
   { id:'stranger_still', name:'Stranger Still',      tier:'epic',      fused:true, acts:['odd_squad','what_odds'], tags:['mult','xmult','card','rank','scores'], desc:'Odd-ranked cards score +7 mult, then x1.7 mult' },
   { id:'can_even',       name:'Can Even',            tier:'epic',      fused:true, acts:['even_score','even_better'], tags:['pips','xpips','card','rank','chance','scores'], desc:'Even-ranked cards score +16 pips and have a 66% chance to score x2.25 pips' },
   { id:'natural_20',     name:'Natural 20',          tier:'epic',      fused:true, acts:['sixes_perm','two_d20'], tags:['deck','pips','mult','card','rank','scaling','scores','chance'], desc:'Each 4, 6, 8, 10 and Queen scores a random +1–20 pips and +1–20 mult, each plus a random 1–6. Every 6th card scored permanently gains a random +6–18 pips or mult, and every 20th a random +1–20' },   // r880: D6 + 2d20
-  { id:'inferno',        name:'Inferno',             tier:'epic',      fused:true, acts:['kindling','wildfire'], tags:['mult','focus','hand','streak','scores'], desc:'Same-hand streaks score +8 mult × the streak count; reaching a streak of 3 adds +5 Focus' },
+  { id:'inferno',        name:'Inferno',             tier:'epic',      fused:true, acts:['kindling','wildfire'], tags:['mult','focus','hand','streak','scores'], desc:'Same-hand streaks score +8 mult × the streak count; reaching a streak of 3 adds +5 Focus, 6-streak +10, 9-streak +15, etc.' },
   { id:'serenity',       name:'Serenity',            tier:'epic',      fused:true, tags:['mult','focus','hand','position','scores'], desc:'A hand that is not a straight line scores +50 mult and adds +25 Focus' },
   { id:'working_class',  name:'Working Class',       tier:'epic',      fused:true, acts:['club_double','landfill'], tags:['pips','mult','card','suit','discard','swap','scaling','scores'], desc:'Each club scored this level adds more and more pips: doubles each time, starting at 1; score +4 mult for every swapped or discarded card this game' },
   { id:'overtime',       name:'Overtime',            tier:'rare',      tags:['time','hand','position','line'],  desc:'Every hand rewinds the clock 1s for every 5 cards you have scored from its marked row or column this level. The count resets each level.' },
@@ -162,7 +162,7 @@ const TRICK_POOL = [
   { id:'expense_account',  name:'Expense Account',  tier:'epic',   desc:'', tags:['mult','hand','scores','scaling'] },
   { id:'insurance_policy', name:'Insurance Policy', tier:'epic',   desc:'', tags:['replay','card','scores','chance','held'] },
   { id:'fire_sale',        name:'Firesale',         tier:'rare',   desc:'Scales +0.25 mult for every credit lost or spent.', tags:['mult','hand','shop','scores','scaling'] },
-  { id:'trade_in',         name:'Trade In',         tier:'rare',   desc:'', tags:['tricks','other','shop','cost'] },
+  { id:'trade_in',         name:'Trade In',         tier:'rare',   retired:true, desc:'A Sleight since r897.', tags:['tricks','other','shop','cost'] },
   { id:'four_oh_one',      name:'401',              tier:'rare',   desc:'Scales ×0.2 mult or ×0.2 pips, at random, every time you sell a Trick, Knack or Sleight.', tags:['xmult','xpips','hand','shop','scores','scaling'] },
   { id:'middle_man',     name:'Middle Man',          tier:'rare',    desc:'Scales +3 mult every time you gain or lose credits during play', tags:['mult','hand','scores','scaling'] },
   { id:'rising_tide',    name:'inflation',         tier:'rare',    desc:'Scales +5 mult x the quarter every time you pass a level', tags:['mult','hand','level','scores','scaling'] },

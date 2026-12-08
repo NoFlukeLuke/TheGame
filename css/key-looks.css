@@ -124,7 +124,7 @@ html.kl.kl-a.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swa
 html.kl.kl-a.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave) * {
   color: transparent !important; text-shadow: none !important;
 }
-html.kl.kl-a.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave) :is(.mapk-ico, .mapk-ico *) {
+html.kl.kl-a.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave) :is(.mapk-ico, .mapk-ico *, .kb-ico) {   /* r897: a borrowed key's icon too (it was transparent and still took its room, pushing the word down) */
   color: rgb(var(--kc-ph)) !important; text-shadow: 0 0 2px rgba(var(--kc-ph), .95), 0 0 8px rgba(var(--kc), .75) !important;
 }
 /* an armed SWAP blinks its dots (the word's own blink would be read as a dim word) */

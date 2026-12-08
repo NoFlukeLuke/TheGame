@@ -233,3 +233,27 @@ body.crfx-raise #grid .cr-card.cr-raised { border-color: #ff5c5c; animation: cr-
 /* r685: Stacked primes a Trick from a Sleight on the grid: the Sleight flashes violet. */
 #grid .sleight-card.stk-fire { animation: stkFire 0.9s ease-out; }
 @keyframes stkFire { 0%, 100% { filter: none; } 30% { filter: brightness(1.5) drop-shadow(0 0 8px #b48cff); } }
+
+/* r897 (owner): the phone's small challenge card and its bubble (js/challenge-round.js crBubbleSync). */
+#grid .cr-card .cr-mini { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#grid .cr-card .cr-mini .cr-stage { font-size: 15px; line-height: 1; }
+#grid .cr-card .cr-mini .cr-boxes { flex-wrap: wrap; justify-content: center; max-width: 90%; }
+#grid .cr-bub {
+  position: absolute; z-index: 30; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 4px 6px; text-align: center;
+  font-family: 'VT323 Local', 'VT323', monospace; color: #ffe9c4; --cr-ink: #ffb347;
+  background: #0e0903; border: 1px solid var(--cr-ink);
+  box-shadow: 0 0 10px rgba(0, 0, 0, .8), 0 0 8px color-mix(in srgb, var(--cr-ink) 40%, transparent);
+  cursor: var(--cur-pointer, pointer);
+}
+#grid .cr-bub.cr-tap  { --cr-ink: #5fe0c8; color: #c9fff4; }
+#grid .cr-bub.cr-thud { --cr-ink: #b8c4d6; color: #e6edf7; }
+#grid .cr-bub .cr-head { font-size: 11px; line-height: 1; letter-spacing: .06em; color: var(--cr-ink); }
+#grid .cr-bub .cr-stage.d1 { color: #6fd08c; } #grid .cr-bub .cr-stage.d2 { color: #ffb347; } #grid .cr-bub .cr-stage.d3 { color: #ff6a5a; }
+#grid .cr-bub .cr-req { font-size: 14px; line-height: 1; }
+#grid .cr-bub .cr-pay { font-size: 11px; line-height: 1; }
+#grid .cr-bub .cr-pay i { font-style: normal; color: var(--cr-ink); margin-right: .2em; }
+#grid .cr-bub .cr-pay b { font-weight: 400; }
+#grid .cr-bub .cr-pay b.cur { color: #ffe27a; }
+#grid .cr-bub .cr-pay .crp-to { margin: 0 .06em; opacity: .8; }

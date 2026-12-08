@@ -135,11 +135,16 @@ function kbEls() { return KB_IDS.map(id => document.getElementById(id)); }
 function keyLabelHTML(ico, word, sub) {
   const stack = w => `<span class="kb-w">${[...w].join('\n')}</span>`;
   return `<span class="kb-ico">${word ? (ico || '') : ''}</span>`
-       + `<span class="kb-word">${String(word || '').split(' ').filter(Boolean).map(stack).join('')}</span>`
+       + `<span class="kb-word${/\s/.test(String(word || '').trim()) ? ' kb-multi' : ''}">${String(word || '').split(' ').filter(Boolean).map(stack).join('')}</span>`
        + (sub ? `<span class="kb-sub">${sub}</span>` : '');
 }
 function keysTaken() { return !!_kbSaved; }
-function keysTake(spec) {
+// r897: the end screen HOLDS the keys. Before this any screen closing late under it (an event,
+// a boss briefing) gave the keys back, PLAY AGAIN read PLAY again and pressing it did nothing.
+let _kbHold = false;
+function keysHold(on) { _kbHold = !!on; }
+function keysTake(spec, force) {
+  if (_kbHold && !force) return;
   const els = kbEls();
   if (els.some(el => !el)) return;
   if (!_kbSaved) {
@@ -169,7 +174,8 @@ function keysSync() {
     el.classList.toggle('kb-on', !!(k && k.on));
   });
 }
-function keysReturn() {
+function keysReturn(force) {
+  if (_kbHold && !force) return;
   if (!_kbSaved) return;
   kbEls().forEach((el, i) => {
     if (!el) return;

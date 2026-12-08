@@ -1090,6 +1090,7 @@ function mapRender(animateIn) {
   // its glyph and its word. A two-slot event spans two rows like a calendar block.
   const term = document.createElement('div');
   term.className = 'map-term' + (mapLandscape ? ' mtm-land' : ' mtm-port');
+  { const _dc = (typeof deptColor === 'function') ? deptColor() : ''; if (_dc) { term.style.setProperty('--dept', _dc); term.classList.add('mtm-dept'); } }   // r897: the department's colour
   const list = document.createElement('div');
   list.className = 'mtm-list';
   // r679: the list's shape is the map's (3 x 6 or 4 x 4). Rows never go under

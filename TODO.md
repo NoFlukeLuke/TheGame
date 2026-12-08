@@ -296,3 +296,22 @@ Ideas raised and deliberately not built, kept because they are still good:
 - **Selling:** we need at least three entities that interact with selling things (owner: "I love that").
   MONEY_AND_SELLING.md (r709) lists what exists and ten ideas for each, for the owner to pick.
 
+
+## 9. THE GRID IN EVENTS AND THE STORE (owner, r897) - ideas, nothing built
+
+The grid is the same size everywhere and the owner likes that. Three places to use it more:
+
+- **Pairs deals to half your grid.** Today it is always sixteen cards in a 4x4. Deal half the
+  board's cells instead (a 4x4 board deals 8, a 6x6 deals 18; keep it an even number), and give
+  one extra try for every two Row or Column Limit raises above the base.
+- **Grid Spinner reads your grid.** Today the stopping light's cells go 0 to 4. Put a top card
+  on it for your largest Row or Column Limit: with a 5th row one of the 4s is a 5; with 6 rows
+  and 6 columns two of the 4s are 6s.
+- **Or give Grid Spinner another job.** If the stopping light is worth more as something other
+  than grid size, find an event that sits too close to another one and make THAT the event
+  that changes the grid. Candidates to look at first: the two slot events, Hot Streak / Keep It.
+- **The store's size.** It follows the board (rows and columns from the limits), so a 6x6 board
+  is a 6x6 store: overwhelming, and on a phone the tiles are 44 px wide. Owner's lean: cap the
+  store (5x5 is the most a phone should show) and let Personal Development raise it ("raising
+  the grid twice also raises the store by 1"). Open: whether the cap is the same on a desktop.
+  r897 only made small tiles tidier (price chip, arrow, card face); it did not cap anything.

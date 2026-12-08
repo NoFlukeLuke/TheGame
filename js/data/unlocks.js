@@ -97,7 +97,6 @@ const TRICK_UNLOCKS = {
   gold_standard:     { s: 'credits', n: 100 },
   bonus_structure:   { s: 'rounds', n: 10 },
   fire_sale:         { s: 'sells', n: 3 },
-  trade_in:          { s: 'sells', n: 6 },
   four_oh_one:       { s: 'sells', n: 8 },
   expense_account:   { s: 'credits', n: 400 },
   insurance_policy:  { s: 'max:creditsheld', n: 60 },

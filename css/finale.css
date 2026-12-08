@@ -50,3 +50,7 @@
 .fn-seed { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; letter-spacing: 1px; color: var(--am-dim); margin: 2px 0 4px; }
 .fn-seed b { color: var(--am-hi); font-weight: normal; letter-spacing: 2px; }
 .fn-seed .fn-seed-copy { font-size: 14px; padding: 1px 8px; }
+
+/* r897 (owner): leaving the end screen. The old board under the glass is never shown. */
+#grid.fn-blank > * { visibility: hidden !important; }
+body.fn-home #cabinet #stage > * { visibility: hidden !important; }

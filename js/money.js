@@ -183,33 +183,108 @@ function buybackPayload() {
     } };
 }
 
-// Trade In: selling another common or rare Trick costs `cost` credits and puts a
-// Trick one rarity higher in its slot. An epic (no legendaries) or a sale you
-// cannot pay for sells as usual. Returns true when it took the sale.
-const TRADE_IN_NEXT = { common: 'rare', rare: 'epic' };
-function tradeInIntercept(trick) {
-  if (!trick || trick.id === 'trade_in' || !hasTrick('trade_in') || trick.fused) return false;
-  const next = TRADE_IN_NEXT[trick.tier || 'common'];
-  const cost = TB('trade_in').cost;
-  if (!next || (coins || 0) < cost) return false;
-  const owned = new Set((acquiredTricks || []).map(t => t.id));
-  const pool = TRICK_POOL.filter(t => t.tier === next && !t.retired && !t.fused && !owned.has(t.id) && t.id !== trick.id
-    && !(typeof offerBannedGlobal === 'function' && offerBannedGlobal(t.id)));
+// ── Trade In (r897, owner): a Sleight ───────────────────────────────────────
+// While it is on the grid, selling a Trick (v2 a Sleight, v3 a Knack) puts a random one a
+// rarity higher in its place; an epic gives another epic; a legendary sells as usual. The
+// sale pays nothing. Each trade spends a charge, and after `per_landing` trades in one
+// landing it leaves the grid (tradeInTick). v4 / v5 the new entity arrives upgraded once /
+// twice; v6 out of charges it pays Luck and upgrades. tradeInTake returns true when it
+// took the sale; the three sell doors ask it first.
+const TRADE_IN_NEXT = { common: 'rare', rare: 'epic', epic: 'epic' };
+function tradeInOnGrid() {
+  if (typeof gridData === 'undefined' || !gridData) return null;
+  for (let r = 0; r < gridData.length; r++) for (let c = 0; c < (gridData[r] || []).length; c++) {
+    const cd = gridData[r][c];
+    if (cd && cd._isSleight && cd.sleightId === 'trade_in_s' && !cd._tiOut && (typeof cd._usesLeft !== 'number' || cd._usesLeft > 0)) return { cd, r, c };
+  }
+  return null;
+}
+function tradeInRandomUpgrade(n) {
+  const names = [];
+  for (let i = 0; i < n; i++) {
+    const pool = ['trick', 'knack', 'sleight'].flatMap(t => (typeof ownedImprovable === 'function' ? ownedImprovable(t) : []));
+    if (!pool.length) break;
+    const e = pool[Math.floor(Math.random() * pool.length)];
+    if (improveEntity(e.id)) names.push(e.name);
+  }
+  return names;
+}
+function tradeInTake(kind, ent) {
+  const on = tradeInOnGrid(); if (!on || !ent) return false;
+  const b = BAL.trade_in_s;
+  if (kind === 'sleight' && !b.sleights) return false;
+  if (kind === 'knack' && !b.knacks) return false;
+  const row = kind === 'sleight' ? ent.def : ent;
+  if (!row || row.fused || row.id === 'trade_in_s') return false;
+  const next = TRADE_IN_NEXT[(kind === 'trick' ? row.tier : row.rarity) || 'common'];
+  if (!next) return false;
+  const banned = id => typeof offerBannedGlobal === 'function' && offerBannedGlobal(id);
+  let pool;
+  if (kind === 'trick') {
+    const owned = new Set((acquiredTricks || []).map(t => t.id));
+    pool = TRICK_POOL.filter(t => t.tier === next && !t.retired && !t.fused && !owned.has(t.id) && t.id !== row.id && !banned(t.id));
+  } else if (kind === 'sleight') {
+    const owned = new Set(ownedSleightInstances().map(i => i.def.id));
+    pool = SLEIGHT_POOL.filter(j => (j.rarity || 'common') === next && sleightOfferable(j) && !owned.has(j.id) && j.id !== 'trade_in_s' && !banned(j.id));
+  } else {
+    pool = KNACK_POOL.filter(k => (k.rarity || 'common') === next && knackOfferable(k) && !hasKnack(k.id) && k.id !== row.id && !banned(k.id));
+  }
   if (!pool.length) return false;
   const pick = pool[Math.floor(Math.random() * pool.length)];
-  const idx = trickTray.findIndex(t => t === trick || t.id === trick.id);
   if (typeof ulBump === 'function') ulBump('sells');
-  if (typeof sellOwnedTrick === 'function') sellOwnedTrick(trick);
-  if (cost) { coins -= cost; updateCoinsUI?.(); }
-  const copy = { ...pick };
-  if (injectTrickAfterReward(copy) && idx >= 0) {
-    const at = trickTray.indexOf(copy);
-    if (at >= 0 && at !== idx) { trickTray.splice(at, 1); trickTray.splice(Math.min(idx, trickTray.length), 0, copy); renderTrickTray?.(); }
+  if (kind === 'trick') {
+    const idx = trickTray.findIndex(t => t === ent || t.id === ent.id);
+    sellOwnedTrick(ent);
+    const copy = { ...pick };
+    if (injectTrickAfterReward(copy) && idx >= 0) {
+      const at = trickTray.indexOf(copy);
+      if (at >= 0 && at !== idx) { trickTray.splice(at, 1); trickTray.splice(Math.min(idx, trickTray.length), 0, copy); renderTrickTray?.(); }
+    }
+  } else if (kind === 'sleight') {
+    sellOwnedSleight(ent.inst);
+    grantSleight(pick);
+  } else {
+    const i = acquiredKnacks.findIndex(x => x.id === ent.id); if (i >= 0) acquiredKnacks.splice(i, 1);
+    acquiredKnacks.push({ ...pick }); updateKnackList?.();
   }
-  moneyAfterSale('trick', trick, 0);
-  showMessage(`Trade In: ${trick.name} for a ${next} Trick${cost ? ` · -${creditsTxt(cost)}` : ''}`, 'var(--gold)');
+  for (let i = 0; i < (b.up || 0); i++) if (typeof canImprove === 'function' && canImprove(pick.id)) improveEntity(pick.id);
+  moneyAfterSale(kind, kind === 'sleight' ? null : ent, 0);
+  const word = typeof entityLabel === 'function' ? entityLabel(kind) : kind;
+  showMessage(`Trade In: ${row.name} for ${next === 'epic' ? 'an' : 'a'} ${next} ${word}`, 'var(--gold)');
+  // The charge, and the two ways it leaves.
+  const cd = on.cd;
+  if (typeof cd._usesLeft === 'number') { cd._usesLeft = Math.max(0, cd._usesLeft - 1); if (typeof sleightChargeSpent === 'function') sleightChargeSpent(cd); }
+  if (typeof ulBump === 'function') ulBump('sleights');
+  cd._tiUsed = (cd._tiUsed || 0) + 1;
+  if (typeof cd._usesLeft === 'number' && cd._usesLeft <= 0) {
+    cd._tiOut = true;
+    if (b.payoff) {
+      const l = limits.luck; if (l) { l.current = Math.min(l.max, l.current + b.luck); if (typeof onLimitChanged === 'function') onLimitChanged('luck'); }
+      const got = tradeInRandomUpgrade(b.payoff_n);
+      showMessage(`Trade In: +${b.luck} Luck${got.length ? ' · upgraded ' + got.join(', ') : ''}`, 'var(--gold)');
+    }
+  } else if (cd._tiUsed >= b.per_landing) cd._tiOut = true;
+  if (typeof tradeInTick === 'function') tradeInTick();
   return true;
 }
+// A Trade In that is done with this landing leaves once the board is still (round tick).
+function tradeInTick() {
+  if (typeof gridData === 'undefined' || !gridData) return;
+  if ((typeof falling !== 'undefined' && falling) || (typeof animating !== 'undefined' && animating) || (typeof roundEnded !== 'undefined' && roundEnded)
+    || (typeof shopGridActive !== 'undefined' && shopGridActive) || (typeof mapScreenOpen !== 'undefined' && mapScreenOpen)
+    || (typeof gridPickState !== 'undefined' && gridPickState) || (typeof rewardOnGrid !== 'undefined' && rewardOnGrid)
+    || (typeof cascadeRunning === 'function' && cascadeRunning())) return;
+  for (let r = 0; r < gridRows; r++) for (let c = 0; c < gridCols; c++) {
+    const cd = gridData[r]?.[c];
+    if (!cd || !cd._isSleight || cd.sleightId !== 'trade_in_s' || !cd._tiOut) continue;
+    cd._tiOut = false;
+    if (typeof discardToPlayed === 'function') discardToPlayed(cd);   // keeps its charges; a spent one is dropped
+    removeAndFall([[r, c]], 'discard');
+    return;
+  }
+}
+// Selling Trade In itself (not printed anywhere, owner).
+function tradeInSold(card) { if (card && card.sleightId === 'trade_in_s') tradeInRandomUpgrade(1); }
 
 // ── Sleights ─────────────────────────────────────────────────────────────────
 // Nest Egg and Loan Shark land INERT (the rule Sleights' word) and are noticed by

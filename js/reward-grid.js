@@ -364,7 +364,7 @@ function rewardDebuffList() {
     if (_free.length > 4) {
       const [_dr, _dc] = _free[Math.floor(Math.random() * _free.length)];
       debuffs.push({ weight: 6, perm: true, icon: '🕳', label: 'Dead Drop', tier: 'penalty',
-        desc: `One cell goes dead for the rest of the act. Its card can still be selected and still counts toward the hand - it just scores no pips and fires none of its own Tricks.`,
+        desc: `One cell goes dead for the rest of the quarter. Its card can still be selected and still counts toward the hand - it just scores no pips and fires none of its own Tricks.`,
         apply: () => { deadCells.add(`${_dr}-${_dc}`); render(); showMessage('A cell went dead', 'var(--red)'); } });
     }
   }

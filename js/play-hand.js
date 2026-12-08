@@ -69,8 +69,8 @@ function generateHandFocus(hand, handCells, vultureSec) {
     { const _sv = _rsum(cd => rkHas('lucky_sevens', cd?.rank)); if (_sv) totalFocus += _sv * BAL.lucky_sevens.focus * trickFires('lucky_sevens'); }
     // Threepeat: hand pip-sum divisible by 3 → one of rewind / mult / Focus
     { const _ps = handCells.reduce((s, cl) => s + (cellCard(cl) ? cardPips(cellCard(cl).rank) : 0), 0); if (_ps % 3 === 0 && hasTrick('ninesong') && ninesongPays(2, handCells)) totalFocus += BAL.ninesong.focus * trickFires('ninesong'); }
-    // Wildfire: reaching a same-hand streak of 3 adds Focus
-    if (hasTrick('wildfire') && lastHandType === hand && streakCount + 1 === 3) totalFocus += TB('wildfire').focus * trickFires('wildfire');
+    // Wildfire (r897, owner): every 3rd hand of a same-hand streak adds Focus, one step more each time (3rd 5, 6th 10, 9th 15)
+    if (hasTrick('wildfire') && lastHandType === hand && (streakCount + 1) % 3 === 0) totalFocus += TB('wildfire').focus * ((streakCount + 1) / 3) * trickFires('wildfire');
     // The Falcon: hands played while the clock is paused add +10 Focus
     if (clockPausedForHand()) totalFocus += BAL.frozen_moment.focus * trickFires('frozen_moment');
     // Hands of Blue: a 2×2 hand adds Focus. Crossroads: a + shaped hand adds Focus.

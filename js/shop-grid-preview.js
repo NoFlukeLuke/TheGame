@@ -317,6 +317,14 @@ function shopgCardPayloads(n) {
 // Improvements ride js/improve.js (r206). A RANDOM improvement is one cell; a
 // SPECIFIC one - target chosen when the board is built, before/after in the
 // tooltip - is worth knowing more about, so it is TWO cells wide and priced up.
+// r897 (owner): the row pin is pixels in one colour (currentColor), not the emoji.
+const SHOP_TIGHT_H = 78, SHOP_TIGHT_W = 60;   // design px: under this a tile is laid out tight (css/guided.css)
+const SHOP_PIN_SVG = (() => {
+  const rows = ['..XXXX..', '..XXXX..', '...XX...', '..XXXX..', '.XXXXXX.', '...XX...', '...XX...', '...X....'];
+  let r = '';
+  rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'X') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${r}</svg>`;
+})();
 function shopgImprovePayloads(n) {
   const out = [];
   let left = n;
@@ -344,7 +352,7 @@ function shopgImprovePayloads(n) {
     }
     const typeWord = (typeof entityLabel === 'function') ? entityLabel(type) : type;
     out.push({
-      _improve: true, icon: '⬆', label: `Random ${typeWord}`,
+      _improve: true, icon: '⬆', label: `${typeWord}`,   // r897 (owner): no "Random" on the tile
       desc: `Upgrade a random owned ${typeWord} one tier.`,
       rarity: 'rare', price: shopRaised(20, 'improve'),
       buy: () => { const t = pickImproveTarget(type); if (t) { improveEntity(t.id); noteMessage(`⬆ ${t.name} upgraded`, 'var(--c-mint)'); } },
@@ -391,7 +399,7 @@ function buildShopGridStock(reroll) {
 function buildShopSellStock() {
   const items = [];
   (acquiredKnacks || []).forEach((k, idx) => items.push({ entity:'knack', label:k.name, desc:k.desc, emoji:k.emoji, rarity:k.rarity || 'common',
-    price: knackSellValue(), sell: () => { const i = acquiredKnacks.findIndex(x => x.id === k.id); if (i >= 0) acquiredKnacks.splice(i, 1); updateKnackList?.(); } }));
+    price: knackSellValue(), _knack: k, sell: () => { const i = acquiredKnacks.findIndex(x => x.id === k.id); if (i >= 0) acquiredKnacks.splice(i, 1); updateKnackList?.(); } }));
   const trickList = (trickTray || []).filter(t => !(typeof altarTrickLocked === 'function' && altarTrickLocked(t.id)));   // r590
   (trickList || []).forEach(t => items.push({ entity:'trick', label:shownEntityName(t, 'trick'), desc:t.desc, emoji:trickEmoji(t), rarity:t.tier || 'common', tier:t.tier || 'common',
     price: trickSellValue(t), trick: t, sell: () => sellOwnedTrick(t) }));
@@ -399,7 +407,7 @@ function buildShopSellStock() {
     const def = inst.def;
     items.push({ entity:'sleight', label:def.name, desc:def.desc, emoji:def.emoji || '🃏',
       uses: def.durability === 'infinite' ? '∞' : `${inst.card._usesLeft ?? def.durability}×`, rarity:def.rarity || 'common',
-      price: sleightSellValue(inst.card, def), sell: () => sellOwnedSleight(inst) });
+      price: sleightSellValue(inst.card, def), _inst: inst, sell: () => sellOwnedSleight(inst) });
   });
   // The SELL board uses the full width and carries no title or labels - what you
   // own is a mixed list, so there is no category for a plate to name.
@@ -424,6 +432,7 @@ function sellOwnedTrick(t) {
 }
 function sellOwnedSleight(inst) {
   if (typeof slowBurnSold === 'function') slowBurnSold(inst.card);   // r739: an improved Slow Burn keeps what it earned
+  if (typeof tradeInSold === 'function') tradeInSold(inst.card);   // r897
   if (inst.from === 'draw')   drawPile.splice(inst.key, 1);
   else if (inst.from === 'played') playedPile.splice(inst.key, 1);
   else { const [r, c] = inst.key.split('-').map(Number); gridData[r][c] = (typeof drawCard === 'function' ? drawCard() : null) || null; }
@@ -867,7 +876,7 @@ function renderShopGrid(animateIn = false) {
       lab.style.height = CARD_H + 'px';
       lab.innerHTML = `<span class="srl-icon">${cat?.icon || ''}</span>`
                     + `<span class="srl-name">${catLabel}</span>`
-                    + (meta?.pinned ? `<span class="srl-pin" title="Bought from: this category stays on reroll">📌</span>` : '')
+                    + (meta?.pinned ? `<span class="srl-pin" title="Bought from: this category stays on reroll">${SHOP_PIN_SVG}</span>` : '')
                     + `<span class="srl-own">${meta ? (shopOwnedOfKind(meta.cat).length || '') : ''}</span>`;
       // r307: the plate is a REAL CELL now. A tap selects the row (the discard
       // button then rerolls it), a double-tap lifts the whole row for a swap.
@@ -917,6 +926,7 @@ function renderShopGrid(animateIn = false) {
           p.entity ? 'entity' : '', p.entity ? 'entity-' + p.entity : '',
           p._upgrade ? 'shop-tile-upgrade' : '', p._improve ? 'shop-tile-improve' : '',
           p._cardBuff ? 'shop-tile-card' : '', span === 2 ? 'shop-tile-wide' : '', 'rar-' + rar,
+          (CARD_H < SHOP_TIGHT_H || CARD_W < SHOP_TIGHT_W) ? 'shop-tight' : '',
           p._sold ? 'sold' : '', sel ? 'selected' : '',
           shopSwapPending === shopgLeadKey(r, c) ? 'shop-lifted' : '',
           shopSwapPending ? 'shop-drop-target' : '',
@@ -1144,7 +1154,7 @@ function doShopSell(r, c) {
   if (p.trick && typeof feelinLuckyIntercept === 'function' && feelinLuckyIntercept(p.trick)) {
     shopGridItems = buildShopSellStock(); renderShopGrid(); return;
   }
-  if (p.trick && typeof tradeInIntercept === 'function' && tradeInIntercept(p.trick)) {   // r722: Trade In takes the sale
+  if (typeof tradeInTake === 'function' && ((p.trick && tradeInTake('trick', p.trick)) || (p._inst && tradeInTake('sleight', { def: p._inst.def, inst: p._inst })) || (p._knack && tradeInTake('knack', p._knack)))) {   // r897: Trade In takes the sale
     shopGridItems = buildShopSellStock(); renderShopGrid(); return;
   }
   const paid = typeof moneySalePrice === 'function' ? moneySalePrice(p.price) : p.price;

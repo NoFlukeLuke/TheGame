@@ -497,6 +497,7 @@ function evConsoleOn() {
 function evShow() {
   const ov = document.getElementById('event-overlay'); if (!ov) return;
   ov.classList.add('show');
+  document.getElementById('next-goal-bg')?.classList.remove('show');   // r897: no between-levels veil over an event
   evConsolePlace();
   // r805 (owner): what you own flies onto the event from its tray (js/entity-flyin.js).
   if (typeof efiScan === 'function') requestAnimationFrame(() => requestAnimationFrame(() => efiScan(document.getElementById('event-body'))));

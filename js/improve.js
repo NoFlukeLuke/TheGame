@@ -235,7 +235,7 @@ const IMPROVE_PLAN = {
   expense_account:  t => ({ mult_per: [1, 1.25, 1.5, 1.75, 2, 3][t] }),
   insurance_policy: t => ({ per_credit: [3, 4, 5, 6, 7, 10][t] }),
   fire_sale:        t => ({ mult_per: [0.25, 0.35, 0.45, 0.55, 0.65, 1][t] }),
-  trade_in:         t => ({ cost: [10, 8, 6, 4, 2, 0][t] }),
+  trade_in_s:       t => ({ sleights: t >= 1 ? 1 : 0, knacks: t >= 2 ? 1 : 0, up: t >= 4 ? 2 : t >= 3 ? 1 : 0, payoff: t >= 5 ? 1 : 0 }),   // r897
   four_oh_one:      t => ({ step: [0.2, 0.25, 0.3, 0.35, 0.4, 0.4][t], both: t >= 5 ? 1 : 0 }),
   excursion_fund:   t => ({ credits: [5, 7, 9, 11, 13, 20][t] }),
   hedge_fund:       t => ({ pct: [10, 12, 14, 16, 18, 25][t] }),

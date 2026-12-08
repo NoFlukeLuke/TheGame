@@ -104,7 +104,6 @@ function lineGridGeom(opts) {
   };
 }
 
-const RC_LINE_STEP = 11;   // design px between two symbols of a line
 function renderLineMarkers(opts) {
   const gridEl = document.getElementById('grid');
   if (!gridEl) return;
@@ -157,20 +156,25 @@ function renderLineMarkers(opts) {
       // lines at 25% and 75% and three at 17/50/83, which reads as lines
       // hugging the card's edges rather than as an evenly divided lane.
       const frac = (i + 1) / (n + 1);
-      // r885 (owner): the line IS the Trick's symbol, repeated, from one edge of the board's
-      // screen to the other and never past it (no solid line, no end caps outside the box).
-      const W = gridEl.clientWidth, H = gridEl.clientHeight;
-      let len;
+      // r897 (owner): r888's symbol line is reverted. A solid coloured line across the cards'
+      // span, and the Trick's symbol in each gap BETWEEN two cards (none at the board's edge).
       if (axis === 'row') {
-        el.style.left   = '0px';
+        const x0 = cellLeft(0);
+        el.style.left   = (x0 + GEO.offX) + 'px';
         el.style.top    = (cellTop(index) + GEO.offY + CARD_H * frac) + 'px';
-        el.style.width  = (len = W) + 'px';
+        el.style.width  = (cellLeft(GEO.cols - 1) + CARD_W - x0) + 'px';
+        let h = '';
+        for (let c = 0; c < GEO.cols - 1; c++) h += `<span class="rc-line-g" style="left:${(cellLeft(c) + CARD_W + cellLeft(c + 1)) / 2 - x0}px">${meta.glyph}</span>`;
+        el.innerHTML = h;
       } else {
+        const y0 = cellTop(0);
         el.style.left   = (cellLeft(index) + GEO.offX + CARD_W * frac) + 'px';
-        el.style.top    = '0px';
-        el.style.height = (len = H) + 'px';
+        el.style.top    = (y0 + GEO.offY) + 'px';
+        el.style.height = (cellTop(GEO.rows - 1) + CARD_H - y0) + 'px';
+        let h = '';
+        for (let r = 0; r < GEO.rows - 1; r++) h += `<span class="rc-line-g" style="top:${(cellTop(r) + CARD_H + cellTop(r + 1)) / 2 - y0}px">${meta.glyph}</span>`;
+        el.innerHTML = h;
       }
-      el.innerHTML = `<span class="rc-line-g">${meta.glyph}</span>`.repeat(Math.max(2, Math.floor(len / RC_LINE_STEP)));
       el.title = `${meta.name} · ${axis === 'row' ? 'row' : 'column'} ${index + 1}`;
       // A line the player has not seen yet sweeps in once. _rcSeen is on the
       // registry entry, so a re-render (which happens on every card fall) does

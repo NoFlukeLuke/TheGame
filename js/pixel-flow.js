@@ -118,7 +118,10 @@ function pxfPlate(el, to, ms) {
   if (!el || !el.isConnected || !to || !to.isConnected) return;
   const lab = el.querySelector('.pt-lab'), box = el.querySelector('.pt-box');
   if (!lab) return;
-  const A = pxfDotsOf(lab), B = pxfDotsOf(to);
+  // r897: a chip drawn in lit squares (.pt-led) flows from those squares, at their pitch
+  const led = lab.querySelector('.pt-led'), lr = led && led.getBoundingClientRect();
+  const A = (lr && lr.width) ? pxfDotsOf(lab, lab.dataset.t, { left: lr.left, top: lr.top - lr.height * (1 / .72 - 1) / 2, width: lr.width + 1, height: lr.height / .72 }) : pxfDotsOf(lab),
+        B = pxfDotsOf(to);
   if (!A.dots.length || !B.dots.length) return;
   lab.style.visibility = 'hidden';
   if (box) box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(PXF_CFG.fade, ms * .5), easing: 'ease-out', fill: 'forwards' });
