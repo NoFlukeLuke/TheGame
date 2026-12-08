@@ -129,7 +129,10 @@ function updateDanceSubboxes(pips, mult) {
 //     is in hand right now and y is the most this screen will take. On the reward
 //     grid that is picked tiles over the pick cap.
 // Both are written here so they can never disagree about the cap.
-function updateSelectionUI() {
+// r893: the one tally (what is picked, the most this screen takes, the least it needs, and
+// whether a count means anything here), read by the readout, the squares on the PLAY key
+// (js/stock-bulbs.js) and the number on it (playCountSync).
+function selTally() {
   const onReward = (typeof rewardOnGrid !== 'undefined' && rewardOnGrid);
   const onShop   = (typeof shopGridActive !== 'undefined' && shopGridActive);
   // The shop counts WEIGHT, not tiles: a row label takes two of your picks
@@ -140,20 +143,6 @@ function updateSelectionUI() {
   const min = onShop ? 1
             : onReward ? (typeof rewardMinPicks === 'function' ? rewardMinPicks() : 1)
                        : (typeof handMinSelection === 'function' ? handMinSelection() : 1);
-
-  // Top bar: the limit, not the count.
-  const el = document.getElementById('sel-display');
-  if (el) {
-    el.textContent = `${limits.selection.current}`;   // r691: no hand emoji
-    el.classList.remove('sel-full');
-  }
-  const st = document.getElementById('sel-stat');
-  if (st) st.classList.remove('sel-active');
-
-  // Board margin: the live tally.
-  const cEl = document.getElementById('sel-count');
-  const vEl = document.getElementById('sel-count-val');
-  if (!cEl || !vEl) return;
   // Only where a selection means something (r255). This used to be "gridData has
   // rows", which is true of a board of NULLS and of every screen that merely
   // BORROWS the grid - so the readout hung over the map, the crossroads, the
@@ -165,7 +154,25 @@ function updateSelectionUI() {
     && !body.contains('grid-screen')
     && typeof gridData !== 'undefined' && Array.isArray(gridData)
     && gridData.some(row => row && row.some(c => c));
-  const live = onReward || onShop || boardLive;
+  return { n, cap, min, onReward, onShop, live: !!(onReward || onShop || boardLive) };
+}
+function updateSelectionUI() {
+  const { n, cap, min, live } = selTally();
+
+  // Top bar: the limit, not the count.
+  const el = document.getElementById('sel-display');
+  if (el) {
+    el.textContent = `${limits.selection.current}`;   // r691: no hand emoji
+    el.classList.remove('sel-full');
+  }
+  const st = document.getElementById('sel-stat');
+  if (st) st.classList.remove('sel-active');
+
+  // Board margin: the live tally.
+  playCountSync();
+  const cEl = document.getElementById('sel-count');
+  const vEl = document.getElementById('sel-count-val');
+  if (!cEl || !vEl) return;
   cEl.classList.toggle('on', !!live);
   if (!live) return;
   vEl.textContent = `${n}/${cap}`;
@@ -173,6 +180,29 @@ function updateSelectionUI() {
   cEl.classList.toggle('full',  n >= cap);
   placeSelCountConsole(cEl);
 }
+// r893 (owner): with Stock display on Numbers the count is ON the PLAY key, under its word
+// (PLAY, CONFIRM, BUY), as "2/3"; with Squares the key carries squares instead
+// (js/stock-bulbs.js). A span in the key's own markup, so the key's dot words draw it; the
+// screens that rewrite the key (CONFIRM, BUY) drop it and an observer puts it back.
+function playCountSync() {
+  const play = document.getElementById('btn-play'); if (!play) return;
+  const t = selTally();
+  const want = t.live && !(typeof sbOn === 'function' && sbOn())
+    && !document.body.classList.contains('gp-active') && !play.classList.contains('sq-confirm')
+    && !play.querySelector('.kb-keep, .mapk-keep');
+  let el = document.getElementById('play-count');
+  if (!want) { if (el) el.remove(); return; }
+  if (!el || el.parentElement !== play) { if (el) el.remove(); el = document.createElement('span'); el.id = 'play-count'; play.appendChild(el); }
+  const txt = t.n + '/' + t.cap;
+  if (el.textContent !== txt) el.textContent = txt;
+  const cls = t.n > 0 && t.n < t.min ? 'below' : t.n >= t.cap ? 'full' : '';
+  if (el.className !== cls) el.className = cls;
+}
+(function () {
+  const go = () => { const play = document.getElementById('btn-play'); if (!play) return;
+    new MutationObserver(() => { if (!document.getElementById('play-count')) playCountSync(); }).observe(play, { childList: true }); };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
 // r558: console mode's board box (r540) has no side gutter for the x/y readout,
 // so with the stock bulbs off it sits on the hand preview tray's lower edge,
 // where the bulbs would be. Placed from live rects in the slot's design px (the

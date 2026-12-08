@@ -1,4 +1,4 @@
-const BUILD = "2026-12-08 · r895 · icons that fit; 2d20 counts Queens, unlocks at 400 hands";
+const BUILD = "2026-12-08 · r896 · icons that fit; 2d20 counts Queens, unlocks at 400 hands; merged with main r895";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

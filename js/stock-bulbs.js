@@ -49,19 +49,27 @@ function sbStocks() {
   return {
     swap: one('swaps', typeof swaps === 'number' ? swaps : 0, true),
     disc: one('discards', typeof discards === 'number' ? discards : 0, true),
-    hand: one('selection', typeof selected !== 'undefined' ? selected.length : 0, false),
+    hand: sbHandStock(one),
     trick: one('trick_slots', typeof trickTray !== 'undefined' ? trickTray.length : 0, false),
   };
 }
 
+// r893: the hand squares count what THIS screen takes (selTally, js/hud.js): cards on the
+// board, tiles of the path on the Balance Sheet, picks in the store.
+function sbHandStock(one) {
+  const t = typeof selTally === 'function' ? selTally() : null;
+  if (!t || !(t.onReward || t.onShop)) return one('selection', typeof selected !== 'undefined' ? selected.length : 0, false);
+  return { n: Math.max(t.cap, t.n), cur: t.cap, lit: t.cap, used: Math.min(t.n, t.cap) };
+}
+function sbGridScreen() {
+  return (typeof rewardOnGrid !== 'undefined' && rewardOnGrid) || (typeof shopGridActive !== 'undefined' && shopGridActive);
+}
 // The key look (js/key-looks.js) draws the bulbs as pixel squares (css/key-looks.css).
 function sbKeyLook() { return typeof keyLookOn === 'function' && keyLookOn(); }
 function sbOn() { return !!sbCfg.on; }
 function sbLive() {
   const sc = document.getElementById('sel-count');
-  return !!(sc && sc.classList.contains('on'))
-    && !(typeof rewardOnGrid !== 'undefined' && rewardOnGrid)
-    && !(typeof shopGridActive !== 'undefined' && shopGridActive);
+  return !!(sc && sc.classList.contains('on'));   // r893: the Balance Sheet and the store keep the hand squares (sbPlaces)
 }
 
 // Where each group goes: { x, y, dir: 'col'|'row', size, split?: rows per side, w? }.
@@ -98,6 +106,10 @@ function sbPlaces(st, z, sr) {
     return lim - (t.y + t.h);
   };
   const s = sbStocks();
+  // r893 (owner): on the Balance Sheet and in the store only the hand squares stay, on the
+  // key that reads CONFIRM / BUY there.
+  const gs = sbGridScreen();
+  if (gs) { s.swap = s.disc = s.trick = null; }
   // r662: with a key look on, a key another screen has borrowed (REROLL, CONFIRM, BUY...)
   // shows that screen's words alone; the squares would sit on them.
   const own = id => !sbKeyLook() || (id === 'swap-indicator' ? !!document.querySelector('#swap-indicator .swap-word')
@@ -120,7 +132,7 @@ function sbPlaces(st, z, sr) {
   // Console mode (r564, owner): the hand size is a column on the PLAY key, like the
   // swaps and discards on theirs.
   const machine = typeof trayMachineOn === 'function' && trayMachineOn();
-  if (s.hand && (machine || sbKeyLook())) { if (!document.body.classList.contains('grid-screen') && own('btn-play')) out.hand = keyCol('btn-play', s.hand.n); }
+  if (s.hand && (machine || sbKeyLook() || gs)) { if (gs || (!document.body.classList.contains('grid-screen') && own('btn-play'))) out.hand = keyCol('btn-play', s.hand.n); }
   else if (s.hand) out.hand = hp
     ? trayRow(hp, s.hand.n, sbCfg.trick, roomBelow(hp, land ? ['trick-tray-area'] : ['sel-count', 'grid', 'trick-tray-area']))
     : trayRow(document.getElementById('sel-count'), s.hand.n, 'mid');
@@ -170,6 +182,7 @@ function sbPaint(force) {
 
 function sbApply() {
   document.documentElement.classList.toggle('stock-bulbs', sbOn());
+  if (typeof playCountSync === 'function') playCountSync();
   const a = document.getElementById('dev-sb-on'); if (a) a.value = sbCfg.on ? sbCfg.trick : 'off';
   clearInterval(_sbTimer); _sbTimer = 0;
   if (sbOn()) _sbTimer = setInterval(() => sbPaint(false), 400);   // r717 (perf): 150 -> 400; a selection change paints at once (below)
