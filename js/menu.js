@@ -1,4 +1,4 @@
-const BUILD = "2026-12-07 · r894 · the PAUSE key resumes under the pause menu";
+const BUILD = "2026-12-08 · r895 · icons that fit; 2d20 counts Queens, unlocks at 400 hands";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

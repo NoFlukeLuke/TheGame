@@ -73,7 +73,7 @@ const ICONS = [
   { glyph: '🌾', icon: 'wheat',             color: 'gold'   },  // Harvest
   { glyph: '🎒', icon: 'light-backpack',          color: 'brown'  },  // Pack Rat
   { glyph: '📦', icon: 'wooden-crate',     color: 'brown'  },  // Collector
-  { glyph: '🪢', icon: 'knot',              color: 'cream'  },  // Safety Net
+  { glyph: '🪢', icon: 'lorc/fishing-net',              color: 'cream'  },  // Safety Net
   { glyph: '🦅', icon: 'eagle-head',        color: 'brown'  },  // Free Range
   { glyph: '🎭', icon: 'drama-masks',       color: 'violet' },  // Understudy
   { glyph: '🔖', icon: 'medal',          color: 'red'    },  // Hallmark
@@ -97,7 +97,7 @@ const ICONS = [
   { glyph: '🦴', icon: 'crossed-bones',     color: 'cream'  },  // Scavenger
   { glyph: '⚰️', icon: 'coffin',            color: 'grey'   },  // Martyr
   { glyph: '📐', icon: 'pencil-ruler',      color: 'cream'  },  // Surveyor
-  { glyph: '📏', icon: 'stairs',            color: 'cream'  },  // Leveler
+  { glyph: '📏', icon: 'delapouite/pencil-ruler',            color: 'cream'  },  // Leveler
   { glyph: '🧲', icon: 'magnet',            color: 'red'    },  // Alignment; Magnet
   { glyph: '🏙️', icon: 'modern-city',       color: 'blue'   },  // District
   { glyph: '⏲️', icon: 'alarm-clock',       color: 'blue'   },  // Tempo
@@ -208,6 +208,30 @@ const ICONS = [
   { glyph: '🥣', icon: 'delapouite/grain',           color: 'orange' },  // Famine
   { glyph: '☣', icon: 'lorc/biohazard',             color: 'green'  },  // Pestilence
   { glyph: '⚰', icon: 'lorc/scythe',                color: 'white'  },  // Death
+  // r895 (owner): icons that fit the entity
+  { glyph: '♠️', icon: 'skoll/spades', color: 'cream' },  // In the Black
+  { glyph: '😈', icon: 'lorc/imp-laugh', color: 'red' },  // Wild Side; Wait For Iiiit
+  { glyph: '2️⃣', icon: 'badges/number-2', color: 'orange' },  // Double Take
+  { glyph: '7️⃣', icon: 'badges/number-7', color: 'orange' },  // Lucky Sevens; Lucky Seven
+  { glyph: '9️⃣', icon: 'badges/number-9', color: 'orange' },  // To The Nines
+  { glyph: '🅰️', icon: 'aussiesim/card-ace-spades', color: 'cream' },  // Aces: Cash Cow, Inspirato, Aceimilation
+  { glyph: '☁️', icon: 'lorc/fluffy-cloud', color: 'white' },  // Cloud Nine
+  { glyph: '🗓️', icon: 'delapouite/calendar', color: 'cyan' },  // Plan Ahead
+  { glyph: '⏸️', icon: 'guard13007/pause-button', color: 'green' },  // pauses: One Twain; Long Pause
+  { glyph: '🔩', icon: 'lorc/cog', color: 'grey' },  // Cogs and Counters
+  { glyph: '🍖', icon: 'delapouite/manual-meat-grinder', color: 'red' },  // The Grindset
+  { glyph: '🥇', icon: 'lorc/medal', color: 'gold' },  // The Go-to Gal: the highest card
+  { glyph: '💳', icon: 'delapouite/id-card', color: 'blue' },  // Rewards Member
+  { glyph: '☕', icon: 'delapouite/coffee-cup', color: 'brown' },  // Morning Brew
+  { glyph: '🎓', icon: 'delapouite/graduate-cap', color: 'blue' },  // Well-Rounded
+  { glyph: '🎙️', icon: 'delapouite/public-speaker', color: 'cream' },  // Politicians
+  { glyph: '🧑‍⚖️', icon: 'lorc/gavel', color: 'brown' },  // Decisiveness
+  { glyph: '♟️', icon: 'skoll/chess-pawn', color: 'gold' },  // King Pawn
+  { glyph: '🖍️', icon: 'delapouite/paint-brush', color: 'white' },  // Whiteout
+  { glyph: '🌄', icon: 'lorc/sunrise', color: 'orange' },  // Fresh Start
+  { glyph: '🙌', icon: 'lorc/glowing-hands', color: 'gold' },  // All Hands
+  { glyph: '🗄️', icon: 'delapouite/strongbox', color: 'green' },  // Theta
+  { glyph: '🪬', icon: 'delapouite/shinto-shrine-mirror', color: 'violet' },  // Soul Mirror
 ];
 
 module.exports = { PALETTE, ICONS };

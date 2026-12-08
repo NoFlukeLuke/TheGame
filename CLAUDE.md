@@ -6941,3 +6941,24 @@ The pause menu's clear full-screen overlay (r509) covers the PAUSE key, so a sec
 overlay and only the menu's own Resume worked. (It worked "sometimes" because a pause with no menu,
 such as leaving the tab, shows no overlay.) A click on the bare overlay inside `#btn-pause`'s box now
 resumes (js/game-control.js). Everything else under the overlay is still blocked.
+
+## r895 - icons that fit their entity; 2d20 counts Queens and unlocks at 400 hands (owner)
+- **Icons** (owner: fix every mismatch flagged in r890). All from game-icons.net, nothing needed another
+  source. Tricks (`TRICK_CATEGORIES`): Waste Specialist the trash can; Middle Management the 4; Prime
+  Times the abacus; Royal Favour the crown; Type A the flame; In the Black a spade (♠️); Mirror the
+  mirror; Wild Side an imp (😈); Double Take a 2; Sideways Infinity the infinity; Cash Cow, Inspirato
+  and Aceimilation an Ace card (🅰️); Monopoly the top hat; Cloud Nine a cloud; To The Nines a 9; Lucky
+  Sevens a 7; More Better the checklist; Plan Ahead a calendar; One Twain a pause mark (⏸️); Midlife
+  Crisis the replay arrow; 关系 linked rings; Cogs and Counters a cog (🔩); The Grindset a grinder (🍖);
+  The Go-to Gal a medal. Knacks: Wait For Iiiit the imp, Rewards Member an id card, Lucky Seven the
+  7, Jeitinho the card exchange, Long Pause the pause mark, Morning Brew a coffee cup, Well-Rounded a
+  graduate cap, Politicians a speaker at a podium, Decisiveness a gavel, King Pawn a chess pawn,
+  Whiteout a white brush; Measure Twice a ruler and Safety Net a net (their manifest rows changed).
+  Sleights: Fresh Start a sunrise, All Hands hands, Theta a strongbox, Soul Mirror a shrine mirror.
+  Sheet 195 cells. Glyphs 🔨 ⚙️ 🌅 are used as text elsewhere, so they were not given rows.
+- **2d20**: Queens roll too (4, 6, 8, 10, Q; sentence and Natural 20's follow); unlocks at 400 hands
+  played (`{ s: 'hands', n: 400 }`, was 2,000 cards scored).
+- Reported, not changed: D6 has no upgrade ladder (none of its numbers is upgradeable).
+Measured at 1440x820 and 420x900 through `?lab`: every Trick, Knack and Sleight glyph has a cell on the
+sheet; a Queen paid +3 pips +11 mult, a King nothing; no page errors. Golden: only the 2d20 and Natural
+20 cases move (8); baseline rewritten in this commit.

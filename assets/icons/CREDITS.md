@@ -4,6 +4,10 @@ The pixel icons in `entities.png` are made from icons on https://game-icons.net,
 licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Each was reduced
 to a 32px grid and recoloured by `tools/icons/build.js`.
 
+## aussiesim
+
+- 🅰️ card-ace-spades
+
 ## badges
 
 - 3️⃣ number-3
@@ -14,6 +18,9 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - ⬇️ arrow-down
 - ⬆️ arrow-up
 - ☁ cloud
+- 2️⃣ number-2
+- 7️⃣ number-7
+- 9️⃣ number-9
 
 ## caro-asercion
 
@@ -47,7 +54,6 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - 🔄 clockwise-rotation
 - 🎒 light-backpack
 - 📦 wooden-crate
-- 🪢 knot
 - 🦅 eagle-head
 - 🥁 drum
 - 🔂 time-synchronization
@@ -60,7 +66,7 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - 🧳 suitcase
 - 🤑 take-my-money
 - 📐 pencil-ruler
-- 📏 stairs
+- 📏 pencil-ruler
 - 🏙️ modern-city
 - ⏲️ alarm-clock
 - 🏦 bank
@@ -105,10 +111,23 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - ⬌ horizontal-flip
 - 💾 save
 - 🥣 grain
+- 🗓️ calendar
+- 🍖 manual-meat-grinder
+- 💳 id-card
+- ☕ coffee-cup
+- 🎓 graduate-cap
+- 🎙️ public-speaker
+- 🖍️ paint-brush
+- 🗄️ strongbox
+- 🪬 shinto-shrine-mirror
 
 ## faithtoken
 
 - 🎟️ card-random
+
+## guard13007
+
+- ⏸️ pause-button
 
 ## lorc
 
@@ -131,6 +150,7 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - 💰 swap-bag
 - 🤏 hand
 - 🌾 wheat
+- 🪢 fishing-net
 - 🎭 drama-masks
 - 🔖 medal
 - ♻️ recycle
@@ -183,6 +203,13 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - 🗡 broadsword
 - ☣ biohazard
 - ⚰ scythe
+- 😈 imp-laugh
+- ☁️ fluffy-cloud
+- 🔩 cog
+- 🥇 medal
+- 🧑‍⚖️ gavel
+- 🌄 sunrise
+- 🙌 glowing-hands
 
 ## priorblue
 
@@ -204,6 +231,8 @@ to a 32px grid and recoloured by `tools/icons/build.js`.
 - 🕰️ pocket-watch
 - 🖐️ open-palm
 - ♛ chess-queen
+- ♠️ spades
+- ♟️ chess-pawn
 
 ## various-artists
 

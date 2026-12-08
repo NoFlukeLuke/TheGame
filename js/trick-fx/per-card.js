@@ -40,7 +40,7 @@ fxDefine('odd_squad',     {                                     card: c => _rank
 // Natural 20 (D6 + 2d20) adds one more die (1-d6) to each.
 function twoD20Roll(card, salt, lo, hi) { return lo + Math.floor(_detReplayRand((card._id || 0) * 13 + salt, handsPlayed) * (hi - lo + 1)); }
 fxDefine('two_d20',       {                                     card: c => {
-  if (!['4', '6', '8', '10'].includes(String(c.rank))) return null;
+  if (!['4', '6', '8', '10', 'Q'].includes(String(c.rank))) return null;
   const b = TB('two_d20'), lo = Math.min(b.lo, b.hi);
   return { pip:  twoD20Roll(c, 2011, lo, b.hi) + (b.d6 ? twoD20Roll(c, 2017, 1, b.d6) : 0),
            mult: twoD20Roll(c, 2027, lo, b.hi) + (b.d6 ? twoD20Roll(c, 2029, 1, b.d6) : 0) };
