@@ -1,4 +1,4 @@
-const BUILD = "2026-12-07 · r893 · LED numbers fit their screen; the hand count is on the PLAY key";
+const BUILD = "2026-12-08 · r895 · merge: LED numbers and the PLAY key hand count, with the scoring sounds and PAUSE key fix";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
