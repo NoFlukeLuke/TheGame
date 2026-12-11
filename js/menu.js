@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r901 · Lie Up: 15 a version, one bend, v6 any shape";
+const BUILD = "2026-12-11 · r902 · Lie Up: 15 a version, one bend, v6 any shape; merged with main r901";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

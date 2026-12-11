@@ -7082,8 +7082,17 @@ one reward; level 2 owed a card, the warning marked a cell, the card read ONE ST
 "Pays +1 reward when this level ends. Runs out: -8 credits."; a level-up left it in its cell with its
 clock running (59 -> 57); finished, the next level-up paid two rewards; a second card run out took 50
 credits to 42; level set to 10: the review started with +19 credits for 290s, quota 50,000.
+## r901 - Short Circuit and Advanced Interrogation x1.5 (owner)
+The fused rows were left at x1.2 when Live Wire and High Voltage went to x1.5 (r817). Short Circuit's
+`pip_mult` and Advanced Interrogation's `mult_mult` are 1.5 now. The generic upgrade step is the base
+minus 1, which would have made v6 x5, so `IMPROVE_STEP` keeps their step at the old 0.2: x1.5 1.7 1.9
+2.1 2.3, v6 x2.9 (was x2.6). Short Circuit's +15 mult step is unchanged. Golden: only these two and
+the trays holding them moved; baseline rewritten.
 
-## r901 - Lie Up: 15 a version, one bend, any shape at v6 (owner)
+## r900-r901 numbering
+Two sessions shipped r900 in parallel: the Flow cadence pass (above, on main) and Short Circuit / Advanced Interrogation x1.5, which is r901 (its commit says r900).
+
+## r902 (built as r901) - Lie Up: 15 a version, one bend, any shape at v6 (owner)
 Owner: two bends was nearly every shape, too strong for a fusion of two commons. `BAL.lie_up` is +15
 pips and +15 mult per card for a hand whose shape bends no more than once (was 25 / 25, two bends).
 `IMPROVE_PLAN.lie_up`: +15 / +15 a version (15 30 45 60 75, v6 90) and v6 is any shape (`bends` 99;
