@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r898 · TODO: fused line Tricks on two lines, parked";
+const BUILD = "2026-12-11 · r899 · PD_COVERAGE: the clock group";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
