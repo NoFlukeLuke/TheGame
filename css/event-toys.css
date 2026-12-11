@@ -26,7 +26,7 @@
 .evt-face {
   position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 26px;
+  font-family: var(--f-ui); font-weight: 900; font-size: 26px;
 }
 .evt-heads { background: radial-gradient(circle at 35% 30%, #fff4c4, var(--c-yellow) 42%, #b4830f 78%, #8a6206 100%); color: #5a3d00;
   box-shadow: inset 0 0 0 3px rgba(255,236,170,.55), inset 0 0 0 6px rgba(120,80,0,.4), inset 0 -6px 10px rgba(80,50,0,.35); }
@@ -36,7 +36,7 @@
 /* r880 (owner): coins and wheels are ALWAYS circles, whatever a look does to corners. A look that
    squares corners with an id in its selector must leave this list out (css/pixel-art.css does). */
 html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shadow, .evt-slot-coin, .egl-mk-coin) { border-radius: 50% !important; }
-.evt-coin-cap { min-height: 15px; font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 2px; color: var(--cream); }
+.evt-coin-cap { min-height: 15px; font-family: var(--f-ui); font-weight: 700; font-size: 11px; letter-spacing: 2px; color: var(--cream); }
 .evt-coin-cap.win  { color: var(--c-mint); }
 .evt-coin-cap.lose { color: var(--c-red); }
 .evt-land { animation: evt-land .32s ease-out; }
@@ -50,7 +50,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-armed:not(.evt-grab) .evt-wheel { box-shadow: 0 0 0 3px #2b2840, 0 0 0 5px rgba(255,255,255,.4), 0 6px 18px rgba(0,0,0,.55); }
 .evt-wl { position: absolute; inset: 0; pointer-events: none; }
 .evt-wl span { position: absolute; left: 50%; top: 9px; transform: translateX(-50%);
-  font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 11px; white-space: nowrap; }
+  font-family: var(--f-ui); font-weight: 800; font-size: 11px; white-space: nowrap; }
 .evt-wheel-many .evt-wl span { font-size: 9px; top: 8px; }
 .evt-wl-won span { text-shadow: 0 0 6px #fff, 0 0 2px #fff; }
 .evt-wpeg { position: absolute; inset: 0; pointer-events: none; }
@@ -62,13 +62,13 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-pointer { position: absolute; left: 50%; top: -11px; width: 0; height: 0; margin-left: -8px; z-index: 2; pointer-events: none;
   border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 22px solid var(--cream);
   transform-origin: 50% 0; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
-.evt-wheel-title { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--cream-dim); text-transform: uppercase; }
-.evt-wheel-hint { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--gold); min-height: 12px; text-transform: uppercase; }
+.evt-wheel-title { font-family: var(--f-ui); font-size: 10px; letter-spacing: 2px; color: var(--cream-dim); text-transform: uppercase; }
+.evt-wheel-hint { font-family: var(--f-ui); font-size: 10px; letter-spacing: 1px; color: var(--gold); min-height: 12px; text-transform: uppercase; }
 .evt-won .evt-wheel-wrap { animation: evt-land .32s ease-out; }
 
 /* die */
 .evt-die-faces { display: flex; gap: 3px; }
-.evt-die-faces i { font-style: normal; font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--c-mint);
+.evt-die-faces i { font-style: normal; font-family: var(--f-ui); font-size: 9px; color: var(--c-mint);
   padding: 1px 3px; border: 1px solid rgba(53,213,155,.35); border-radius: 3px; }
 .evt-die-faces i.neg { color: var(--c-red); border-color: rgba(255,75,62,.35); }
 
@@ -89,7 +89,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-ball { transform-origin: 50% 50%; will-change: left, top, transform; }
 .evt-bins { position: absolute; left: 0; right: 0; display: flex; }
 .evt-bin { height: 30px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-direction: column;
-  font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 9px; line-height: 1.1; text-align: center;
+  font-family: var(--f-ui); font-weight: 800; font-size: 9px; line-height: 1.1; text-align: center;
   border: 1px solid rgba(255,255,255,.12); border-top: 0; border-radius: 0 0 5px 5px; color: var(--cream); }
 .evt-bin.good { background: rgba(53,213,155,.16); color: var(--c-mint); }
 .evt-bin.bad  { background: rgba(255,75,62,.16);  color: var(--c-red); }
@@ -99,7 +99,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-stop-grid { display: grid; gap: 6px; }
 .evt-stop-cell { width: 50px; height: 66px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(170deg, #f7f0dc, #ddd2b4); color: #1a1730; cursor: var(--cur-pointer, pointer);
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 22px; transition: transform .05s;
+  font-family: var(--f-ui); font-weight: 900; font-size: 22px; transition: transform .05s;
   box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 3px 6px rgba(0,0,0,.4); }
 .evt-stop-cell { transition: transform .05s, box-shadow .22s ease-out, background-color .22s ease-out; }
 .evt-stop-cell.lit { box-shadow: 0 0 0 3px var(--c-yellow), 0 0 16px var(--c-yellow); transform: translateY(-2px); transition: none; }
@@ -110,14 +110,14 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-stop-btn { margin-top: 8px; }
 
 /* shared event bits the r576 events use */
-.evt-big { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: 1px; color: var(--cream); text-align: center; }
+.evt-big { font-family: var(--f-ui); font-weight: 900; font-size: 20px; letter-spacing: 1px; color: var(--cream); text-align: center; }
 .evt-big.win  { color: var(--c-mint); }
 .evt-big.lose { color: var(--c-red); }
 .evt-ladder { display: flex; gap: 4px; justify-content: center; width: 100%; margin: 4px 0; }
 .evt-rung { flex: 1; max-width: 86px; min-height: 52px; border-radius: 6px; padding: 4px; box-sizing: border-box;
   border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); text-align: center;
-  font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--cream-dim); line-height: 1.25; }
-.evt-rung b { display: block; font-family: 'Orbitron', sans-serif; font-size: 10px; color: var(--cream); margin-bottom: 2px; }
+  font-family: var(--f-ui); font-size: 9px; color: var(--cream-dim); line-height: 1.25; }
+.evt-rung b { display: block; font-family: var(--f-ui); font-size: 10px; color: var(--cream); margin-bottom: 2px; }
 .evt-rung.on   { border-color: var(--c-mint); background: rgba(53,213,155,.10); color: var(--c-mint); }
 .evt-rung.on b { color: var(--c-mint); }
 .evt-rung.lost { border-color: var(--c-red); background: rgba(255,75,62,.10); color: var(--c-red); text-decoration: line-through; }
@@ -132,8 +132,8 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
   background: repeating-linear-gradient(135deg, #3b3a44 0 6px, #2f2e37 6px 12px);
   border-color: #4c4a58; flex-direction: column; gap: 2px;
 }
-.junk-card .junk-glyph { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: calc(var(--card-h, 75px) * .3); color: #77738a; line-height: 1; }
-.junk-card .junk-word  { font-family: 'Share Tech Mono', monospace; font-size: calc(var(--card-h, 75px) * .13); letter-spacing: 2px; color: #8c88a0; }
+.junk-card .junk-glyph { font-family: var(--f-ui); font-weight: 900; font-size: calc(var(--card-h, 75px) * .3); color: #77738a; line-height: 1; }
+.junk-card .junk-word  { font-family: var(--f-ui); font-size: calc(var(--card-h, 75px) * .13); letter-spacing: 2px; color: #8c88a0; }
 
 /* ── Card Market (r576) - the offer grid ── */
 .mk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; margin: 6px 0; }
@@ -145,7 +145,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .mk-card.picked { transform: translateY(-3px); box-shadow: 0 0 0 3px var(--c-mint), 0 0 14px var(--c-mint); }
 .mk-face { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 16px; line-height: 1.1; }
 .mk-face span { font-size: 13px; margin-left: 1px; }
-.mk-buffs { font-family: 'Share Tech Mono', monospace; font-size: 9px; line-height: 1.25; color: #4b2f8f; margin-top: 3px; }
+.mk-buffs { font-family: var(--f-ui); font-size: 9px; line-height: 1.25; color: #4b2f8f; margin-top: 3px; }
 .mk-plain { color: #8a7d60; }
 
 /* r579: two toys side by side (Static Bonus wheels, Luck Dice), the spinner's rank cards */
@@ -154,12 +154,12 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-rank { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 24px; color: #1a1622; }
 #rs-list.evt-fresh { animation: evt-land .4s ease-out; }
 
-.evt-die-faces b { font-family: 'Share Tech Mono', monospace; font-size: 9px; font-weight: 400; color: var(--cream-dim); margin-right: 2px; align-self: center; }
+.evt-die-faces b { font-family: var(--f-ui); font-size: 9px; font-weight: 400; color: var(--cream-dim); margin-right: 2px; align-self: center; }
 
 /* ── r590: the deck picker (js/event-picker.js): one column per suit, a rank to a row ── */
 .edp { width: 100%; max-width: 420px; margin: 4px auto; }
 .edp-head, .edp-row { display: grid; grid-template-columns: repeat(var(--edp-cols, 4), 1fr); gap: 4px; }
-.edp-head { padding: 0 26px 3px 0; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 13px; text-align: center; color: #e9e2cc; }
+.edp-head { padding: 0 26px 3px 0; font-family: var(--f-head); font-weight: 900; font-size: 13px; text-align: center; color: #e9e2cc; }
 .edp-head .red { color: #ff6a5c; }
 .edp-wrap { position: relative; display: flex; gap: 4px; }
 .edp-view { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-snap-type: y proximity;
@@ -169,7 +169,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .edp-cell.empty::before { content: '·'; color: #3d3756; align-self: center; }
 .edp-wilds { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; border-top: 1px dashed #3a3352; margin-top: 2px; padding-top: 4px; }
 .edp-card { position: relative; min-width: 30px; padding: 4px 4px; border-radius: 4px; background: #f4efe2; color: #1a1a1a;
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; line-height: 1; text-align: center;
+  font-family: var(--f-ui); font-weight: 700; font-size: 11px; line-height: 1; text-align: center;
   border: 1.5px solid rgba(255,255,255,.35); box-shadow: 0 2px 4px rgba(0,0,0,.45); cursor: var(--cur-pointer, pointer); user-select: none;
   transition: transform .1s ease, box-shadow .14s ease, border-color .14s ease; }
 .edp-card.red { color: #c0392b; }
@@ -227,7 +227,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-drop-track::before, .evt-drop-track::after { content: ''; position: absolute; top: -3px; width: 2px; height: 8px; background: rgba(233,226,204,.35); }
 .evt-drop-track::before { left: 0; } .evt-drop-track::after { right: 0; }
 .evt-ball-drag { cursor: var(--cur-pointer, grab); touch-action: none; box-shadow: 0 0 0 3px rgba(240,192,64,.35), 0 0 12px rgba(240,192,64,.6); }
-.evt-drop-hint { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--cream-dim); }
+.evt-drop-hint { font-family: var(--f-ui); font-size: 10px; letter-spacing: 1px; color: var(--cream-dim); }
 /* r590: Clean Up's peek at the last grid */
 .spring-peek { display: grid; grid-template-columns: repeat(var(--sp-cols, 4), auto); gap: 4px; justify-content: center; margin: 4px auto 8px; }
 .spring-peek .edp-card { cursor: var(--cur-default, default); }
@@ -257,7 +257,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-sym { position: absolute; left: 0; top: -.5px; width: 100%; height: calc(var(--sl-h) + 1px);
   backface-visibility: hidden; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
   background: linear-gradient(180deg, #e6dcc4 0%, #fffaf0 45%, #fffaf0 55%, #e6dcc4 100%);
-  border-top: 1px solid rgba(0,0,0,.16); font-family: 'Orbitron', sans-serif; font-weight: 900; color: #1a1622; }
+  border-top: 1px solid rgba(0,0,0,.16); font-family: var(--f-ui); font-weight: 900; color: #1a1622; }
 .evt-sh { position: absolute; inset: 0; background: #000; opacity: .92; pointer-events: none; z-index: 3; }
 .evt-sym.evt-sym-win { background: radial-gradient(circle, rgba(240,192,64,.95), rgba(240,192,64,.35)); animation: evt-win-blink .45s ease-in-out 4; }
 .evt-sym.evt-sym-near { background: radial-gradient(circle, rgba(255,122,96,.75), rgba(255,122,96,.2)); }
@@ -339,7 +339,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
    The pinned tally, a pick lit and numbered, the rest dimmed once three are in. */
 .ev-draw-count { position: sticky; top: 0; z-index: 8; display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: 6px; width: 100%; padding: 6px 4px; box-sizing: border-box; background: #120f1a; border-bottom: 1px solid #3a3560;
-  font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 1px; color: var(--cream-dim); }
+  font-family: var(--f-ui); font-size: 12px; letter-spacing: 1px; color: var(--cream-dim); }
 .ev-draw-count > b { font-weight: normal; color: var(--cream); margin-right: 4px; }
 .ev-draw-count.full > b { color: var(--c-mint); }
 .edc-box { padding: 2px 6px; border: 1px dashed #5a5470; border-radius: 3px; opacity: .6; max-width: 34%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -348,7 +348,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .event-choice.ev-draw-opt.selected { background: linear-gradient(180deg, rgba(140,110,230,.42), rgba(60,40,120,.55)); }
 .event-choice.ev-draw-opt.selected::before { content: attr(data-pick); position: absolute; top: 6px; left: 6px; z-index: 6;
   width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 4px;
-  background: #b39cf5; color: #120f1a; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 13px; }
+  background: #b39cf5; color: #120f1a; font-family: var(--f-ui); font-weight: 900; font-size: 13px; }
 .ev-draw-full .event-choice.ev-draw-opt:not(.selected) { opacity: .38; }
 /* the console look: the same, in amber */
 #event-overlay.ev-console .ev-draw-count { background: #0e150a; border-bottom: 1px solid var(--am-dim); font-family: inherit; font-size: 15px; color: var(--am-dim); }
@@ -362,7 +362,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .evt-slot-draw .evt-slot-cab { justify-content: center; }
 .evt-sym .sl-draw { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0 10px; box-sizing: border-box; }
 .evt-sym .sl-draw .sl-ent .reward-cell { width: 40px; height: 52px; }
-.evt-sym .sl-draw-name { font-family: 'Share Tech Mono', monospace; font-weight: normal; font-size: 14px; letter-spacing: .5px; color: #1a1622;
+.evt-sym .sl-draw-name { font-family: var(--f-ui); font-weight: normal; font-size: 14px; letter-spacing: .5px; color: #1a1622;
   text-align: left; line-height: 1.1; overflow: hidden; }
 
 /* ── The Investment (r805, js/investment.js) ─────────────────────────────────
@@ -371,7 +371,7 @@ html :is(.evt-wheel, .evt-hub, .evt-wpeg i, .evt-edge, .evt-face, .evt-coin-shad
 .inv-trick-panel { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .inv-amount { display: flex; align-items: center; gap: 8px; }
 .inv-range { flex: 1 1 auto; min-width: 0; accent-color: var(--c-yellow, #ffce2b); height: 22px; }
-.inv-amt-read { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--cream, #f0e6c8); white-space: nowrap; }
+.inv-amt-read { font-family: var(--f-ui); font-size: 13px; color: var(--cream, #f0e6c8); white-space: nowrap; }
 .inv-amount .ev-btn { padding: 2px 10px; }
 #event-overlay.ev-console .inv-range { accent-color: var(--am-hi, #ffd36a); }
 #event-overlay.ev-console .inv-amt-read { font-family: inherit; font-size: 15px; color: var(--am, #ffb02e); }

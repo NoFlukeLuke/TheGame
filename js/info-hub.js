@@ -294,14 +294,14 @@ const INFO_TOPICS = [
       'Three offers, and you take one. The Schedule pays one after an ordinary level. In Flow it is one of the rewards a level-up can pay.',
       'Each offer rolls its own type. The chances depend on the mode; see that mode\'s entry under Modes.',
       'A tap selects an option and shows its description. CONFIRM takes it.',
-      'The other two keys reroll: one the three options, one the kind of reward. Each is free once for every discard or swap the level ended with, then costs credits, more each time.',
+      'The other two keys reroll (\u21bb): OPTIONS the three options, TYPE the kind of reward. Each is free once for every discard or swap the level ended with, then costs credits, more each time.',
     ] },
 
   { id: 'shop', group: 'between', title: 'The company store',
     body: [
       'The shop is drawn on your board, at your board\'s size. Each row is a category with a plate naming it.',
       'Buying several things at once that touch each other is cheaper.',
-      'The shop uses the swaps and discards you had left. A swap moves a tile: double-tap it, then tap a neighbour. A discard rerolls a row: select its label and press REROLL.',
+      'The shop uses the swaps and discards you had left. A swap moves a tile: double-tap it, then tap a neighbour. A discard rerolls a row: select its label and press the \u21bb key.',
       'SELL shows what you own. Going back does not reroll the stock.',
     ] },
 
@@ -536,7 +536,7 @@ const INFO_TOPICS = [
       'The playing cards are Pixel Cards by Jfred (jfredd.itch.io/pixel-cards), CC0; the Joker is the wild card.',
       'The dice and their throw sound are from the Boardgame Pack by Kenney (kenney.nl), CC0.',
       'The coin flip hits and rattle are cut from "Coin drop" by vinrax (opengameart.org), CC0.',
-      'VT323 is by Peter Hull, under the SIL Open Font License.',
+      'Righteous is by Astigmatic and Caprasimo by The Caprasimo Project Authors; VT323, on the playing cards, is by Peter Hull. All three are under the SIL Open Font License.',
       'The music is by Kevin MacLeod (incompetech.com), CC BY 4.0 (creativecommons.org/licenses/by/4.0): Your Call, Eternity, Presenterator, Delightful D, Digital Lemonade, Newer Wave, Getting it Done, Nowhere Land, Shiny Tech, and in the shop Dispersion Relation, Intractable, C-Funk, Semi-Funk, Private Eye, Spy Glass. The game plays them through a speaker filter. The list is in assets/music/CREDITS.md.',
     ] },
 ];

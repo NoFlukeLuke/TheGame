@@ -12,7 +12,7 @@
 #trick-tour .tt-top { display: flex; gap: 10px; align-items: center; }
 #trick-tour .tt-tile { flex: 0 0 64px; width: 64px; height: 60px; position: relative; }
 #trick-tour .tt-tile .reward-cell { position: absolute; inset: 0; margin: 0; }
-#trick-tour .tt-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 15px; color: #fff; }
+#trick-tour .tt-name { font-family: var(--f-head); font-weight: 700; font-size: 15px; color: #fff; }
 #trick-tour .tt-id { color: #8a83a3; font-size: 11px; }
 #trick-tour .tt-desc { color: #e9e2cc; line-height: 1.3; }
 #trick-tour .tt-off { color: #f0c040; font-size: 12px; line-height: 1.3; }

@@ -7,7 +7,7 @@
 #event-tour .et-n { flex: 1; text-align: right; color: #9b93b5; }
 #event-tour .et-body { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px; }
 #event-tour.folded .et-body { display: none; }
-#event-tour .et-name { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 15px; color: #fff; }
+#event-tour .et-name { font-family: var(--f-head); font-weight: 700; font-size: 15px; color: #fff; }
 #event-tour .et-id { color: #8a83a3; font-size: 11px; margin-top: -4px; }
 #event-tour .et-row { display: flex; gap: 6px; align-items: center; }
 #event-tour button { flex: 1; background: #1d1930; color: #e9e2cc; border: 1px solid #4b4370; border-radius: 6px;

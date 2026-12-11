@@ -7,7 +7,7 @@
 .rv-name .rv-old.rv-struck { text-decoration: line-through; text-decoration-thickness: 2px; color: #ff6a52; }
 
 /* the lore event: one command line, a question mark and one word */
-.lore-term { font-family: 'VT323 Local', 'VT323', monospace; color: #ffb648; padding: 8px 4px; min-height: 120px; }
+.lore-term { font-family: var(--f-text); color: #ffb648; padding: 8px 4px; min-height: 120px; }
 .lore-line { display: flex; align-items: baseline; gap: .4em; font-size: 34px; line-height: 1; }
 .lore-q { text-shadow: 0 0 10px #ffb64899; }
 .lore-in { flex: 1; min-width: 0; background: transparent; border: none; border-bottom: 1px solid #ffb64855; outline: none;

@@ -21,7 +21,7 @@ function showBonusHandScoreFlash(cells, scoreAmount) {
     left: ${avgX}px;
     top: ${avgY}px;
     transform: translate(-50%, -50%);
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 32px;
     font-weight: 600;
     color: #f5c042;

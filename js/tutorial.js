@@ -698,7 +698,7 @@ const TUTORIAL_STEPS = [
     when: () => tutShopReady(),
     eyebrow: 'The shop',
     title: 'Your stock works here too',
-    body: `Swaps and discards left in stock from the level work here.<br><br><b>Swap:</b> select a tile, press <b>SWAP</b>, tap the tile next to it. Two row labels swap whole rows.<br><br><b>Reroll:</b> select a row label, then press <b>REROLL</b>. 1 discard a row.`,
+    body: `Swaps and discards left in stock from the level work here.<br><br><b>Swap:</b> select a tile, press <b>SWAP</b>, tap the tile next to it. Two row labels swap whole rows.<br><br><b>Reroll:</b> select a row label, then press <b>\u21bb</b>. 1 discard a row.`,
     until: () => !tutShopOpen(),
   },
 

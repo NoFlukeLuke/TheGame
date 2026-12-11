@@ -35,7 +35,7 @@
 }
 .card .card-state-badge .cs-n {
   margin-left: 1px;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-weight: 700;
   font-size: 7px;
 }
