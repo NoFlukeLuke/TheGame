@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r897 · Righteous and Caprasimo; Righteous dot matrix; keys and scoring numbers share one size";
+const BUILD = "2026-12-11 · r898 · TODO: fused line Tricks on two lines, parked";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

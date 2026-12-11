@@ -111,6 +111,24 @@ debuff you cannot refuse, none of it chosen. Worth bringing back only if the pai
 **tailored** - the debuff aimed at what the two Tricks are for, so the catch is legible
 before you accept it.
 
+## 0f. FUSED LINE TRICKS ON TWO LINES - parked, to try later (owner, r898)
+Today (r651, as designed): a fused line Trick keeps ONE line (the first part's in tray order) and
+pays both parts' bonuses at full strength on it. The owner is playing it this way first. If it
+feels like a loss of coverage, the alternative to try:
+- Keep BOTH parts' lines; every card on either line gets both bonuses, each at two thirds.
+- Flat numbers x2/3: Short Circuit +10 mult (was +15); Right Place & Time about +17 pips (was +25)
+  and a 1s pause (was 2s).
+- Multipliers: only the part above x1 is cut: x1.5 -> x1.33 (Short Circuit's pips, Advanced
+  Interrogation's mult).
+- Chances: Obligatory's force 25% -> about 17%.
+- Lidar: the sure replay stays (a replay cannot be cut by a third); the second-replay chance
+  67% -> about 45%.
+- The cell where the two lines cross pays once.
+- v6: a fused Trick already has two lines, so its v6 is a third line or a bigger number instead.
+- Seen while checking (not changed): Short Circuit still reads x1.2 pips; Live Wire went to x1.5
+  in r817 and the fused row did not follow. Same for Advanced Interrogation's x1.2 mult (High
+  Voltage is x1.5).
+
 ## 1. THE SCHEDULE - the owner's plan, in chunks (r656)
 
 The 4 x 4 to-do list shipped in r655 and its line items (idea 1) in r656. The owner's verdicts

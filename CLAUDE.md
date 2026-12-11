@@ -7030,3 +7030,6 @@ sheet; a Queen paid +3 pips +11 mult, a King nothing; no page errors. Golden: on
 - Checked with a scan for text clipped by or spilling its box on 20 screens at 1440x820 against the
   build before: nothing new. The Schedule's QUOTA stake line clipped before and is set smaller.
 
+
+## r898 - fused line Tricks on two lines, parked (owner)
+One line stays (r651). The two-line alternative and its numbers are TODO.md 0f.
