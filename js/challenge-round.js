@@ -50,7 +50,7 @@ const CR_FLOW_TIME = 60;                 // a Flow card's own clock
 const CR_FLOW_PER_CYCLE = 2;             // cards per boss cycle (the random count only, crFlowFlat off)
 const CR_FLOW_LEVEL_CHANCE = 0.5;
 // r900 (owner): on the one-reward rule a challenge card comes on every CR_FLOW_EVERY-th
-// level of a quarter (the 2nd, 4th...), has ONE stage, pays +1 reward at the level-up of
+// level of the run (2, 4, 6...; r903: by the level's number, never on a Line Quotas level), has ONE stage, pays +1 reward at the level-up of
 // the level it is finished in, and costs CR_FLOW_FAIL credits if its clock runs out.
 const CR_FLOW_EVERY = 2;
 const CR_FLOW_FAIL = 8;
@@ -802,14 +802,17 @@ function crFlowLevelStart() {
   st.rolled = level;
   const [a, b] = CR_FLOW_LEVEL_DELAY;
   if (crFlowFlat()) {
-    // r900 (owner): every CR_FLOW_EVERY-th level of the quarter OWES a card. One at a time:
+    // r900 (owner): every CR_FLOW_EVERY-th level OWES a card. One at a time:
     // a card owed while another is live arrives when that one is done (crFlowTick).
     // The Challenge Dial: up, the levels in between owe one that often too; down, a due
     // level skips it that often. None on the walkthrough or at the level cap.
     st.qlv = (st.qlv || 0) + 1;   // counted on the walkthrough too, so the levels after it keep their places
     if (typeof tutorialActive === 'function' && tutorialActive()) return;
     if (typeof flowLevelCap === 'function' && level >= flowLevelCap()) return;
-    const m = crChanceMult(), p = st.qlv % CR_FLOW_EVERY === 0 ? m : m - 1;
+    // r903 (owner): the EVEN levels of the run are the card levels, and a Line Quotas
+    // level (every fifth, js/level-types.js) takes the level: no card is owed on it.
+    if (typeof flowLinesLevel === 'function' && flowLinesLevel(level)) return;
+    const m = crChanceMult(), p = level % CR_FLOW_EVERY === 0 ? m : m - 1;
     if (p > 0 && Math.random() < p) st.owed = (st.owed || 0) + 1;
     if (st.owed > 0) st.at = roundSeconds - Math.round(a + Math.random() * (b - a));
     return;
@@ -826,6 +829,7 @@ function crFlowTick() {
   const st = crFlowState();
   if (crFlowFlat()) {
     if (!(st.owed > 0) || roundEnded) return;
+    if (typeof roundQuota !== 'undefined' && roundQuota && roundQuota.kind === 'lines') return;   // r903: a Line Quotas level brings no card; one still owed waits for the next level
     if (st.at != null && roundSeconds > st.at) return;
     // The warning's seconds count too: the card must be able to run its whole clock before the review.
     if (clockToGo() < CR_FLOW_TIME + crFlowGap() + Math.round(CR_TELE_MS.flow / 1000)) return;

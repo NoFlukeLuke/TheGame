@@ -455,7 +455,8 @@ function SIM_runFlow(goalFn) {
     const res = SIM_playRound();
     if (res.cleared && roundSeconds > 0) {
       let n = 1;
-      if (_one) { if (qlv % 2 === 0 && Math.random() < _done) n = 2; }
+      // r903: every fifth level is Line Quotas (+1, the bot is assumed to clear it); the other even levels carry the card.
+      if (_one) { const _ln = typeof flowLinesLevel === 'function' && flowLinesLevel(level); if (_ln || (level % 2 === 0 && Math.random() < _done)) n = 2; }
       else { try { n = flowrRollCount(); } catch (e) {} }
       for (let i = 0; i < n; i++) { let k = 'pick3'; try { k = flowrRollKind(flowrOddsNow()); } catch (e) {} SIM_flowReward(k); }
       SIM_levelUp(goalFn);

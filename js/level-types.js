@@ -37,6 +37,22 @@ const QUOTA_RELAY_CARRY      = 0;     // r805 (owner): nothing rolls over from o
 const QUOTA_RELAY_SHARES     = [0.20, 0.30, 0.40];   // r805 (owner): the three goals, smallest first, each a share of the round goal
 const QUOTA_LINE_SHARE       = { 2: 0.60, 3: [0.20, 0.30, 0.40] };   // per line, by how many lines; r805 (owner): a 3-line round asks 20 / 30 / 40%, smallest first
 const QUOTA_LINES_REWARDS    = 3;     // Flow: a cleared LINES round pays at least this many rewards
+// r903 (owner): on Flow's one-reward rule LINES is not a roll. Every LEVEL_TYPE_LINES_EVERY-th
+// level of the run (5, 10, 15...) is a three-line LINES level, and it pays one reward more
+// than a plain level. A level that is also a challenge card level brings no card
+// (crFlowLevelStart asks flowLinesLevel). Not at the level cap: that level goes straight
+// to its review. The Relay keeps its roll on the other levels (it pays nothing extra).
+const LEVEL_TYPE_LINES_EVERY = 5;
+const QUOTA_LINES_SCHEDULED  = 3;     // lines on a scheduled LINES level
+function flowLinesScheduled() { return typeof flowActive === 'function' && flowActive() && typeof flowOneReward === 'function' && flowOneReward(); }
+function flowLinesLevel(lv) {
+  if (!flowLinesScheduled()) return false;
+  lv = lv == null ? level : lv;
+  if (typeof flowLevelCap === 'function' && lv >= flowLevelCap()) return false;
+  return lv > 0 && lv % LEVEL_TYPE_LINES_EVERY === 0;
+}
+// What a cleared LINES level pays in Flow, for the cards that say so.
+function quotaLinesRewardsNow() { return flowLinesScheduled() ? 2 : QUOTA_LINES_REWARDS; }
 const QUOTA_LINE_COLORS      = ['#5ee6ee', '#ff6fd8', '#ffc24a'];   // line i on the board = meter i in the HUD
 const QUOTA_INTRO_KEY        = 'lethe.lineQuotaIntro.v1';   // how many times the explainer has shown
 const QUOTA_INTRO_TIMES      = 4;     // the first N LINES rounds open with the explainer card
@@ -56,7 +72,7 @@ const LEVEL_TYPE_META = {
 
 function _q10(n) { return Math.max(10, Math.round(n / 10) * 10); }
 
-function roundQuotaBuild(kind) {
+function roundQuotaBuild(kind, nLines) {
   if (kind === 'relay') {
     // r805 (owner): three goals of 20 / 30 / 40% of the round goal, in that order.
     const bars = QUOTA_RELAY_SHARES.map(sh => _q10(roundGoal * sh));
@@ -64,7 +80,7 @@ function roundQuotaBuild(kind) {
   }
   // LINES. Always both axes, so the two quotas cross and a hand at the crossing
   // can pay both - which is the decision the round is about.
-  const n = Math.random() < 0.5 ? 2 : 3;
+  const n = (nLines === 2 || nLines === 3) ? nLines : (Math.random() < 0.5 ? 2 : 3);
   const rows = [...Array(gridRows).keys()], cols = [...Array(gridCols).keys()];
   const take = arr => arr.splice(Math.floor(Math.random() * arr.length), 1)[0];
   const lines = [{ axis: 'row', index: take(rows) }, { axis: 'col', index: take(cols) }];
@@ -83,6 +99,12 @@ function levelTypeMaybeArm() {
   if (typeof bossActive !== 'undefined' && bossActive) return;
   const ch = (typeof guidedActiveChallenge !== 'undefined') && guidedActiveChallenge;
   if (ch && ch.quota) { roundQuota = roundQuotaBuild(ch.quota); return; }
+  if (flowLinesScheduled()) {
+    if (flowLinesLevel(level)) { roundQuota = roundQuotaBuild('lines', QUOTA_LINES_SCHEDULED); return; }
+    if (level >= LEVEL_TYPE_FLOW_FROM && !(typeof flowLevelCap === 'function' && level >= flowLevelCap())
+        && Math.random() < LEVEL_TYPE_RELAY_CHANCE) roundQuota = roundQuotaBuild('relay');
+    return;
+  }
   if (typeof flowActive === 'function' && flowActive() && level >= LEVEL_TYPE_FLOW_FROM) {
     const r = Math.random();
     if (r < LEVEL_TYPE_LINES_CHANCE) roundQuota = roundQuotaBuild('lines');
@@ -295,10 +317,10 @@ function quotaIntroShow(full) {
   el.innerHTML = full
     ? `<div class="qi-card"><div class="qi-sw">${sw}</div><div class="qi-title">LINE QUOTAS</div>`
       + `<div class="qi-body">Each marked line has its own quota. A hand pays every marked line it touches.</div>`
-      + `<div class="qi-body">Fill every line to clear the level.${flow ? ` Cleared, it pays <b>${QUOTA_LINES_REWARDS} rewards</b>.` : ''}</div>`
+      + `<div class="qi-body">Fill every line to clear the level.${flow ? ` Cleared, it pays <b>${quotaLinesRewardsNow()} rewards</b>.` : ''}</div>`
       + `<button class="qi-ok">GOT IT</button></div>`
     : `<div class="qi-card"><div class="qi-sw">${sw}</div><div class="qi-title">LINE QUOTAS</div>`
-      + `<div class="qi-body">Fill every marked line${flow ? ` for <b>${QUOTA_LINES_REWARDS} rewards</b>` : ''}.</div></div>`;
+      + `<div class="qi-body">Fill every marked line${flow ? ` for <b>${quotaLinesRewardsNow()} rewards</b>` : ''}.</div></div>`;
   document.body.appendChild(el);
   _qIntroEl = el;
   requestAnimationFrame(() => el.classList.add('in'));

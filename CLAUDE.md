@@ -7046,7 +7046,7 @@ r754's "a review asks your own level" with its ahead pay.
   level-up) + 1 for a cleared Line Quotas level (was a floor of 3), capped at `FLOWR_MAX`. Turbo still
   doubles, Full Stack and a forced penalty still append. Limitless's "one reward" is now everyone's rule.
   The EXECUTIVE tier's "chance of more than one reward is reduced" line is not printed (nothing to cut).
-- **Challenge cards** (`crFlowFlat()`, js/challenge-round.js): every `CR_FLOW_EVERY` (2nd) level of a
+- **Challenge cards** (`crFlowFlat()`, js/challenge-round.js): every `CR_FLOW_EVERY` (2nd) level (r903: the run's even levels) of a
   quarter owes one (`crFlow.qlv` counts the quarter's levels, `owed`), arriving 3-8 live seconds in with
   the same 15s refusable warning. One at a time: a card owed while another is live arrives when that one
   is done. It needs its whole clock before the review (`crFlowGap()` 10s + the warning + 60s), and none
@@ -7082,3 +7082,19 @@ one reward; level 2 owed a card, the warning marked a cell, the card read ONE ST
 "Pays +1 reward when this level ends. Runs out: -8 credits."; a level-up left it in its cell with its
 clock running (59 -> 57); finished, the next level-up paid two rewards; a second card run out took 50
 credits to 42; level set to 10: the review started with +19 credits for 290s, quota 50,000.
+
+## r903 - Flow: Line Quotas is every fifth level; challenge cards on even levels (owner)
+On the one-reward rule (`flowLinesScheduled()`) Line Quotas is not rolled: `flowLinesLevel(lv)` is true
+on every `LEVEL_TYPE_LINES_EVERY` (5th) level of the RUN (5, 10, 15...), always three lines
+(`roundQuotaBuild('lines', QUOTA_LINES_SCHEDULED)`), paying one reward more than a plain level
+(`quotaLinesRewardsNow()` 2, printed on its intro card, which had still said 3 after r900). Never at the
+level cap (that level goes straight to its review). The Relay keeps its 12.5% roll on the other levels
+(it pays nothing extra). **A Line Quotas level takes precedence over a challenge card**: none is owed on
+it (`crFlowLevelStart`), and one still owed from a faster earlier level waits for the next level
+(`crFlowTick`). Challenge cards now go by the run's level number, EVEN levels (r900 counted the quarter's
+levels), so the rule reads: even levels a challenge card, every fifth level Line Quotas, level 10 / 20
+Line Quotas only. The Line Quotas chance in dev -> Probabilities applies only with One reward a level-up
+off. The sim's Flow run follows (a fifth level pays +1; the bot is assumed to clear it).
+Measured in headless Chromium at 1440x820 and 420x900: level 4 owed a card; level 5 was three lines
+(1,750 / 2,630 / 3,500 of 8,750) with "Cleared, it pays 2 rewards" and no card, and paid two rewards;
+level 10 (review 2's quarter) was three lines with no warning and no card. No page errors.
