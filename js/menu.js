@@ -1,4 +1,4 @@
-const BUILD = "2026-12-08 · r896 · icons that fit; 2d20 counts Queens, unlocks at 400 hands; merged with main r895";
+const BUILD = "2026-12-11 · r897 · Letters protocol (letter tiles, hands are words); Free Association Knack";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

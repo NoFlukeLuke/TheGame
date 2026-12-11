@@ -23,6 +23,8 @@ function doDiscard() {
   // deliberate act on a board it owns, so it is exempt (r395); nothing else is.
   const _deckEdit = typeof deckEditFreeInteract === 'function' && deckEditFreeInteract();
   if (roundEnded && !_deckEdit) return;
+  // r897: Free Association's taps may have come apart; a discard takes a connected group, as ever.
+  if (!_deckEdit && typeof freeAssocLoose === 'function' && freeAssocLoose(selected)) { refuse('Those cards are not connected.'); return; }
   // r545: a DISCARD pressed while the board animates (cards leaving before a fall,
   // a swap) is queued with its cards, like PLAY. It used to be dropped without a word,
   // which is how a refused challenge warning could still land.

@@ -94,6 +94,10 @@ const WILD_SUIT = '\u2733';   // ✳  eight-spoked asterisk
 const WILD_NAME = 'Wild';
 const WILD_DESC = 'Takes any rank to complete a set. Never part of a run or a flush, scores no pips, and fires no Tricks.';
 function isWildRank(rank) { return rank === WILD_RANK; }
+// A face card: J, Q or K. In a Letters run (r897) the vowels are the face cards.
+function rankIsFace(rank) {
+  return (typeof lettersOn === 'function' && lettersOn()) ? lettersIsVowel(rank) : (rank === 'J' || rank === 'Q' || rank === 'K');
+}
 function isWildCard(card) { return !!card && card.rank === WILD_RANK; }
 // Every hand-level count that reads a rank or a suit asks for these instead of
 // the raw hand: a wild is not an even card, not a club, not the lowest rank on
@@ -169,6 +173,13 @@ function wildCardCount() {
   const per = (typeof wildsPerSuit === 'number') ? wildsPerSuit : 1;
   const suits = (typeof runSuitCount === 'function') ? runSuitCount() : 4;
   return Math.max(0, Math.min(52, Math.round(per * suits)));
+}
+
+// A random rank for a card made on the spot. A Letters run (r897) draws it in the
+// deck's own letter proportions, so made cards do not fill the deck with Q and Z.
+function randomDeckRank() {
+  if (typeof lettersOn === 'function' && lettersOn()) return lettersRandomRank();
+  return ACTIVE_RANKS[Math.floor(Math.random() * ACTIVE_RANKS.length)];
 }
 
 // r775: cards a mode deals on top of its suits x ranks (Past Capacity's Crowns and

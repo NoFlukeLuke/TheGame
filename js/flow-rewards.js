@@ -2899,7 +2899,7 @@ function flowrBuildPacks() {
     out.push({ suit, ranks: win.slice(), op, value: v, label: flowrBuffLabel(op.buff, v) });
   }
   // r709: the last offer may be a pack of a new suit (js/suit-packs.js).
-  if (out.length && typeof suitPackRoll === 'function' && Math.random() < SUIT_PACK_CHANCE) out[out.length - 1] = suitPackRoll();
+  if (out.length && typeof suitPackRoll === 'function' && !(typeof lettersOn === 'function' && lettersOn()) && Math.random() < SUIT_PACK_CHANCE) out[out.length - 1] = suitPackRoll();
   return out;
 }
 

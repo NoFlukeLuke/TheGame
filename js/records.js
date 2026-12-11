@@ -630,6 +630,25 @@ const REC_FAMILIES = [
   { id: 'run',   word: 'RUNS',    ex: _RX('5♠ 6♥ 7♦ 8♣ 9♥ 10♠ J♦') },
   { id: 'flush', word: 'FLUSHES', ex: _RX('2♥ 5♥ 9♥ J♥ K♥ 4♥ Q♥') },
 ];
+// r897: the same examples in a Letters run (js/letters.js): words. A set is a word with
+// a repeated letter, a run one without, a flush one colour. Pair, Two Pair and Full House
+// cannot be spelled and are left out (recHandEx returns '').
+const REC_FAMILIES_LT = {
+  set:   _RX('T♠ O♥ O♣ T♠ H♥ E♣ D♠'),
+  run:   _RX('C♠ A♥ R♣ T♠ E♥ D♣ S♠'),
+  flush: _RX('H♥ E♥ A♥ R♥ T♥ E♥ N♥'),
+};
+const REC_HAND_EX_LT = {
+  'Three of a Kind': 'T♠ O♥ O♣', 'Four of a Kind': 'T♠ O♥ O♣ T♠', 'Five of a Kind': 'T♠ O♥ O♣ T♠ H♥',
+  'Six of a Kind': 'L♠ E♥ T♣ T♠ E♥ R♣', 'Seven of a Kind': 'L♠ E♥ T♣ T♠ E♥ R♣ S♠',
+  'Run of 3': 'C♠ A♥ R♣', 'Run of 4': 'C♠ A♥ R♣ T♠', 'Straight': 'C♠ A♥ R♣ T♠ S♥',
+  'Run of 6': 'P♠ L♥ A♣ N♠ E♥ T♣', 'Run of 7': 'P♠ L♥ A♣ N♠ E♥ T♣ S♠',
+  'Flush of 3': 'H♥ E♥ R♥', 'Flush of 4': 'H♥ E♥ A♥ R♥', 'Flush': 'H♥ E♥ A♥ R♥ T♥',
+  'Flush of 6': 'H♥ E♥ A♥ R♥ T♥ S♥', 'Flush of 7': 'H♥ E♥ A♥ R♥ T♥ E♥ N♥',
+};
+function _recLt() { return typeof lettersOn === 'function' && lettersOn(); }
+function recFamilyEx(f) { return _recLt() ? (REC_FAMILIES_LT[f.id] || f.ex) : f.ex; }
+function recHandEx(name) { return _recLt() ? (REC_HAND_EX_LT[name] || '') : (REC_HAND_EX[name] || ''); }
 const REC_HAND_EX = {
   'Pair': '7♠ 7♥', 'Three of a Kind': '7♠ 7♥ 7♦', 'Two Pair': '7♠ 7♥ K♣ K♦',
   'Four of a Kind': '7♠ 7♥ 7♦ 7♣', 'Full House': '7♠ 7♥ 7♦ K♣ K♦',
@@ -674,7 +693,7 @@ function recordsHandsScore() {
   const sel = _recSel(), n = Math.min(7, Math.max(5, sel));
   const rows = REC_FAMILIES.map(f => {
     const step = nsFamStep(f.id), pips = nsFamPips(f.id), plays = (nsFamPlays || {})[f.id] || 0;
-    const cards = f.ex.slice(0, n).map(([rk, s], i) => {
+    const cards = recFamilyEx(f).slice(0, n).map(([rk, s], i) => {
       const on = i < sel, m = i + 1 + step;
       return `<div class="rh-slot${on ? '' : ' off'}">
         <div class="rh-face">${recCardFace(rk, s)}</div>
@@ -700,7 +719,7 @@ function recordsHandsScore() {
 function recFocusRow(name, why) {
   const f = (typeof handFocusValue === 'function' ? handFocusValue(name) : (HAND_FOCUS[name] || 0));
   const half = (typeof FOCUS_HALF_SPEED_HANDS !== 'undefined') && FOCUS_HALF_SPEED_HANDS.has(name);
-  const cards = _RX(REC_HAND_EX[name] || '').map(([rk, s]) => `<div class="rh-mini">${recCardFace(rk, s)}</div>`).join('');
+  const cards = (recHandEx(name) ? _RX(recHandEx(name)) : []).map(([rk, s]) => `<div class="rh-mini">${recCardFace(rk, s)}</div>`).join('');
   return `<div class="rh-frow${why ? ' off' : ''}">
     <div class="rh-mhand">${cards}</div>
     <div class="rh-fname">${recHandWord(name)}${why ? `<small>${why}</small>` : half ? '<small>half the speed bonus</small>' : ''}</div>

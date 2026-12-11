@@ -385,12 +385,14 @@ function applyModeEntityFilter() {
   // draws and scores it, never offered again (Stand Up duplicated Stand-Up).
   const keep = TRICK_POOL_ALL.filter(t =>
     !t.retired && !(banned && banned.has(t.id)) && (!t.modes || t.modes.some(id => tags.has(id)))
+    && !(typeof lettersEntityBanned === 'function' && lettersEntityBanned(t.id))   // r897
     && !(typeof trickLocked === 'function' && trickLocked(t.id))   // r706: a locked Trick is never offered
   );
   TRICK_POOL.length = 0;
   keep.forEach(t => TRICK_POOL.push(t));
 }
 function trickBannedInMode(id) {
+  if (typeof lettersEntityBanned === 'function' && lettersEntityBanned(id)) return true;   // r897
   if (typeof climbActive === 'function' && climbActive()) return CLIMB_BANNED_TRICKS.has(id);
   return isNumericMode() && NUMERIC_BANNED_TRICKS.has(id);
 }

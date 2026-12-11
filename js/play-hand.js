@@ -138,7 +138,7 @@ function generateHandFocus(hand, handCells, vultureSec) {
       // The under-cap test runs BEFORE trickFires so a prime is never spent on a gain
       // that cannot land (r296's "ask only when about to pay").
       if (hasTrick('little_guys') && (focusCapGains['little_guys'] || 0) < BAL.little_guys.cap
-          && !handCells.some(cl => ['J','Q','K'].includes(cellCard(cl)?.rank))) {
+          && !handCells.some(cl => rankIsFace(cellCard(cl)?.rank))) {
         const _lgf = gainFocusCap('little_guys', BAL.little_guys.cap_gain * trickFires('little_guys'), BAL.little_guys.cap);
         if (_lgf > 0) showMessage('the little guys! +' + _lgf + ' Focus Limit', '#a25cd8');
       }

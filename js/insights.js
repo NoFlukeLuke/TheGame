@@ -99,10 +99,11 @@ const INSIGHTS = [
   { id: 'hand_layers', title: 'Your hand was also a flush',
     anchor: ['#hand-name'],
     body: 'Cards that are in a flush and another hand at once score twice.',
+    lt: 'A word whose letters are all one colour is a flush as well. Every letter in it scores twice.',
     // FLUSH-specific, because the copy is. The overlay is by far the common
     // layering (r199: it fires on roughly half of all five-card hands) and it is
     // the one a player cannot guess at - a suited run pays the flush too.
-    when: () => document.querySelectorAll('#hand-name .hn-l').length >= 2
+    when: () => document.querySelectorAll('#hand-name .hn-l:not(.hn-word)').length >= 2
               && !document.querySelector('#hand-name .hn-need')
               && [...document.querySelectorAll('#hand-name .hn-l b')]
                    .some(b => /FLUSH/i.test(b.textContent || '')) },
@@ -246,9 +247,10 @@ const INSIGHTS = [
     when: () => typeof bossActive !== 'undefined' && bossActive
              && !document.querySelector('#boss-preamble.show') },
 
-  { id: 'wild_card', title: 'That card takes any rank',
+  { id: 'wild_card', title: 'That card takes any rank', ltTitle: 'That tile is a blank',
     anchor: ['#hand-name', '#score-center'],
     body: 'A wild completes a SET at any rank - never a run and never a flush. It scores no pips and fires no {Tricks}; the set it finishes pays as normal.',
+    lt: 'A blank stands for any letter. It scores no pips and fires no {Tricks}, and a word with a blank in it is never a flush.',
     // A BOARD tip (the default scope), so it cannot fire over the reward grid or
     // the shop the way the two r284 strays did - the card has to be on screen for
     // the ring to point at anything. gridData is read defensively because a
@@ -395,8 +397,8 @@ function showInsight(row) {
   _saveInsightsSeen();
   insightThisRound++;
 
-  els.title.innerHTML = infoText(row.title);
-  els.body.innerHTML  = infoText(row.body);
+  els.title.innerHTML = infoText((row.ltTitle && typeof lettersOn === 'function' && lettersOn()) ? row.ltTitle : row.title);
+  els.body.innerHTML  = infoText((row.lt && typeof lettersOn === 'function' && lettersOn()) ? row.lt : row.body);   // r897: `lt` is the Letters wording
   const hasTopic = typeof infoTopic === 'function' && !!infoTopic(row.id);
   els.btns.innerHTML = `<button class="tip-btn" id="tip-ok">Got it</button>`
     + (hasTopic ? `<button class="tip-btn tip-btn-2" id="tip-more">Read more</button>` : '');

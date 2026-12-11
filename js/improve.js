@@ -515,6 +515,7 @@ function flowWordApply() {
     if (flow) for (const [re, to] of FLOW_QUARTER_PHRASES) d = d.replace(re, to);
     // r831: a sentence may carry its Flow number as "(÷ 3 in Flow)": Flow reads that number, elsewhere it goes.
     d = flow ? d.replace(/÷ [\d.]+ \(÷ ([\d.]+) in Flow\)/g, '÷ $1') : d.replace(/ \(÷ [\d.]+ in Flow\)/g, '');
+    if (typeof lettersPhrase === 'function') d = lettersPhrase(e, d);   // r897: a Letters run reads ranks as letters
     if (d === base) { if (e._qDesc != null) { e.desc = base; delete e._qDesc; delete e._lvDesc; } return; }
     e._lvDesc = base; e._qDesc = d; e.desc = d;
   }));

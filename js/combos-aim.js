@@ -275,6 +275,13 @@ let stopwatchCardPos = null;    // { card, r, c } of the active Stopwatch
 function achievableHandTypes() {
   const cap = limits.selection.current;
   const t = [];
+  // r897: in a Letters run a hand is a word, so no Pair, Two Pair or Full House (js/letters.js).
+  if (typeof lettersOn === 'function' && lettersOn()) {
+    if (cap >= 3) t.push('Three of a Kind', 'Run of 3');
+    if (cap >= 4) t.push('Four of a Kind', 'Run of 4');
+    if (cap >= 5) t.push('Straight', 'Flush');
+    return t;
+  }
   if (cap >= 2) t.push('Pair');
   if (cap >= 3) t.push('Three of a Kind', 'Run of 3');
   if (cap >= 4) t.push('Two Pair', 'Four of a Kind', 'Run of 4');

@@ -1,0 +1,16 @@
+/* LETTERS (r897): the Letters protocol, js/letters.js. A tile is an ordinary card;
+   these are the only marks of its own. */
+
+/* A tile's pips (Scrabble value x 2), small, in the top right corner. Drawn inside
+   the card's own markup, so it flies to the preview with the card. */
+.card .lt-val {
+  position: absolute; top: 2px; right: 3px;
+  font-family: 'VT323 Local', 'VT323', monospace; font-size: 12px; line-height: 1;
+  color: #3a3226; opacity: .85; pointer-events: none;
+}
+/* the tile's letter reads a size up: it is the thing being read */
+#grid .card.lt-card .rank { font-size: 1.18em; }
+
+/* The hand label: the word first, then what kind of hand it is. */
+#hand-name .hn-word b { letter-spacing: 2px; color: var(--gold, #f0d58a); }
+#hand-name .hn-spell b { letter-spacing: 2px; opacity: .6; }

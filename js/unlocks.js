@@ -221,7 +221,7 @@ function unlockNoteHand(hand, cells, reps) {
     const rank = card.rank;
     if (rank) {
       ulBump('rank:' + rank, k);
-      if (['J', 'Q', 'K'].includes(rank)) ulBump('faces', k);
+      if (rankIsFace(rank)) ulBump('faces', k);
       if (typeof _rankIsOddRank === 'function' && _rankIsOddRank(rank)) ulBump('odd', k);
       if (typeof _rankIsEvenRank === 'function' && _rankIsEvenRank(rank)) ulBump('even', k);
       if (['A', '2', '3', '5', '7'].includes(rank)) ulBump('primes', k);

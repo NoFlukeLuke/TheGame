@@ -591,6 +591,19 @@ function updateHandNameLabel(result, force) {
   names.forEach(n => { const last = runs[runs.length - 1]; if (last && last.n === n) last.k++; else runs.push({ n, k: 1 }); });
   names = runs;
   let html = names.length ? handLabelHTML(names) : '';
+  // r897: Free Association lets the taps come apart; say so where the hand name would go.
+  const _loose = !html && !force && typeof freeAssocLoose === 'function' && typeof selected !== 'undefined' && freeAssocLoose(selected);
+  if (_loose) html = `<span class="hn-l hn-need"><b>NOT</b><i>JOINED</i></span>`;
+  // r897 (Letters): the word leads the label; before it is a word, the letters tapped so far.
+  let _word = '';
+  if (!_loose && typeof lettersOn === 'function' && lettersOn()) {
+    _word = html ? lettersWordOf(result) : '';
+    if (_word) html = `<span class="hn-l hn-word"><b>${_word}</b></span><span class="hn-plus">·</span>` + html;
+    else if (!html && !force && typeof selected !== 'undefined' && selected.length) {
+      const _s = lettersSoFar(selected);
+      if (_s) html = `<span class="hn-l hn-need hn-spell"><b>${_s}</b>${lettersWordsReady() ? '' : '<i>LOADING</i>'}</span>`;
+    }
+  }
   // r254: the best hand DROPS some of the selection (r201's load-bearing rule).
   // Those cards are red on the board; here is the bill - N cards, minus their
   // pips - stated in the one place the player is already reading before commit.
@@ -623,7 +636,7 @@ function updateHandNameLabel(result, force) {
   if (html === _handNameKey && el.innerHTML === html) return;
   _handNameKey = html;
   el.innerHTML = html;
-  el.classList.toggle('hn-layered', names.length > 1);   // two or more components: step the type down
+  el.classList.toggle('hn-layered', names.length > 1 || !!_word);   // two or more components: step the type down
 }
 
 // ══════════════════════════════════════════════

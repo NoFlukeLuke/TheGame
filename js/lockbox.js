@@ -35,7 +35,7 @@ function lockboxDef() { return SLEIGHT_POOL.find(s => s.id === 'lockbox') || nul
 // BAL.lockbox.life_seconds on the grid (SLEIGHT_LIFESPAN).
 function lockboxExtras(jcard) {
   if (!jcard || typeof BAL === 'undefined' || !BAL.lockbox) return [];
-  const roll = () => { const cd = makeTempCard(ACTIVE_RANKS[Math.floor(Math.random() * ACTIVE_RANKS.length)], ACTIVE_SUITS[Math.floor(Math.random() * ACTIVE_SUITS.length)]);
+  const roll = () => { const cd = makeTempCard(randomDeckRank(), ACTIVE_SUITS[Math.floor(Math.random() * ACTIVE_SUITS.length)]);
     const e = typeof rollEditorBuff === 'function' ? rollEditorBuff() : null; if (e) enhanceCardKey(cardId(cd), e); return cd; };
   for (let i = 0; i < (BAL.lockbox.perm || 0); i++) { const cd = roll(); delete cd._temp; lockboxStash.push(cd); }
   const out = [];

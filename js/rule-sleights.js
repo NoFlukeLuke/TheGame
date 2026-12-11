@@ -87,7 +87,7 @@ function ruleFaceSeconds(cells, retrig) {
   // r739: the 5th improvement makes it a Knack (rule_faces_k): the rule always holds.
   const _k = typeof hasKnack === 'function' && hasKnack('rule_faces_k');
   if (!_k && !ruleSleightOn('rule_faces')) return 0;
-  return _ruleCellsPay(cells, retrig, rk => RULE_FACE_RANKS.includes(rk)) * (_k ? BAL.rule_faces_k.seconds : BAL.rule_faces.seconds);
+  return _ruleCellsPay(cells, retrig, rk => rankIsFace(rk)) * (_k ? BAL.rule_faces_k.seconds : BAL.rule_faces.seconds);
 }
 // r739: Even Keel's 5th improvement pays credits for even cards as well.
 function ruleEvenCredits(cells, retrig) {
@@ -102,7 +102,7 @@ function ruleEvenCredits(cells, retrig) {
 function ruleFacesSpend(cells) {
   const cd = ruleSleightOn('rule_faces');
   if (!cd || cd._usesLeft === 'infinite') return;
-  const n = _ruleCellsPay(cells, null, rk => RULE_FACE_RANKS.includes(rk));
+  const n = _ruleCellsPay(cells, null, rk => rankIsFace(rk));
   if (!n) return;
   cd._usesLeft = Math.max(0, (cd._usesLeft || 0) - n);
   if (typeof sleightChargeSpent === 'function') for (let i = 0; i < n; i++) sleightChargeSpent(cd);

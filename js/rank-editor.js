@@ -50,7 +50,9 @@ let editorRanks = {};   // id -> ranks chosen at the Editor (SAVE_VARS)
 
 function rkSet(id) {
   const e = editorRanks && editorRanks[id];
-  return (e && e.length) ? e : (RANK_EDIT_DEFS[id] ? RANK_EDIT_DEFS[id].ranks : []);
+  const R = (e && e.length) ? e : (RANK_EDIT_DEFS[id] ? RANK_EDIT_DEFS[id].ranks : []);
+  // r897: in a Letters run the poker ranks read as letters (vowels are the face cards; A, O, E, I).
+  return (typeof lettersOn === 'function' && lettersOn()) ? lettersRanksFor(R) : R;
 }
 function rkHas(id, rank) { return !!rank && rkSet(id).includes(rank); }
 function rkEdited(id) { return !!(editorRanks && editorRanks[id] && editorRanks[id].length); }
@@ -61,7 +63,7 @@ function rkNeed(e) { return RANK_EDIT_DEFS[e.id].lucky ? RK_LUCKY_PICK : RANK_ED
 // Heads of State: the chosen rank and a face card that is not it.
 function rkRoyalTrioMet(cards) {
   const R = rkSet('royal_trio');
-  return cards.some(c => R.includes(c.rank)) && cards.some(c => RK_FACES.includes(c.rank) && !R.includes(c.rank));
+  return cards.some(c => R.includes(c.rank)) && cards.some(c => rankIsFace(c.rank) && !R.includes(c.rank));
 }
 // 4x4's 5th improvement adds Queens; with Queens already chosen it adds the next face rank.
 function rkFourByFourExtra(R) {

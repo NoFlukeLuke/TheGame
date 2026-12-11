@@ -260,6 +260,8 @@ function survivalEntityBanned(id) {
   if (typeof difficultyOfferBanned === 'function' && difficultyOfferBanned(id)) return true;
   // r741: Stacked has no Focus, no draw pile and no fall; untimed, no clock (js/stack-mode.js).
   if (typeof stkEntityBanned === 'function' && stkEntityBanned(id)) return true;
+  // r897: Letters leaves out the entities that need poker ranks, poker hands, kickers or a board search.
+  if (typeof lettersEntityBanned === 'function' && lettersEntityBanned(id)) return true;
   // r651: Separation Anxiety is offered only with a fused Trick in the tray.
   if (id === 'separation_anxiety' && !(typeof trickTray !== 'undefined' && trickTray.some(t => t && t.fused))) return true;
   // The reward-grid-only entities are dead picks wherever the MODE never opens

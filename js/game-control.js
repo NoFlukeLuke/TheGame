@@ -353,7 +353,11 @@ function startGame() {
   // uses the expanded 6-suit list, Spectrum swaps both lists for the numeric
   // colour deck (7 colours × 1-15,20 = 112 cards); every other mode uses the
   // classic four suits and A-K.
-  if (ACTIVE_MODE.numeric) {
+  // r897: Letters swaps RANK_ORDER for alphabet order while its run is live (js/letters.js).
+  if (typeof lettersSyncTables === 'function') lettersSyncTables();
+  if (typeof lettersOn === 'function' && lettersOn()) {
+    lettersInstallLists();   // 26 letters x three colours, a deck in Bananagrams' proportions
+  } else if (ACTIVE_MODE.numeric) {
     // Spectrum reads its lists from the dev tuner (dev panel → Spectrum), which
     // defaults to every value and every colour. See js/spectrum.js.
     spectrumInstallLists();
@@ -386,7 +390,7 @@ function startGame() {
   // own deck - which has already added them (js/deck-design.js) - had them
   // counted TWICE: Six Suits audited 64/68 for the whole run. Measured before
   // and after: 60 designed + 4 wilds = 64 either way, expected 68 -> 64.
-  if (!(typeof deckDesignOwnsDeck === 'function' && deckDesignOwnsDeck())) {
+  if (!(typeof deckDesignOwnsDeck === 'function' && deckDesignOwnsDeck()) && !(typeof lettersOn === 'function' && lettersOn())) {
     expectedDeckTotal = ACTIVE_SUITS.length * ACTIVE_RANKS.length;
     expectedDeckTotal += (typeof wildCardCount === 'function') ? wildCardCount() : 0;   // r325
     expectedDeckTotal += (typeof modeExtraCards === 'function') ? modeExtraCards().length : 0;   // r775
@@ -537,6 +541,7 @@ function startGame() {
   // Six Suits (6) and Spectrum (7 colours) both dilute the deck enough that the
   // short flushes are playable from the start alongside the 5-card Flush.
   if (runSuitCount() >= 6) startKeys.push('flush3', 'flush4');
+  if (typeof lettersHandKeys === 'function') lettersHandKeys(startKeys);   // r897: Letters scores short flushes from the start
   if (typeof resetNaturalScaling === 'function') resetNaturalScaling();
   activeHands = new Set(startKeys);
   unlockedHands = new Set(startKeys);

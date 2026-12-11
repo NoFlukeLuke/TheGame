@@ -113,6 +113,7 @@ const EVENT_REQUIRES = {
 // table must never be able to delete an event from the game by being wrong about
 // it, and the renderer's own consolation is still there to catch that case.
 function eventEligible(id) {
+  if (typeof lettersEventOut === 'function' && lettersEventOut(id)) return false;   // r897: reads poker ranks or hands
   const req = EVENT_REQUIRES[id];
   if (!req) return true;
   try { return !!req(); } catch (e) { return true; }

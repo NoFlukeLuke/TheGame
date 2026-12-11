@@ -8,8 +8,9 @@
 // 3 cards - or is a Pair while Three's a Crowd is owned.
 // Even / odd rank, hoisted to the file so the per-card payer table (which runs
 // BEFORE the card loop) and the post-loop sites can share one definition.
-function _rankIsEvenRank(r) { return ['2','4','6','8','10'].includes(r); }
-function _rankIsOddRank(r)  { return ['A','3','5','7','9'].includes(r); }
+// r897: in a Letters run odd-ranked is A to M and even-ranked N to Z (owner; js/letters.js).
+function _rankIsEvenRank(r) { return (typeof lettersOn === 'function' && lettersOn()) ? lettersIsEven(r) : ['2','4','6','8','10'].includes(r); }
+function _rankIsOddRank(r)  { return (typeof lettersOn === 'function' && lettersOn()) ? lettersIsOdd(r) : ['A','3','5','7','9'].includes(r); }
 
 function counts3CardHand(handName, cells) {
   // "a 3-card hand" is a real 3-card hand - a Set/Run/Flush of 3 the recognition

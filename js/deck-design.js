@@ -134,6 +134,7 @@ function setModeDeckChoice(id, v) {
 // the short-flush unlock and the Trick filter at once.
 function runSuitCount() {
   if (typeof ACTIVE_MODE === 'undefined' || !ACTIVE_MODE) return 4;
+  if (ACTIVE_MODE.letters) return 3;   // r897: Letters has three colours whatever the mode's deck switch says
   if (modeDeckChoice(ACTIVE_MODE.id) === 'six') return 6;
   return ACTIVE_MODE.suitCount || 4;
 }
@@ -194,6 +195,7 @@ function rankRunVals(rank) {
   // `?? 0`, so an unknown rank would come back as [0].
   if (typeof isWildRank === 'function' && isWildRank(rank)) return wildsRunOn() ? wildRunVals() : [];
   if (rankIsOffLadder(rank)) return [];
+  if (typeof lettersOn === 'function' && lettersOn()) return [RANK_ORDER[rank] ?? 0];   // r897: A is the first letter, never also the last
   return rank === 'A' ? [1, 14] : [RANK_ORDER[rank] ?? 0];
 }
 // Cheap cache-key fragment. handComponentsFor memoises on the cards, so a toggle

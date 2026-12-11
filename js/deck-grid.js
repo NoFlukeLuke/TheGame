@@ -778,6 +778,7 @@ function freshShuffledDeck() {
     return out;
   };
   const _extra = () => (typeof modeExtraCards === 'function' ? modeExtraCards() : []).map(([r, s]) => stampId({ rank: r, suit: s }));   // r775
+  if (typeof lettersOn === 'function' && lettersOn()) return deckShuffle(lettersBuildDeck().concat(_wilds(), _extra()));   // r897: letter tiles
   if (typeof deckDesignActive === 'function' && deckDesignActive()) return deckShuffle(buildDesignedDeck().concat(_wilds(), _extra()));
   const d = [];
   for (const s of ACTIVE_SUITS) for (const r of ACTIVE_RANKS) d.push(stampId({ rank:r, suit:s }));
@@ -798,7 +799,10 @@ function shuffle(arr) {
 // Only the real deck operations are wrapped, which is what lets a seed promise
 // the same cards: an unrelated roll landing between two shuffles can no longer
 // change what you draw.
-function deckShuffle(arr) { return withSeededRng(() => shuffle(arr), 'deck'); }
+// r897: a Letters run then spreads the vowels through the order (lettersStratify, js/letters.js).
+function deckShuffle(arr) {
+  return withSeededRng(() => (typeof lettersOn === 'function' && lettersOn()) ? lettersStratify(shuffle(arr)) : shuffle(arr), 'deck');
+}
 
 function drawCard() {
   // r647: a dormant Sleight (0 charges, kept by Green Station) is never drawn; it
@@ -1110,6 +1114,7 @@ function dealGrid() {
 function cardPips(rank) {
   // NB: the old `parseInt(rank) || 10` turned Spectrum's 0 card into a 10 -
   // 0 is falsy. Check for a real number instead; classic ranks are unchanged.
+  if (typeof lettersOn === 'function' && lettersOn() && lettersIsLetter(rank)) return lettersPips(rank);   // r897: Scrabble value x 2
   if (RANK_PIPS[rank] != null) return RANK_PIPS[rank];
   const n = parseInt(rank);
   return Number.isFinite(n) ? n : 10;

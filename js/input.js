@@ -419,6 +419,8 @@ function deselect(r, c) {
 
   const remaining = selected.filter((_,i) => i !== idx);
   if (remaining.length === 0) { selected = []; dragGrace = false; render(); return; }
+  // r897: Free Association keeps a selection that has come apart (it must be joined up to play).
+  if (typeof freeAssocOn === 'function' && freeAssocOn()) { selected = remaining; scheduleAutoSubmit(); render(); return; }
 
   // Find connected components among remaining
   const inRemaining = new Set(remaining.map(([r,c]) => `${r}-${c}`));

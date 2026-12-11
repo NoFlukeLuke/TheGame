@@ -60,6 +60,7 @@ function setCardFace(v) {
 function cardFaceSpriteHTML(card, { isWild = false, isNum = false, dual = false, fogged = false } = {}) {
   if (cardFace !== 'pixel' || typeof CARD_FACES === 'undefined' || !card) return '';
   if (isNum || dual || fogged) return '';
+  if (!isWild && typeof lettersOn === 'function' && lettersOn()) return '';   // r897: a letter tile is not the pack's Ace, Jack, Queen or King
   const f = CARD_FACES[isWild ? 'joker' : String(card.suit) + String(card.rank)];
   if (!f) return '';
   const box = (cls, b, extra) => `<div class="pxf ${cls}" style="--x:${b[0]};--y:${b[1]};--w:${b[2]};--h:${b[3]};${extra}"></div>`;
