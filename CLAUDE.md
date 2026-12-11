@@ -7082,3 +7082,10 @@ one reward; level 2 owed a card, the warning marked a cell, the card read ONE ST
 "Pays +1 reward when this level ends. Runs out: -8 credits."; a level-up left it in its cell with its
 clock running (59 -> 57); finished, the next level-up paid two rewards; a second card run out took 50
 credits to 42; level set to 10: the review started with +19 credits for 290s, quota 50,000.
+
+## r901 - Lie Up: 15 a version, one bend, any shape at v6 (owner)
+Owner: two bends was nearly every shape, too strong for a fusion of two commons. `BAL.lie_up` is +15
+pips and +15 mult per card for a hand whose shape bends no more than once (was 25 / 25, two bends).
+`IMPROVE_PLAN.lie_up`: +15 / +15 a version (15 30 45 60 75, v6 90) and v6 is any shape (`bends` 99;
+`lieUpShape` passes everything at 50+, since a T, a plus or a 2x2 is not a path and `handBends` alone
+would still refuse it). Golden: only Lie Up's cases move; baseline rewritten in this commit.

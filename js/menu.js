@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r900 · Flow: one reward a level, challenge cards every second level, fixed reviews with a level cap";
+const BUILD = "2026-12-11 · r901 · Lie Up: 15 a version, one bend, v6 any shape";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
