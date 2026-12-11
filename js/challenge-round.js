@@ -47,8 +47,14 @@ const CR_TELE_MS = { seq: 3000, flow: 15000, spot: 15000 };   // how long the ce
 // is a second the player can act in.
 
 const CR_FLOW_TIME = 60;                 // a Flow card's own clock
-const CR_FLOW_PER_CYCLE = 2;             // cards per boss cycle
+const CR_FLOW_PER_CYCLE = 2;             // cards per boss cycle (the random count only, crFlowFlat off)
 const CR_FLOW_LEVEL_CHANCE = 0.5;
+// r900 (owner): on the one-reward rule a challenge card comes on every CR_FLOW_EVERY-th
+// level of a quarter (the 2nd, 4th...), has ONE stage, pays +1 reward at the level-up of
+// the level it is finished in, and costs CR_FLOW_FAIL credits if its clock runs out.
+const CR_FLOW_EVERY = 2;
+const CR_FLOW_FAIL = 8;
+function crFlowFlat() { return typeof flowActive === 'function' && flowActive() && (typeof flowOneReward !== 'function' || flowOneReward()); }
 // r556: the Challenge Dial knack. +1 = more challenges, -1 = fewer, by
 // BAL.challenge_dial.pct of the chance either way. Flipped by a double-tap on
 // its tray chip (knackDoubleTap, js/hud.js). In SAVE_VARS; +1 on a new run.
@@ -69,7 +75,8 @@ function crModeHasCards() {
   return (typeof flowActive === 'function' && flowActive()) || (typeof isActMode === 'function' && isActMode());
 }        // r528: chance a Flow level opens with a card (while the cycle has room)
 const CR_FLOW_LEVEL_DELAY = [3, 8];      // ...whose warning appears this many live seconds into the level          // ...this many seconds after the first
-const CR_FLOW_BOSS_GAP = 60;             // no card within a minute of a boss
+const CR_FLOW_BOSS_GAP = 60;             // no card within a minute of a boss (10s on the one-reward rule: crFlowGap)
+function crFlowGap() { return crFlowFlat() ? 10 : CR_FLOW_BOSS_GAP; }
 const CR_FLOW_TIER_W = [45, 40, 15];     // how often a Flow card's ladder STARTS at difficulty 1 / 2 / 3
 // r671: a card whose stage 1 is difficulty CR_BONUS_D or more is HARD and pays
 // from the hard reward list; the rest are STANDARD (js/challenge-rewards.js).
@@ -420,8 +427,10 @@ function crBusy() {
 function crBeginArrival(src, tier, idx) {
   if (src === 'seq' && (!crLive() || crRound.solved >= CR_CARDS)) return;
   if (crBusy()) { setTimeout(() => crBeginArrival(src, tier, idx), 300); return; }
-  let q = crRollReq(tier), spots = crSpotsFor(q);
-  for (let k = 0; k < 6 && !spots.length; k++) { q = crRollReq(tier); spots = crSpotsFor(q); }
+  // r900: a Flow card on the one-reward rule has one stage (no take-or-raise).
+  const roll = () => { const x = crRollReq(tier); if (src === 'flow' && crFlowFlat()) x.ladder = x.ladder.slice(0, 1); return x; };
+  let q = roll(), spots = crSpotsFor(q);
+  for (let k = 0; k < 6 && !spots.length; k++) { q = roll(); spots = crSpotsFor(q); }
   if (!spots.length) { setTimeout(() => crBeginArrival(src, tier, idx), 600); return; }
   const [r, c] = _crPick(spots);
   const t = { r, c, src, tier, idx, q };
@@ -772,14 +781,14 @@ function crTick() {
 }
 
 // ── Flow spawning ───────────────────────────────────────────────────────────
-function crFlowState() { return crFlow || (crFlow = { at: null, used: 0, rolled: null, steps: [] }); }
+function crFlowState() { return crFlow || (crFlow = { at: null, used: 0, rolled: null, steps: [], qlv: 0, owed: 0, bonus: 0 }); }
 // May a Flow card arrive or keep pulsing right now? Never in a boss, the
 // walkthrough, or within a minute of either end of one.
 function crFlowMayRun() {
   if (typeof flowActive !== 'function' || !flowActive()) return false;
   if (typeof bossActive !== 'undefined' && bossActive) return false;
   if (typeof tutorialActive === 'function' && tutorialActive()) return false;
-  return (typeof clockToGo === 'function' ? clockToGo() : roundSeconds) >= CR_FLOW_TIME + CR_FLOW_BOSS_GAP;   // r872: time to the review's mark
+  return (typeof clockToGo === 'function' ? clockToGo() : roundSeconds) >= CR_FLOW_TIME + crFlowGap();   // r872: time to the review's mark
 }
 // r528 (owner): cards come near the start of a level. Once per level (startRoundTimer
 // also runs on resumes), while the cycle has room, roll CR_FLOW_LEVEL_CHANCE; a hit
@@ -790,17 +799,42 @@ function crFlowLevelStart() {
   if (typeof bossActive !== 'undefined' && bossActive) return;
   const st = crFlowState();
   if (st.rolled === level) return;
-  st.rolled = level; st.at = null;
+  st.rolled = level;
+  const [a, b] = CR_FLOW_LEVEL_DELAY;
+  if (crFlowFlat()) {
+    // r900 (owner): every CR_FLOW_EVERY-th level of the quarter OWES a card. One at a time:
+    // a card owed while another is live arrives when that one is done (crFlowTick).
+    // The Challenge Dial: up, the levels in between owe one that often too; down, a due
+    // level skips it that often. None on the walkthrough or at the level cap.
+    st.qlv = (st.qlv || 0) + 1;   // counted on the walkthrough too, so the levels after it keep their places
+    if (typeof tutorialActive === 'function' && tutorialActive()) return;
+    if (typeof flowLevelCap === 'function' && level >= flowLevelCap()) return;
+    const m = crChanceMult(), p = st.qlv % CR_FLOW_EVERY === 0 ? m : m - 1;
+    if (p > 0 && Math.random() < p) st.owed = (st.owed || 0) + 1;
+    if (st.owed > 0) st.at = roundSeconds - Math.round(a + Math.random() * (b - a));
+    return;
+  }
+  st.at = null;
   const S = (typeof flowSessionSeconds === 'function') ? flowSessionSeconds() : 300;
   if ((st.used || 0) >= CR_FLOW_PER_CYCLE || roundSeconds > S - CR_FLOW_BOSS_GAP) return;
   if (Math.random() >= CR_FLOW_LEVEL_CHANCE * crChanceMult()) return;
-  const [a, b] = CR_FLOW_LEVEL_DELAY;
   st.at = roundSeconds - Math.round(a + Math.random() * (b - a));
 }
 function crFlowTick() {
   if (typeof flowActive !== 'function' || !flowActive()) return;
   if (typeof bossActive !== 'undefined' && bossActive) return;
   const st = crFlowState();
+  if (crFlowFlat()) {
+    if (!(st.owed > 0) || roundEnded) return;
+    if (st.at != null && roundSeconds > st.at) return;
+    // The warning's seconds count too: the card must be able to run its whole clock before the review.
+    if (clockToGo() < CR_FLOW_TIME + crFlowGap() + Math.round(CR_TELE_MS.flow / 1000)) return;
+    if (crAnyLive()) { st.wait = 3; return; }
+    if (st.wait > 0) { st.wait--; return; }
+    st.at = null; st.owed--; st.used = (st.used || 0) + 1;
+    crFlowSpawn();
+    return;
+  }
   if (!crFlowMayRun() || roundEnded) return;
   if (st.at != null && roundSeconds <= st.at) {
     st.at = null;
@@ -825,9 +859,11 @@ function crFlowCancel() {
   const st = crFlowState(); st.at = null;
 }
 // flowEndBoss: a fresh cycle. The level the boss interrupted does not roll again.
-function crFlowNewCycle() { const st = crFlowState(); st.used = 0; st.at = null; }
+function crFlowNewCycle() { const st = crFlowState(); st.used = 0; st.at = null; st.qlv = 0; st.owed = 0; st.wait = 0; }
 // flowrMaybeStart (r671): the picks Flow's challenge cards paid since the last
 // level-up, as reward chain steps ({ kind, floor }). Spent once.
+// r900: the extra rewards finished Flow cards have earned since the last level-up. Spent once.
+function crTakeFlowBonus() { const st = crFlowState(), n = st.bonus || 0; st.bonus = 0; return n; }
 function crTakeFlowSteps() {
   const st = crFlowState(), out = st.steps || [];
   st.steps = [];

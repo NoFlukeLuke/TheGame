@@ -103,34 +103,61 @@ function flowSessionRunning() { return flowActive() && !bossActive; }
 // r525 (owner): a Flow boss's goal ignores how many levels were cleared.
 // r687 (owner): boss N asks the goal of level FLOW_BOSS_GOAL_LEVELS[N - 1] (was
 // 1 + 5N: 6 / 11 / 16 / 21). An Endless boss past the table adds the last step again.
-// r754 (owner): the table is 8 / 14 / 20 / 24, and a run already PAST the table's
-// level when the review comes is asked its own level's goal instead, and is paid
-// FLOW_AHEAD_PAY credits for every level it is ahead (flowBossAheadPay, below).
-const FLOW_BOSS_GOAL_LEVELS = [8, 14, 20, 24];
-const FLOW_AHEAD_PAY = 10;
+// r900 (owner): the review's quota is FIXED. It never follows the run's own level
+// (r754's catch-up and its ahead pay are gone). Instead the run cannot outgrow it:
+// reaching FLOW_LEVEL_CAP_OVER levels past the review's level starts the review at
+// once (flowCapTick), and any review started early, by the cap or by the player's
+// double-tap on the skull, pays the seconds it skipped at the Early Finish rate
+// (flowEarlyReviewPay). Dev -> Flow edits the levels (`lethe.flowBossLevels.v1`,
+// stored only when they differ).
+const FLOW_BOSS_LEVELS_DEF = [9, 14, 20, 24];
+const FLOW_BOSS_LEVELS_KEY = 'lethe.flowBossLevels.v1';
+const FLOW_BOSS_GOAL_LEVELS = FLOW_BOSS_LEVELS_DEF.slice();
+function _flowBossLevelsOk(v) { return Array.isArray(v) && v.length === FLOW_BOSS_LEVELS_DEF.length && v.every((n, i) => Number.isInteger(n) && n >= 1 && (i === 0 || n > v[i - 1])); }
+try { const v = JSON.parse(localStorage.getItem(FLOW_BOSS_LEVELS_KEY) || 'null'); if (_flowBossLevelsOk(v)) FLOW_BOSS_GOAL_LEVELS.splice(0, v.length, ...v); } catch (e) {}
+// Dev: "9, 16, 23, 30". Blank, the default, or a list that does not rise clears the override.
+function setFlowBossLevelsText(text) {
+  const v = String(text || '').split(/[\s,\/]+/).filter(Boolean).map(x => Math.round(+x));
+  const ok = _flowBossLevelsOk(v) && v.join() !== FLOW_BOSS_LEVELS_DEF.join();
+  FLOW_BOSS_GOAL_LEVELS.splice(0, FLOW_BOSS_GOAL_LEVELS.length, ...(ok ? v : FLOW_BOSS_LEVELS_DEF));
+  try { if (ok) localStorage.setItem(FLOW_BOSS_LEVELS_KEY, JSON.stringify(v)); else localStorage.removeItem(FLOW_BOSS_LEVELS_KEY); } catch (e) {}
+}
+const FLOW_LEVEL_CAP_OVER = 1;
 // The level the boss table names for the next review (no live-level term).
 function flowBossTableLevel() {
   const n = (typeof survivalBossesBeaten === 'number' ? survivalBossesBeaten : 0);
   const t = FLOW_BOSS_GOAL_LEVELS, last = t.length - 1;
   return n <= last ? t[n] : t[last] + (n - last) * (t[last] - t[last - 1]);
 }
-function flowBossGoalLevel() {
-  const lv = (typeof level === 'number' && isFinite(level)) ? level : 1;
-  return Math.max(flowBossTableLevel(), lv);
+function flowBossGoalLevel() { return flowBossTableLevel(); }
+// The next review's quota before any boss modifier (the peek bubble prints it; flowTriggerBoss sets it).
+function flowBossQuota() {
+  _limBossGoal = true;   // r749: Limitless reads the boss table's level (js/protocols.js)
+  try { return goalForLevel(flowBossGoalLevel()); } finally { _limBossGoal = false; }
 }
-// Levels the run is past the review's table level (0 when not ahead).
-function flowBossAheadLevels() {
-  const lv = (typeof level === 'number' && isFinite(level)) ? level : 1;
-  return Math.max(0, lv - flowBossTableLevel());
+// The level that sends the run to its review.
+function flowLevelCap() { return flowBossTableLevel() + FLOW_LEVEL_CAP_OVER; }
+// What `secs` skipped seconds pay: the Early Finish Bonus's own rate (one place).
+function flowEarlyReviewCredits(secs) {
+  const per = (typeof efficiencySecondsPerCoin === 'function') ? efficiencySecondsPerCoin() : 15;
+  return Math.max(0, Math.floor(Math.max(0, secs || 0) / Math.max(1, per)));
 }
-function flowBossAheadPay() {
-  const n = flowBossAheadLevels();
-  if (!n) return 0;
-  const pay = n * FLOW_AHEAD_PAY;
-  if (typeof grantEntityCoins === 'function') grantEntityCoins(pay, 'flow_ahead', null); else { coins += pay; if (typeof updateCoinsUI === 'function') updateCoinsUI(); }
+function flowEarlyReviewPay(secs, capped) {
+  const pay = flowEarlyReviewCredits(secs);
+  if (pay > 0) { if (typeof grantEntityCoins === 'function') grantEntityCoins(pay, 'flow_early', null); else { coins += pay; if (typeof updateCoinsUI === 'function') updateCoinsUI(); } }
   const cr = (typeof creditsTxt === 'function') ? creditsTxt(pay) : pay + ' credits';
-  showMessage(`Ahead of schedule: +${cr} (${n} level${n === 1 ? '' : 's'} past the review's level)`, 'var(--gold)');
+  const lead = capped ? `Work limit: level ${level} reached. Review now` : 'Early review';
+  showMessage(pay > 0 ? `${lead}: +${cr} for ${Math.round(secs)}s left` : lead, 'var(--gold)');
   return pay;
+}
+// The round tick: a run at the cap level goes to its review as soon as the board is free.
+function flowCapTick() {
+  if (!flowActive() || bossActive || flowBossFighting) return false;
+  if (typeof tutorialActive === 'function' && tutorialActive()) return false;
+  if (!(typeof level === 'number' && level >= flowLevelCap())) return false;
+  if (typeof bossJumpRefusal !== 'function' || bossJumpRefusal() !== '') return false;
+  bossJumpStart({ capped: true });
+  return true;
 }
 
 // ── Flow's level goals: four scales to test (r754, r761, owner) ──
@@ -242,9 +269,7 @@ function flowTriggerBoss() {
   const _wiped = score;
   totalScore += Math.max(0, score);
   score = 0;
-  _limBossGoal = true;   // r749: Limitless reads the boss table's level (js/protocols.js)
-  try { roundGoal = goalForLevel(flowBossGoalLevel()); } finally { _limBossGoal = false; }
-  flowBossAheadPay();   // r754: a run past the review's level is paid for every level ahead
+  roundGoal = flowBossQuota();   // r900: fixed by the review's level, never the run's
   // Held while the wipe animates the OLD number down to the new zero - the state
   // above is already correct, so an abort can't strand a half-reset run.
   suppressScoreDisplay = true;

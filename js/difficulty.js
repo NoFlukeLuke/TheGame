@@ -116,7 +116,8 @@ function difficultyDollars(n) { return '$'.repeat(n || difficultyTier()); }
 function difficultySay(n, modeId) {
   const row = difficultyRow(n), flow = difficultyModeId(modeId) === 'flow';
   let s = (flow && row.sayFlow) ? row.sayFlow : row.say;
-  if (flow && row.flowExtra) s += ' ' + row.flowExtra;
+  // r900: with one reward a level-up there is no multi-reward chance to cut, so the line is not printed.
+  if (flow && row.flowExtra && !(typeof flowOneReward === 'function' && flowOneReward())) s += ' ' + row.flowExtra;
   return s;
 }
 // startGame: the run takes its mode's tier, then its starting curse card (after the deck is built).

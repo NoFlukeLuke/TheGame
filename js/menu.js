@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r900 · Short Circuit and Advanced Interrogation x1.5";
+const BUILD = "2026-12-11 · r901 · Short Circuit and Advanced Interrogation x1.5";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

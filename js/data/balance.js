@@ -25,8 +25,8 @@ const BAL = {
   // r651 (owner): the 21 fused Tricks. An `acts` row holds BOTH parts' keys (their code reads it through TB()).
   well_adjusted: { pips: 20, mult: 20 },
   right_place_time: { flat_pips: 25, pause_seconds: 2 },
-  short_circuit: { mult: 15, pip_mult: 1.5, line2: 0 },   // r900 (owner): was x1.2, matches Live Wire
-  advanced_interrogation: { mult_mult: 1.5, line2: 0, chance: 0.25, chance2: 0 },   // r900 (owner): was x1.2, matches High Voltage
+  short_circuit: { mult: 15, pip_mult: 1.5, line2: 0 },   // r901 (owner): was x1.2, matches Live Wire
+  advanced_interrogation: { mult_mult: 1.5, line2: 0, chance: 0.25, chance2: 0 },   // r901 (owner): was x1.2, matches High Voltage
   love_of_money: { per_credits: 100, pip_mult_per_10_credits: 0.1, max_pip_mult: 3 },
   penny_perfect: { every: 9, pips: 5, mult: 3 },   // retired r708, kept for saved runs
   to_the_clouds: { mult_per_nine: 9, mult_per_3: 0, mult_per_6: 0, added: 9, add3: 0, add6: 0, add9: 0, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, double: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
