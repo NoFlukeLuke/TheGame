@@ -69,7 +69,7 @@
 
   body {
     background: radial-gradient(ellipse at center, #1a3a1a 0%, #0d2010 55%, #071208 100%), url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCI+CiAgPHRleHQgeD0iNSIgeT0iMjAiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNCkiIGZvbnQtZmFtaWx5PSJzZXJpZiI+4pmgPC90ZXh0PgogIDx0ZXh0IHg9IjM1IiB5PSIyMCIgZm9udC1zaXplPSIxNCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA0KSIgZm9udC1mYW1pbHk9InNlcmlmIj7imaU8L3RleHQ+CiAgPHRleHQgeD0iNSIgeT0iNTAiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNCkiIGZvbnQtZmFtaWx5PSJzZXJpZiI+4pmjPC90ZXh0PgogIDx0ZXh0IHg9IjM1IiB5PSI1MCIgZm9udC1zaXplPSIxNCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA0KSIgZm9udC1mYW1pbHk9InNlcmlmIj7imaY8L3RleHQ+Cjwvc3ZnPg==') repeat;
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
     color: var(--cream);
     height: 100dvh;
     max-height: 100dvh;
@@ -109,7 +109,7 @@
   /* Pip/mult fly particles */
   .score-particle {
     position: fixed; pointer-events: none; z-index: 450;
-    font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700;
+    font-family: var(--f-ui); font-size: 12px; font-weight: 700;
     white-space: nowrap; transform: translate(-50%,-50%);
   }
 
@@ -170,7 +170,7 @@
     border: 1px solid rgba(244, 234, 213, 0.25);
     border-radius: 6px;
     padding: 5px 8px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--f-ui);
     font-size: 9px;
     color: rgba(244, 234, 213, 0.85);
     line-height: 1.3;
@@ -370,7 +370,7 @@
   #sel-stat.sel-active .top-value { color: var(--cream); }
   #sel-stat .top-value.sel-full { color: var(--gold); text-shadow: 0 0 8px rgba(245,192,66,.45); }
   .top-label {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 8px;
     letter-spacing: 1px;
     color: var(--gold-dim);
@@ -378,7 +378,7 @@
     display: block;
   }
   .top-value {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 16px;
     font-weight: 700;
     color: var(--cream);
@@ -397,7 +397,7 @@
   }
 
   #clock {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 24px;
     font-weight: 900;
     color: var(--gold);
@@ -438,7 +438,7 @@
     background: rgba(245, 192, 66, 0.08);
     border: 1px solid rgba(245, 192, 66, 0.45);
     color: var(--gold);
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 12px;
     letter-spacing: 1.5px;
     padding: 6px 14px;
@@ -466,7 +466,7 @@
     flex-shrink: 0;
   }
   .ht-btn {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 7px;
     letter-spacing: 0.5px;
     padding: 2px 6px;
@@ -521,7 +521,7 @@
   #selected-cards { display: flex; gap: 2px; flex-wrap: nowrap; flex-shrink: 0; }
   .mini-card { width: 26px; height: 34px; min-height: unset; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
   .mini-card-empty { width: 26px; height: 34px; min-height: unset; border: 1px dashed var(--border); border-radius: 3px; flex-shrink: 0; }
-  #hand-name { font-family: 'Cinzel', serif; font-size: 9px; color: var(--gold); letter-spacing: 1px; line-height: 1.3; word-break: break-word; min-width: 0; }
+  #hand-name { font-family: var(--f-head); font-size: 9px; color: var(--gold); letter-spacing: 1px; line-height: 1.3; word-break: break-word; min-width: 0; }
   /* ── Hand-type label (r198): family over size, one block per layer ──
      One markup shape for both orientations - landscape stacks it into its narrow
      column, portrait flattens it onto one line (see the portrait block below). */
@@ -624,7 +624,7 @@
   }
   #knack-tooltip.show { opacity: 1; pointer-events: auto; }
   .knack-tooltip-name {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-size: 11px;
     font-weight: 700;
     color: var(--gold);
@@ -632,14 +632,14 @@
     text-align: center;
   }
   .knack-tooltip-desc {
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
     font-size: 11px;
     line-height: 1.35;
     color: var(--cream);
     text-align: center;
   }
   #trick-list { display: flex; flex-direction: column; gap: 2px; }
-  .trick-tag { font-size: 7px; padding: 2px 4px; border-radius: 3px; border-left: 2px solid; font-family: 'Crimson Pro', serif; line-height: 1.3; }
+  .trick-tag { font-size: 7px; padding: 2px 4px; border-radius: 3px; border-left: 2px solid; font-family: var(--f-body); line-height: 1.3; }
   .trick-tag.common { border-color: #8a9a6a; background: #1a1f10; color: #b0c090; }
   .trick-tag.rare { border-color: var(--gold-dim); background: #1f1a0a; color: var(--gold); }
   .trick-tag.legendary { border-color: #c060a0; background: #1a0f18; color: #e090d0; }
@@ -709,7 +709,7 @@
      the chip's full height. Portrait is width-constrained (the chip is half a
      narrow panel), so its bump is the smaller of the two. */
   .pmf-merged-val {
-    font-family: 'Cinzel', serif; font-weight: 900; line-height: 1;
+    font-family: var(--f-ui); font-weight: 900; line-height: 1;
     font-size: 25px; color: var(--gold, #d4a857);
     text-shadow: 0 0 12px rgba(212,168,87,0.5);
     white-space: nowrap;
@@ -1141,7 +1141,7 @@
   }
   /* Multiplier readout - replaces old % display */
   #focus-mult-readout {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 8px;
     font-weight: 600;
     color: var(--cream-dim);
@@ -1238,7 +1238,7 @@
     align-items: center; justify-content: center;
     pointer-events: none;
     z-index: 6;
-    font-family: 'Share Tech Mono', monospace;
+    font-family: var(--f-ui);
     letter-spacing: 1px;
     color: var(--cream-dim);
     transition: color .15s ease;
@@ -1300,7 +1300,7 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%) scale(0.5);
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 56px;
     font-weight: 600;
     color: #f5c042;
@@ -1359,7 +1359,7 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, calc(-50% - 110px));
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-style: italic;
     font-size: 26px;
     font-weight: 600;
@@ -1393,7 +1393,7 @@
   #payout-overlay.show { opacity: 1; }
 
   .payout-title {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-size: 11px;
     letter-spacing: 4px;
     color: rgba(255,255,255,0.3);
@@ -1406,7 +1406,7 @@
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.10);
     color: var(--cream-dim);
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
     padding: 6px 14px; border-radius: 6px; cursor: var(--cur-pointer, pointer);
     transition: all 0.15s ease;
@@ -1418,13 +1418,13 @@
   }
   #po-view-contrib { width: 100%; max-width: 320px; }
   .contrib-head {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
     color: var(--cream-dim); text-align: center; margin-bottom: 12px;
   }
   .contrib-scroll { max-height: 46vh; overflow-y: auto; padding-right: 4px; }
   .contrib-group-title {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
     color: rgba(245,192,66,0.55); margin: 12px 0 4px;
   }
@@ -1455,7 +1455,7 @@
   .payout-line.show { opacity: 1; transform: translateY(0); }
   .pl-left { display: flex; flex-direction: column; gap: 2px; }
   .pl-name {
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
     font-size: 16px;
     font-style: italic;
     color: rgba(255,255,255,0.85);
@@ -1468,7 +1468,7 @@
   }
   .pl-right { display: flex; align-items: center; gap: 5px; }
   .pl-coins {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 18px;
     color: #f5c042;
     min-width: 24px;
@@ -1509,14 +1509,14 @@
   }
   .payout-total.show { opacity: 1; transform: translateY(0); }
   .pt-label {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 11px;
     letter-spacing: 2px;
     color: rgba(255,255,255,0.35);
     text-transform: uppercase;
   }
   .pt-coins {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 22px;
     color: #f5c042;
     text-shadow: 0 0 10px rgba(245,192,66,0.3);
@@ -1528,7 +1528,7 @@
     border: 1px solid rgba(245,192,66,0.4);
     border-radius: 24px;
     color: #f5c042;
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
     font-size: 15px;
     font-style: italic;
     letter-spacing: 2px;
@@ -1550,7 +1550,7 @@
     border-radius: 50%;
     color: rgba(255,255,255,0.55);
     font-size: 18px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     cursor: var(--cur-pointer, pointer);
     display: flex;
     align-items: center;
@@ -1619,14 +1619,14 @@
   }
   #next-goal-flash .ng-label {
     display: block;
-    font-family: 'Share Tech Mono', monospace;
+    font-family: var(--f-ui);
     font-size: 9px; letter-spacing: 5px; text-transform: uppercase;
     color: rgba(22,200,216,0.8);
     margin-bottom: 3px;
   }
   #next-goal-flash #next-goal-number {
     display: block;
-    font-family: 'Orbitron', sans-serif; font-weight: 900;
+    font-family: var(--f-ui); font-weight: 900;
     font-size: 34px; letter-spacing: 3px;
     color: #eafdff;
     text-shadow: 0 0 18px rgba(22,200,216,0.55);
@@ -1666,7 +1666,7 @@
   }
   #dance-overlay.active { display: flex; }
   #score-panel { position: relative; }
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 24px;
     font-weight: 900;
     color: #fff;
@@ -1678,7 +1678,7 @@
   /* score-panel position set above */
   #dance-overlay { overflow: visible; }
   #dance-score-label {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 9px;
     color: #fff;
     letter-spacing: 1px;
@@ -1811,7 +1811,7 @@
 
   /* Base button styles */
   .act-btn {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 11px;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -1831,7 +1831,7 @@
     display: flex;
     align-items: center;
     gap: 3px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 9px;
     color: var(--cream-dim);
     letter-spacing: 1px;
@@ -2032,7 +2032,7 @@
   }
   .card .curse-badge .curse-left {
     position: absolute; bottom: -3px; right: -4px;
-    font-size: 7px; font-weight: 800; font-family: 'Cinzel', serif;
+    font-size: 7px; font-weight: 800; font-family: var(--f-ui);
     color: #c8e08a; background: #14200a; border-radius: 6px;
     padding: 0 2px; border: 1px solid #6a8a3a;
   }
@@ -2098,19 +2098,19 @@
   #trick-tooltip.trick-tier-epic    { border-color: #9b4dca; }
   #trick-tooltip.trick-tier-legendary { border-color: #ff4d6d; }
   .trick-tooltip-name {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-size: 10px; font-weight: 700;
     color: #eee; margin-bottom: 4px;
     text-align: center;
   }
   .trick-tooltip-desc {
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
     font-size: 11px; line-height: 1.35;
     color: #bbb; text-align: center;
     margin-bottom: 5px;
   }
   .trick-tooltip-hint {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 8px; font-weight: 700;
     color: #e8b84b; text-align: center;
     animation: trick-confirm-pulse 0.7s ease-in-out infinite alternate;
@@ -2129,7 +2129,7 @@
   .trick-tooltip-discard {
     flex: 1; padding: 8px 10px; min-height: 30px; border-radius: 5px;
     background: rgba(180,40,40,0.18); border: 1px solid rgba(180,40,40,0.5);
-    color: #e07070; font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700;
+    color: #e07070; font-family: var(--f-ui); font-size: 11px; font-weight: 700;
     letter-spacing: 0.5px; cursor: var(--cur-pointer, pointer);
     transition: background 0.12s;
   }
@@ -2138,7 +2138,7 @@
   .trick-tooltip-sell, .knack-tooltip-sell {
     flex: 1; padding: 8px 10px; min-height: 30px; border-radius: 5px;
     background: rgba(200,160,60,0.18); border: 1px solid rgba(200,160,60,0.55);
-    color: #e8b84b; font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700;
+    color: #e8b84b; font-family: var(--f-ui); font-size: 11px; font-weight: 700;
     letter-spacing: 0.5px; cursor: var(--cur-pointer, pointer); white-space: nowrap;
     transition: background 0.12s;
   }
@@ -2150,13 +2150,13 @@
     flex-direction: column; gap: 6px;
   }
   .tip-confirm-q {
-    font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 0.5px;
+    font-family: var(--f-ui); font-size: 11px; letter-spacing: 0.5px;
     color: var(--cream); text-align: center; padding-top: 2px;
   }
   .tip-confirm-row { display: flex; gap: 6px; }
   .tip-btn {
     flex: 1; padding: 8px 10px; min-height: 30px; border-radius: 5px;
-    font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700;
+    font-family: var(--f-ui); font-size: 11px; font-weight: 700;
     letter-spacing: 0.5px; cursor: var(--cur-pointer, pointer); transition: background 0.12s;
     background: rgba(200,160,60,0.22); border: 1px solid rgba(200,160,60,0.6);
     color: #e8b84b;
@@ -2175,7 +2175,7 @@
   .tip-btn-no:hover { background: rgba(255,255,255,0.14); }
   .knack-tooltip-actions { margin-top: 5px; }
   .trick-confirm {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 7px; font-weight: 700;
     color: #e8b84b; text-align: center;
     animation: trick-confirm-pulse 0.7s ease-in-out infinite alternate;
@@ -2203,7 +2203,7 @@
      CRT. It is machine type now: Orbitron on a scanlined phosphor ring, the
      same vocabulary as the goal banner and the grid-screen chrome. */
   #countdown-321-number {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--f-ui);
     font-size: 96px; font-weight: 900;
     line-height: 1.6;
     width: 1.6em; text-align: center;
@@ -2235,7 +2235,7 @@
     border-radius: 8px; padding: 10px 14px; max-width: 240px;
     box-sizing: border-box; white-space: normal;
     overflow-wrap: break-word; word-break: break-word;
-    font-family: 'Cinzel', serif; color: #f4aaaa;
+    font-family: var(--f-ui); color: #f4aaaa;
     font-size: 11px; line-height: 1.5; letter-spacing: 0.5px;
     box-shadow: 0 0 16px rgba(180,30,30,0.5);
     pointer-events: none;
@@ -2252,14 +2252,14 @@
   }
   #challenge-overlay.show { display: flex; }
   #challenge-overlay .ch-title {
-    font-family: 'Cinzel', serif; font-size: 28px; font-weight: 900;
+    font-family: var(--f-head); font-size: 28px; font-weight: 900;
     letter-spacing: 4px; text-align: center;
   }
   #challenge-overlay .ch-title.success { color: #dd6666; }
   #challenge-overlay .ch-title.fail    { color: #e74c3c; }
   #challenge-overlay .ch-sub {
     font-size: 13px; color: var(--cream-dim);
-    font-family: 'Cinzel', serif; letter-spacing: 1px; text-align: center; max-width: 280px;
+    font-family: var(--f-ui); letter-spacing: 1px; text-align: center; max-width: 280px;
   }
   #challenge-overlay .ch-bar-wrap { width: 260px; height: 5px; background: #2a0808; border-radius: 3px; overflow: hidden; }
   #challenge-overlay .ch-bar { height: 100%; background: #dd6666; border-radius: 3px; transition: width 0.25s linear; }
@@ -2402,7 +2402,7 @@
   .card .sel-num {
     position: absolute;
     top: 2px; left: 3px;
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 8px;
     font-weight: 700;
     color: var(--gold);
@@ -2411,7 +2411,7 @@
   /* Score flash */
   #score-flash {
     position: fixed; top: 40%; left: 50%; transform: translate(-50%,-50%);
-    font-family: 'Cinzel', serif; font-size: 40px; font-weight: 900;
+    font-family: var(--f-ui); font-size: 40px; font-weight: 900;
     color: var(--gold); text-shadow: 0 0 30px rgba(201,168,76,0.8);
     pointer-events: none; opacity: 0; z-index: 500;
   }
@@ -2433,22 +2433,22 @@
   .score-subbox { flex: 1; background: #0a0808; border: 1px solid var(--border); border-radius: 4px; padding: 4px 4px; text-align: center; height: 58px; max-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: visible; }
   #pips-box { border-color: #2255cc; }
   #mult-box { border-color: #A0030B; }
-  .subbox-label { font-family: 'Cinzel', serif; font-size: 5px; letter-spacing: 1px; color: var(--cream-dim); line-height: 1; margin-bottom: 1px; }
-  .subbox-val { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; line-height: 1.1; }
+  .subbox-label { font-family: var(--f-ui); font-size: 5px; letter-spacing: 1px; color: var(--cream-dim); line-height: 1; margin-bottom: 1px; }
+  .subbox-val { font-family: var(--f-ui); font-size: 16px; font-weight: 700; line-height: 1.1; }
   #pips-box .subbox-val { color: #5588ee; }
   #mult-box .subbox-val { color: #dd4444; }
-  .subbox-times { font-family: 'Cinzel', serif; font-size: 11px; color: var(--cream-dim); flex-shrink: 0; }
+  .subbox-times { font-family: var(--f-ui); font-size: 11px; color: var(--cream-dim); flex-shrink: 0; }
 
   /* Center: current score */
   /* cursor:help - the SCORE box is hoverable/long-pressable for the hand log (r160). */
   #score-center { flex: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; height: 100%; cursor: help; }
-  #score-total-label { font-family: 'Cinzel', serif; font-size: 7px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; }
-  #score-total-num { font-family: 'Cinzel', serif; font-size: 24px; font-weight: 900; color: var(--cream); line-height: 1; }
+  #score-total-label { font-family: var(--f-ui); font-size: 7px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; }
+  #score-total-num { font-family: var(--f-ui); font-size: 24px; font-weight: 900; color: var(--cream); line-height: 1; }
 
   /* Right: goal */
   #score-left { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; padding: 0 2px 0 8px; border-left: 1px solid var(--border); }
-  #score-goal-label { font-family: 'Cinzel', serif; font-size: 6px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; line-height: 1; }
-  #score-to-go { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; color: var(--cream); line-height: 1; }
+  #score-goal-label { font-family: var(--f-ui); font-size: 6px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; line-height: 1; }
+  #score-to-go { font-family: var(--f-ui); font-size: 18px; font-weight: 700; color: var(--cream); line-height: 1; }
   #score-progress-bar-wrap { width: 80%; height: 4px; background: #2a2010; border-radius: 3px; overflow: hidden; }
   #score-progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); border-radius: 3px; transition: width 0.4s ease; }
 
@@ -2472,7 +2472,7 @@
   @keyframes scroll-out-right { from { transform: translateX(0); opacity:1; } to { transform: translateX(-60%); opacity:0; } }
   @keyframes scroll-out-left  { from { transform: translateX(0); opacity:1; } to { transform: translateX( 60%); opacity:0; } }
 
-  .btn-secondary { flex: 1; font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; padding: 6px 6px; border-radius: 5px; cursor: var(--cur-pointer, pointer); border: 1px solid var(--border); background: transparent; color: var(--cream-dim); transition: all 0.12s; }
+  .btn-secondary { flex: 1; font-family: var(--f-ui); font-size: 9px; letter-spacing: 1px; text-transform: uppercase; padding: 6px 6px; border-radius: 5px; cursor: var(--cur-pointer, pointer); border: 1px solid var(--border); background: transparent; color: var(--cream-dim); transition: all 0.12s; }
   .btn-secondary:hover { border-color: var(--gold-dim); color: var(--cream); }
 
   /* Score breakdown (hidden, used by JS) */
@@ -2497,7 +2497,7 @@
   #stats-overlay.show, #deck-overlay.show { display: flex; }
 
   .overlay-title {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-size: 22px;
     font-weight: 900;
     color: var(--gold);
@@ -2505,7 +2505,7 @@
     margin-bottom: 4px;
   }
   .overlay-close {
-    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px;
+    font-family: var(--f-ui); font-size: 11px; letter-spacing: 2px;
     text-transform: uppercase; padding: 8px 24px; border-radius: 5px;
     cursor: var(--cur-pointer, pointer); border: 1px solid var(--border);
     background: transparent; color: var(--cream-dim); transition: all 0.12s;
@@ -2522,14 +2522,14 @@
     border-radius: 8px; padding: 14px; flex: 1; min-width: 220px;
   }
   .stats-section-title {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2px;
+    font-family: var(--f-ui); font-size: 9px; letter-spacing: 2px;
     color: var(--gold-dim); text-transform: uppercase; margin-bottom: 10px;
     display: block;
   }
   .stat-row {
     display: flex; justify-content: space-between; align-items: center;
     font-size: 11px; padding: 3px 0; border-bottom: 1px solid #1a1510;
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
   }
   .stat-row:last-child { border-bottom: none; }
   .stat-name { color: var(--cream-dim); }
@@ -2543,7 +2543,7 @@
   #deck-content { width: 100%; max-width: 780px; display: flex; flex-direction: column; gap: 16px; }
   .deck-section { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
   .deck-section-title {
-    font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 2px;
+    font-family: var(--f-head); font-size: 9px; letter-spacing: 2px;
     color: var(--gold-dim); text-transform: uppercase; margin-bottom: 8px; display: block;
   }
   .deck-suit-row { display: flex; align-items: center; gap: 3px; margin-bottom: 5px; flex-wrap: nowrap; }
@@ -2552,7 +2552,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     height: 22px; min-width: 22px; padding: 0 4px;
     border-radius: 4px;
-    font-family: 'Cinzel', serif; font-size: 10px; font-weight: 700;
+    font-family: var(--f-ui); font-size: 10px; font-weight: 700;
     flex-shrink: 0; position: relative;
   }
   .deck-chip.suit-hearts   { background: rgba(160,3,11,0.18);  color: var(--suit-hearts);   border: 1px solid rgba(160,3,11,0.35); }
@@ -2589,9 +2589,9 @@
     gap: 20px;
   }
   #unlock-overlay.show { display: flex; }
-  #unlock-eyebrow { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 4px; color: var(--gold-dim); text-transform: uppercase; }
-  #unlock-hand-name { font-family: 'Cinzel', serif; font-size: 38px; font-weight: 900; color: var(--gold); letter-spacing: 4px; text-align: center; }
-  #unlock-desc { font-size: 14px; color: var(--cream-dim); font-family: 'Crimson Pro', serif; text-align: center; max-width: 400px; line-height: 1.6; }
+  #unlock-eyebrow { font-family: var(--f-ui); font-size: 10px; letter-spacing: 4px; color: var(--gold-dim); text-transform: uppercase; }
+  #unlock-hand-name { font-family: var(--f-head); font-size: 38px; font-weight: 900; color: var(--gold); letter-spacing: 4px; text-align: center; }
+  #unlock-desc { font-size: 14px; color: var(--cream-dim); font-family: var(--f-body); text-align: center; max-width: 400px; line-height: 1.6; }
   #unlock-example {
     display: flex; gap: 6px; align-items: center;
     background: #1a1510; border: 1px solid var(--border);
@@ -2602,7 +2602,7 @@
     background: var(--card-bg); border: 1px solid var(--card-border);
     border-radius: 5px; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; color: #1a1510;
+    font-family: var(--f-ui); font-size: 14px; font-weight: 700; color: #1a1510;
   }
   .unlock-ex-card.suit-hearts   { color: var(--suit-hearts); }
   .unlock-ex-card.suit-diamonds { color: var(--suit-diamonds); }
@@ -2613,7 +2613,7 @@
   .unlock-ex-card.suit-stars{ color: var(--suit-stars); }
   .unlock-ex-card.suit-triangles{ color: var(--suit-triangles); }
   .unlock-ex-card .ex-suit { font-size: 11px; margin-top: 1px; }
-  #unlock-trick-title { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; }
+  #unlock-trick-title { font-family: var(--f-head); font-size: 11px; letter-spacing: 2px; color: var(--gold-dim); text-transform: uppercase; }
   #unlock-trick-options { display: flex; gap: 14px; }
 
   /* ── SHOP TILES (the on-grid shop, js/shop-grid-preview.js) ── */
@@ -2641,14 +2641,14 @@
   .shop-tile.shop-tile-upgrade .reward-icon { font-size: 22px; margin-bottom: 2px; filter: drop-shadow(0 0 6px var(--rc)); }
   .shop-tile-sub {
     position: relative; z-index: 2; margin-top: 2px;
-    font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--rc);
+    font-family: var(--f-ui); font-size: 10px; color: var(--rc);
     text-shadow: 0 0 6px var(--rc);
   }
 
   /* Price chip - CRT sticker pinned to the top-right corner of each tile */
   .shop-price-chip {
     position: absolute; top: 5px; right: 5px; z-index: 3;
-    font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 0.3px;
+    font-family: var(--f-ui); font-size: 9px; letter-spacing: 0.3px;
     color: var(--phosphor); background: rgba(0,0,0,0.66);
     border: 1px solid rgba(255,176,46,0.5); border-radius: 6px; padding: 1px 5px;
     text-shadow: 0 0 6px rgba(255,176,46,0.5);
@@ -2660,8 +2660,8 @@
   /* ── Grid-takeover HUD (r126): location readout replaces the pips/mult chips;
      the hand-preview slot becomes the shop cost/discount readout. ── */
   #screen-location { display:none; flex:1 1 auto; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
-  #screen-location .loc-tag  { font-family:'Orbitron',sans-serif; font-size:7px; letter-spacing:2px; color:var(--cream-dim); text-transform:uppercase; }
-  #screen-location .loc-name { font-family:'Orbitron',sans-serif; font-weight:900; font-size:17px; letter-spacing:3px; text-transform:uppercase; color:var(--cream); text-align:center; max-width:100%; }
+  #screen-location .loc-tag  { font-family: var(--f-ui); font-size:7px; letter-spacing:2px; color:var(--cream-dim); text-transform:uppercase; }
+  #screen-location .loc-name { font-family: var(--f-head); font-weight:900; font-size:17px; letter-spacing:3px; text-transform:uppercase; color:var(--cream); text-align:center; max-width:100%; }
   #screen-location.tone-reward .loc-name { color:var(--c-mint);   text-shadow:0 0 12px rgba(53,213,155,0.55); }
   #screen-location.tone-shop   .loc-name { color:var(--phosphor); text-shadow:0 0 12px rgba(255,176,46,0.55); }
   body.grid-screen #score-subboxes .score-subbox,
@@ -2669,13 +2669,13 @@
   body.grid-screen #screen-location { display:flex; }
   body.grid-screen #hand-name { visibility:hidden; }
 
-  #selected-cards .shop-cost { display:flex; flex-direction:column; justify-content:center; gap:3px; width:100%; font-family:'Share Tech Mono',monospace; }
+  #selected-cards .shop-cost { display:flex; flex-direction:column; justify-content:center; gap:3px; width:100%; font-family: var(--f-ui); }
   #selected-cards .shop-cost .sc-line { display:flex; justify-content:space-between; gap:6px; font-size:10px; color:var(--cream); white-space:nowrap; }
   #selected-cards .shop-cost .sc-line s { color:var(--cream-dim); }
   #selected-cards .shop-cost .sc-line b { color:var(--phosphor); }
   #selected-cards .shop-cost .sc-off { color:var(--c-mint); }
   #selected-cards .shop-cost .sc-actions { display:flex; gap:6px; margin-top:1px; }
-  #selected-cards .shop-cost .sc-actions button { flex:1; font-family:'Orbitron',sans-serif; font-size:8px; letter-spacing:1px; text-transform:uppercase; padding:4px 2px; border-radius:5px; cursor: var(--cur-pointer, pointer); border:1px solid var(--plastic-deep); background:transparent; color:var(--cream-dim); transition:all .12s; }
+  #selected-cards .shop-cost .sc-actions button { flex:1; font-family: var(--f-ui); font-size:8px; letter-spacing:1px; text-transform:uppercase; padding:4px 2px; border-radius:5px; cursor: var(--cur-pointer, pointer); border:1px solid var(--plastic-deep); background:transparent; color:var(--cream-dim); transition:all .12s; }
   #selected-cards .shop-cost .sc-actions button:hover:not(:disabled) { border-color:var(--phosphor); color:var(--phosphor); }
   #selected-cards .shop-cost .sc-actions button:disabled { opacity:0.4; cursor: var(--cur-no, not-allowed); }
   #selected-cards .shop-cost .sc-actions button.sc-sell-on { border-color:var(--c-mint); color:var(--c-mint); }
@@ -2696,14 +2696,14 @@
     border: 1.5px solid var(--phosphor); border-radius: 12px; padding: 10px 18px;
     box-shadow: 0 0 0 2px var(--plastic-lo), 0 0 16px -3px var(--phosphor), 0 10px 24px rgba(0,0,0,0.6);
   }
-  #shop-prev-title  { font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--phosphor); text-shadow: 0 0 8px rgba(255,176,46,0.5); }
-  #shop-prev-total  { font-family: 'Share Tech Mono', monospace; font-size: 14px; color: var(--cream); }
+  #shop-prev-title  { font-family: var(--f-head); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--phosphor); text-shadow: 0 0 8px rgba(255,176,46,0.5); }
+  #shop-prev-total  { font-family: var(--f-ui); font-size: 14px; color: var(--cream); }
   #shop-prev-total s { color: var(--cream-dim); }
   #shop-prev-total b { color: var(--phosphor); }
   #shop-prev-total .shop-prev-off { color: var(--c-mint); }
   #shop-prev-actions { display: flex; gap: 10px; margin-top: 2px; }
   #shop-prev-actions button {
-    font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
+    font-family: var(--f-ui); font-size: 9px; letter-spacing: 1px; text-transform: uppercase;
     padding: 6px 14px; border-radius: 6px; cursor: var(--cur-pointer, pointer);
     border: 1px solid var(--plastic-deep); background: transparent; color: var(--cream-dim); transition: all 0.12s;
   }
@@ -2722,8 +2722,8 @@
   }
   #levelup-overlay.show { display: flex; }
 
-  #levelup-title { font-family: 'Cinzel', serif; font-size: 32px; font-weight: 900; color: var(--gold); letter-spacing: 6px; }
-  #levelup-sub { font-size: 14px; color: var(--cream-dim); font-family: 'Cinzel', serif; letter-spacing: 2px; }
+  #levelup-title { font-family: var(--f-head); font-size: 32px; font-weight: 900; color: var(--gold); letter-spacing: 6px; }
+  #levelup-sub { font-size: 14px; color: var(--cream-dim); font-family: var(--f-ui); letter-spacing: 2px; }
   #levelup-timer-bar-wrap { width: 300px; height: 6px; background: #2a2010; border-radius: 3px; overflow: hidden; }
   #levelup-timer-bar { height: 100%; width: 100%; background: var(--gold); border-radius: 3px; transition: width 0.25s linear; }
 
@@ -2751,7 +2751,7 @@
   }
   .trick-option:hover { border-color: var(--gold); transform: translateY(-4px); }
   .trick-option .bo-tier {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 8px;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -2760,7 +2760,7 @@
   .bo-tier.rare { color: var(--gold); }
   .bo-tier.legendary { color: #e090d0; }
   .trick-option .bo-name {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-size: 16px;
     color: var(--cream);
     letter-spacing: 1px;
@@ -2769,7 +2769,7 @@
     font-size: 12px;
     color: var(--cream-dim);
     line-height: 1.5;
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
   }
   .trick-option .bo-border { width: 40px; height: 2px; border-radius: 1px; }
   .bo-border.common { background: #8a9a6a; }
@@ -2788,14 +2788,14 @@
     gap: 16px;
   }
   #end-overlay.show { display: flex; }
-  #end-title { font-family: 'Cinzel', serif; font-size: 42px; font-weight: 900; letter-spacing: 8px; }
+  #end-title { font-family: var(--f-head); font-size: 42px; font-weight: 900; letter-spacing: 8px; }
   #end-title.gameover { color: var(--red); }
   #end-title.timeup   { color: var(--gold); }
   #end-title.victory  { color: #88ffbb; text-shadow: 0 0 20px rgba(136,255,187,0.6); }
-  #end-stats { text-align: center; font-family: 'Crimson Pro', serif; font-size: 18px; line-height: 2.2; color: var(--cream); }
-  #end-stats strong { color: var(--gold); font-family: 'Cinzel', serif; }
+  #end-stats { text-align: center; font-family: var(--f-body); font-size: 18px; line-height: 2.2; color: var(--cream); }
+  #end-stats strong { color: var(--gold); font-family: var(--f-ui); }
   .end-btn {
-    font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 3px;
+    font-family: var(--f-ui); font-size: 13px; letter-spacing: 3px;
     text-transform: uppercase; padding: 12px 32px; border-radius: 5px;
     cursor: var(--cur-pointer, pointer); border: 2px solid var(--gold); background: transparent;
     color: var(--gold); transition: all 0.15s; margin-top: 8px;
@@ -2826,7 +2826,7 @@
                 inset 0 0 46px rgba(255,176,46,0.05), 0 18px 44px rgba(0,0,0,0.6);
   }
   #pause-title {
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 30px; letter-spacing: 8px;
+    font-family: var(--f-head); font-weight: 900; font-size: 30px; letter-spacing: 8px;
     background: linear-gradient(180deg, #fff2c8, var(--c-yellow) 55%, var(--c-coral));
     -webkit-background-clip: text; background-clip: text; color: transparent;
     text-shadow: 0 0 26px rgba(255,206,43,0.3);
@@ -2845,7 +2845,7 @@
   }
   .pause-btn {
     width: 100%;
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 4px;
+    font-family: var(--f-ui); font-weight: 700; font-size: 15px; letter-spacing: 4px;
     text-transform: uppercase; cursor: var(--cur-pointer, pointer); border-radius: 10px; padding: 13px 10px;
     transition: transform 0.07s ease, filter 0.12s ease, border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
   }
@@ -2869,12 +2869,12 @@
     border-top: 1px solid rgba(183,172,147,0.28);
   }
   .pause-settings-label {
-    font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 3px;
+    font-family: var(--f-ui); font-size: 9px; letter-spacing: 3px;
     color: var(--c-mint); text-transform: uppercase; text-align: center; margin-bottom: 2px;
   }
   .pause-toggle {
     display: flex; align-items: center; justify-content: space-between;
-    font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1px;
+    font-family: var(--f-ui); font-size: 11px; letter-spacing: 1px;
     color: var(--cream-dim); cursor: var(--cur-pointer, pointer);
   }
   .pause-toggle input { width: 16px; height: 16px; cursor: var(--cur-pointer, pointer); accent-color: var(--c-yellow); }
@@ -2990,14 +2990,14 @@
   }
   #boss-objective-hud.show { opacity: 1; }
   .boss-objective-label {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 9px;
     letter-spacing: 2px;
     color: var(--red);
     margin-bottom: 2px;
   }
   .boss-objective-progress {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 14px;
     font-weight: 700;
     color: var(--cream);
@@ -3014,7 +3014,7 @@
      your tray - which is the whole point of showing it rather than naming it. */
   .btp { display: flex; flex-direction: column; gap: 5px; text-align: left; }
   .btp-head {
-    font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 1.4px;
+    font-family: var(--f-ui); font-size: 8px; letter-spacing: 1.4px;
     text-transform: uppercase; color: rgba(240,232,214,0.5);
   }
   .btp-row {
@@ -3023,7 +3023,7 @@
   }
   .btp-row.btp-live { border-color: var(--red); background: rgba(190,40,40,0.14); }
   .btp-lab {
-    font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 1.2px;
+    font-family: var(--f-ui); font-size: 8px; letter-spacing: 1.2px;
     color: rgba(240,232,214,0.6); margin-bottom: 4px;
   }
   .btp-row.btp-live .btp-lab { color: var(--red); }
@@ -3035,7 +3035,7 @@
      rows are drained, so the brief reads the same way the tray does. */
   .btp-row.btp-off .btp-tile > .reward-cell { filter: saturate(0.15) brightness(0.62); }
   .btp-none {
-    font-family: 'Share Tech Mono', monospace; font-size: 8px;
+    font-family: var(--f-ui); font-size: 8px;
     color: rgba(240,232,214,0.35); padding: 2px 0 4px;
   }
   /* ── A Trick a boss has switched off, in the tray ──
@@ -3045,7 +3045,7 @@
   .trick-tray-chip.trick-off { opacity: 0.85; }
   .trick-off-mark {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-14deg);
-    font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 1px;
+    font-family: var(--f-ui); font-size: 9px; letter-spacing: 1px;
     color: #ff5a5a; background: rgba(0,0,0,0.62); border: 1px solid rgba(255,90,90,0.75);
     border-radius: 3px; padding: 0 3px; pointer-events: none; z-index: 3;
   }
@@ -3077,7 +3077,7 @@
   }
   #boss-result.show { opacity: 1; }
   .boss-result-text {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-weight: 900;
     font-size: 42px;
     letter-spacing: 8px;
@@ -3108,7 +3108,7 @@
     margin-bottom: 16px;
   }
   #reward-title {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-head);
     font-weight: 900;
     font-size: 24px;
     letter-spacing: 6px;
@@ -3117,7 +3117,7 @@
     margin-bottom: 4px;
   }
   #reward-sub {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 11px;
     letter-spacing: 1px;
     color: var(--cream);
@@ -3152,7 +3152,7 @@
        fighting over the transform property. */
     transform: translate(var(--fx,0), var(--fy,0)) rotate(var(--fr,0deg)) scale(var(--fs,1));
     color: var(--cream);
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     user-select: none;
     width: 100%;
     height: 100%;
@@ -3212,7 +3212,7 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     max-width: 100%;
-    font-family: 'Crimson Pro', serif;
+    font-family: var(--f-body);
   }
   .reward-tier {
     position: absolute;
@@ -3293,12 +3293,12 @@
   }
   .reward-cell.entity-sleight .uses,
   .reward-cell .rwd-uses {
-    position: absolute; bottom: 6px; right: 7px; z-index: 2; font-family: 'Share Tech Mono', monospace;
+    position: absolute; bottom: 6px; right: 7px; z-index: 2; font-family: var(--f-ui);
     font-size: 9px; color: var(--rc); background: rgba(0,0,0,0.45); border-radius: 6px; padding: 1px 5px;
   }
   .reward-cell .rwd-name {
     position: relative; z-index: 2; max-width: 100%; width: 100%;
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 10px; letter-spacing: 0.4px;
+    font-family: var(--f-head); font-weight: 700; font-size: 10px; letter-spacing: 0.4px;
     text-transform: uppercase; line-height: 1.14; text-align: center;
     /* Never overflow the tile: wrap at spaces; break a too-long single word,
        hyphenating cleanly (lang="en" is set on <html>). fitRewardName shrinks
@@ -3627,7 +3627,7 @@
     background: linear-gradient(180deg, #15110b, #0b0906); color: var(--cream);
     border: 1.5px solid var(--rc, var(--c-cyan)); border-radius: 9px; padding: 9px 11px;
     box-shadow: 0 0 0 2px var(--plastic-lo), 0 0 14px -2px var(--rc, var(--c-cyan)), 0 10px 24px rgba(0,0,0,0.6);
-    font-family: 'Share Tech Mono', monospace;
+    font-family: var(--f-ui);
   }
   #reward-tooltip.show { opacity: 1; transform: translateY(0); }
   #reward-tooltip .rtt-close {
@@ -3635,7 +3635,7 @@
     width: 16px; height: 16px; padding: 0; line-height: 14px;
     background: rgba(0,0,0,0.5); color: var(--cream-dim);
     border: 1px solid rgba(255,255,255,0.25); border-radius: 4px;
-    font-family: 'Share Tech Mono', monospace; font-size: 10px;
+    font-family: var(--f-ui); font-size: 10px;
     cursor: var(--cur-pointer, pointer); pointer-events: auto;
   }
   #reward-tooltip .rtt-close:hover { color: #fff; border-color: rgba(255,255,255,0.5); }
@@ -3646,12 +3646,12 @@
     width: 16px; height: 16px; padding: 0; line-height: 14px;
     background: rgba(0,0,0,0.5); color: var(--cream-dim);
     border: 1px solid rgba(255,255,255,0.25); border-radius: 4px;
-    font-family: 'Share Tech Mono', monospace; font-size: 10px;
+    font-family: var(--f-ui); font-size: 10px;
     cursor: var(--cur-pointer, pointer); pointer-events: auto;
   }
   .tt-close:hover { color: #fff; border-color: rgba(255,255,255,0.5); }
   #reward-tooltip .rtt-rar  { position: relative; z-index: 2; font-size: 8px; letter-spacing: 2px; text-transform: uppercase; color: var(--rc, var(--c-cyan)); margin-bottom: 4px; text-shadow: 0 0 6px var(--rc, var(--c-cyan)); }
-  #reward-tooltip .rtt-name { position: relative; z-index: 2; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #fff; margin-bottom: 5px; }
+  #reward-tooltip .rtt-name { position: relative; z-index: 2; font-family: var(--f-head); font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #fff; margin-bottom: 5px; }
   #reward-tooltip .rtt-desc { position: relative; z-index: 2; font-size: 11px; line-height: 1.4; color: var(--cream); overflow-wrap: break-word; }
 
   /* ── reward grid rendered ON the play #grid (r100): tiles positioned like cards ── */
@@ -3771,7 +3771,7 @@
     margin-top: 8px;
   }
   #reward-collected {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 11px;
     color: var(--cream);
     margin-bottom: 10px;
@@ -3785,7 +3785,7 @@
     justify-content: center;
   }
   #reward-confirm, #reward-clear {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 13px;
     letter-spacing: 2px;
     padding: 10px 28px;
@@ -3863,7 +3863,7 @@
     background-color: #17162a;
   }
   #lb-eyebrow {
-    font-family: 'Share Tech Mono', monospace;
+    font-family: var(--f-ui);
     font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
     color: #b39cf5; text-shadow: 0 0 10px rgba(179,156,245,0.6);
   }
@@ -3877,13 +3877,13 @@
   #lb-bar-dots i:nth-child(2) { animation-delay: 0.35s; }
   #lb-bar-dots i:nth-child(3) { animation-delay: 0.7s; }
   #lb-title {
-    font-family: 'Orbitron', sans-serif; font-weight: 800;
+    font-family: var(--f-head); font-weight: 800;
     font-size: 19px; letter-spacing: 2.5px; text-transform: uppercase;
     color: #fff; text-align: center; margin-bottom: 5px;
     text-shadow: 0 0 14px rgba(179,156,245,0.75), 0 2px 3px #000;
   }
   #lb-sub {
-    font-family: 'Crimson Pro', serif; font-size: 13px; line-height: 1.5;
+    font-family: var(--f-body); font-size: 13px; line-height: 1.5;
     color: rgba(240,230,200,0.72); text-align: center;
     max-width: 320px; margin-bottom: 16px;
   }
@@ -3906,7 +3906,7 @@
   }
   /* How much this pick is actually worth - limits do not all step by 1. */
   .lb-offer-gain {
-    font-family: 'Share Tech Mono', monospace;
+    font-family: var(--f-ui);
     font-size: 13px; letter-spacing: 1px;
     color: var(--c-mint); margin-bottom: 6px;
     text-shadow: 0 0 8px rgba(84,175,136,0.5);
@@ -3934,7 +3934,7 @@
     cursor: var(--cur-pointer, pointer);
     transition: all 0.18s ease;
     color: var(--cream);
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     user-select: none;
   }
   .lb-offer:hover:not(.disabled) { transform: translateY(-3px); border-color: var(--gold); }
@@ -3949,7 +3949,7 @@
   .lb-offer.maxed { opacity: 0.45; cursor: var(--cur-no, not-allowed); border-color: var(--cream-dim); }
   .lb-offer-icon { font-size: 30px; margin-bottom: 8px; }
   .lb-offer-label { font-size: 11px; letter-spacing: 0.5px; line-height: 1.2; margin-bottom: 6px; }
-  .lb-offer-desc { font-family: 'Crimson Pro', serif; font-size: 10px; color: var(--cream-dim); line-height: 1.25; }
+  .lb-offer-desc { font-family: var(--f-body); font-size: 10px; color: var(--cream-dim); line-height: 1.25; }
   /* Three lines, then clip. Selection Size's description is 20 words and pushed
      the tile's own before/after line under the sticky footer - which is the one
      part of the tile the player is choosing on. The full text is in the Limits
@@ -3973,11 +3973,11 @@
     align-items: center;
     gap: 8px;
   }
-  #lb-sacrifice-title { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 2px; color: var(--cream-dim); text-transform: uppercase; }
-  #lb-sacrifice-hint { font-family: 'Crimson Pro', serif; font-size: 11px; color: var(--cream-dim); text-align: center; max-width: 340px; line-height: 1.3; }
+  #lb-sacrifice-title { font-family: var(--f-head); font-size: 11px; letter-spacing: 2px; color: var(--cream-dim); text-transform: uppercase; }
+  #lb-sacrifice-hint { font-family: var(--f-body); font-size: 11px; color: var(--cream-dim); text-align: center; max-width: 340px; line-height: 1.3; }
   #lb-sacrifice-options { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .lb-sac-btn {
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 10px;
     letter-spacing: 1px;
     padding: 7px 12px;
@@ -3995,17 +3995,17 @@
      that takes something away must not be mistakable for another one. */
   #lb-sacrifice { border-top-color: #4a3560; }
   #lb-sacrifice-title {
-    font-family: 'Share Tech Mono', monospace; font-size: 9px;
+    font-family: var(--f-ui); font-size: 9px;
     letter-spacing: 2.5px; color: #ff7a86; opacity: 0.9;
   }
   #lb-sacrifice-hint { color: rgba(240,230,200,0.72); font-size: 12.5px; }
-  .lb-sac-btn { font-family: 'Share Tech Mono', monospace; letter-spacing: 0.5px; }
+  .lb-sac-btn { font-family: var(--f-ui); letter-spacing: 0.5px; }
   .lb-sac-btn:disabled { opacity: 0.35; cursor: var(--cur-no, not-allowed); }
 
   #lb-confirm {
     /* The events' CONFIRM, so the same button means the same thing on both
        screens. It was gold-on-brown, the only green-or-gold split in the flow. */
-    font-family: 'Orbitron', sans-serif; font-weight: 700;
+    font-family: var(--f-ui); font-weight: 700;
     font-size: 10px;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -4034,7 +4034,7 @@
     padding: 8px 14px; border-radius: 7px;
     border: 1px solid rgba(84,175,136,0.55);
     background: linear-gradient(180deg, rgba(31,168,119,0.16), rgba(10,9,19,0.5));
-    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    font-family: var(--f-ui); font-size: 11px;
   }
   .lb-tk-check { color: var(--c-mint); font-size: 13px; }
   .lb-tk-tag   { color: var(--c-mint); letter-spacing: 2px; font-size: 8.5px; }
@@ -4051,7 +4051,7 @@
   .lb-offer.taken:hover { transform: none; }
   .lb-offer.taken .lb-offer-tag { color: var(--c-mint); }
   #lb-second-title {
-    font-family: 'Share Tech Mono', monospace;
+    font-family: var(--f-ui);
     font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase;
     color: #ff7a86; opacity: 0.9; text-align: center;
     width: 100%; padding-top: 12px; border-top: 1px solid #4a3560;
@@ -4066,7 +4066,7 @@
      green button - taking just the free one is the safe option, not the
      recommended one. */
   #lb-done {
-    font-family: 'Orbitron', sans-serif; font-weight: 700;
+    font-family: var(--f-ui); font-weight: 700;
     font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
     padding: 11px 18px; margin: 8px 10px 0 0;
     background: linear-gradient(180deg, #2a2840, #16142400 92%);
@@ -4189,7 +4189,7 @@
     overflow: hidden;
     background: #050704;
     --am: #ffb02e; --am-hi: #ffd98a; --am-dim: #9a6f2a; --am-ink: #0a0d06;
-    font-family: 'VT323 Local', 'VT323', monospace;
+    font-family: var(--f-text);
   }
   #main-menu-overlay.show { display: flex; }
 
@@ -4313,12 +4313,12 @@
     max-height: 100%; min-height: 0;
   }
   #mode-select-title {
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: clamp(22px, 5vw, 32px);
+    font-family: var(--f-head); font-weight: 900; font-size: clamp(22px, 5vw, 32px);
     letter-spacing: 6px; color: var(--cream); text-transform: uppercase;
     text-shadow: 0 0 24px rgba(255,206,43,0.3);
   }
   #mode-select-sub {
-    font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 2px;
+    font-family: var(--f-ui); font-size: 11px; letter-spacing: 2px;
     color: var(--cream-dim); text-transform: uppercase; margin-top: -4px;
   }
   #mode-carousel-wrap { display: flex; align-items: stretch; gap: 10px; width: 100%;
@@ -4338,12 +4338,12 @@
     box-shadow: 0 0 0 2px var(--mode-accent), inset 0 0 40px rgba(255,255,255,0.03), 0 20px 44px rgba(0,0,0,0.55);
   }
   .mode-card-name {
-    font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 22px; letter-spacing: 3px;
+    font-family: var(--f-head); font-weight: 900; font-size: 22px; letter-spacing: 3px;
     color: var(--mode-accent); text-transform: uppercase;
   }
   .mode-card-suits { font-size: 26px; letter-spacing: 5px; line-height: 1; color: var(--cream); }
   .mode-card-blurb {
-    font-family: 'Share Tech Mono', monospace; font-size: 11px; line-height: 1.6; letter-spacing: 0.5px;
+    font-family: var(--f-ui); font-size: 11px; line-height: 1.6; letter-spacing: 0.5px;
     color: var(--cream-dim); flex: 1 1 auto; min-height: 0; overflow-y: auto;
     scrollbar-width: none;
     /* The one long blurb (Orientation) now scrolls inside its card, and a line cut
@@ -4362,11 +4362,11 @@
   .mdf-arrow:hover { background: rgba(255,255,255,0.1); }
   .mdf-arrow.mdf-off { opacity: .3; }
   .mdf-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .mdf-dollars { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 16px; letter-spacing: 1px; color: var(--mode-accent); line-height: 1; }
-  .mdf-name { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: var(--cream); white-space: nowrap; }
-  .mode-card-diff-say { font-family: 'Share Tech Mono', monospace; font-size: 10px; line-height: 1.4; color: var(--cream-dim); min-height: 2.8em; }
+  .mdf-dollars { font-family: var(--f-ui); font-weight: 900; font-size: 16px; letter-spacing: 1px; color: var(--mode-accent); line-height: 1; }
+  .mdf-name { font-family: var(--f-ui); font-size: 10px; letter-spacing: 1.5px; color: var(--cream); white-space: nowrap; }
+  .mode-card-diff-say { font-family: var(--f-ui); font-size: 10px; line-height: 1.4; color: var(--cream-dim); min-height: 2.8em; }
   .mode-card-play {
-    width: 100%; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 16px; letter-spacing: 4px;
+    width: 100%; font-family: var(--f-ui); font-weight: 900; font-size: 16px; letter-spacing: 4px;
     color: #3a2a08; text-transform: uppercase; cursor: var(--cur-pointer, pointer); border: none; border-radius: 10px; padding: 12px;
     background: linear-gradient(180deg, #ffe06a, var(--c-yellow) 55%, #e0a814);
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(0,0,0,0.25), 0 4px 0 #b5820f;
@@ -4384,7 +4384,7 @@
   }
   .mode-arrow:hover { background: rgba(255,255,255,0.14); }
   #mode-back-btn {
-    font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 3px;
+    font-family: var(--f-ui); font-weight: 700; font-size: 12px; letter-spacing: 3px;
     color: var(--c-cyan); text-transform: uppercase; cursor: var(--cur-pointer, pointer); padding: 10px 22px;
     background: linear-gradient(180deg, #1d3a3e, rgba(16,36,39,0)); border: 1px solid var(--c-cyan); border-radius: 9px;
     transition: background 0.12s ease, color 0.12s ease;
@@ -4429,7 +4429,7 @@
   }
   .mode-card.mode-locked .mode-card-name { color: var(--cream-dim); }
   .mode-lock-note {
-    font-family: 'Share Tech Mono', monospace; font-size: 10px; line-height: 1.5;
+    font-family: var(--f-ui); font-size: 10px; line-height: 1.5;
     letter-spacing: 1px; color: var(--cream-dim); text-transform: uppercase;
     text-align: center; opacity: 0.85; padding: 8px 0 2px;
   }
@@ -4514,7 +4514,7 @@
   #stage.landscape #knack-carousel-wrap .panel-title { display:none; }   /* no "Knacks" label */
   /* tricks: hide the word "Tricks" but keep the n/5 count pinned bottom-right */
   #stage.landscape #trick-tray-area .panel-title { position:absolute; right:7px; bottom:4px; margin:0; padding:0; font-size:0; letter-spacing:0; z-index:3; }
-  #stage.landscape #trick-tray-count { font-family:'Cinzel',serif; font-size:8px; font-weight:700; color:var(--gold-dim); display:inline-block; }
+  #stage.landscape #trick-tray-count { font-family: var(--f-ui); font-size:8px; font-weight:700; color:var(--gold-dim); display:inline-block; }
 
   /* knacks: chip row only, directly under the PIPS/MULT/FOCUS chips */
   #stage.landscape #knack-carousel-wrap { left:1.56%; top:36.68%; width:37.74%; height:6.9%; display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:5px; padding:2px 8px; overflow:hidden; }
@@ -4585,7 +4585,7 @@
     padding:6px 9px; background:#0d0f0c; border:1px solid var(--c-green); border-radius:6px;
     box-shadow:0 0 10px rgba(76,217,100,.25), 0 4px 12px rgba(0,0,0,.6); pointer-events:none;
   }
-  #ci-tip .ci-row { display:flex; justify-content:space-between; gap:14px; font-family:'Share Tech Mono',monospace; font-size:10px; color:#f4f1ea; white-space:nowrap; }
+  #ci-tip .ci-row { display:flex; justify-content:space-between; gap:14px; font-family: var(--f-ui); font-size:10px; color:#f4f1ea; white-space:nowrap; }
   #ci-tip .ci-row .pos { color:var(--c-green); }
   /* focus meter hugs the grid's left edge; grid + clock bar shifted right for the wider left column */
   #stage.landscape #focus-meter-wrap { position:absolute; left:39.9%; top:1.39%; width:4.6%; height:96.67%; }
@@ -4610,14 +4610,14 @@
   /* #vclock-band is GONE (r377). A fixed 33%-67% hatched band that meant
      nothing - it named no Trick and moved with no clock. The hatching is drawn
      from the live loadout now (js/clock-track.js). */
-  #coin-info .ci-main { font-family:'Cinzel',serif; color:var(--gold); font-weight:700; font-size:15px; line-height:1; display:flex; align-items:baseline; gap:4px; }
+  #coin-info .ci-main { font-family: var(--f-ui); color:var(--gold); font-weight:700; font-size:15px; line-height:1; display:flex; align-items:baseline; gap:4px; }
   #coin-info .ci-main b { font-size:19px; }
-  #interact-costs .ic-h { font-family:'Cinzel',serif; font-size:7px; letter-spacing:1px; color:var(--gold-dim); text-transform:uppercase; text-align:center; }
-  #interact-costs .ic-r { display:flex; justify-content:space-between; font-family:'Courier New',monospace; font-size:9px; color:var(--cream); }
+  #interact-costs .ic-h { font-family: var(--f-head); font-size:7px; letter-spacing:1px; color:var(--gold-dim); text-transform:uppercase; text-align:center; }
+  #interact-costs .ic-r { display:flex; justify-content:space-between; font-family: var(--f-ui); font-size:9px; color:var(--cream); }
   #interact-costs .ic-r span:last-child { color:var(--gold); font-weight:700; }
   #interact-costs .ic-sep { height:1px; margin:3px 0; background:var(--plastic-deep); opacity:0.5; }
-  #limits-popup .ic-h { font-family:'Cinzel',serif; font-size:7px; letter-spacing:1px; color:var(--gold-dim); text-transform:uppercase; text-align:center; }
-  #limits-popup .ic-r { display:flex; justify-content:space-between; font-family:'Courier New',monospace; font-size:9px; color:var(--cream); }
+  #limits-popup .ic-h { font-family: var(--f-head); font-size:7px; letter-spacing:1px; color:var(--gold-dim); text-transform:uppercase; text-align:center; }
+  #limits-popup .ic-r { display:flex; justify-content:space-between; font-family: var(--f-ui); font-size:9px; color:var(--cream); }
   #limits-popup .ic-r span:last-child { color:var(--gold); font-weight:700; }
   #limits-popup .ic-sep { height:1px; margin:3px 0; background:var(--plastic-deep); opacity:0.5; }
   /* .rp-block internals - shared by the landscape box (#run-progress) and the
@@ -4625,8 +4625,8 @@
   /* r544: modes without quarters (Flow) read LEVEL n here (.rp-lvl, updateRunProgressUI). */
   .rp-block .rp-lv { display:none; }
   #stage.landscape #run-progress.rp-lvl .rp-nodes, #stage.landscape #run-progress.rp-lvl .rp-sigil { display:none; }
-  #stage.landscape #run-progress.rp-lvl .rp-lv { display:block; font-family:'Orbitron',sans-serif; font-size:18px; font-weight:700; color:#fff; line-height:1; text-shadow:0 0 10px rgba(255,255,255,0.28); }
-  .rp-block .rp-act { font-family:'Cinzel',serif; font-size:11px; font-weight:700; color:var(--gold); letter-spacing:1px; line-height:1; }
+  #stage.landscape #run-progress.rp-lvl .rp-lv { display:block; font-family: var(--f-ui); font-size:18px; font-weight:700; color:#fff; line-height:1; text-shadow:0 0 10px rgba(255,255,255,0.28); }
+  .rp-block .rp-act { font-family: var(--f-ui); font-size:11px; font-weight:700; color:var(--gold); letter-spacing:1px; line-height:1; }
   .rp-block .rp-nodes { display:flex; gap:3px; align-items:center; }
   .rp-block .rp-nodes span { width:6px; height:6px; border-radius:50%; background:#2a2010; border:1px solid var(--gold-dim); box-sizing:border-box; }
   .rp-block .rp-nodes span.on { background:var(--gold); border-color:var(--gold); }
@@ -4733,13 +4733,13 @@
     box-shadow: inset 0 0 0 2px var(--plastic-lo), inset 0 2px 8px rgba(0,0,0,0.8), 0 1px 0 var(--plastic-hi);
   }
   .cab-brand {
-    font-family:'Orbitron',sans-serif; font-weight:900; font-size:15px; letter-spacing:2px; white-space:nowrap;
+    font-family: var(--f-head); font-weight:900; font-size:15px; letter-spacing:2px; white-space:nowrap;
     background: linear-gradient(180deg, #fff2c8, var(--c-yellow) 55%, var(--c-coral));
     -webkit-background-clip:text; background-clip:text; color:transparent;
     text-shadow: 0 0 14px rgba(255,206,43,0.35);
   }
   .cab-model {
-    font-family:'Share Tech Mono',monospace; font-size:8px; letter-spacing:1.5px; line-height:1.2; white-space:nowrap;
+    font-family: var(--f-ui); font-size:8px; letter-spacing:1.5px; line-height:1.2; white-space:nowrap;
     color: var(--c-cyan); text-transform:uppercase; border-left:2px solid var(--c-magenta); padding-left:8px;
   }
   .cab-led { width:8px; height:8px; border-radius:50%; background:var(--c-mint); flex:0 0 auto;
@@ -5004,18 +5004,18 @@
   .top-label, .subbox-label, #score-goal-label, #score-total-label, .panel-title,
   #interact-costs .ic-h, #ci-tip .ci-row, #interact-costs .ic-r,
   #limits-popup .ic-h, #limits-popup .ic-r {
-    font-family:'Share Tech Mono',monospace !important;
+    font-family: var(--f-ui) !important;
   }
   .top-value, .subbox-val, #score-total-num, #score-to-go, #goal-display,
   #coin-info .ci-main, #run-progress .rp-act {
-    font-family:'Orbitron',sans-serif !important;
+    font-family: var(--f-ui) !important;
   }
   #score-total-num { color: var(--phosphor) !important; text-shadow: 0 0 12px rgba(255,176,46,0.55) !important; }
   .top-value.gold, #goal-display { color: var(--phosphor) !important; }
   #score-goal-label, #score-total-label, .subbox-label { color: var(--c-cyan) !important; }
 
   /* Round clock → amber LED */
-  #clock { font-family:'Orbitron',sans-serif !important; font-weight:900 !important; color: var(--phosphor) !important;
+  #clock { font-family: var(--f-ui) !important; font-weight:900 !important; color: var(--phosphor) !important;
            text-shadow: 0 0 12px rgba(255,176,46,0.7), 0 0 2px rgba(255,176,46,0.9) !important; }
   #clock.urgent { color: var(--c-coral) !important; }
   #vclock-fill { background: linear-gradient(90deg, var(--c-mint), var(--c-cyan)) !important; box-shadow: 0 0 8px rgba(22,200,216,0.5); }
@@ -5047,7 +5047,7 @@
   #interact-costs .ic-h, #limits-popup .ic-h { color: var(--c-cyan) !important; }
 
   /* Action buttons → chunky candy plastic caps that depress */
-  .act-btn { font-family:'Orbitron',sans-serif !important; font-weight:700 !important; border:none !important;
+  .act-btn { font-family: var(--f-ui) !important; font-weight:700 !important; border:none !important;
              border-radius:8px !important; transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s !important; }
   .btn-play {
     background: linear-gradient(180deg, #ffe06a, var(--c-yellow) 55%, #e0a814) !important;
@@ -5070,7 +5070,7 @@
      recessed readout. Deliberately left at ONE-id specificity: the reward grid
      repurposes this element as its SKIP button via #action-col #swap-indicator
      .reward-skip (two ids + a class), which must keep winning over this. */
-  #swap-indicator { font-family:'Share Tech Mono',monospace !important;
+  #swap-indicator { font-family: var(--f-ui) !important;
     background: linear-gradient(180deg, #7ff0fb, var(--c-cyan) 55%, #0d8a99) !important;
     border: none !important;
     text-shadow: 0 1px 0 rgba(255,255,255,0.35);
@@ -5079,7 +5079,7 @@
   /* Ink, not gold: the count sat on a dark chip before and is now on bright teal.
      No !important, so the swapPop flash can still recolour it. */
   #swap-indicator, #swap-indicator span { color: #042a30; }
-  .btn-secondary { font-family:'Orbitron',sans-serif !important;
+  .btn-secondary { font-family: var(--f-ui) !important;
     background: linear-gradient(180deg, #1d3a3e, #10242700) !important; border:1px solid var(--c-cyan) !important; color: var(--c-cyan) !important; }
   .btn-secondary:hover { background: linear-gradient(180deg, #235055, #12292c) !important; color:#fff !important; }
 
@@ -5178,13 +5178,13 @@
   #stage.landscape #knack-carousel-wrap::before {
     content: "KNACKS"; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     display: flex; align-items: center; justify-content: center; white-space: nowrap;
-    font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 6px; font-size: 22px;
+    font-family: var(--f-ui); font-weight: 900; letter-spacing: 6px; font-size: 22px;
     color: rgba(244,236,214,0.07); text-transform: uppercase;
   }
   #stage.landscape #trick-tray-area::before {
     content: "TRICKS"; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     display: flex; align-items: center; justify-content: center; white-space: nowrap;
-    font-family: 'Orbitron', sans-serif; font-weight: 900; letter-spacing: 9px; font-size: 46px;
+    font-family: var(--f-ui); font-weight: 900; letter-spacing: 9px; font-size: 46px;
     color: rgba(244,236,214,0.06); text-transform: uppercase;
   }
   #stage.landscape #knack-list, #stage.landscape #trick-tray-list { position: relative; z-index: 1; }
@@ -5219,7 +5219,7 @@
   .focus-node.tick { border-bottom: 1.5px solid rgba(0,0,0,0.85); }
   /* bigger, brighter multiplier readout pinned at the bottom */
   #focus-mult-readout {
-    font-family: 'Orbitron', sans-serif !important; font-weight: 700 !important;
+    font-family: var(--f-ui) !important; font-weight: 700 !important;
     font-size: 15px !important; letter-spacing: 0 !important; line-height: 1;
     white-space: nowrap; padding: 2px 2px 0;
     color: var(--phosphor) !important; text-shadow: 0 0 8px rgba(255,176,46,0.55) !important;
@@ -5235,7 +5235,7 @@
   /* Faded time-cost hints on the discard / swap action buttons */
   .act-cost {
     display: block; writing-mode: initial; transform: none;
-    font-family: 'Share Tech Mono', monospace; font-size: 8px; font-weight: 700;
+    font-family: var(--f-ui); font-size: 8px; font-weight: 700;
     letter-spacing: 0; line-height: 1; margin-top: 2px; opacity: 0.5;
   }
   #btn-discard .act-cost { color: #ffe0d8; }
@@ -5250,7 +5250,7 @@
   #limits-popup .lp-max { color: var(--cream-dim) !important; font-weight: 400; }
   #limits-popup .lp-maxed span:last-child { color: var(--c-yellow) !important; }
   #limits-popup .lp-foot {
-    font-family: 'Crimson Pro', serif; font-size: 9px; line-height: 1.3;
+    font-family: var(--f-body); font-size: 9px; line-height: 1.3;
     color: var(--cream-dim); text-align: center; max-width: 180px;
   }
 
@@ -5282,9 +5282,9 @@
     padding: 2px 0; border-bottom: 1px solid rgba(58,48,32,0.45);
   }
   .hl-r:last-of-type { border-bottom: none; }
-  .hl-name  { font-family: 'Cinzel', serif; font-size: 9px; color: var(--cream);
+  .hl-name  { font-family: var(--f-head); font-size: 9px; color: var(--cream);
               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hl-cards { font-family: 'Crimson Pro', serif; font-size: 10px; line-height: 1; white-space: nowrap; }
+  .hl-cards { font-family: var(--f-body); font-size: 10px; line-height: 1; white-space: nowrap; }
   .hl-cards i { font-style: normal; margin-left: 3px; }
   .hl-cards i:first-child { margin-left: 0; }
   .hl-h { color: var(--suit-hearts); }
@@ -5292,15 +5292,15 @@
   .hl-s { color: var(--cream); }
   .hl-c { color: var(--cream); }
   .hl-x { color: var(--cream-dim); }
-  .hl-score { font-family: 'Share Tech Mono', monospace; font-size: 10px; font-weight: 700;
+  .hl-score { font-family: var(--f-ui); font-size: 10px; font-weight: 700;
               color: var(--gold); min-width: 44px; text-align: right; }
   /* A boss round's hands are marked - its modifiers make those scores atypical. */
   .hl-boss .hl-name::before { content: '☠ '; color: var(--red); }
-  .hl-sep { font-family: 'Cinzel', serif; font-size: 7px; letter-spacing: 1.5px; text-transform: uppercase;
+  .hl-sep { font-family: var(--f-ui); font-size: 7px; letter-spacing: 1.5px; text-transform: uppercase;
             color: var(--gold-dim); padding: 4px 0 2px; border-top: 1px solid rgba(58,48,32,0.7); margin-top: 2px; }
   .hl-foot { display: flex; justify-content: space-between; gap: 10px;
-             font-family: 'Share Tech Mono', monospace; font-size: 8px; color: var(--cream-dim); }
-  .hl-empty { font-family: 'Crimson Pro', serif; font-size: 11px; color: var(--cream-dim);
+             font-family: var(--f-ui); font-size: 8px; color: var(--cream-dim); }
+  .hl-empty { font-family: var(--f-body); font-size: 11px; color: var(--cream-dim);
               text-align: center; padding: 4px 0; }
 
   /* Compact one-line money bar (replaces the old tall coin chip) */
@@ -5420,7 +5420,7 @@
 #score-left.boss-alarm #score-progress-bar { background: linear-gradient(90deg, #ff3c4a, #ff8a5a) !important; }
 /* A hand boss's tally - the one thing the goal chip could not say by itself. */
 #boss-goal-extra {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 0.5px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 0.5px;
   color: #ff8a94; margin-top: 2px; line-height: 1; white-space: nowrap;
 }
 #boss-goal-extra.done { color: #6ee7a8; }
@@ -5434,7 +5434,7 @@
 }
 #boss-preamble .bp-x:hover { color: var(--phosphor); border-color: var(--phosphor); }
 #boss-preamble .bp-hint {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 1px;
   color: var(--cream-dim); opacity: 0.7; margin-top: 6px;
 }
 
@@ -5455,7 +5455,7 @@
 .sleight-index {
   position: absolute; top: 3%; left: 6%; z-index: 3; line-height: 0.95;
   display: flex; flex-direction: column; align-items: center;
-  font-family: 'Cinzel', serif; font-weight: 800;
+  font-family: var(--f-ui); font-weight: 800;
   text-shadow: 0 1px 2px rgba(0,0,0,0.9);
 }
 .sleight-index .sl-rank { font-size: calc(var(--card-h, 75px) * 0.19); }
@@ -5486,7 +5486,7 @@
      full-bleed name printed straight over both. */
   padding: 2px 8% 1px;
   font-size: calc(var(--card-h, 75px) * 0.088) !important;
-  font-family: 'Orbitron', sans-serif !important; font-weight: 700;
+  font-family: var(--f-head) !important; font-weight: 700;
   letter-spacing: 0; text-transform: uppercase;
   color: #fff !important; text-align: center; line-height: 1.05;
   overflow-wrap: anywhere; hyphens: auto;
@@ -5495,7 +5495,7 @@
 }
 .sleight-card .sleight-card-uses {
   position: absolute; top: 4%; right: 5%; z-index: 4; margin-top: 0 !important;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: calc(var(--card-h, 75px) * 0.10) !important;
   color: var(--sl-rc, #cc88ff) !important;
   background: rgba(0,0,0,0.5); border-radius: 5px; padding: 0 3px;
@@ -5565,7 +5565,7 @@
 }
 .trick-card.sleight-card.selected .sel-num {
   position: absolute; bottom: 3%; right: 4%; top: auto; left: auto; z-index: 6;
-  font-family: 'Cinzel', serif; font-weight: 800;
+  font-family: var(--f-ui); font-weight: 800;
   font-size: calc(var(--card-h, 75px) * 0.12);
   color: #06213a; background: #4a9eff; border-radius: 50%;
   min-width: calc(var(--card-h, 75px) * 0.18); height: calc(var(--card-h, 75px) * 0.18);
@@ -5699,7 +5699,7 @@
      see-through plate over a board of face cards has none. */
   background: #14100c;
   box-shadow: 0 3px 14px rgba(0,0,0,0.75), 0 0 22px -6px var(--toast-ink);
-  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  font-family: var(--f-ui);
   font-size: 15px; line-height: 1.25; letter-spacing: 0.4px;
   color: var(--toast-ink);
   /* A dark rim on the glyphs themselves, so the text survives even if the plate
@@ -5837,7 +5837,7 @@ body.reduced-motion .efx-hit { animation-duration: 1ms; }
      next from the RIGHT, which was clipping the stamp to "v1." on every tile
      but the newest. */
   position:absolute; left:2px; top:2px; z-index:7;
-  font-family:'Share Tech Mono',monospace; font-size:max(7px,15cqw); line-height:1;
+  font-family: var(--f-ui); font-size:max(7px,15cqw); line-height:1;
   padding:1px 3px; border-radius:2px; pointer-events:none; white-space:nowrap;
   color:#2a2008; background:linear-gradient(#f4dc9a,#c99c3a);
   border:1px solid rgba(0,0,0,.5); box-shadow:0 1px 2px rgba(0,0,0,.6);
@@ -5900,7 +5900,7 @@ body.reduced-motion .efx-hit { animation-duration: 1ms; }
   #focus-max-note {
     display: none;
     position: absolute; left: 0; right: 0; bottom: 2px;
-    font-family: 'Share Tech Mono', monospace; font-size: 7px; letter-spacing: 1px;
+    font-family: var(--f-ui); font-size: 7px; letter-spacing: 1px;
     text-align: center; color: var(--cream-dim);
     opacity: 0; transition: opacity .3s ease .15s;
   }
@@ -5919,7 +5919,7 @@ body.reduced-motion .efx-hit { animation-duration: 1ms; }
     position: absolute; left: 41%; top: 2.78%; width: 49%; height: 6.94%;
     align-items: center; justify-content: space-between;
     padding: 0 8px; box-sizing: border-box;
-    font-family: 'Share Tech Mono', monospace; font-size: 13px; letter-spacing: 1px;
+    font-family: var(--f-ui); font-size: 13px; letter-spacing: 1px;
     color: var(--cream-dim);
     opacity: 0; transition: opacity .35s ease .12s;
     pointer-events: none; z-index: 3;
@@ -5975,7 +5975,7 @@ body.reduced-motion .efx-hit { animation-duration: 1ms; }
   border: 1px solid #000 !important;
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), 0 2px 0 #9a6f0c !important;
   cursor: var(--cur-default, default); white-space: normal; text-align: center;
-  font-family: 'Share Tech Mono', monospace !important;
+  font-family: var(--f-ui) !important;
 }
 #action-col #swap-indicator.shop-swapchip .srr-word { font-size: 9px; letter-spacing: 1px; line-height: 1; opacity: 0.8; }
 #action-col #swap-indicator.shop-swapchip .srr-left { font-size: 20px; font-weight: 700; line-height: 1.05; color: #3a2a05; }
@@ -6065,7 +6065,7 @@ body.reduced-motion .shop-row-label.shopg-out { animation: none; opacity: 0; }
 #grid .shop-row-label.srl-openable:hover { filter: brightness(1.12); }
 .shop-row-label .srl-own {
   position: absolute; top: 4px; right: 6px;
-  font-family: 'Share Tech Mono', monospace; font-size: 9px;
+  font-family: var(--f-ui); font-size: 9px;
   color: var(--c-yellow, #ffce2b); opacity: 0.8;
 }
 
@@ -6088,7 +6088,7 @@ body.reduced-motion .shop-row-label.shopg-out { animation: none; opacity: 0; }
 #shop-owned-panel .sop-bar {
   flex: none; display: flex; align-items: center; justify-content: space-between;
   padding: 9px 12px; background: rgba(22,200,216,0.14);
-  font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 3px;
+  font-family: var(--f-ui); font-size: 10px; letter-spacing: 3px;
   color: var(--c-cyan, #16c8d8);
 }
 #shop-owned-panel .sop-close {
@@ -6100,15 +6100,15 @@ body.reduced-motion .shop-row-label.shopg-out { animation: none; opacity: 0; }
 #shop-owned-panel .sop-tile { flex: 0 0 52px; width: 52px; height: 68px; }
 #shop-owned-panel .sop-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 #shop-owned-panel .sop-text b {
-  font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 0.5px;
+  font-family: var(--f-ui); font-size: 11px; letter-spacing: 0.5px;
   color: #eafdff; text-transform: uppercase;
 }
 #shop-owned-panel .sop-text span {
-  font-family: 'Crimson Pro', serif; font-size: 13px; line-height: 1.3; color: rgba(244,234,213,0.82);
+  font-family: var(--f-body); font-size: 13px; line-height: 1.3; color: rgba(244,234,213,0.82);
 }
-#shop-owned-panel .sop-copies { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--c-yellow, #ffce2b); font-style: normal; }
-#shop-owned-panel .sop-uses   { font-family: 'Share Tech Mono', monospace !important; font-size: 10px !important; color: var(--c-cyan, #16c8d8) !important; }
-#shop-owned-panel .sop-empty  { font-family: 'Crimson Pro', serif; font-size: 14px; color: rgba(244,234,213,0.6); text-align: center; padding: 18px 0; }
+#shop-owned-panel .sop-copies { font-family: var(--f-ui); font-size: 10px; color: var(--c-yellow, #ffce2b); font-style: normal; }
+#shop-owned-panel .sop-uses   { font-family: var(--f-ui) !important; font-size: 10px !important; color: var(--c-cyan, #16c8d8) !important; }
+#shop-owned-panel .sop-empty  { font-family: var(--f-body); font-size: 14px; color: rgba(244,234,213,0.6); text-align: center; padding: 18px 0; }
 /* ── Advance Notice: the next quarter's boss, inside the knack's tooltip (r254) ──
    A REVEAL, not more description, so it is boxed off from the prose above it and
    lit in the boss red the sigil and the DEFEATED flash already use. The tooltip
@@ -6122,17 +6122,17 @@ body.reduced-motion .shop-row-label.shopg-out { animation: none; opacity: 0; }
   display: flex; flex-direction: column; gap: 3px;
 }
 #knack-tooltip .kn-reveal-q {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
   color: rgba(217, 83, 79, 0.95);
 }
 #knack-tooltip .kn-reveal b {
-  font-family: 'Orbitron', sans-serif; font-weight: 900;
+  font-family: var(--f-ui); font-weight: 900;
   font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase;
   color: #ffe9e6;
 }
 #knack-tooltip .kn-reveal span:not(.kn-reveal-q) {
-  font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.3;
+  font-family: var(--f-body); font-size: 12px; line-height: 1.3;
   color: rgba(244, 234, 213, 0.82);
 }
 /* Nothing to name (the last quarter, or a mode with no quarters): stated
@@ -6140,13 +6140,13 @@ body.reduced-motion .shop-row-label.shopg-out { animation: none; opacity: 0; }
 #knack-tooltip .kn-reveal-none {
   border-color: var(--border, #33314e);
   background: rgba(255, 255, 255, 0.04);
-  font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.3;
+  font-family: var(--f-body); font-size: 12px; line-height: 1.3;
   color: rgba(244, 234, 213, 0.65);
 }
 /* RECORDS Owned draws the same reveal in its own card. */
 .rec-ent .kn-reveal { margin-top: 6px; display: block; }
-.rec-ent .kn-reveal-q { display: block; font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 2px; color: rgba(217, 83, 79, 0.95); }
-.rec-ent .kn-reveal b { display: block; font-family: 'Orbitron', sans-serif; font-size: 11px; color: #ffe9e6; }
+.rec-ent .kn-reveal-q { display: block; font-family: var(--f-ui); font-size: 8px; letter-spacing: 2px; color: rgba(217, 83, 79, 0.95); }
+.rec-ent .kn-reveal b { display: block; font-family: var(--f-ui); font-size: 11px; color: #ffe9e6; }
 /* r310: the mode card's link into the handbook. */
 .mode-card-more { color: var(--mode-accent, var(--c-yellow)); text-decoration: underline; cursor: var(--cur-pointer, pointer); white-space: nowrap; }
 
@@ -6334,7 +6334,7 @@ body.gp-fillhead #stage.landscape.grid-fill #flowr-stack {
   top: 50%; bottom: auto; transform: translateY(-50%);
   aspect-ratio: 1.37; display: flex; pointer-events: none; z-index: 4;
   padding: 0 0 4% 6%; align-items: flex-end; justify-content: flex-start;
-  font-family: 'VT323', 'Courier New', monospace; font-size: calc(var(--card-h, 75px) * 0.14); line-height: 1;
+  font-family: var(--f-text); font-size: calc(var(--card-h, 75px) * 0.14); line-height: 1;
   color: #ffe27a; text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 4px rgba(255,226,122,.5);
 }
 /* r676: a Floater (js/changing.js) wears its own swirl in the top-right corner
@@ -6365,7 +6365,7 @@ body.gp-fillhead #stage.landscape.grid-fill #flowr-stack {
    no quarter (.rp-noq) and reads the level alone. */
 .rp-block .rp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; align-self: stretch; }
 .rp-block .rp-lnum, .rp-block .rp-top .rp-act {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; line-height: 1; letter-spacing: .5px; white-space: nowrap;
+  font-family: var(--f-ui); font-weight: 700; line-height: 1; letter-spacing: .5px; white-space: nowrap;
 }
 .rp-block .rp-lnum { color: #fff; text-shadow: 0 0 8px rgba(255,255,255,0.25); opacity: 1; letter-spacing: 0; }
 .rp-block .rp-lnum b { font-weight: inherit; margin-left: 1px; letter-spacing: .5px; }

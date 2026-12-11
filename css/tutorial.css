@@ -62,7 +62,7 @@
 
 #tut-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -70,13 +70,13 @@
 #tut-step    { color: rgba(244, 236, 214, 0.3); letter-spacing: 1px; }
 
 #tut-title {
-  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  font-family: var(--f-head); font-weight: 700;
   font-size: 13px; letter-spacing: 1.4px;
   color: var(--cream, #f0e6c8);
   margin-bottom: 9px;
 }
 #tut-body {
-  font-family: 'Crimson Pro', serif;
+  font-family: var(--f-body);
   font-size: 14px; line-height: 1.52;
   color: rgba(240, 230, 200, 0.88);
 }
@@ -84,7 +84,7 @@
 
 #tut-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
 .tut-btn {
-  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  font-family: var(--f-ui); font-weight: 700;
   font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
   padding: 8px 13px; border-radius: 3px; cursor: var(--cur-pointer, pointer);
   color: #06110f;
@@ -109,7 +109,7 @@
 #tut-skip {
   display: block; width: 100%; margin-top: 8px; min-height: 30px;
   padding: 8px 13px; border-radius: 3px; cursor: var(--cur-pointer, pointer);
-  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  font-family: var(--f-ui); font-weight: 700;
   font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
   color: rgba(244, 236, 214, 0.72);
   background: rgba(255, 255, 255, 0.04);

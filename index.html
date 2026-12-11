@@ -112,6 +112,7 @@
 <link rel="stylesheet" href="css/personal-dev.css">
 <link rel="stylesheet" href="css/pixel-art.css">
 <link rel="stylesheet" href="css/led-matrix.css">
+<link rel="stylesheet" href="css/type.css">
 </head>
 <body class="office-pending">
 <!-- BOOT WATCHDOG (r470). The 126 scripts load with no versioning, so a
@@ -819,6 +820,15 @@
       <a class="dev-btn" href="index.html?cascade">Open the cascade page</a>
     </label>
 
+    <div class="dev-subtitle">Dot matrix (keys, scoring numbers, score chips)</div>
+    <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Crimson Pro',serif;font-size:13px;color:var(--cream);">
+      Scoring numbers
+      <select id="dev-dot-face" onchange="setDotType('face', this.value)" style="width:56px;background:#1a1510;color:var(--cream);border:1px solid var(--border);border-radius:4px;padding:2px 4px;font-family:'Crimson Pro',serif;font-size:12px;width:auto;"><option value="9">Righteous, 9 squares tall</option><option value="7">Compact, 7 squares tall</option></select>
+      · <input type="checkbox" id="dev-dot-group" onchange="setDotType('group', this.checked)"> numbers side by side share one size
+      · key dot size up to <input type="number" id="dev-dot-pitch" min="1.5" max="4" step="0.1" onchange="setDotType('keyPitch', this.value)" style="width:56px;background:#1a1510;color:var(--cream);border:1px solid var(--border);border-radius:4px;padding:2px 4px;font-family:'Crimson Pro',serif;font-size:12px;">
+      · <input type="checkbox" id="dev-dot-chips" onchange="setDotType('chips', this.checked)"> score chips in squares
+    </label>
+
     <div class="dev-subtitle">Rising score (the SCORE rolls up while hands score)</div>
     <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Crimson Pro',serif;font-size:13px;color:var(--cream);">
       <input type="checkbox" id="dev-rise-on" onchange="setScoreRise('on', this.checked)"> On
@@ -1045,6 +1055,12 @@
     <div style="font-family:'Crimson Pro',serif;font-size:11px;color:var(--cream-dim);line-height:1.5;">A Flow goal clear pays 1-5 reward screens. TWO flat rolls: how many, then what each one is - each slot rolled on its own, so a kind's share says nothing about where it lands and a chain can repeat one. Luck leans the count upward.</div>
     <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:13px;color:var(--cream);cursor: var(--cur-pointer, pointer);">
       <input id="dev-flowr-on" type="checkbox" onchange="flowrDevSet('on', this.checked)" style="accent-color:var(--gold);"> Enabled
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:12px;color:var(--cream);">
+      <input id="dev-flowe-one" type="checkbox" onchange="setFlowEcon('oneReward', this.checked)" style="accent-color:var(--gold);"> One reward a level-up (+1 per challenge card finished, +1 for cleared Line Quotas). Off = the random count below.
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:12px;color:var(--cream);">
+      Reviews ask the quota of level <input id="dev-flow-bosslv" type="text" style="width:110px;" onchange="setFlowBossLevelsText(this.value); flowrDevSync()"> (four rising levels; reaching one level past it starts the review)
     </label>
     <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:12px;color:var(--cream);">
       <input id="dev-flowe-split" type="checkbox" onchange="setFlowEcon('split', this.checked)" style="accent-color:var(--gold);"> Split rerolls (swaps reroll the type, discards reroll the options; stock pays no gold)
@@ -1738,6 +1754,7 @@
 <script src="js/data/unlocks.js"></script>
 <script src="js/data/lore.js"></script>
 <script src="js/data/icons.js"></script>
+<script src="js/data/dot-font.js"></script>
 <script src="js/data/card-faces.js"></script>
 <script src="js/focus-config.js"></script>
 <script src="js/fit-text.js"></script>

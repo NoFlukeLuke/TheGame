@@ -6,7 +6,9 @@
 // off it, every animation on screen runs BOSS_JUMP_SPEED times as fast, and at 0:00
 // the boss arrives exactly as it would have (flowTriggerBoss).
 //
-// The skipped seconds are simply gone. The round tick is stopped for the drain, so
+// r900 (owner): the skipped seconds PAY credits at the Early Finish rate
+// (flowEarlyReviewPay, js/flow-mode.js), and a run that reaches the level cap is
+// sent here by itself (flowCapTick, bossJumpStart({ capped: true })). The round tick is stopped for the drain, so
 // nothing that hangs off it runs (Tempo, challenge clocks, clock marks, Understudy),
 // and the board takes no input (bossJumpRunning() is asked by onCardTap, the grid's
 // pointerdown, playHand, doDiscard, doSwap and the Focus bar). A pause or Stopwatch
@@ -36,7 +38,7 @@ function bossJumpRefusal() {
   return '';
 }
 
-function bossJumpStart() {
+function bossJumpStart(opts) {
   const why = bossJumpRefusal();
   if (why === null) return;
   if (why) { refuse(why, { color: 'var(--cream-dim)' }); return; }
@@ -49,7 +51,8 @@ function bossJumpStart() {
   const mark = typeof flowBossMark === 'function' ? flowBossMark() : 0;   // r872: the clock drains to the review's mark
   const left = Math.max(0, roundSeconds - mark);
   const fastRate = Math.max(BOSS_JUMP_SPEED, (left - warn) / (BOSS_JUMP_FAST_MS / 1000));
-  _bjRun = { left, mark, fastRate, last: performance.now(), raf: 0, anims: new Map(), stopSfx: null };
+  _bjRun = { left, mark, fastRate, last: performance.now(), raf: 0, anims: new Map(), stopSfx: null,
+            skipped: left, capped: !!(opts && opts.capped) };   // r900: the seconds skipped are paid at the end
   dbgEvent('info', `boss jump: ${left}s skipped`);
   document.getElementById('stage')?.classList.add('boss-jump');
   bossJumpOsd(true);
@@ -146,11 +149,16 @@ function bossJumpEnd() {
 
 function bossJumpFinish() {
   const _mk = (_bjRun && _bjRun.mark) || (typeof flowBossMark === 'function' ? flowBossMark() : 0);
+  const _skipped = _bjRun ? _bjRun.skipped : 0, _capped = !!(_bjRun && _bjRun.capped);
   bossJumpEnd();
   roundSeconds = _mk;
   updateClockUI();
   // The same call the round tick makes at 0:00 (onRoundEnd's Flow branch).
-  if (typeof flowActive === 'function' && flowActive() && !bossActive) flowTriggerBoss();
+  if (typeof flowActive === 'function' && flowActive() && !bossActive) {
+    // r900 (owner): a review started early pays the seconds it skipped, like an early finish.
+    if (typeof flowEarlyReviewPay === 'function' && !flowBossFighting) flowEarlyReviewPay(_skipped, _capped);
+    flowTriggerBoss();
+  }
 }
 
 // A new run, Home or a quit mid-drain: stop without summoning anything.

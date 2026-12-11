@@ -1,0 +1,62 @@
+/* ══ TYPE (r897, owner) ════════════════════════════════════════════════════════
+   Two faces for all of the game's words, shipped in fonts/ (SIL Open Font License):
+   RIGHTEOUS for text (descriptions, the handbook, the walkthrough, labels, buttons) and
+   CAPRASIMO for titles (a screen's header, an entity's name, a mode's name). The dot
+   matrix (keys, scoring numbers, score chips) is Righteous traced onto squares
+   (js/data/dot-font.js). Playing-card faces keep their own faces (css/card-face.css).
+
+   ONE PLACE: every stylesheet reads a role, never a font's name.
+     --f-text   Righteous, where VT323 was (the console screens, the stage)
+     --f-body   Righteous, where Crimson Pro was (sentences in tooltips, tips, the walkthrough)
+     --f-ui     Righteous, where Share Tech Mono and Orbitron were (labels, buttons, figures)
+     --f-head   Caprasimo (titles and names)
+   The first three are the SAME drawing at three sizes: each old face had its own
+   x-height, and every box in the game was sized for the face it held. `size-adjust`
+   scales a face's glyphs for one font size, so Righteous drops into each old face's
+   place at that face's apparent size and nothing has to be re-measured.
+   A new rule writes `font-family: var(--f-...)`. A title that should be Caprasimo joins
+   the list at the foot of this file. */
+@font-face { font-family: 'Righteous';   src: url('../fonts/righteous-latin-400.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'Righteous U'; src: url('../fonts/righteous-latin-400.woff2') format('woff2'); font-weight: 100 900; font-display: block; size-adjust: 92%; }
+@font-face { font-family: 'Righteous B'; src: url('../fonts/righteous-latin-400.woff2') format('woff2'); font-weight: 100 900; font-display: block; size-adjust: 80%; }
+@font-face { font-family: 'Righteous S'; src: url('../fonts/righteous-latin-400.woff2') format('woff2'); font-weight: 100 900; font-display: block; size-adjust: 70%; }
+@font-face { font-family: 'Caprasimo';   src: url('../fonts/caprasimo-latin-400.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'Caprasimo S'; src: url('../fonts/caprasimo-latin-400.woff2') format('woff2'); font-weight: 100 900; font-display: block; size-adjust: 72%; }
+
+:root {
+  --f-text: 'Righteous S', 'Trebuchet MS', Verdana, sans-serif;
+  --f-body: 'Righteous B', 'Trebuchet MS', Verdana, sans-serif;
+  --f-ui:   'Righteous U', 'Trebuchet MS', Verdana, sans-serif;
+  --f-head: 'Caprasimo', 'Cooper Black', Georgia, serif;
+  --f-head-s: 'Caprasimo S', 'Cooper Black', Georgia, serif;   /* a title on a console screen, beside --f-text */
+}
+/* Neither face has a bold. The faces answer for every weight (no smeared synthetic
+   bold); emphasis inside a sentence is a hair thicker instead. */
+:where(b, strong) { text-shadow: .03em 0 0 currentColor, -.03em 0 0 currentColor; }
+
+/* ── Titles in Caprasimo ─────────────────────────────────────────────────────
+   Screens outside the stage, and the two looks of the stage. Console mode sets every
+   word in the stage with three ids and !important (css/skin-machine.css), so the
+   stage's titles are named again under the same three ids. */
+:is(#menu-brand, #menu-title, .rs-head, .bs-head, #info-head, .info-brand, .info-group-head, .info-topic-head,
+    .rec-brand, .rec-h, .rec-ent-name, .pd-msg-h, .mn-title, .mn-item-name, .cal-name,
+    #builds-overlay .bv-title, #builds-overlay .bv-name, .fn-tname, .pk-opt-name,
+    #mode-select-overlay.rs-console .rs-name, #event-overlay.ev-console #event-name, #event-overlay.ev-console .ec-name,
+    #map-bar .mb-name, .set-title, .set-sub-title, #settings-title, #hist-title, .ia-name, .et-name, #tut-title, #tip-title) {
+  font-family: var(--f-head-s) !important; font-weight: 400 !important; letter-spacing: .02em;
+}
+:is(.et-name, #tut-title, #tip-title, .knack-tooltip-name, .trick-tooltip-name, #reward-tooltip .rtt-name, .up-head, #menu-brand, #menu-title) {
+  font-family: var(--f-head) !important;
+}
+html.skin-machine #cabinet #cab-screen #stage :is(#hand-name, .gp-name, .gp-title, .payout-title, #boss-preamble .bp-name,
+    #event-name, .ec-name, #screen-location .loc-name, .fbg-title, #pause-title, .mt-review .mt-name,
+    .bs-head, .contrib-head, #lb-title, .sv-pick-title, .pk-title, .qc-title):not(.card, .card *),
+html.skin-machine #cabinet #cab-screen #stage :is(#hand-name, .gp-name, .gp-title, .payout-title, #boss-preamble .bp-name,
+    #event-name, .ec-name, #screen-location .loc-name, .fbg-title, #pause-title, .mt-review .mt-name,
+    .bs-head, .contrib-head, #lb-title, .sv-pick-title, .pk-title, .qc-title) :not(.card, .card *, .px-ico, .px-ico *) {
+  font-family: var(--f-head) !important; font-size-adjust: 0.44;
+}
+/* a title's small print stays text */
+html.skin-machine #cabinet #cab-screen #stage #payout-overlay .payout-title::after { font-family: var(--f-text) !important; font-size-adjust: 0.5; }
+/* The Schedule's stake line (QUOTA 2,500) ran past a narrow tile before this pass too. */
+html.skin-machine #cabinet #cab-screen #stage .map-tile .mt-stake { font-size-adjust: 0.42; }

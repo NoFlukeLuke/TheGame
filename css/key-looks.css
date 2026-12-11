@@ -15,7 +15,7 @@ html.kl #stage #btn-play { --kc: 222,178,56; --kc-hi: 255,230,150; --kc-lo: 118,
 html.kl #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave) {
   --kr: 5px;
   isolation: isolate; border: none !important;
-  font-family: 'VT323 Local', 'VT323', monospace !important; font-weight: normal !important;
+  font-family: var(--f-text) !important; font-weight: normal !important;
 }
 /* The pseudo-elements are laid against the key, so a phone's in-flow keys need a box. */
 html.kl #cabinet #cab-screen #stage:not(.landscape) :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave) { position: relative; }
@@ -123,6 +123,7 @@ html.kl.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-ind
 html.kl.kl-a.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave),
 html.kl.kl-a.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave) * {
   color: transparent !important; text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;   /* r897: the dots no longer sit on the words (js/key-dots.js kdPlan), so nothing of the words may show */
 }
 html.kl.kl-a.kd-on #cabinet #cab-screen #stage :is(#btn-play, #btn-discard, #swap-indicator, #btn-leave) :is(.mapk-ico, .mapk-ico *) {
   color: rgb(var(--kc-ph)) !important; text-shadow: 0 0 2px rgba(var(--kc-ph), .95), 0 0 8px rgba(var(--kc), .75) !important;

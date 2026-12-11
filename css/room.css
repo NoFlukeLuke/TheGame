@@ -135,7 +135,7 @@
   padding: 14px 12px;
 }
 .rm-pin span {
-  display: block; font-family: 'Share Tech Mono', monospace; font-size: 13px;
+  display: block; font-family: var(--f-ui); font-size: 13px;
   letter-spacing: 1px; color: #5d5648; margin-bottom: 12px;
 }
 .rm-pin i { display: block; height: 5px; margin-bottom: 12px; background: #b9b1a0; }
@@ -144,7 +144,7 @@
 
 .rm-note {
   position: absolute; width: 96px; height: 96px;
-  font-family: 'Share Tech Mono', monospace; font-size: 15px; line-height: 1.35;
+  font-family: var(--f-ui); font-size: 15px; line-height: 1.35;
   letter-spacing: 1px; color: #6a5a1c; text-align: center;
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 6px 14px rgba(0,0,0,0.35);

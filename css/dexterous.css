@@ -16,12 +16,12 @@
 }
 .card.dex-sl .dex-uses {
   position: absolute; left: 6%; bottom: 4%; z-index: 4; pointer-events: none;
-  font-family: 'Share Tech Mono', monospace; font-size: calc(var(--card-h, 75px) * 0.10);
+  font-family: var(--f-ui); font-size: calc(var(--card-h, 75px) * 0.10);
   line-height: 1; color: var(--sl-rc, #cc88ff); text-shadow: 0 0 2px #000, 0 1px 1px #000;
 }
 .card.dex-sl .dex-rule {
   position: absolute; right: 6%; bottom: 4%; z-index: 4; pointer-events: none;
-  font-family: 'Share Tech Mono', monospace; font-size: calc(var(--card-h, 75px) * 0.10);
+  font-family: var(--f-ui); font-size: calc(var(--card-h, 75px) * 0.10);
   line-height: 1; color: var(--sl-rc, #cc88ff); text-shadow: 0 0 2px #000;
 }
 .card.dex-sl .sleight-float { position: absolute; right: 5%; top: 4%; z-index: 4; font-size: calc(var(--card-h, 75px) * 0.14); pointer-events: none; }

@@ -30,7 +30,7 @@
 #sv-peek-restore { display: none; }
 #survival-pick-overlay.sv-peek #sv-peek-restore {
   display: block; position: absolute; left: 6px; bottom: 6px;
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 9px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 9px; letter-spacing: 2px;
   cursor: var(--cur-pointer, pointer); color: #0e0c0a; border: none; border-radius: 8px; padding: 6px 10px;
   background: linear-gradient(180deg, #ffe06a, var(--c-yellow, #ffce2b) 60%, #e0a814);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 0 #b5820f;
@@ -53,8 +53,8 @@
      animation: sv-panel-in 0.24s cubic-bezier(.2,.8,.3,1); }
    @keyframes sv-panel-in { from { opacity:0; transform:scale(0.92); } to { opacity:1; transform:scale(1); } }
    .sv-pick-head { display:flex; flex-direction:column; align-items:center; gap:1px; }
-   .sv-pick-kicker { font-family:'Share Tech Mono',monospace; font-size:8px; letter-spacing:3px; color:var(--c-mint,#35d59b); }
-   .sv-pick-title  { font-family:'Orbitron',sans-serif; font-weight:900; font-size:17px; letter-spacing:5px; }
+   .sv-pick-kicker { font-family: var(--f-ui); font-size:8px; letter-spacing:3px; color:var(--c-mint,#35d59b); }
+   .sv-pick-title  { font-family: var(--f-head); font-weight:900; font-size:17px; letter-spacing:5px; }
    #sv-pick-cards { width:100%; flex:1 1 auto; min-height:0; }
    .sv-pick-foot { display:flex; align-items:stretch; gap:7px; margin-top:2px; }
    #sv-pick-reroll, #sv-pick-contrib-btn, #sv-pick-shop { ...buttons, now .gp-act tiles... }
@@ -70,27 +70,27 @@
   text-align: left;
 }
 #sv-pick-contrib .contrib-group-title {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 2px;
   color: var(--c-mint, #35d59b); text-transform: uppercase; margin: 6px 0 2px;
 }
 #sv-pick-contrib .contrib-group-title:first-child { margin-top: 0; }
 #sv-pick-contrib .contrib-row {
   display: flex; justify-content: space-between; gap: 10px;
-  font-family: 'Crimson Pro', serif; font-size: 12px; line-height: 1.5;
+  font-family: var(--f-body); font-size: 12px; line-height: 1.5;
   color: var(--cream, #f0e6c8);
 }
 #sv-pick-contrib .contrib-count { font-size: 9px; color: var(--cream-dim, #8a7d60); margin-left: 5px; }
-#sv-pick-contrib .contrib-val { font-family: 'Share Tech Mono', monospace; font-size: 11px; white-space: nowrap; }
+#sv-pick-contrib .contrib-val { font-family: var(--f-ui); font-size: 11px; white-space: nowrap; }
 #sv-pick-contrib .contrib-pip  { color: #8fb7ff; }
 #sv-pick-contrib .contrib-mult { color: #ff8f8f; }
 #sv-pick-contrib .contrib-coin { color: var(--gold, #e8b33a); }
 #sv-pick-contrib .contrib-fx   { color: var(--c-mint, #35d59b); }
-#sv-pick-contrib .contrib-empty { font-family: 'Crimson Pro', serif; font-size: 12px; color: var(--cream-dim, #8a7d60); }
+#sv-pick-contrib .contrib-empty { font-family: var(--f-body); font-size: 12px; color: var(--cream-dim, #8a7d60); }
 
 /* ── On-demand shop button by the coins chip (Survival only) ── */
 .survival-shop-btn {
   display: none;                 /* JS adds .sv-on only in Survival */
-  font-family: 'Share Tech Mono', monospace; letter-spacing: 1px;
+  font-family: var(--f-ui); letter-spacing: 1px;
   cursor: var(--cur-pointer, pointer); color: #0e0c0a;
   background: linear-gradient(180deg, #ffe06a, var(--c-yellow, #ffce2b) 60%, #e0a814);
   border: none; border-radius: 7px; font-weight: 700;
@@ -150,7 +150,7 @@
   display: none;
   position: absolute; right: 10px; bottom: 10px;
   pointer-events: auto; cursor: var(--cur-pointer, pointer);
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 10px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 10px; letter-spacing: 2px;
   color: #0e0c0a; border: none; border-radius: 9px; padding: 8px 12px;
   background: linear-gradient(180deg, #8ff0cb, var(--c-mint, #35d59b) 60%, #1f9d72);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 3px 0 #167a57, 0 4px 8px rgba(0,0,0,0.45);

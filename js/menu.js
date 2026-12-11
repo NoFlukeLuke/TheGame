@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r897 · Letters protocol (letter tiles, hands are words); Free Association Knack";
+const BUILD = "2026-12-11 · r904 · Letters protocol (letter tiles, hands are words); Free Association Knack; merged with main r903";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

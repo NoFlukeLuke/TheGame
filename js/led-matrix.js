@@ -24,7 +24,7 @@ const LED_TARGETS = [
   { sel: '.rp-act' }, { sel: '.rp-lv' }, { sel: '.rp-lnum' }, { sel: '#level-display' },
   { sel: '.ci-main' },
 ];
-const LED_CFG = { ink: .72, gap: 1, minP: 2, glow: .9, fit: .94 };   // ink: the glyph's 7 rows over the text's line height
+const LED_CFG = { ink: .72, gap: 1, minP: 2, glow: .9, fit: .94 };   // ink: the glyph's rows over the text's line height
 const _led = new Map();      // host -> state
 let _ledRaf = 0;
 // r893: a scoring number is fitted to the SCREEN it sits on, not to its own hidden text
@@ -38,19 +38,44 @@ function ledIsHost(el) { return _led.has(el); }
 // squares are fitted to the screen themselves, so on a screen they start from the height the
 // text had before it was shrunk (kept per readout, per zoom).
 const _ledBaseH = new WeakMap();
-function ledPitch(el, cols, tr, dpr) {
+let LED_ROWS = (typeof dotCfg !== 'undefined') ? dotCfg.face : 7;   // r897: the scoring numbers' face, Righteous on nine rows (setDotType, js/key-dots.js)
+// r897 (owner: "every single number with a different font size"): numbers that sit side by
+// side share ONE square size. SCORE and QUOTA are a group, PIPS / MULT / FOCUS another: the
+// group's pitch is the biggest at which every number in it fits its own screen, from the
+// tallest text height in the group, so the whole row steps down together and back.
+const LED_GROUPS = [['score-total-num', 'goal-display'], ['pips-val', 'mult-val', 'focus-val']];
+function ledGroupOf(el) { const g = el.id && LED_GROUPS.find(g => g.includes(el.id)); return g ? g.map(id => document.getElementById(id)).filter(m => m && _led.has(m) && m.offsetWidth) : null; }
+function ledCols(text) { let cols = 0; const g = [...text].map(ch => ch === ' ' ? null : kdGlyph(LED_ROWS, ch)); g.forEach((x, i) => { cols += (x ? x.w : kdSpace(LED_ROWS)) + (i < g.length - 1 ? 1 : 0); }); return cols; }
+// A readout's text height before the HUD's fitter shrank it (kept per readout, per zoom).
+function ledBaseH(el, th, dpr) {
+  if (!el.closest(LED_BOXES)) return th;
+  const key = ledZoom(el).toFixed(4) + '|' + dpr, b = _ledBaseH.get(el);
+  if (!el.style.fontSize) { _ledBaseH.set(el, { key, h: th }); return th; }
+  return (b && b.key === key) ? Math.max(th, b.h) : th;
+}
+// The widest pitch at which `cols` squares fit this readout's screen.
+function ledRoom(el, tr, dpr) {
   const box = el.closest(LED_BOXES), par = box || el.parentElement, hr = el.getBoundingClientRect();
-  let th = tr.height;
-  if (box) {
-    const key = ledZoom(el).toFixed(4) + '|' + dpr, b = _ledBaseH.get(el);
-    if (!el.style.fontSize) _ledBaseH.set(el, { key, h: th });
-    else if (b && b.key === key) th = Math.max(th, b.h);
-  }
-  let P = Math.floor(th * dpr * LED_CFG.ink / 7);
   const fits = (par ? par.getBoundingClientRect().width : hr.width) * dpr * LED_CFG.fit;
-  const room = box ? fits : Math.min(Math.max(hr.width, tr.width) * dpr, fits);
-  if (cols && cols * P > room) P = Math.floor(room / cols);
-  return Math.max(cols * LED_CFG.minP > fits ? 1 : LED_CFG.minP, P);
+  return { fits, room: box ? fits : Math.min(Math.max(hr.width, tr.width) * dpr, fits) };
+}
+let _ledMemo = null;   // per frame: a group's pitch, worked out once
+function ledPitch(el, cols, tr, dpr) {
+  const grp = ledGroupOf(el);
+  const one = (m, c, r) => { const th = ledBaseH(m, r.height, dpr), R = ledRoom(m, r, dpr); return { th, c, R }; };
+  const mine = one(el, cols, tr);
+  let all = [mine];
+  if (grp && grp.length > 1 && (typeof dotCfg === 'undefined' || dotCfg.group)) {
+    const key = grp.map(m => m.id).join();
+    const mates = (_ledMemo && _ledMemo.get(key)) || grp.map(m => ({ el: m, v: one(m, ledCols(ledText(_led.get(m)).toUpperCase()), ledTextRect(m)) }));
+    if (_ledMemo) _ledMemo.set(key, mates);
+    all = mates.map(x => x.el === el ? mine : x.v);
+  }
+  const th = Math.max(...all.map(x => x.th));
+  let P = Math.floor(th * dpr * LED_CFG.ink / LED_ROWS);
+  all.forEach(x => { if (x.c && x.c * P > x.R.room) P = Math.floor(x.R.room / x.c); });
+  const tight = all.some(x => x.c * LED_CFG.minP > x.R.fits);
+  return Math.max(tight ? 1 : LED_CFG.minP, P);
 }
 // The cabinet's zoom. Not a small box's rect over its offsetWidth: offsetWidth is a whole
 // number, so that ratio is up to 1% off, the canvas was drawn a pixel wide or narrow and
@@ -103,7 +128,8 @@ function ledMount(st) {
 function ledQueue() { if (!_ledRaf) _ledRaf = requestAnimationFrame(ledFrame); }
 function ledFrame() {
   _ledRaf = 0;
-  _led.forEach(st => ledDraw(st));
+  _ledMemo = new Map();
+  try { _led.forEach(st => ledDraw(st)); } finally { _ledMemo = null; }
   // the rolling score moves by transform, which no observer sees: follow it while it rolls
   if (typeof rise !== 'undefined' && rise.owns) ledQueue();
 }
@@ -144,15 +170,16 @@ function ledDraw(st) {
   const tr = ledTextRect(el);
   const z = ledZoom(el), dpr = window.devicePixelRatio || 1;
   const ink = ledInk(st);
-  const sig = [text, Math.round(pr.width), Math.round(hr.left - pr.left), Math.round(hr.top - pr.top), Math.round(hr.width), Math.round(hr.height),
+  const glyphs = [...text].map(ch => ch === ' ' ? null : kdGlyph(LED_ROWS, ch));
+  const sp = kdSpace(LED_ROWS);
+  let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : sp) + (i < glyphs.length - 1 ? 1 : 0); });
+  const P = ledPitch(el, cols, tr, dpr);
+  const sig = [text, P, Math.round(pr.width), Math.round(hr.left - pr.left), Math.round(hr.top - pr.top), Math.round(hr.width), Math.round(hr.height),
     Math.round(tr.left), Math.round(tr.width), Math.round(tr.height), ink, dpr].join('|');
   if (sig === st.sig) return;
   st.sig = sig;
-  const glyphs = [...text].map(ch => ch === ' ' ? null : kdGlyph(7, ch));
-  let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : 3) + (i < glyphs.length - 1 ? 1 : 0); });
-  const P = ledPitch(el, cols, tr, dpr);
   const pad = Math.ceil(P * 2);   // room for the glow
-  const W = cols * P + pad * 2, H = 7 * P + pad * 2;
+  const W = cols * P + pad * 2, H = LED_ROWS * P + pad * 2;
   // centred on where the text was drawn, placed in the parent's padding box
   const ox = pr.left + p.clientLeft * z, oy = pr.top + p.clientTop * z;
   const wide = tr.width > pr.width;   // text wider than its screen: centre on the screen
@@ -174,7 +201,7 @@ function ledDraw(st) {
       x.fillStyle = ink; x.fillRect(px, py, D, D);
       x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(px, py, D, D);
     }));
-    gx += ((g ? g.w : 3) + 1) * P;
+    gx += ((g ? g.w : sp) + 1) * P;
   });
 }
 

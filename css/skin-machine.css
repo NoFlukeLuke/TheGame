@@ -28,7 +28,7 @@ html.skin-machine {
   --mc-glass: #070908; --mc-seam: rgba(0,0,0,.55); --mc-seam-hi: rgba(255,255,255,.07);
   --mc-cut-dk: rgba(0,0,0,.6); --mc-cut-lt: rgba(255,255,255,.1);
   --mc-print: #d6cfbb; --mc-screw: #8d877a; --mc-dirt: 20,14,6;
-  --mc-font: 'VT323 Local', 'VT323', 'Share Tech Mono', monospace;
+  --mc-font: var(--f-text);   /* r897: Righteous (css/type.css) */
   /* The tube (scan lines and the grille) is js/screen-door.js (r699). */
   /* grain: fine noise, dark and light specks (r501: 20% fainter) */
   --mc-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .56 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -82,12 +82,14 @@ html.skin-machine #stage {
 /* Three ids so it beats every per-element font rule (several are two ids + !important).
    The playing cards keep their own faces. font-size-adjust keeps VT323's small x-height
    from shrinking everything that was sized for Orbitron. */
+/* r897: the face is Righteous. font-size-adjust sets its x-height to half the font size,
+   which draws its capitals as wide as VT323's were at 0.56, so every box still fits. */
 html.skin-machine #cabinet #cab-screen #stage :not(.card, .card *) {
-  font-family: var(--mc-font) !important; font-size-adjust: 0.56; font-weight: 400 !important;
+  font-family: var(--mc-font) !important; font-size-adjust: 0.5; font-weight: 400 !important;
 }
 /* Tiles fit their names to a box measured for the old faces: a little smaller there,
    so a name never breaks mid-word. */
-html.skin-machine #cabinet #cab-screen #stage :is(.reward-cell, .reward-cell *, .trick-tray-chip *, .knack-chip *) { font-size-adjust: 0.47; }
+html.skin-machine #cabinet #cab-screen #stage :is(.reward-cell, .reward-cell *, .trick-tray-chip *, .knack-chip *) { font-size-adjust: 0.42; }
 
 /* ── The screens: domed glass readouts set into recesses ──────────────────── */
 html.skin-machine #stage :is(#score-center, #score-left, #pips-box, #mult-box, #focus-box, #screen-location,
@@ -379,7 +381,7 @@ html.skin-machine #stage.landscape #flowr-stack { display: none !important; }
 html.skin-machine #stage.landscape #flowr-bg .fbg-next {
   display: flex; align-items: center; position: absolute; right: 10px; top: 0;
   height: calc(var(--fbg-head, 15px) + 4px);
-  font-family: 'Share Tech Mono', monospace; font-size: 7px; letter-spacing: 1.5px;
+  font-family: var(--f-ui); font-size: 7px; letter-spacing: 1.5px;
   color: var(--fc, #5ad4c0); opacity: .65; white-space: nowrap; pointer-events: none;
 }
 /* With bulbs off the x/y readout is placed on the preview tray's edge (js/hud.js). */

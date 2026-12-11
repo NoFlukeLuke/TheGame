@@ -6,7 +6,7 @@
 #builds-overlay { display: none; position: fixed; inset: 0; z-index: 400; flex-direction: column;
   --bv-house: #2b2a26; --bv-house2: #1c1b18; --bv-glass: #080a08; --bv-amber: #ffb02e; --bv-bright: #ffd98a;
   --bv-dim: #9a6f2a; --bv-cream: #fff1d8; --bv-text: #d6cfbb; --bv-rule: #3b3220; --bv-mint: #94ecb0;
-  --bv-font: 'VT323 Local', 'VT323', 'Share Tech Mono', monospace;
+  --bv-font: var(--f-text);
   font-family: var(--bv-font); color: var(--bv-text);
   background: var(--bv-house) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 #builds-overlay.show { display: flex; }
@@ -186,7 +186,7 @@
 }
 
 #bv-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(14px); z-index: 660;
-  font-family: 'VT323 Local', 'VT323', monospace; font-size: 17px; color: #1d1405; background: #ffb02e;
+  font-family: var(--f-text); font-size: 17px; color: #1d1405; background: #ffb02e;
   padding: 7px 16px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
 #bv-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 

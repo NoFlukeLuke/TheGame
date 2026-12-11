@@ -75,10 +75,14 @@ the Early Finish Bonus.
 - [ ] Starting credits node?
 - [ ] A store node (one more shelf item, or a first free reroll of a shelf)?
 
-## 7. The clock
+## 7. The clock  (SETTLED unless the owner picks a pause idea)
 Nodes: Meal Prep (longer clock), Iron Will (half-rate time at max Focus).
-Not touched: rewinds and the rewind cap, pauses, the seconds a swap or discard costs on higher difficulties.
-- [ ] One node for rewinds or pauses?
+- [x] "Rewinds can take the clock past the limit" is a Knack unlock: the node unlocks Time Theft for
+      Morning Routine. Not a permanent effect.
+- [ ] Pauses: the owner leans to leave them alone. On the table: the owner's idea (any swap or discard
+      ends a pause by default; the node makes it plays only), or one of: the clock holds at a level's
+      start until your first action; pauses last 25% longer; the first pause of a level is not ended by
+      a play; a hand played in a pause makes +2 Focus; the node unlocks the pause Knacks for Morning Routine.
 
 ## 8. Rewards and the shape of a run
 Nodes: Morning Routine, Self Hypnosis.

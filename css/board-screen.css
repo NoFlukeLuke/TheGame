@@ -12,7 +12,7 @@
   border-radius: 8px; border: 1px solid #000;
   background: radial-gradient(ellipse at center, #17240f 0%, #0a0d06 82%);
   box-shadow: inset 0 0 24px rgba(0,0,0,.8), inset 0 0 0 1px rgba(76,107,47,.46), inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(76,107,47,.24), 0 0 0 2px #0008;
-  font-family: 'VT323 Local', 'VT323', monospace; color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
+  font-family: var(--f-text); color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
   cursor: var(--cur-default, default);
 }
 .bs-head { flex: 0 0 auto; padding: 8px 10px 4px; font-size: 17px; line-height: 24px; letter-spacing: 1px; color: var(--am-hi); min-height: 24px; }
@@ -70,7 +70,7 @@ html.skin-machine #limitbreak-overlay.lb-console #lb-panel {
   border-radius: 8px; border: 1px solid #000; padding: 0 10px 0;
   background: radial-gradient(ellipse at center, #17240f 0%, #0a0d06 82%);
   box-shadow: inset 0 0 24px rgba(0,0,0,.8), inset 0 0 0 1px rgba(76,107,47,.46), inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(76,107,47,.24), 0 0 0 2px #0008;
-  font-family: 'VT323 Local', 'VT323', monospace; color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
+  font-family: var(--f-text); color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
   scrollbar-width: thin; scrollbar-color: var(--am-dim) transparent;
 }
 html.skin-machine #limitbreak-overlay.lb-console #lb-bar {
@@ -180,7 +180,7 @@ body.kb-keys #stage :is(#btn-play, #btn-discard, #swap-indicator).kb-on { transf
   border-radius: 8px; border: 1px solid #000; padding: 0 10px 10px; align-items: stretch;
   background: radial-gradient(ellipse at center, #17240f 0%, #0a0d06 82%);
   box-shadow: inset 0 0 24px rgba(0,0,0,.8), inset 0 0 0 1px rgba(76,107,47,.46), inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(76,107,47,.24), 0 0 0 2px #0008;
-  font-family: 'VT323 Local', 'VT323', monospace; color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
+  font-family: var(--f-text); color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
   scrollbar-width: thin; scrollbar-color: var(--am-dim) transparent;
 }
 #event-overlay.ev-console #event-bar {

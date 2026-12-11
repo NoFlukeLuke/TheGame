@@ -21,12 +21,12 @@ const BAL = {
   suggestive:  { chance: 0.35, chance2: 0 },
   coin_sword:  { credit_chance: 0.1, mult_chance: 0.2, credit_pct: 0.25, line2: 0 },
   // r646 INSEPARABLE: Lie Down + Stand-Up. r828: per card, when the hand's shape bends no more than `bends` times (the 5th improvement: 3).
-  lie_up:      { pips_per_card: 25, mult_per_card: 25, bends: 2 },   // r828 (owner): was +24 mult a hand on one row or column
+  lie_up:      { pips_per_card: 15, mult_per_card: 15, bends: 1 },   // r901 (owner): 15 / 15 and one bend (was 25 / 25, two bends);   // r828 (owner): was +24 mult a hand on one row or column
   // r651 (owner): the 21 fused Tricks. An `acts` row holds BOTH parts' keys (their code reads it through TB()).
   well_adjusted: { pips: 20, mult: 20 },
   right_place_time: { flat_pips: 25, pause_seconds: 2 },
-  short_circuit: { mult: 15, pip_mult: 1.2, line2: 0 },
-  advanced_interrogation: { mult_mult: 1.2, line2: 0, chance: 0.25, chance2: 0 },
+  short_circuit: { mult: 15, pip_mult: 1.5, line2: 0 },   // r901 (owner): was x1.2, matches Live Wire
+  advanced_interrogation: { mult_mult: 1.5, line2: 0, chance: 0.25, chance2: 0 },   // r901 (owner): was x1.2, matches High Voltage
   love_of_money: { per_credits: 100, pip_mult_per_10_credits: 0.1, max_pip_mult: 3 },
   penny_perfect: { every: 9, pips: 5, mult: 3 },   // retired r708, kept for saved runs
   to_the_clouds: { mult_per_nine: 9, mult_per_3: 0, mult_per_6: 0, added: 9, add3: 0, add6: 0, add9: 0, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, double: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
@@ -512,7 +512,7 @@ const DESC_TEMPLATES = {
   obligatory: "Cards scored in a marked row or column have a {chance_pct}% chance to force-trigger the Trick in the tray slot of that line's number[[chance2:; a second line at {chance2_pct}%]]",
   suggestive: "Cards scored in a marked row or column have a {chance_pct}% chance to prime the Trick in the tray slot of that line's number[[chance2:; a second line at {chance2_pct}%]]",
   coin_sword: 'Cards scored in a marked row or column have a {credit_chance_pct}% chance to pay credits equal to the hand size and a {mult_chance_pct}% chance to score mult equal to {credit_pct_pct}% of your credits[[line2:; a second line at the base odds]]',
-  lie_up: 'Hands whose shape bends {bends} times or fewer score +{pips_per_card} pips and +{mult_per_card} mult per card',
+  lie_up: '[[bends<50:Hands whose shape bends no more than once]][[bends>50:Hands of any shape]] score +{pips_per_card} pips and +{mult_per_card} mult per card',
   overtime:      "Every hand rewinds the clock {seconds_per_5}s for every 5 cards you have scored from this Trick's marked row or column. Resets each level.",
   feng_shui: 'Scales +{pips_per_hand} pips every time you score a hand with a row or column effect',
   sands_of_time: 'Score +pips equal to time remaining ÷ {divisor}[[flow_divisor: (÷ {flow_divisor} in Flow)]]',

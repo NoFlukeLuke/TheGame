@@ -272,7 +272,7 @@ function showTimeCost(label, color = '#e05555') {
     el.id = 'time-cost-flash';
     el.style.cssText = `
       position:absolute; pointer-events:none; z-index:300;
-      font-family:'Cinzel',serif; font-size:13px; font-weight:700;
+      font-family:var(--f-ui); font-size:13px; font-weight:700;
       color:#e05555; text-shadow:0 0 8px rgba(224,85,85,0.6);
       left:50%; transform:translateX(-50%);
       opacity:0;
