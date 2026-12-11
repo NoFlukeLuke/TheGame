@@ -72,6 +72,10 @@ const IMPROVE_MUL = new Set([
 // for that entity - nothing else on it scales.
 //   ENTITY_IMPROVEMENTS.md, "Improve option 1", is the source of truth.
 const IMPROVE_STEP = {
+  // r901: the fused line Tricks' base went x1.2 -> x1.5; the generic step (base - 1) would have
+  // grown with it (v6 x5), so the step stays the old 0.2 (v6 x2.9, was x2.6).
+  short_circuit:          { mult: 15, pip_mult: 0.2 },
+  advanced_interrogation: { mult_mult: 0.2 },
   first_light:    { worth: 10 },        // Aces worth 21; the sheet says +10, not +21
   face_value:     { face_pips: 5 },     // face cards 15; the sheet says +5
   king_guard:     { pips: 10 },         // +10 pips is option 1; the +2 mult is option 2
@@ -161,7 +165,7 @@ const IMPROVE_PLAN = {
   // Assembly Line (r646): +2 a tier (+1 in Flow); the 5th adds a second line
   assembly_line:    t => ({ mult_per_prior: 2 + 2 * Math.min(4, t), mult_per_flow: 1 + Math.min(4, t), lines: t >= 5 ? 2 : 1 }),
   // Lie Up (r828): +15 pips and +15 mult per card a tier to the 4th; the 5th lets the shape bend 3 times
-  lie_up:           t => ({ pips_per_card: 25 + 15 * Math.min(4, t), mult_per_card: 25 + 15 * Math.min(4, t), bends: t >= 5 ? 3 : 2 }),
+  lie_up:           t => ({ pips_per_card: 15 + 15 * t, mult_per_card: 15 + 15 * t, bends: t >= 5 ? 99 : 1 }),   // r901 (owner): 15 a version; one bend; v6 any shape
   // r649: +2 mult a tier to the 4th; the 5th counts credit changes anywhere instead
   rising_tide:      t => ({ mult: 5 + t, xpips: t >= 5 ? 1 : 0 }),   // r850 (owner): +1 an upgrade; r851: v6 x pips = the quarter
   middle_man:       t => ({ mult_per: 3 + 2 * Math.min(t, 4), anywhere: t >= 5 ? 1 : 0 }),

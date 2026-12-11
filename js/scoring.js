@@ -1945,7 +1945,7 @@ function handBends(cells) {
   return seen === pos.length ? bends : Infinity;
 }
 // Lie Up (r646; r828 per card): the hand's shape bends no more than BAL.lie_up.bends times.
-function lieUpShape(cells) { return handBends(cells) <= BAL.lie_up.bends; }
+function lieUpShape(cells) { return BAL.lie_up.bends >= 50 || handBends(cells) <= BAL.lie_up.bends; }   // r901: 50+ = any shape (v6); a T or a 2x2 is no path, so it needs this
 // Magician (r646, owner): the pips side pays only while you own no Sleight (r623 asked
 // for it to be the only Trick in the tray).
 function magicianNoSleights() { return ownedSleightCount() === 0; }

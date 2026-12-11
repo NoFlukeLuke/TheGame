@@ -125,9 +125,8 @@ feels like a loss of coverage, the alternative to try:
   67% -> about 45%.
 - The cell where the two lines cross pays once.
 - v6: a fused Trick already has two lines, so its v6 is a third line or a bigger number instead.
-- Seen while checking (not changed): Short Circuit still reads x1.2 pips; Live Wire went to x1.5
-  in r817 and the fused row did not follow. Same for Advanced Interrogation's x1.2 mult (High
-  Voltage is x1.5).
+- Short Circuit's pips and Advanced Interrogation's mult were left at x1.2 when Live Wire and
+  High Voltage went to x1.5 (r817); both are x1.5 since r901.
 
 ## 1. THE SCHEDULE - the owner's plan, in chunks (r656)
 
