@@ -291,7 +291,7 @@ const INFO_TOPICS = [
 
   { id: 'pick_three', group: 'between', title: 'Take your pick',
     body: [
-      'Three offers, and you take one. The Schedule pays one after an ordinary level. In Flow it is one of the reward screens a level-up can pay.',
+      'Three offers, and you take one. The Schedule pays one after an ordinary level. In Flow it is one of the rewards a level-up can pay.',
       'Each offer rolls its own type. The chances depend on the mode; see that mode\'s entry under Modes.',
       'A tap selects an option and shows its description. CONFIRM takes it.',
       'The other two keys reroll: one the three options, one the kind of reward. Each is free once for every discard or swap the level ended with, then costs credits, more each time.',
@@ -488,9 +488,10 @@ const INFO_TOPICS = [
   { id: 'mode_flow', group: 'modes', title: 'Flow',
     body: [
       () => `A quarter is ${Math.round((typeof FLOW_SESSION_SECONDS !== 'undefined' ? FLOW_SESSION_SECONDS : 480) / 60)} minutes on one clock, with ${Math.round((typeof FLOW_BOSS_SHARE !== 'undefined' ? FLOW_BOSS_SHARE : 0.35) * 100)}% of it reserved for the review. The clock does not reset when you level up.`,
-      'Clear a {GOAL} to level up. A level-up pays one or more reward screens, then the next {GOAL} starts. Missing a {GOAL} does not end the run.',
+      'Clear a {GOAL} to level up. A level-up pays a reward, then the next {GOAL} starts. Missing a {GOAL} does not end the run.',
       () => `The review starts at the skull on the timer and has its own {GOAL}. Pass it and the clock refills. Fail it and the run ends. Pass ${typeof SURVIVAL_BOSS_COUNT !== 'undefined' ? SURVIVAL_BOSS_COUNT : 4} to win. ENDLESS on the win screen carries the run on with faster-rising quotas.`,
-      () => `A review asks the {GOAL} of level ${typeof FLOW_BOSS_GOAL_LEVELS !== 'undefined' ? FLOW_BOSS_GOAL_LEVELS.join(' / ') : '8 / 14 / 20 / 24'}, or of your own level when you are past it. Every level you are past pays ${typeof FLOW_AHEAD_PAY !== 'undefined' ? FLOW_AHEAD_PAY : 10} credits.`,
+      () => `A review asks the {GOAL} of level ${typeof FLOW_BOSS_GOAL_LEVELS !== 'undefined' ? FLOW_BOSS_GOAL_LEVELS.join(' / ') : '9 / 14 / 20 / 24'}. Reaching one level past that starts the review at once. Double-tap the skull to start it yourself. A review started early pays 1 credit for every ${typeof efficiencySecondsPerCoin === 'function' ? efficiencySecondsPerCoin() : 15} seconds skipped.`,
+      `A level-up pays one reward. Every ${typeof CR_FLOW_EVERY !== 'undefined' ? (CR_FLOW_EVERY === 2 ? 'second' : CR_FLOW_EVERY + 'th') : 'second'} level of a quarter brings a challenge card. Finish it and the level you finish it in pays one more reward. It keeps its cell and its clock when you level up. If its clock runs out it costs ${typeof CR_FLOW_FAIL !== 'undefined' ? CR_FLOW_FAIL : 8} credits.`,
       () => `Pick of three weights per offer: ${typeof SURVIVAL_PICK_WEIGHTS !== 'undefined' ? `{trick} ${SURVIVAL_PICK_WEIGHTS.trick}, {sleight} ${SURVIVAL_PICK_WEIGHTS.sleight}, {knack} ${SURVIVAL_PICK_WEIGHTS.knack}, limit ${SURVIVAL_PICK_WEIGHTS.limit}, event ${SURVIVAL_PICK_WEIGHTS.event}` : ''}. With adaptive odds on, a limit and a {knack} are each offered at least every four levels.`,
       () => `The Shop tile on a reward screen opens the store for ${creditsTxt(typeof SURVIVAL_SHOP_COST !== 'undefined' ? SURVIVAL_SHOP_COST : 5)}. The {FOCUS} Limit starts at ${typeof FLOW_FOCUS_CAP !== 'undefined' ? FLOW_FOCUS_CAP : 20}.`,
     ] },

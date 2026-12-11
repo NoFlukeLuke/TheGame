@@ -1,4 +1,4 @@
-const BUILD = "2026-12-08 · r896 · icons that fit; 2d20 counts Queens, unlocks at 400 hands; merged with main r895";
+const BUILD = "2026-12-11 · r900 · Flow: one reward a level, challenge cards every second level, fixed reviews with a level cap";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

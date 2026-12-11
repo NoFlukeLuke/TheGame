@@ -157,7 +157,7 @@ const FLOWR_KIND_IDS = Object.keys(FLOWR_KINDS).filter(k => k !== 'prize' && k !
 // r546 (owner): the over-the-goal pay is front-loaded (`overSteps`). Each step is
 // "percent over:credits added on reaching it": 10% over pays 5, 25% two more,
 // then one more at 50, 100 and 200 (10 at most). It was 1 per 15%, uncapped.
-const FLOWE_DEF = { split: true, overSteps: '10:5, 25:3, 50:2, 100:1, 200:1', multiStep: 10 };   // r557: 25% over pays 8, 50% 10, 100% 11, 200% 12 (was 7 / 8 / 9 / 10)
+const FLOWE_DEF = { split: true, overSteps: '10:5, 25:3, 50:2, 100:1, 200:1', multiStep: 10, oneReward: true };   // r557: 25% over pays 8, 50% 10, 100% 11, 200% 12 (was 7 / 8 / 9 / 10)
 const FLOWE_KEY = 'lethe.flowEcon.v1';   // OVERRIDES ONLY
 let flowEcon = (() => {
   try { return Object.assign({}, FLOWE_DEF, JSON.parse(localStorage.getItem(FLOWE_KEY) || '{}')); }
@@ -169,6 +169,10 @@ function setFlowEcon(k, v) {
   Object.keys(FLOWE_DEF).forEach(key => { if (flowEcon[key] !== FLOWE_DEF[key]) ov[key] = flowEcon[key]; });
   try { if (Object.keys(ov).length) localStorage.setItem(FLOWE_KEY, JSON.stringify(ov)); else localStorage.removeItem(FLOWE_KEY); } catch (e) {}
 }
+// r900 (owner): ONE reward a level-up. A finished challenge card adds one (crTakeFlowBonus,
+// js/challenge-round.js) and so does a cleared Line Quotas level; nothing else changes
+// the count. Off (dev -> Flow) brings back the random 1-5 count (FLOWR_DEF.counts).
+function flowOneReward() { return flowEcon.oneReward !== false; }
 function flowSplitRerolls() {
   return typeof flowActive === 'function' && flowActive() && !!flowEcon.split;
 }
@@ -647,7 +651,12 @@ function flowrMaybeStart() {
   // A cleared Line Quotas round pays at least QUOTA_LINES_REWARDS (js/level-types.js).
   const _qf = (typeof quotaLinesRewardFloor === 'function') ? quotaLinesRewardFloor() : 0;
   // r749: Limitless pays one reward a level-up (js/protocols.js).
-  const n = (typeof limitlessOn === 'function' && limitlessOn()) ? (_crs.length ? 0 : 1)
+  // r900 (owner): one reward, +1 for each challenge card finished since the last
+  // level-up, +1 for a cleared Line Quotas level. The old random count is the dev switch.
+  const _one = flowOneReward();
+  const _bonus = (_one && typeof crTakeFlowBonus === 'function') ? crTakeFlowBonus() : 0;
+  const n = _one ? Math.min(FLOWR_MAX, 1 + _bonus + (_qf > 0 ? 1 : 0))
+          : (typeof limitlessOn === 'function' && limitlessOn()) ? (_crs.length ? 0 : 1)
           : Math.max(_crs.length ? 0 : 1, _qf, Math.min(Math.max(0, FLOWR_MAX - _crs.length), flowrRollCount()));
   // EVERY SLOT IS ROLLED ON ITS OWN - a kind's weight is its share of reward
   // screens and says nothing about where it lands - but a kind already drawn in
@@ -2988,6 +2997,8 @@ function flowrDevSync() {
   const sp = document.getElementById('dev-flowe-split'); if (sp) sp.checked = !!flowEcon.split;
   const ov = document.getElementById('dev-flowe-over'); if (ov) ov.value = flowOverSteps().map(p => p.join(':')).join(', ');
   const ms = document.getElementById('dev-flowe-step'); if (ms) ms.value = flowEcon.multiStep;
+  const o1 = document.getElementById('dev-flowe-one'); if (o1) o1.checked = flowOneReward();
+  const bl = document.getElementById('dev-flow-bosslv'); if (bl && document.activeElement !== bl && typeof FLOW_BOSS_GOAL_LEVELS !== 'undefined') bl.value = FLOW_BOSS_GOAL_LEVELS.join(', ');
   cfg.counts.forEach((v, i) => {
     const el = document.getElementById('dev-flowr-c' + i);
     if (el && document.activeElement !== el) el.value = v;

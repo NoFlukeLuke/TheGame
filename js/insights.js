@@ -264,7 +264,7 @@ const INSIGHTS = [
   // the first reward screens most players meet) ─────────────────────────────
   { id: 'flow_chain', screen: 'any', title: 'More than one reward',
     anchor: ['#flowr-stack', '#grid'],
-    body: 'A level-up can pay several reward screens, one after another.',
+    body: 'A level-up pays one reward. A finished challenge card adds one more, shown one after another.',
     when: () => typeof flowrQueue !== 'undefined' && Array.isArray(flowrQueue) && flowrQueue.length > 1 },
 
   { id: 'deck_edit', screen: 'any', title: 'Editing your deck',

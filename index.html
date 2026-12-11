@@ -1046,6 +1046,12 @@
       <input id="dev-flowr-on" type="checkbox" onchange="flowrDevSet('on', this.checked)" style="accent-color:var(--gold);"> Enabled
     </label>
     <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:12px;color:var(--cream);">
+      <input id="dev-flowe-one" type="checkbox" onchange="setFlowEcon('oneReward', this.checked)" style="accent-color:var(--gold);"> One reward a level-up (+1 per challenge card finished, +1 for cleared Line Quotas). Off = the random count below.
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:12px;color:var(--cream);">
+      Reviews ask the quota of level <input id="dev-flow-bosslv" type="text" style="width:110px;" onchange="setFlowBossLevelsText(this.value); flowrDevSync()"> (four rising levels; reaching one level past it starts the review)
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:12px;color:var(--cream);">
       <input id="dev-flowe-split" type="checkbox" onchange="setFlowEcon('split', this.checked)" style="accent-color:var(--gold);"> Split rerolls (swaps reroll the type, discards reroll the options; stock pays no gold)
     </label>
     <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:12px;color:var(--cream);">

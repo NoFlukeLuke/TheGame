@@ -202,9 +202,9 @@ quarantined and held cells. Briefs state the mechanic and stop.
 refill holes). `rolloverQuarter` is the single quarter-advance site. `rewardGridContext` picks the
 continuation. Every reward pick goes through `openGridPick` (`js/grid-pick.js`): CONFIRM commits,
 SKIP skips, PLAY/DISCARD mirror them. Reward chrome leaves through `rewardTransitionOut`.
-- Flow's level-up can pay up to 5 screens (`js/flow-rewards.js`): count and kind are two flat
-  weighted tables, no repeats of PICK 3, the deck editor is a board takeover, panel and ladder
-  stay one pinned size for the chain.
+- Flow's level-up pays ONE reward screen (r900; `js/flow-rewards.js`), +1 per challenge card
+  finished and +1 for cleared Line Quotas. The kind is a flat weighted table, no repeats of PICK 3,
+  the deck editor is a board takeover, panel and ladder stay one pinned size for the chain.
 - Credits: interest and unused stock are capped at 10 (`BAL._resources`), Gross Pay lifts both.
   All payout figures and their printed labels come from one function each in `js/data/cards.js`.
 - The Schedule (`js/map-mode.js`): 4 lanes x 4 slots read top to bottom (r655), any two a slot
@@ -6986,3 +6986,50 @@ The icons pass (below) was built as r895 while main shipped its own r895 (above)
 Measured at 1440x820 and 420x900 through `?lab`: every Trick, Knack and Sleight glyph has a cell on the
 sheet; a Queen paid +3 pips +11 mult, a King nothing; no page errors. Golden: only the 2d20 and Natural
 20 cases move (8); baseline rewritten in this commit.
+
+## r900 - Flow: one reward a level; challenge cards on a schedule; fixed reviews with a level cap (owner)
+Owner: random reward counts made Flow hard to balance. Supersedes r441 / r449 / r619's count table and
+dry-spell build-up, r528's 50% per-level challenge roll, r671's two stages and reward table IN FLOW, and
+r754's "a review asks your own level" with its ahead pay.
+- **One reward a level-up** (`flowOneReward()`, `flowEcon.oneReward`, dev -> Flow; off = the old random
+  count). `flowrMaybeStart`: n = 1 + `crTakeFlowBonus()` (challenge cards finished since the last
+  level-up) + 1 for a cleared Line Quotas level (was a floor of 3), capped at `FLOWR_MAX`. Turbo still
+  doubles, Full Stack and a forced penalty still append. Limitless's "one reward" is now everyone's rule.
+  The EXECUTIVE tier's "chance of more than one reward is reduced" line is not printed (nothing to cut).
+- **Challenge cards** (`crFlowFlat()`, js/challenge-round.js): every `CR_FLOW_EVERY` (2nd) level of a
+  quarter owes one (`crFlow.qlv` counts the quarter's levels, `owed`), arriving 3-8 live seconds in with
+  the same 15s refusable warning. One at a time: a card owed while another is live arrives when that one
+  is done. It needs its whole clock before the review (`crFlowGap()` 10s + the warning + 60s), and none
+  is owed at the level cap. ONE stage (no take-or-raise), pays `CRR.reward`: +1 reward at the level-up
+  of the level it is finished in (`crFlow.bonus`; a random kind like any other). It keeps its cell and
+  its clock through level-ups (r453 / r865, unchanged). Clock out: -`CR_FLOW_FAIL` (8) credits with the
+  r504 burst. Challenge Dial: up, the in-between levels owe one 25% of the time; down, a due level skips
+  25% of the time. Very Rewarding pays the +1 twice. Classic and the Schedule are untouched.
+- **Reviews are fixed**: `FLOW_BOSS_GOAL_LEVELS` 9 / 14 / 20 / 24 (`FLOW_BOSS_LEVELS_DEF`; dev -> Flow
+  text box, `lethe.flowBossLevels.v1`, stored only when different). Only review 1's 9 is the owner's
+  number; 14 / 20 / 24 are r754's, awaiting the owner. `flowBossGoalLevel()` is the table alone;
+  `flowBossQuota()` is the one quota read (flowTriggerBoss, the peek bubble: "Asks 50,000 (level 9).").
+- **The level cap**: reaching `flowLevelCap()` (the review's level + `FLOW_LEVEL_CAP_OVER` 1) starts the
+  review as soon as the board is free (`flowCapTick`, first thing in the round tick ->
+  `bossJumpStart({ capped: true })`, the r606 drain). **A review started early pays**: the cap and the
+  player's double-tap on the skull both pay `flowEarlyReviewCredits(seconds skipped)` = 1 credit per
+  `efficiencySecondsPerCoin()` (15s) at `bossJumpFinish` (`flowEarlyReviewPay`; notice "Work limit:
+  level 10 reached. Review now: +L¢19 for 290s left" / "Early review: ...").
+- **Sim**: `SIM_runFlow` plays the rule (the bot finishes a card `SIM_CFG.challengeDone` 0.75 of the
+  time; cap included). `tools/sim/probes/flow-cadence.js <runs> <secs a hand> <finish chance> <caps>`
+  plays four quarters with every review to the clock and no quota. Measured (40 runs, no caps): a 6s bot
+  meets review 1 at level 5 and makes 36k in the window (level 9 asks 50k), then 224k / 333k / 328k; a 9s
+  bot level 3 and 4.8k, then 29k / 62k / 91k. The bot's review score stops growing after Q3 (its tray is
+  full at 5 Tricks and it cannot use Sleights, deck edits or card buffs). `runner.js flow` at 6s: 0 of 16
+  wins, all at a review (was 92% at r687 on the old rule and quotas). The bot is a floor, not a person.
+- Open (owner): review levels 2-4 (9 / 16 / 23 / 30 keeps six levels a quarter under the cap; level 30
+  is 19m on Goldilocks); Wait For Iiiit's Flow rate (+5% per single-reward level-up is now nearly every
+  level); a d3 ask pays the same +1 as a d1 ask (`CR_FLOW_TIER_W` unchanged).
+- Seen while testing, not fixed: confirming a Flow pick while the winning hand's tally is still running
+  lets that tally's late `flashRoundEnd` stop the NEXT level's clock until its next hand ends the level.
+Measured in headless Chromium at 1440x820 and 420x900 (Flow, walkthrough ended, tips off): level 1 paid
+one reward; level 2 owed a card, the warning marked a cell, the card read ONE STAGE / REWARD +1 and
+"Pays +1 reward when this level ends. Runs out: -8 credits."; a level-up left it in its cell with its
+clock running (59 -> 57); finished, the next level-up paid two rewards; a second card run out took 50
+credits to 42; level set to 10: the review started with +19 credits for 290s, quota 50,000.
+
