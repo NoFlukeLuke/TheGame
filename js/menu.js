@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r899 · PD_COVERAGE: the clock group";
+const BUILD = "2026-12-11 · r900 · Short Circuit and Advanced Interrogation x1.5";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -7033,3 +7033,10 @@ sheet; a Queen paid +3 pips +11 mult, a King nothing; no page errors. Golden: on
 
 ## r898 - fused line Tricks on two lines, parked (owner)
 One line stays (r651). The two-line alternative and its numbers are TODO.md 0f.
+
+## r900 - Short Circuit and Advanced Interrogation x1.5 (owner)
+The fused rows were left at x1.2 when Live Wire and High Voltage went to x1.5 (r817). Short Circuit's
+`pip_mult` and Advanced Interrogation's `mult_mult` are 1.5 now. The generic upgrade step is the base
+minus 1, which would have made v6 x5, so `IMPROVE_STEP` keeps their step at the old 0.2: x1.5 1.7 1.9
+2.1 2.3, v6 x2.9 (was x2.6). Short Circuit's +15 mult step is unchanged. Golden: only these two and
+the trays holding them moved; baseline rewritten.

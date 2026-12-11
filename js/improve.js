@@ -72,6 +72,10 @@ const IMPROVE_MUL = new Set([
 // for that entity - nothing else on it scales.
 //   ENTITY_IMPROVEMENTS.md, "Improve option 1", is the source of truth.
 const IMPROVE_STEP = {
+  // r900: the fused line Tricks' base went x1.2 -> x1.5; the generic step (base - 1) would have
+  // grown with it (v6 x5), so the step stays the old 0.2 (v6 x2.9, was x2.6).
+  short_circuit:          { mult: 15, pip_mult: 0.2 },
+  advanced_interrogation: { mult_mult: 0.2 },
   first_light:    { worth: 10 },        // Aces worth 21; the sheet says +10, not +21
   face_value:     { face_pips: 5 },     // face cards 15; the sheet says +5
   king_guard:     { pips: 10 },         // +10 pips is option 1; the +2 mult is option 2
