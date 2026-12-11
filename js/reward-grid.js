@@ -1421,8 +1421,8 @@ function enterRewardButtonMode() {
     swap.classList.add('reward-skip');
     // Label states the payout so the "take nothing" option is never a blind choice.
     // Rain Check (a Knack since r625) adds its seconds to the label too, since it changes what SKIP is worth.
-    swap.innerHTML = `<span class="rskip-word">SKIP</span><span class="rskip-arrow">\u2193</span>`
-                   + `<span class="rskip-gain">+${BAL.reward_skip.gold}\u00a0\ud83d\udcb0</span>`
+    swap.innerHTML = `<span class="rskip-word">SKIP</span>`   // r897: no arrow, so the word has room to stand up like CLEAR and CONFIRM
+                   + `<span class="rskip-gain">+${creditsTxt(BAL.reward_skip.gold)}</span>`
                    + ((hasTrick('rain_check') || (typeof hasKnack === 'function' && hasKnack('rain_check'))) ? `<span class="rskip-gain rskip-gain-time">${(typeof flowActive === 'function' && flowActive()) ? `\u23ea${BAL.rain_check.seconds}s` : `+${BAL.rain_check.seconds}s`}</span>` : '');
     swap.onclick = skipRewardGrid;
     // The penalty grid has no skip: the slot says how many you must take.

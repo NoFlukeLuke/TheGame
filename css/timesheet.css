@@ -10,7 +10,7 @@
 .pt-sheet .pt-paper {
   padding: 14px calc(var(--edge) + 14px) 12px;
   max-height: calc(100vh - 20px); overflow-y: auto; overscroll-behavior: contain;
-  font-family: 'VT323 Local', 'VT323', 'Share Tech Mono', monospace; font-size: var(--tsf);
+  font-family: var(--f-text); font-size: var(--tsf);
   color: #ffc46b;
 }
 .pt-sheet .ts-head {

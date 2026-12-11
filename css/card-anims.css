@@ -4,7 +4,7 @@
 #ca-lab {
   position: fixed; inset: 0; z-index: 5000; display: flex; align-items: stretch;
   background: radial-gradient(ellipse at 40% 45%, #163024 0%, #0b1510 60%, #060907 100%);
-  font-family: 'Share Tech Mono', monospace; color: var(--cream, #f0e2c0);
+  font-family: var(--f-ui); color: var(--cream, #f0e2c0);
 }
 #ca-stage { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; min-width: 0; }
 #ca-board { position: relative; --card-w: 64px; --card-h: 86px; }
@@ -21,7 +21,7 @@
   background: rgba(16,13,10,.94);
 }
 #ca-head { display: flex; align-items: center; justify-content: space-between; }
-#ca-head b { font-family: Orbitron, sans-serif; letter-spacing: 2px; font-size: 15px; }
+#ca-head b { font-family: var(--f-ui); letter-spacing: 2px; font-size: 15px; }
 #ca-close { background: none; border: 1px solid #3a3128; color: var(--cream, #f0e2c0); border-radius: 6px; width: 30px; height: 30px; cursor: var(--cur-pointer, pointer); }
 .ca-sub { font-size: 12px; line-height: 1.45; color: var(--cream-dim, #a89878); margin: 8px 0 12px; }
 .ca-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 10px 0; border-top: 1px solid #2a231b; }

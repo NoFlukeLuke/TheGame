@@ -391,6 +391,9 @@ function gridPickTakeButtons() {
   }
   gridPickSyncButtons();
 }
+// r897 (owner): REROLL is a circular arrow on the keys, and every key's word stands up,
+// one letter a line, like PLAY and CONFIRM.
+const gpStack = w => [...w].join('<br>');
 function gridPickSyncButtons() {
   if (!_gpBtnSaved || !gridPickState) return;
   const play = document.getElementById('btn-play'), disc = document.getElementById('btn-discard');
@@ -400,11 +403,11 @@ function gridPickSyncButtons() {
     const swap = document.getElementById('swap-indicator');
     const hasOpts = (gridPickState.actions || []).some(a => a && a.reroll);
     disc.disabled = !hasOpts;
-    disc.innerHTML = `<span class="rr-word">REROLL<br>OPTIONS</span><span class="rr-n">${flowRrLabel('opt')}</span>`;
+    disc.innerHTML = `<span class="rr-ico">\u21bb</span><span class="rr-word">${gpStack('OPTIONS')}</span><span class="rr-n">${flowRrLabel('opt')}</span>`;
     const typeOk = gridPickState.split ? !!gridPickState.split.onType : !(typeof flowrQueue !== 'undefined' && flowrQueue && flowrQueue[flowrIdx] === 'prize');
     if (swap) {
       swap.classList.toggle('gp-rr-off', !typeOk);
-      swap.innerHTML = `<span class="rr-word">REROLL<br>REWARD<br>TYPE</span><span class="rr-n">${flowRrLabel('type')}</span>`;
+      swap.innerHTML = `<span class="rr-ico">\u21bb</span><span class="rr-word">${gpStack('TYPE')}</span><span class="rr-n">${flowRrLabel('type')}</span>`;
     }
   }
 }

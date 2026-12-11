@@ -88,6 +88,7 @@ const PARTICLE_CFG = {
   // smaller still (ptFrames / ptHoldFrames open at .35).
   size: 30,                  // px, the plate
   font: 24,                  // px, the label
+  dots: true, dotInk: .78,   // r897: the label as lit squares; dotInk = the squares' 7 rows over the label's font size
   round: 0, borderW: 2, borderLight: 0, glow: 10,
   plate: '#0a0a0d',          // the fill; the kind's colour is the outline and the ink
   ink: '#ffffff',
@@ -542,8 +543,14 @@ function ptPlateEl(kind, label, scale, color, icon){
   el.className = 'dnc-particle pt-' + ptShape(kind);
   el.innerHTML = '<span class="pt-box"><span class="pt-lab"></span></span>';
   const lab = el.querySelector('.pt-lab');
-  if (icon && PT_ICONS[icon]) { lab.classList.add('pt-has-ico'); lab.innerHTML = PT_ICONS[icon]; if (label) lab.appendChild(document.createTextNode(label)); }
-  else lab.textContent = label;
+  // r897 (owner): the chip's number is lit squares, the compact dot face (js/key-dots.js),
+  // sized from the label's font; the text stays for a browser with no canvas.
+  const ink = C.plate ? ((C.inks && C.inks[kind]) || col) : ptInk(kind);
+  const dots = (label && C.dots !== false && typeof kdTextCanvas === 'function' && (typeof dotCfg === 'undefined' || dotCfg.chips))
+    ? (() => { const dpr = window.devicePixelRatio || 1, c = kdTextCanvas(label, 7, Math.max(2, Math.round(C.font * zs * dpr * C.dotInk / 7)), ink); c.className = 'pt-dots'; return c; })() : null;
+  const txt = () => dots || document.createTextNode(label);
+  if (icon && PT_ICONS[icon]) { lab.classList.add('pt-has-ico'); lab.innerHTML = PT_ICONS[icon]; if (label) lab.appendChild(txt()); }
+  else if (dots) lab.appendChild(dots); else lab.textContent = label;
   el.style.color = color || bg;               // only read by the no-plate shape
   el.style.setProperty('--dnc-pscale', DANCE_CFG.pScale);
   el.style.setProperty('--pt-size', (C.size * zs) + 'px');

@@ -40,27 +40,30 @@ function pxfClear() {
 // A number's squares in device px of the display: the keys' 5x7 grid sized like the
 // LED matrix's readouts (js/led-matrix.js), centred on the text. `text` overrides what
 // is read; `rect` overrides where (an odometer's cells are not its number).
-function pxfDotsOf(el, text, rect) {
+function pxfDotsOf(el, text, rect, exact) {
   const dpr = window.devicePixelRatio || 1;
   const rgb = (typeof _pmfRGB === 'function') ? _pmfRGB(getComputedStyle(el).color) : [255, 255, 255];
   const t = String(text != null ? text : (el.textContent || '')).replace(/\s+/g, ' ').trim().toUpperCase();
   const tr = rect || ((typeof _pmfTextRect === 'function') ? _pmfTextRect(el) : el.getBoundingClientRect());
   if (!t || !tr || !tr.width || typeof kdGlyph !== 'function') return { P: 2, dots: [], rgb };
-  const glyphs = [...t].map(ch => ch === ' ' ? null : kdGlyph(7, ch));
-  let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : 3) + (i < glyphs.length - 1 ? 1 : 0); });
+  const rowsN = (typeof ledIsHost === 'function' && ledIsHost(el)) ? LED_ROWS : 7;   // r897: a drawn readout's own face, else the compact one
+  const glyphs = [...t].map(ch => ch === ' ' ? null : kdGlyph(rowsN, ch));
+  const sp = kdSpace(rowsN);
+  let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : sp) + (i < glyphs.length - 1 ? 1 : 0); });
   let P;
   if (typeof ledIsHost === 'function' && ledIsHost(el)) P = ledPitch(el, cols, tr, dpr);   // r893: the drawn readout's own pitch
+  else if (exact) P = Math.max(1, Math.round(tr.height * dpr / rowsN));                        // r897: squares already drawn (a chip's label): their own size
   else {
-    P = Math.floor(tr.height * dpr * .72 / 7);
+    P = Math.floor(tr.height * dpr * .72 / rowsN);
     const room = tr.width * dpr;
     if (cols && cols * P > room) P = Math.floor(room / cols);
     P = Math.max(2, P);
   }
-  const x0 = Math.round((tr.left + tr.width / 2) * dpr - cols * P / 2), y0 = Math.round((tr.top + tr.height / 2) * dpr - 7 * P / 2);
+  const x0 = Math.round((tr.left + tr.width / 2) * dpr - cols * P / 2), y0 = Math.round((tr.top + tr.height / 2) * dpr - rowsN * P / 2);
   const dots = []; let gx = x0;
   glyphs.forEach(g => {
     if (g) g.rows.forEach((row, ry) => row.forEach((on, rx) => { if (on) dots.push({ x: gx + rx * P, y: y0 + ry * P }); }));
-    gx += ((g ? g.w : 3) + 1) * P;
+    gx += ((g ? g.w : sp) + 1) * P;
   });
   return { P, dots, rgb };
 }
@@ -118,7 +121,8 @@ function pxfPlate(el, to, ms) {
   if (!el || !el.isConnected || !to || !to.isConnected) return;
   const lab = el.querySelector('.pt-lab'), box = el.querySelector('.pt-box');
   if (!lab) return;
-  const A = pxfDotsOf(lab), B = pxfDotsOf(to);
+  const cv = lab.querySelector('.pt-dots');
+  const A = cv ? pxfDotsOf(lab, cv.dataset.t, cv.getBoundingClientRect(), true) : pxfDotsOf(lab), B = pxfDotsOf(to);
   if (!A.dots.length || !B.dots.length) return;
   lab.style.visibility = 'hidden';
   if (box) box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(PXF_CFG.fade, ms * .5), easing: 'ease-out', fill: 'forwards' });

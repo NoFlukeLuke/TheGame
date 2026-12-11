@@ -12,7 +12,7 @@ html.skin-machine #payout-overlay.po-tiled,
 html.skin-machine #sv-pick-contrib {
   --am: #ffb02e; --am-hi: #ffd98a; --am-dim: #9a6f2a; --am-ink: #0a0d06;
   --po-pip: #7fd0ff; --po-mult: #ff8a66; --po-coin: #ffd24a; --po-fx: #a6e07a;
-  font-family: 'VT323 Local', 'VT323', monospace !important;
+  font-family: var(--f-text) !important;
   font-size-adjust: none !important;
   color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
 }

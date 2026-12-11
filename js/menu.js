@@ -1,4 +1,4 @@
-const BUILD = "2026-12-08 · r896 · icons that fit; 2d20 counts Queens, unlocks at 400 hands; merged with main r895";
+const BUILD = "2026-12-11 · r897 · Righteous and Caprasimo; Righteous dot matrix; keys and scoring numbers share one size";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

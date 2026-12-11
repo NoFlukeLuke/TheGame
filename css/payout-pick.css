@@ -7,7 +7,7 @@
   padding: 8px 12px; z-index: 9400;
   background: #10131c; border: 2px solid #3a4a6a; border-radius: 10px;
   box-shadow: 0 6px 26px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.6);
-  font-family: 'Share Tech Mono', monospace; color: var(--cream, #e8e4d8);
+  font-family: var(--f-ui); color: var(--cream, #e8e4d8);
   max-width: calc(100vw - 20px); flex-wrap: wrap; justify-content: center;
   pointer-events: auto;
 }
@@ -18,7 +18,7 @@
 @keyframes pkIn { from { opacity: 0; } }
 
 #pick-bar .pk-title {
-  font-family: 'Orbitron', sans-serif; font-size: 13px; letter-spacing: 2px;
+  font-family: var(--f-head); font-size: 13px; letter-spacing: 2px;
   color: #ffd76a; text-shadow: 0 0 10px rgba(255,215,106,.35);
 }
 #pick-bar .pk-sub { font-size: 10px; opacity: .65; letter-spacing: .5px; }

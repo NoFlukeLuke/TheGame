@@ -8,12 +8,12 @@
   flex: 1 1 0; width: auto; min-width: 0; min-height: 132px;
   align-items: center; justify-content: center; gap: 8px; text-align: center;
 }
-.mo-opt-t { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1px; line-height: 1.25; text-transform: uppercase; }
-.mo-opt-c { font-family: 'Share Tech Mono', monospace; font-size: 12px; letter-spacing: 1px; color: var(--gold); }
+.mo-opt-t { font-family: var(--f-ui); font-weight: 700; font-size: 13px; letter-spacing: 1px; line-height: 1.25; text-transform: uppercase; }
+.mo-opt-c { font-family: var(--f-ui); font-size: 12px; letter-spacing: 1px; color: var(--gold); }
 
 .evt-scene.mo-table { gap: 6px; width: 100%; }
 .mo-cmd {
-  font-family: 'VT323 Local', 'VT323', monospace; font-size: 19px; line-height: 22px; min-height: 22px;
+  font-family: var(--f-text); font-size: 19px; line-height: 22px; min-height: 22px;
   letter-spacing: 1px; text-align: left; text-transform: uppercase; color: var(--cream); white-space: nowrap;
 }
 .mo-row { display: flex; justify-content: center; gap: 14px; padding: 22px 0 24px; }   /* the arcs swing into the padding */
@@ -38,7 +38,7 @@
 .mo-tile { flex: 0 0 auto; width: 58px; height: 74px; display: flex; align-items: center; justify-content: center; }
 .mo-tile .reward-cell { position: relative; width: 58px; height: 74px; margin: 0; }
 .mo-name {
-  font-family: 'Share Tech Mono', monospace; font-size: 9px; line-height: 1.1; letter-spacing: .5px; text-transform: uppercase;
+  font-family: var(--f-ui); font-size: 9px; line-height: 1.1; letter-spacing: .5px; text-transform: uppercase;
   text-align: center; color: var(--cream); max-width: 100%;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
@@ -57,8 +57,8 @@
 .mo-leg.rar-epic      { --rc: var(--c-purple); }
 .mo-leg.rar-legendary { --rc: var(--c-magenta); }
 .mo-leg-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.mo-leg-h b { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; color: var(--cream); }
-.mo-leg-h i { font-family: 'Share Tech Mono', monospace; font-style: normal; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--rc, var(--cream-dim)); white-space: nowrap; }
+.mo-leg-h b { font-family: var(--f-ui); font-weight: 700; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; color: var(--cream); }
+.mo-leg-h i { font-family: var(--f-ui); font-style: normal; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--rc, var(--cream-dim)); white-space: nowrap; }
 .mo-leg-d { font-size: 11px; line-height: 1.25; color: var(--cream-dim); margin-top: 2px; }
 .mo-leg.won { border-color: var(--rc, var(--gold)); box-shadow: 0 0 10px -3px var(--rc, var(--gold)); }
 .mo-leg.lost { opacity: .35; }
