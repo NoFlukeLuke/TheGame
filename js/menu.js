@@ -1,4 +1,4 @@
-const BUILD = "2026-12-11 · r904 · Letters protocol (letter tiles, hands are words); Free Association Knack; merged with main r903";
+const BUILD = "2026-12-12 · r905 · lit-square displays sit on whole pixels; the quota's squares no longer blob together";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

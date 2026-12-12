@@ -184,9 +184,12 @@ function kdRead(el, z) {
   return { lines: lines.map(l => ({ text: l.t.trim(), cx: (l.l + l.r) / 2, cy: l.cy, fs: l.fs, a: l.a, small: l.small, g: l.g })).filter(l => l.text).sort((p, q) => p.cy - q.cy), blocks };
 }
 
+// r905: where the dot grid starts in the glass, in WHOLE device px. Half the spare room was
+// x.5 whenever the spare was odd, so every dot was drawn across two pixels and came out soft.
+function kdOrg(W, P) { return Math.floor((W % P) / 2); }
 // Fits the lines on a dot grid of pitch P device px. kinds[i] is 7 or 5.
 function kdTry(L, kinds, P, W, H, s, blocks) {
-  const gap = Math.max(1, Math.round(P * .25)), ox = (W % P) / 2, oy = (H % P) / 2;
+  const gap = Math.max(1, Math.round(P * .25)), ox = kdOrg(W, P), oy = kdOrg(H, P);
   const out = [];
   for (let i = 0; i < L.length; i++) {
     const k = kinds[i], wd = kdLineDots(k, L[i].text);
@@ -206,7 +209,7 @@ function kdTry(L, kinds, P, W, H, s, blocks) {
 // to the glass's width, the lot stacked a clear row of dots apart (two where the words
 // had a wider gap), centred where they were.
 function kdFlow(L, kinds, P, W, H, s) {
-  const gap = Math.max(1, Math.round(P * .25)), ox = (W % P) / 2, oy = (H % P) / 2, fits = (k, t) => kdLineDots(k, t) * P - gap <= W - P;
+  const gap = Math.max(1, Math.round(P * .25)), ox = kdOrg(W, P), oy = kdOrg(H, P), fits = (k, t) => kdLineDots(k, t) * P - gap <= W - P;
   const rows = [];
   for (let i = 0; i < L.length; i++) {
     const k = kinds[i]; let cur = '';
@@ -263,7 +266,7 @@ function kdWrapSmall(text, P, W) {
 // Every word standing, one letter a line, small print flat under it, at pitch P. Null if it does not fit.
 function kdStand(items, P, W, H, s, blocks) {
   if (!items.length) return { P, gap: Math.max(1, Math.round(P * .25)), rows: [], stood: true };
-  const gap = Math.max(1, Math.round(P * .25)), ox = (W % P) / 2, oy = (H % P) / 2;
+  const gap = Math.max(1, Math.round(P * .25)), ox = kdOrg(W, P), oy = kdOrg(H, P);
   const parts = [];   // { rows, small, lines | it }
   for (const it of items) {
     if (it.small) { const w = kdWrapSmall(it.text, P, W); if (!w) return null; w.forEach(t => parts.push({ rows: 5, small: true, text: t, it })); }
@@ -389,12 +392,16 @@ function kdMeasure(el, instant) {
   el.querySelectorAll('canvas.kd-c').forEach(c => { if (c !== st.c) c.remove(); });
   const kr = el.getBoundingClientRect();
   if (!kr.width || !el.offsetWidth) { st.in = null; return; }
-  const z = kr.width / el.offsetWidth, dpr = window.devicePixelRatio || 1, s = z * dpr;
+  const z = kdZoom(el), dpr = window.devicePixelRatio || 1, s = z * dpr;
   const inset = parseFloat(getComputedStyle(el).getPropertyValue('--kr')) || 5;
   const wCss = Math.max(1, el.offsetWidth - 2 * inset), hCss = Math.max(1, el.offsetHeight - 2 * inset);
   const W = Math.max(1, Math.round(wCss * s)), H = Math.max(1, Math.round(hCss * s));
   const sized = st.W !== W || st.H !== H || st.s !== s;
-  if (sized) { st.c.width = W; st.c.height = H; st.c.style.width = wCss + 'px'; st.c.style.height = hCss + 'px'; st.W = W; st.H = H; st.s = s; st.sig = ''; }
+  // r905: the canvas is drawn at exactly W x H device px (wCss x s is a fraction, so it was
+  // stretched by up to a pixel) and starts on a whole device px (the key itself sits at a
+  // fraction): otherwise some rows of dots came out a pixel taller than others.
+  if (sized) { st.c.width = W; st.c.height = H; st.c.style.width = (W / s) + 'px'; st.c.style.height = (H / s) + 'px'; st.W = W; st.H = H; st.s = s; st.sig = ''; }
+  kdSnap(st, z, dpr, inset);
   // r717 (perf): reading the words back is a Range per character. The 600ms check and
   // every class / style change on the key (a press, the fitter) asked for it; when the
   // key's markup and box are what they were, nothing it draws can have moved.
@@ -405,6 +412,26 @@ function kdMeasure(el, instant) {
   const L = read.lines.map(l => ({ ...l, cx: l.cx - inset, cy: l.cy - inset }));
   const blocks = read.blocks.map(b => ({ top: b.top - inset, bot: b.bot - inset }));
   st.in = { L, blocks, items: kdItems(L) };
+}
+// Nudges the canvas (under a pixel, always from the key's own inset, so it never drifts) so
+// its corner lands on a whole device px. Measured on the canvas itself: a border is drawn in
+// whole device px, so working it out from the key's box was off. Not while the key is pressed
+// or springing back: its box is moving, and the next check places it at rest.
+function kdSnap(st, z, dpr, inset) {
+  const el = st.el, c = st.c;
+  if (el.classList.contains('key-dn') || (el.getAnimations && el.getAnimations().some(a => a.playState === 'running'))) return;
+  const r = c.getBoundingClientRect(); if (!r.width) return;
+  const at = (edge, cur) => { const now = parseFloat(cur), e0 = edge - ((isNaN(now) ? inset : now) - inset) * z; return (inset + (Math.round(e0 * dpr) / dpr - e0) / z).toFixed(3) + 'px'; };
+  const l = at(r.left, c.style.left), t = at(r.top, c.style.top);
+  if (c.style.left !== l) c.style.left = l;
+  if (c.style.top !== t) c.style.top = t;
+}
+// The cabinet's zoom. Not the key's rect over its offsetWidth: offsetWidth is a whole number,
+// so on a desktop key that ratio was up to 0.6% off and the canvas was stretched to match.
+function kdZoom(el) {
+  if (el.currentCSSZoom > 0) return el.currentCSSZoom;
+  const s = document.getElementById('stage');
+  return s && s.offsetWidth ? s.getBoundingClientRect().width / s.offsetWidth : 1;
 }
 // Brings the canvas to the key's planned layout: new glyphs fall in, gone ones fall out.
 function kdCommit(st) {

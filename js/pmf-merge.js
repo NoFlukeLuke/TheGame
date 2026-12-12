@@ -410,11 +410,19 @@ function _pmfTextRect(el) {
 function _pmfDotLayer(wrap) {
   if (_pmfDots && _pmfDots.wrap === wrap && _pmfDots.c.isConnected) return _pmfDots;
   _pmfDotsClear();
-  const wr = wrap.getBoundingClientRect(), z = (wr.width / (wrap.offsetWidth || 1)) || 1, dpr = window.devicePixelRatio || 1;
+  const wr = wrap.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const z = (typeof ledZoom === 'function') ? ledZoom(wrap) : ((wr.width / (wrap.offsetWidth || 1)) || 1);
   const c = document.createElement('canvas'); c.className = 'pmf-dots'; c.setAttribute('aria-hidden', 'true');
   c.width = Math.max(1, Math.round(wrap.clientWidth * z * dpr)); c.height = Math.max(1, Math.round(wrap.clientHeight * z * dpr));
+  // r905: drawn at exactly its own device px and starting on a whole one (the tray sits at a
+  // fraction), and the squares are placed from where the canvas really is: they stand on the
+  // readouts' own squares, where they were up to a pixel off and soft.
+  c.style.width = (c.width / dpr / z) + 'px'; c.style.height = (c.height / dpr / z) + 'px';
   wrap.appendChild(c);
-  _pmfDots = { c, x: c.getContext('2d'), wrap, dpr, ox: wr.left + wrap.clientLeft * z, oy: wr.top + wrap.clientTop * z, items: [], raf: 0 };
+  let cr = c.getBoundingClientRect();
+  c.style.left = ((Math.round(cr.left * dpr) / dpr - cr.left) / z) + 'px'; c.style.top = ((Math.round(cr.top * dpr) / dpr - cr.top) / z) + 'px';
+  cr = c.getBoundingClientRect();
+  _pmfDots = { c, x: c.getContext('2d'), wrap, dpr, ox: cr.left, oy: cr.top, items: [], raf: 0 };
   return _pmfDots;
 }
 function _pmfDotsClear() {

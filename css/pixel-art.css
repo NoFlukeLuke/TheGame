@@ -37,6 +37,7 @@ html.px-art :is(#entity-tip, #trick-tooltip, #knack-tooltip, .sleight-tooltip, #
 html.px-art .dnc-particle .pt-box {
   filter: url(#pxa-crisp) !important;
 }
+html.px-art #stage #score-to-go:has(> .led-c) { filter: none !important; }   /* r905: never over a canvas of lit squares (its glow became a block) */
 
 /* 2. No soft light: a hard one-pixel shadow under the words, no blur anywhere on the screens. */
 html.px-art #stage :not(button, button *, #swap-indicator, #swap-indicator *, .card *) { text-shadow: .5px .5px 0 rgba(0,0,0,.7) !important; }

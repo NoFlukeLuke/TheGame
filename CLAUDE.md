@@ -7186,3 +7186,33 @@ paying nothing; three levels played through their reward chains (goals 1,000 / 1
 audit matched; a Schedule run saved, reloaded and resumed with the tables and word list back. Base
 game with Free Association: K, K apart read NOT JOINED, joined they played as a Set of 3, a loose
 discard was refused. Golden: 846 match. No page errors.
+
+## r905 - lit-square displays: the quota's glow, and every canvas on whole device pixels (owner's bug)
+Owner's phone screenshot: the QUOTA number was fat white shapes with a grid over them, digits joined.
+- **The quota:** console mode's crisp-text filter (`#mc-crisp`) is on `#score-to-go`, which is the
+  PARENT of the quota's LED canvas, so the canvas's soft glow was thresholded into a hard white block.
+  `#score-to-go:has(> .led-c) { filter: none }` in css/skin-machine.css (and css/pixel-art.css for
+  `#pxa-crisp`). Phone with the LED matrix on, and every desktop (r834). **A filter that hardens edges
+  never goes on a box that holds a canvas of lit squares.**
+- **Key words** (js/key-dots.js): the dot grid's origin in the glass was half the spare room, x.5
+  when the spare was odd, so every dot straddled two pixels (`kdOrg`, whole px). The canvas was sized
+  in design px from the key's rect over its offsetWidth (a whole number: up to 0.6% off on a desktop
+  key, `kdZoom` now) and sat wherever the key sat; `kdSnap` nudges it under a pixel, from its own
+  inset each time, onto a whole device px (not while the key is pressed or springing).
+- **LED readouts** (js/led-matrix.js `ledDraw`): the padding box's origin was the parent's edge plus
+  its border width, but a border is drawn in whole device px, so the canvas sat up to 0.17 px off.
+  The origin's error is now measured off the canvas once per place the parent sits (`st.org`). A
+  readout that is not on show empties its canvas (the hidden `.rp-lv` left a 300 x 150 blank one).
+  The draw signature carries where the parent sits between device px, so a screen that shifts a
+  fraction after load re-places its canvas at the next 700ms check (the level and quarter stayed off).
+- **Score merge squares** (`_pmfDotLayer`, js/pmf-merge.js) and the flow layer (js/pixel-flow.js) are
+  sized in their own device px and start on a whole one; the merge's squares are placed from where
+  the canvas really is, so they stand exactly on the readouts' squares.
+- **A new dot canvas:** backing size W x H device px, CSS size W / dpr / zoom (zoom from
+  `currentCSSZoom`, never rect over offsetWidth), corner on a whole device px, measured on the canvas.
+Measured in a served headless Chromium at 411x891 (DPR 2.625, the owner's phone), 420x900 (3),
+393x851 (2.75), 1440x820 (1 and 2) and 1536x730 (1.25), LED matrix on: every dot canvas (readouts, keys,
+merge, flow) polled every 110ms through a hand, its tally and the payout: backing size equals drawn
+size and every corner within 0.1 device px of a whole one (before: quota filtered, keys up to 0.63 px
+off and 0.6% stretched, readouts up to 0.17 px off); the only canvases still flagged are score chips in
+flight (scaled and turned on purpose). Score landed on the banked total, no page errors.
