@@ -1,4 +1,4 @@
-const BUILD = "2026-12-12 · r905 · lit-square displays sit on whole pixels; the quota's squares no longer blob together";
+const BUILD = "2026-12-12 · r906 · home menu: THE GAME and the amusement line are gone";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

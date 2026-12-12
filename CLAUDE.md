@@ -7216,3 +7216,9 @@ merge, flow) polled every 110ms through a hand, its tally and the payout: backin
 size and every corner within 0.1 device px of a whole one (before: quota filtered, keys up to 0.63 px
 off and 0.6% stretched, readouts up to 0.17 px off); the only canvases still flagged are score chips in
 flight (scaled and turned on purpose). Score landed on the banked total, no page errors.
+
+## r906 - the home menu's title and tagline (owner)
+Owner: the Obliviscore terminal makes work seem like a game, so it does not call itself one. The
+"THE GAME" line (`#menu-title`, its rule in css/style.css and its two entries in css/type.css) is
+gone, and the tagline under the rule reads "Please continue playing until further notice." alone
+("A LETHE amusement product." removed). "brought to you by Lethe Corp" stays.
