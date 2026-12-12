@@ -128,6 +128,17 @@ feels like a loss of coverage, the alternative to try:
 - Short Circuit's pips and Advanced Interrogation's mult were left at x1.2 when Live Wire and
   High Voltage went to x1.5 (r817); both are x1.5 since r901.
 
+## 0g. MULTI-WORD KEY LABELS IN EVENTS - shorten them (owner, r907: "remind me later")
+
+The owner asked to be reminded to look at the event options that put more than one word on a
+key. A key holds about 7 letters standing on DISCARD and PLAY and about 4 on SWAP; since r907 a
+longer label stands in two or three columns, which fits but reads worse than one word. The
+labels today, for the owner to reword (the owner writes all game text):
+
+- On PLAY: TAKE IT, WALK AWAY, OPEN THE GRID, CHOOSE CARDS, PICK N MORE, NO MORE PULLS.
+- On DISCARD: TAKE NOTHING, FACE THEM, LEAVE AS IT IS.
+- End of run, on PLAY: PLAY AGAIN, BACK TO BUILDS. The Schedule, on PLAY: CLOCK IN.
+
 ## 1. THE SCHEDULE - the owner's plan, in chunks (r656)
 
 The 4 x 4 to-do list shipped in r655 and its line items (idea 1) in r656. The owner's verdicts

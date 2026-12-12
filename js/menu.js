@@ -1,4 +1,4 @@
-const BUILD = "2026-12-12 · r906 · home menu: THE GAME and the amusement line are gone";
+const BUILD = "2026-12-12 · r907 · keys: arrow or boxed count beside the word, words in columns; card ranks in Righteous; score letters from a million";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

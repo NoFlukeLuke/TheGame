@@ -112,9 +112,10 @@ function sbPlaces(st, z, sr) {
   if (gs) { s.swap = s.disc = s.trick = null; }
   // r662: with a key look on, a key another screen has borrowed (REROLL, CONFIRM, BUY...)
   // shows that screen's words alone; the squares would sit on them.
-  const own = id => !sbKeyLook() || (id === 'swap-indicator' ? !!document.querySelector('#swap-indicator .swap-word')
+  // r907: nor a key an event, a briefing or the end screen has borrowed (keysTake, body.kb-keys)
+  const own = id => !document.body.classList.contains('kb-keys') && (!sbKeyLook() || (id === 'swap-indicator' ? !!document.querySelector('#swap-indicator .swap-word')
     : id === 'btn-discard' ? !!document.getElementById('disc-count')
-    : !document.getElementById('btn-play')?.classList.contains('reward-buy'));
+    : !document.getElementById('btn-play')?.classList.contains('reward-buy')));
   if (s.swap && own('swap-indicator')) out.swap = keyCol('swap-indicator', s.swap.n);
   if (s.disc && own('btn-discard')) out.disc = keyCol('btn-discard', s.disc.n);
   const tt = document.getElementById('trick-tray-area');

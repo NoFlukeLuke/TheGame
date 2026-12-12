@@ -178,6 +178,22 @@ function hideTimePopup() {
 }
 // Fill the time popup with LIVE values: interaction costs (incl. reward-grid
 // debuffs), the round's max time, and how many times it's been paused / rewound.
+// r907: the seconds a discard and a swap cost right now, for the Time pop-up and the two keys'
+// own cost lines (render() writes those; they had read a fixed "3s" / "4s" since r113).
+function interactCostsNow() {
+  const _tm = (typeof interactTimeCostMult === 'function') ? interactTimeCostMult() : 1;
+  if (_tm <= 0) return { swap: 0, disc: 0 };
+  const bm = typeof bossInteractMult === 'function' ? bossInteractMult() : 1, kn = id => typeof hasKnack === 'function' && hasKnack(id);
+  // Discard (flat, r727): the tier's figure, 0 with Free Discards, 2x with Spoiled (id hoarder), + reward debuff.
+  let disc = discardSecondsBase();
+  if (kn('free_discards')) disc = 0;
+  else { if (kn('hoarder')) disc = hoarderDiscardSecs(); disc += (discardCostThisRound || 0); }
+  // Swap: the tier's figure, 0 with Free Swaps, 2x with Steady Hand.
+  let swap = swapSecondsBase();
+  if (kn('free_swaps')) swap = 0;
+  else if (kn('steady_hand')) swap = steadyHandSwapSecs();
+  return { swap: Math.round(swap * bm * _tm), disc: Math.round(disc * bm * _tm) };
+}
 function updateInteractCosts() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   // Read the SAME multiplier the two charge sites read (js/round-timers.js), so
@@ -197,18 +213,9 @@ function updateInteractCosts() {
   }
   // Play is 0 by default (r50); a "Hands +Ns" debuff makes it cost that much.
   set('ic-play', `${playHandCostThisRound || 0}s`);
-  // Discard cost (flat, r727): the tier's figure, 0 with Free Discards, 2x with Spoiled (id hoarder), + reward debuff.
-  let disc = discardSecondsBase();
-  if (typeof hasKnack === 'function' && hasKnack('free_discards')) disc = 0;
-  else { if (typeof hasKnack === 'function' && hasKnack('hoarder')) disc = hoarderDiscardSecs(); disc += (discardCostThisRound || 0); }
-  disc = Math.round(disc * (typeof bossInteractMult === 'function' ? bossInteractMult() : 1) * _tm);
-  set('ic-discard', `${disc}s`);
-  // Swap cost: the tier's figure, 0 with Free Swaps, 2x with Steady Hand.
-  let swap = swapSecondsBase();
-  if (typeof hasKnack === 'function' && hasKnack('free_swaps')) swap = 0;
-  else if (typeof hasKnack === 'function' && hasKnack('steady_hand')) swap = steadyHandSwapSecs();
-  swap = Math.round(swap * (typeof bossInteractMult === 'function' ? bossInteractMult() : 1) * _tm);
-  set('ic-swap', `${swap}s`);
+  const _ic = interactCostsNow();
+  set('ic-discard', `${_ic.disc}s`);
+  set('ic-swap', `${_ic.swap}s`);
   // Starting Time less permanent (−5s) penalties. Not a ceiling: rewinds and round-start bonuses go above it.
   const cap  = (typeof startingTimeSeconds === 'function') ? startingTimeSeconds() : ROUND_DURATION;
   set('ic-maxtime', (typeof formatTime === 'function') ? formatTime(Math.max(0, cap)) : `${cap}s`);

@@ -108,12 +108,14 @@ function creditsTxt(n) { return CREDIT_SYM + n; }
 // Sp septillion, Oc octillion, No nonillion, Dc decillion (1e33). Past decillion, powers of
 // ten (1e36, 2.3e40). The LED font prints them upper case (QA, DC...). One table: FMT_BIG_UNITS.
 const FMT_BIG_UNITS = ['k', 'm', 'b', 't', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
-function fmtBig(n, small) {
+function fmtBig(n, small, sig) {
   n = +n || 0;
   const a = Math.abs(n), sg = n < 0 ? '-' : '';
   if (a < 1e5) return small ? small(n) : String(Math.round(n));
   let i = Math.floor(Math.log10(a) / 3) - 1;   // 0 = k
-  const fmt = v => v < 10 ? (Math.round(v * 10) / 10) : Math.round(v);
+  // sig 3 (r907, SCORE and QUOTA): three figures, 1.25m / 12.5m / 125m
+  const fmt = v => sig === 3 ? (v < 10 ? Math.round(v * 100) / 100 : v < 100 ? Math.round(v * 10) / 10 : Math.round(v))
+    : v < 10 ? (Math.round(v * 10) / 10) : Math.round(v);
   let v = fmt(a / Math.pow(1000, i + 1));
   if (v >= 1000) { i++; v = fmt(a / Math.pow(1000, i + 1)); }   // 999.6k reads 1m, not 1000k
   if (i < FMT_BIG_UNITS.length) return sg + v + FMT_BIG_UNITS[i];
@@ -126,8 +128,10 @@ function fmtBig(n, small) {
 // number. Under a trillion every digit with separators (as before); from a trillion up
 // fmtBig's short form (1.2t, 640t, 6.4Sx...), the same form PIPS / MULT / the fused
 // chip show, so a hand's number does not change shape when it lands in SCORE.
-const SCORE_SHORT_FROM = 1e12;
-function scoreTxt(n) { n = +n || 0; return Math.abs(n) >= SCORE_SHORT_FROM ? fmtBig(n) : Math.round(n).toLocaleString(); }
+// r907 (owner): letters from a MILLION, to three figures (1.25m, 12.5m, 125m), so the top row
+// of the display stops shrinking as scores grow. Under a million every digit, as before.
+const SCORE_SHORT_FROM = 1e6;
+function scoreTxt(n) { n = +n || 0; return Math.abs(n) >= SCORE_SHORT_FROM ? fmtBig(n, null, 3) : Math.round(n).toLocaleString(); }
 // Read a number back from any of those forms ('12,345', '640t', '6.4e20').
 function scoreTxtParse(s) {
   s = String(s || '').replace(/[^0-9.a-zA-Z-]/g, '');

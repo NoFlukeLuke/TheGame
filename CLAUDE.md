@@ -7222,3 +7222,33 @@ Owner: the Obliviscore terminal makes work seem like a game, so it does not call
 "THE GAME" line (`#menu-title`, its rule in css/style.css and its two entries in css/type.css) is
 gone, and the tagline under the rule reads "Please continue playing until further notice." alone
 ("A LETHE amusement product." removed). "brought to you by Lethe Corp" stays.
+
+## r907 - keys: the arrow or the count sits beside the word; card ranks in Righteous; score letters from a million (owner)
+- **A key's parts sit side by side** (`kdStand`, js/key-dots.js). A lone mark (the reroll arrow) or a stock
+  count is a SIDE column left of the word, the gap between them on the key's middle (clamped to the
+  glass); words stand in as few columns as the height allows (`kdSplitCols`: one column if it fits, else
+  two or three, level at the top); small print (a cost) lies flat under the lot. `kdItems` marks a line
+  `box` (`KD_COUNT`: `#swap-count`, `#disc-count`, `#play-count`, the shop's `.srr-left`), `mark` (one
+  non-letter glyph) or `small`. **A count is drawn in a box** (a `frame` row: a one-dot frame, the 7-row
+  number inside; "2/3" is 2 over a bar over 3), so Stock display on Numbers reads [4] SWAP, [4] DEFER,
+  [2/3] PLAY. With the dot words on, the count's own text is `position: absolute` (css/stock-bulbs.css)
+  so it no longer changes a key's height. `kdMeasure`'s skip test now includes `<html>`'s classes (the
+  Stock display switch shows or hides the counts without touching the key).
+- **Reroll keys** read ↻ TYPE (SWAP) and ↻ PICKS (DISCARD; was OPTIONS), arrow left of the word. The
+  arrow glyph is redrawn in the 7- and 5-row faces. Handbook line follows.
+- **The keys' cost lines are real** (`interactCostsNow()`, js/game-control.js, also what the Time pop-up
+  reads; written by `render()`): they had printed a fixed "4s" / "3s" since r113. Empty at 0s, so the
+  board's keys are at the big dot size again outside Flow.
+- **No stock squares on a key an event, a briefing or the end screen has borrowed** (`body.kb-keys`,
+  js/stock-bulbs.js): they sat on the words.
+- **Card ranks are Righteous** (css/card-face.css: print and phosphor faces, the mini cards), sized so the
+  capitals stand as tall as VT323's did (0.285 x the card's height).
+- **SCORE and QUOTA read letters from a million**, to three figures (`SCORE_SHORT_FROM` 1e6,
+  `fmtBig(n, null, 3)`: 1.25m, 12.5m, 125m, 1.25b); under a million every digit. PIPS / MULT / FOCUS keep
+  letters from 100k (r806); past decillion, powers of ten (r842). The odometer writes plain text from a million.
+- TODO.md 0g: the owner's reminder to shorten the multi-word event key labels.
+Measured in headless Chromium at 1440x820 and 420x900 (dpr 2): board 4 / 4 / 4 dot pitch with squares and
+with numbers; reward pick, shop and Balance Sheet 3 / 3 / 3, every key standing on both sizes (the
+phone's SWAP key lay flat before); two- and three-word labels (TAKE NOTHING, OPEN THE GRID, LEAVE AS IT
+IS) stood in columns; a real hand with numbers on read 3/3 in the box and scored; 999,999 / 1m, 1.25m /
+2.5m, 18.2m / 25m, 346m / 1.25b on the display. Golden: 846 match. No page errors.

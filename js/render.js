@@ -364,6 +364,9 @@ function render() {
   // for the length of it and an unguarded write throws mid-render.
   { const _dc = document.getElementById('disc-count'); if (_dc) _dc.textContent = `(${discards})`; }
   { const _sc = document.getElementById('swap-count'); if (_sc) _sc.textContent = swaps; }
+  // r907: the keys' cost lines read the real cost (empty at 0s, so the line takes no room)
+  try { const _k = interactCostsNow(); [['swap-cost', _k.swap], ['disc-cost', _k.disc]].forEach(([id, v]) => {
+    const e = document.getElementById(id), t = v > 0 ? v + 's' : ''; if (e && e.textContent !== t) e.textContent = t; }); } catch (e) {}
   // ARMED: exactly two cards selected and stock to spend, so tapping SWAP will
   // do something. It is the only thing that teaches the button - the gesture
   // (double-tap to lift, tap a neighbour) is not guessable, and r326's click
