@@ -267,12 +267,13 @@ function upLadderHTML(id) {
   const lex = t => (typeof lexProse === 'function') ? lexProse(t) : String(t == null ? '' : t);
   const out = [];
   try {
-    for (let t = 0; t <= IMPROVE_MAX_TIER; t++) {
+    const top = improveMaxTier(id);   // r908: a Trick's ladder ends at v5
+    for (let t = 0; t <= top; t++) {
       const open = t <= 1 || t <= was || reveal || (typeof improveTierSeen === 'function' && improveTierSeen(id, t));
       if (!open) { out.push(`<div class="up-row up-dim"><b>v${t + 1}</b><span>Not reached yet.</span></div>`); continue; }
       entityTier[id] = t; applyEntityTiers();
       const d = (row() || {}).desc || '';
-      const nm = (t === IMPROVE_MAX_TIER && typeof V6_NAMES !== 'undefined' && V6_NAMES[id]) ? `<i>${V6_NAMES[id]}.</i> ` : '';
+      const nm = (t === top && typeof V6_NAMES !== 'undefined' && V6_NAMES[id]) ? `<i>${V6_NAMES[id]}.</i> ` : '';
       out.push(`<div class="up-row${t === was ? ' up-now' : ''}"><b>v${t + 1}</b><span>${nm}${highlightKeywords(lex(d))}</span></div>`);
     }
   } finally {

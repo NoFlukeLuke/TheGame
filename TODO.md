@@ -139,6 +139,15 @@ labels today, for the owner to reword (the owner writes all game text):
 - On DISCARD: TAKE NOTHING, FACE THEM, LEAVE AS IT IS.
 - End of run, on PLAY: PLAY AGAIN, BACK TO BUILDS. The Schedule, on PLAY: CLOCK IN.
 
+## 0h. THE UPGRADE CAPS - explain them the first time an upgrade is offered (owner, r908)
+
+Owner: the first time an option to upgrade something appears (not in the walkthrough), say it once:
+Tricks upgrade to v5, Sleights to v4, each Knack has its own count (some 0, some 5). Waits for the
+Sleight and Knack caps to be real (today only Tricks are capped, `UPGRADE_MAX_TIER` in js/improve.js);
+read the numbers from that table, never type them. Candidate sites: the Balance Sheet's upgrade tile,
+the store's upgrade shelf, Flow's UPGRADE step, Spin to Upgrade. The owner's upgrade triage page
+(CLAUDE.md r908) is where the Sleight and Knack ladders get settled.
+
 ## 1. THE SCHEDULE - the owner's plan, in chunks (r656)
 
 The 4 x 4 to-do list shipped in r655 and its line items (idea 1) in r656. The owner's verdicts

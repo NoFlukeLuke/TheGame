@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade triage</title>
+<meta name="claude:search" content="A workbench for reviewing the upgrade ladder of every Trick, Sleight and Knack in a card game. Each entity shows its name, full description and editable numbers on top, with its upgrades listed below as editable rows. Edits, notes and done marks save to the page so the review can be done a few at a time on a phone or a desktop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a one-screen workbench. Phone: the entity on the top half, its upgrades on the
+     lower half, the stepper at the foot; the list is a sheet. Desktop: list | entity | upgrades. */
+  --bg: #e9ecf1;
+  --panel: #ffffff;
+  --sunk: #f3f5f8;
+  --ink: #18202e;
+  --muted: #5b6577;
+  --line: #d3d8e1;
+  --accent: #2d4ccb;
+  --accent-ink: #ffffff;
+  --accent-soft: #e4e9fb;
+  --warn-bg: #fff1cf;
+  --warn-ink: #6e4700;
+  --ok: #17794f;
+  --bad: #b3261e;
+  --r-common: #667085;
+  --r-rare: #1f6fd0;
+  --r-epic: #8038c9;
+  --r-legendary: #a86c00;
+  --f-d: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
+  --f-b: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-m: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #10141b; --panel: #1a202b; --sunk: #141922; --ink: #e7eaf1; --muted: #98a2b5; --line: #2d3545;
+    --accent: #8ea6ff; --accent-ink: #0c1226; --accent-soft: #232c4a;
+    --warn-bg: #3a2c08; --warn-ink: #ffd88a; --ok: #5fd09c; --bad: #ff8b82;
+    --r-common: #9aa3b5; --r-rare: #6aaeff; --r-epic: #c08cff; --r-legendary: #f0b84a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #10141b; --panel: #1a202b; --sunk: #141922; --ink: #e7eaf1; --muted: #98a2b5; --line: #2d3545;
+  --accent: #8ea6ff; --accent-ink: #0c1226; --accent-soft: #232c4a;
+  --warn-bg: #3a2c08; --warn-ink: #ffd88a; --ok: #5fd09c; --bad: #ff8b82;
+  --r-common: #9aa3b5; --r-rare: #6aaeff; --r-epic: #c08cff; --r-legendary: #f0b84a;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.4 var(--f-b); display: flex; flex-direction: column; overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* top bar */
+#bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; flex: none; }
+#bar h1 { font: 700 17px/1 var(--f-d); margin: 0; letter-spacing: -.01em; }
+#status { margin-left: auto; font-size: 12px; color: var(--muted); text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#status.ok { color: var(--ok); } #status.bad { color: var(--bad); }
+#tabs { display: flex; gap: 6px; padding: 8px 12px; flex: none; align-items: stretch; }
+.tab { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 4px; text-align: center; font-weight: 600; font-size: 14px; }
+.tab small { display: block; font: 400 11px/1.2 var(--f-m); color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tab[aria-selected="true"] small { color: inherit; opacity: .85; }
+#open-list { flex: none; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0 12px; font-weight: 600; }
+#banner { flex: none; margin: 0 12px 8px; padding: 8px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-ink); font-size: 13px; display: none; }
+#banner.on { display: block; }
+
+/* work area */
+#work { flex: 1; min-height: 0; border: 0; margin: 0; padding: 0 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#work[disabled] { opacity: .6; }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px; min-height: 0; }
+#ent { flex: 0 1 auto; max-height: 50%; }
+#ups { flex: 1 1 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.chip { border-radius: 99px; padding: 1px 8px; border: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+.rar { appearance: none; -webkit-appearance: none; border: 1px solid currentColor; background: transparent; border-radius: 99px; padding: 1px 8px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.rar-common { color: var(--r-common); } .rar-rare { color: var(--r-rare); } .rar-epic { color: var(--r-epic); } .rar-legendary { color: var(--r-legendary); }
+.mono { font-family: var(--f-m); }
+.name { display: block; width: 100%; border: 0; border-bottom: 1px dashed transparent; background: transparent; font: 700 22px/1.15 var(--f-d); letter-spacing: -.01em; padding: 4px 0 2px; margin-top: 2px; }
+.name:hover, .name:focus { border-bottom-color: var(--line); outline: none; }
+textarea.txt { display: block; width: 100%; border: 1px solid transparent; background: transparent; resize: none; padding: 4px 6px; margin: 2px -6px; border-radius: 6px; line-height: 1.4; overflow: hidden; }
+textarea.txt:hover { border-color: var(--line); }
+textarea.txt:focus { border-color: var(--accent); background: var(--sunk); outline: none; }
+.flag { background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; padding: 5px 8px; font-size: 13px; margin: 6px 0 0; }
+.nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; margin: 8px 0; }
+.num { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.num label { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.num .field, .rn .field { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); }
+.field input { width: 100%; min-width: 0; border: 0; background: transparent; padding: 5px 7px; font: 500 15px var(--f-m); font-variant-numeric: tabular-nums; }
+.field input:focus { outline: none; }
+.field:focus-within { border-color: var(--accent); }
+.field .unit { padding-right: 7px; color: var(--muted); font: 13px var(--f-m); }
+.changed .field, textarea.txt.changed, .name.changed, .note.changed { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.note { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); padding: 6px 8px; }
+.note:focus { border-color: var(--accent); outline: none; }
+
+.uhead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.uhead h2 { font: 700 15px/1.2 var(--f-d); margin: 0; }
+.uhead .count { font: 12px var(--f-m); color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+.row { border-top: 1px solid var(--line); padding: 8px 0; display: grid; grid-template-columns: 38px 1fr 30px; gap: 4px 8px; align-items: start; }
+.row .v { font: 700 15px/1.9 var(--f-d); color: var(--accent); }
+.row .body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.rns { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.rn { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rn .lab { font-size: 13px; color: var(--muted); }
+.rn .was { font: 13px var(--f-m); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rn .field { width: 84px; }
+.x { border: 0; background: transparent; color: var(--muted); width: 30px; height: 30px; border-radius: 6px; font-size: 18px; line-height: 1; }
+.x:hover { background: var(--sunk); color: var(--bad); }
+.mini { border: 0; background: transparent; color: var(--accent); padding: 2px 0; font-size: 13px; text-align: left; }
+.mini + .mini { margin-left: 12px; }
+select.mini { border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px; background: var(--panel); max-width: 100%; }
+.fold { font-size: 12px; color: var(--muted); }
+.add { width: 100%; border: 1px dashed var(--line); background: transparent; border-radius: 8px; padding: 8px; color: var(--accent); font-weight: 600; margin-top: 4px; }
+.add[disabled] { color: var(--muted); cursor: default; }
+details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+details summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+details ol { margin: 6px 0 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+details li b { color: var(--ink); font-family: var(--f-d); margin-right: 6px; }
+.reset { margin-top: 12px; border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 5px 10px; font-size: 13px; color: var(--muted); }
+
+/* foot */
+#foot { flex: none; display: flex; gap: 8px; padding: 8px 12px 10px; align-items: stretch; }
+#foot button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 10px 12px; font-weight: 600; min-width: 64px; }
+#done { flex: 1; }
+#done[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+#pos { flex: none; align-self: center; font: 12px var(--f-m); color: var(--muted); min-width: 58px; text-align: center; }
+
+/* list */
+#list { position: fixed; inset: 0; z-index: 5; background: var(--bg); display: none; flex-direction: column; padding: 10px 12px; gap: 8px; }
+#list.open { display: flex; }
+#list header { display: flex; gap: 8px; }
+#q { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 8px 10px; }
+#close-list { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0 12px; font-weight: 600; }
+#filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.f { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 3px 10px; font-size: 13px; }
+.f[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#rows { flex: 1; min-height: 0; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.li { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 8px 10px; text-align: left; }
+.li:hover { background: var(--sunk); }
+.li.cur { background: var(--accent-soft); }
+.li .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: currentColor; }
+.li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.li .mk { font: 11px var(--f-m); color: var(--muted); white-space: nowrap; }
+.li .mk b { color: var(--warn-ink); background: var(--warn-bg); border-radius: 4px; padding: 0 4px; font-weight: 500; }
+.li .mk i { color: var(--accent); font-style: normal; }
+.li .mk u { color: var(--ok); text-decoration: none; }
+#list footer { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+#copy { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; font-weight: 600; font-size: 13px; }
+#dump { display: none; width: 100%; height: 120px; font: 11px var(--f-m); }
+#dump.on { display: block; }
+
+@media (min-width: 900px) {
+  body { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto auto auto 1fr auto; column-gap: 0; }
+  #bar, #tabs, #banner, #work, #foot { grid-column: 2; }
+  #list { position: static; display: flex; grid-column: 1; grid-row: 1 / -1; border-right: 1px solid var(--line); min-height: 0; }
+  #open-list, #close-list { display: none; }
+  #work { flex-direction: row; }
+  #ent { flex: 1 1 0; max-height: none; }
+  #ups { flex: 1.15 1 0; }
+  #foot { justify-content: center; }
+  #done { flex: 0 1 260px; }
+}
+@media (prefers-reduced-motion: no-preference) { .tab, .li, .f { transition: background .12s; } }
+</style>
+</head>
+<body>
+<div id="bar"><h1>Upgrade triage</h1><div id="status">Loading</div></div>
+<div id="tabs" role="tablist"></div>
+<div id="banner"></div>
+<fieldset id="work" disabled>
+  <section class="pane" id="ent" aria-label="Entity"></section>
+  <section class="pane" id="ups" aria-label="Upgrades"></section>
+</fieldset>
+<div id="foot">
+  <button id="prev" type="button" aria-label="Previous">&larr;</button>
+  <button id="done" type="button" aria-pressed="false">Mark done</button>
+  <div id="pos"></div>
+  <button id="next" type="button" aria-label="Next">&rarr;</button>
+</div>
+<aside id="list" aria-label="All entities">
+  <header><input id="q" type="search" placeholder="Search by name" autocomplete="off"><button id="close-list" type="button">Close</button></header>
+  <div id="filters"></div>
+  <div id="rows"></div>
+  <footer><button id="copy" type="button">Copy all edits</button><span id="copied"></span></footer>
+  <textarea id="dump" readonly aria-label="All edits as text"></textarea>
+</aside>
+
+<script>
+(() => {
+'use strict';
+const CAP = { trick: 4, sleight: 3, knack: 5 };
+const TYPES = [['trick', 'Tricks'], ['sleight', 'Sleights'], ['knack', 'Knacks']];
+const RARS = ['common', 'rare', 'epic', 'legendary'];
+const HINT = {
+  trick: 'Tricks stop at v5. Today\'s v6 is now v5, in the game too. Adjust the steps in between.',
+  sleight: 'A proposal: 3 upgrades, charges up about 25% each. The game still runs the old v2 to v6 until you settle these.',
+  knack: 'No set count for Knacks. Remove the upgrades a Knack should not have.',
+};
+const LABELS = { mult_mult: 'x mult', pip_mult: 'x pips', pips_x: 'x pips', mult_x: 'x mult', chance2: 'second chance', chance_extra: 'extra chance', retrigger_count: 'replays' };
+const LS = 'upgradeTriage.v1';
+
+const $ = id => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const k in (props || {})) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach(c => { if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return el;
+}
+const label = k => LABELS[k] || k.replace(/_/g, ' ');
+
+let BUILD = '', ENTS = [], BY = {};
+const ED = {};            // key -> overrides { done, note, name, rar, desc, nums, up }
+const state = { t: 'trick', key: null, filter: 'all', q: '' };
+const store = { mode: 'wait', ready: false, col: null };
+const dirty = new Set(), busy = {}, again = {}, timers = {};
+
+const keyOf = e => e.t + '_' + e.id;
+const isPct = (e, k) => /chance/.test(k) && allVals(e, k).every(v => Math.abs(v) <= 1);
+function allVals(e, k) { const o = []; const b = e.nums.find(n => n[0] === k); if (b) o.push(b[1]); e.up.forEach(r => { if (k in r.n) o.push(r.n[k]); }); return o; }
+const show = (e, k, v) => v == null ? '' : isPct(e, k) ? String(Math.round(v * 1000) / 10) : String(v);
+function parse(e, k, s) { s = String(s).trim().replace(',', '.').replace(/[%x×s]$/i, ''); if (s === '' || isNaN(+s)) return null; return isPct(e, k) ? Math.round(+s * 10) / 1000 : +s; }
+const defRows = e => e.up.map(r => ({ n: { ...r.n }, x: r.k === 'rule' ? r.d : '', k: r.k, row: r.row == null ? null : r.row, s: r.s || [] }));
+const rowsOf = e => (ED[keyOf(e)] && ED[keyOf(e)].up) || defRows(e);
+const ed = e => (ED[keyOf(e)] = ED[keyOf(e)] || {});
+function edited(e) { const o = ED[keyOf(e)]; return !!o && !!(o.note || o.name != null || o.rar != null || o.desc != null || o.up || (o.nums && Object.keys(o.nums).length)); }
+const isDone = e => !!(ED[keyOf(e)] && ED[keyOf(e)].done);
+const flagged = e => e.flags.some(f => f.startsWith('REVIEW'));
+
+/* ── saving ─────────────────────────────────────────────────────────── */
+function setStatus(text, cls) { const s = $('status'); s.textContent = text; s.className = cls || ''; }
+function buildDoc(k) {
+  const o = ED[k], e = BY[k];
+  if (!o || !e || !(edited(e) || o.done)) return null;
+  const d = { t: e.t, id: e.id, entity: e.name, basis: BUILD, ts: Date.now() };
+  ['done', 'note', 'name', 'rar', 'desc'].forEach(f => { if (o[f] != null && o[f] !== '' && o[f] !== false) d[f] = o[f]; });
+  if (o.nums && Object.keys(o.nums).length) d.nums = { ...o.nums };
+  if (o.up) d.up = o.up.map(r => ({ n: { ...r.n }, x: r.x || '', k: r.k || 'num', row: r.row == null ? null : r.row, s: r.s || [] }));
+  return d;
+}
+function fromDoc(d) {
+  const o = {};
+  ['done', 'note', 'name', 'rar', 'desc'].forEach(f => { if (d[f] != null) o[f] = d[f]; });
+  if (d.nums && typeof d.nums === 'object') o.nums = { ...d.nums };
+  if (Array.isArray(d.up)) o.up = d.up.map(r => ({ n: { ...(r && r.n) }, x: (r && r.x) || '', k: (r && r.k) || 'num', row: r && r.row != null ? r.row : null, s: (r && r.s) || [] }));
+  return o;
+}
+function tidy(e) {   // an override equal to the game's value is no override
+  const o = ED[keyOf(e)]; if (!o) return;
+  if (o.name === e.name) delete o.name;
+  if (o.rar === e.rar) delete o.rar;
+  if (o.desc === e.desc) delete o.desc;
+  if (o.nums) e.nums.forEach(([k, v]) => { if (o.nums[k] === v) delete o.nums[k]; });
+  if (o.up && JSON.stringify(o.up) === JSON.stringify(defRows(e))) delete o.up;
+}
+function touch(e) {
+  if (!store.ready) return;
+  tidy(e);
+  const k = keyOf(e);
+  dirty.add(k); setStatus('Saving');
+  clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 700);
+  paintCounts(); paintListRow(e);
+}
+async function flush(k) {
+  clearTimeout(timers[k]); delete timers[k];
+  if (busy[k]) { again[k] = true; return; }
+  busy[k] = true;
+  let ok = true;
+  try {
+    const doc = buildDoc(k);
+    if (store.mode === 'db') { const ref = store.col.doc(k); if (doc) await ref.set(doc); else await ref.delete(); }
+    else saveLocal();
+  } catch (err) {
+    ok = false;
+    const code = err && err.code;
+    setStatus(code === 'quota_exceeded' ? 'Not saved: storage is full' : code === 'invalid_argument' ? 'Not saved: you can view this page but not change it' : 'Not saved yet. Will retry on your next edit.', 'bad');
+  }
+  busy[k] = false;
+  if (again[k]) { again[k] = false; return flush(k); }
+  if (ok) { dirty.delete(k); if (!dirty.size) setStatus(store.mode === 'db' ? 'All edits saved' : 'Saved on this device', 'ok'); }
+}
+function flushAll() { Object.keys(timers).forEach(flush); }
+function saveLocal() {
+  const all = {}; Object.keys(ED).forEach(k => { const d = buildDoc(k); if (d) all[k] = d; });
+  localStorage.setItem(LS, JSON.stringify(all));
+}
+function unlock() {
+  store.ready = true; $('work').disabled = false;
+  if (!dirty.size) setStatus(store.mode === 'db' ? 'All edits saved' : 'Saved on this device', 'ok');
+}
+async function connect() {
+  let db = null;
+  try { db = (window.claude && typeof claude.use === 'function') ? await claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) {
+    store.mode = 'local';
+    try { const all = JSON.parse(localStorage.getItem(LS) || '{}'); Object.keys(all).forEach(k => { if (BY[k]) ED[k] = fromDoc(all[k]); }); } catch (e) {}
+    $('banner').textContent = 'Not connected to the page\'s storage, so edits stay on this device only. Open the list and use Copy all edits to pass them on.';
+    $('banner').classList.add('on');
+    unlock(); paintAll(); return;
+  }
+  store.mode = 'db'; store.col = db.collection('ents');
+  setStatus('Loading your saved edits');
+  const slow = setTimeout(() => { if (!store.ready) setStatus('Cannot reach your saved edits yet. Still trying.', 'bad'); }, 10000);
+  store.col.limit(1000).onSnapshot(snap => {
+    const seen = new Set();
+    let curChanged = false;
+    snap.docs.forEach(d => {
+      seen.add(d.id);
+      if (!BY[d.id] || dirty.has(d.id) || busy[d.id]) return;
+      const next = fromDoc(d.data() || {});
+      if (JSON.stringify(next) !== JSON.stringify(ED[d.id] || {})) { ED[d.id] = next; if (d.id === state.key) curChanged = true; }
+    });
+    if (!snap.metadata.fromCache) {
+      Object.keys(ED).forEach(k => { if (!seen.has(k) && !dirty.has(k) && !busy[k]) { delete ED[k]; if (k === state.key) curChanged = true; } });
+      clearTimeout(slow);
+      if (!store.ready) { unlock(); curChanged = true; }
+    }
+    paintCounts(); paintList();
+    const a = document.activeElement;
+    if (curChanged && !(a && $('work').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) paintEntity();
+  }, err => {
+    clearTimeout(slow);
+    setStatus('Saved edits are unavailable right now. Reload to try again.', 'bad');
+  });
+}
+addEventListener('pagehide', flushAll);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushAll(); });
+
+/* ── lists and counts ───────────────────────────────────────────────── */
+const ofType = t => ENTS.filter(e => e.t === t);
+function visible() {
+  const q = state.q.trim().toLowerCase();
+  return ofType(state.t).filter(e => {
+    if (q && !(e.name.toLowerCase().includes(q) || e.id.includes(q) || ((ED[keyOf(e)] || {}).name || '').toLowerCase().includes(q))) return false;
+    const f = state.filter;
+    if (f === 'todo') return !isDone(e);
+    if (f === 'flag') return flagged(e);
+    if (f === 'edit') return edited(e);
+    if (f === 'none') return !e.up.length;
+    if (RARS.includes(f)) return ((ED[keyOf(e)] || {}).rar || e.rar) === f;
+    return true;
+  });
+}
+function paintTabs() {
+  const box = $('tabs'); box.textContent = '';
+  TYPES.forEach(([t, name]) => {
+    box.append(h('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(state.t === t), 'data-t': t,
+      onclick: () => { state.t = t; state.key = null; pickFirst(); paintAll(); remember(); } }, name, h('small', { id: 'cnt-' + t })));
+  });
+  box.append(h('button', { id: 'open-list', type: 'button', onclick: () => { $('list').classList.add('open'); $('q').focus(); } }, 'List'));
+  paintCounts();
+}
+function paintCounts() {
+  TYPES.forEach(([t]) => { const el = $('cnt-' + t); if (el) { const l = ofType(t); el.textContent = l.filter(isDone).length + ' / ' + l.length + ' done'; } });
+}
+const FILTERS = [['all', 'All'], ['todo', 'To do'], ['flag', 'Needs review'], ['edit', 'Edited'], ['none', 'No upgrades'], ...RARS.map(r => [r, r[0].toUpperCase() + r.slice(1)])];
+function paintFilters() {
+  const box = $('filters'); box.textContent = '';
+  FILTERS.forEach(([f, name]) => box.append(h('button', { class: 'f', type: 'button', 'aria-pressed': String(state.filter === f),
+    onclick: () => { state.filter = f; paintFilters(); paintList(); paintPos(); } }, name)));
+}
+const rowEls = {};
+function listMarks(e) {
+  const mk = h('span', { class: 'mk' });
+  if (flagged(e)) mk.append(h('b', { text: 'review' }), ' ');
+  if (edited(e)) mk.append(h('i', { text: 'edited' }), ' ');
+  if (isDone(e)) mk.append(h('u', { text: 'done' }));
+  return mk;
+}
+function paintList() {
+  const box = $('rows'); box.textContent = '';
+  for (const k in rowEls) delete rowEls[k];
+  const list = visible();
+  if (!list.length) { box.append(h('div', { class: 'li', text: 'Nothing matches.' })); return; }
+  list.forEach(e => {
+    const k = keyOf(e), o = ED[k] || {};
+    const el = h('button', { class: 'li' + (k === state.key ? ' cur' : ''), type: 'button', onclick: () => { go(k); $('list').classList.remove('open'); } },
+      h('span', { class: 'dot rar-' + (o.rar || e.rar) }), h('span', { class: 'nm', text: o.name || e.name }), listMarks(e));
+    rowEls[k] = el; box.append(el);
+  });
+}
+function paintListRow(e) {
+  const el = rowEls[keyOf(e)]; if (!el) return;
+  const o = ED[keyOf(e)] || {};
+  el.querySelector('.nm').textContent = o.name || e.name;
+  el.querySelector('.dot').className = 'dot rar-' + (o.rar || e.rar);
+  el.querySelector('.mk').replaceWith(listMarks(e));
+}
+function paintPos() {
+  const list = visible(), i = list.findIndex(e => keyOf(e) === state.key);
+  $('pos').textContent = list.length ? (i >= 0 ? i + 1 : '-') + ' / ' + list.length : '0';
+}
+function step(d) {
+  const list = visible(); if (!list.length) return;
+  let i = list.findIndex(e => keyOf(e) === state.key);
+  i = i < 0 ? 0 : (i + d + list.length) % list.length;
+  go(keyOf(list[i]));
+}
+function go(k) {
+  if (state.key && rowEls[state.key]) rowEls[state.key].classList.remove('cur');
+  state.key = k; if (rowEls[k]) { rowEls[k].classList.add('cur'); rowEls[k].scrollIntoView({ block: 'nearest' }); }
+  paintEntity(); remember();
+}
+function pickFirst() { const l = visible(); state.key = l.length ? keyOf(l.find(e => !isDone(e)) || l[0]) : null; }
+function remember() { try { localStorage.setItem(LS + '.at', JSON.stringify({ t: state.t, key: state.key })); } catch (e) {} }
+
+/* ── the entity ─────────────────────────────────────────────────────── */
+function grow(ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+function numField(e, k, value, onset, placeholder) {
+  const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', value: show(e, k, value), placeholder: placeholder || '', 'aria-label': label(k) });
+  inp.addEventListener('input', () => onset(parse(e, k, inp.value)));
+  return h('span', { class: 'field' }, inp, isPct(e, k) ? h('span', { class: 'unit', text: '%' }) : null);
+}
+let prevLabs = [];
+function refreshPrev(e) {
+  const cur = {}; e.nums.forEach(([k, v]) => { cur[k] = v; });
+  const o = ED[keyOf(e)] || {}; Object.assign(cur, o.nums || {});
+  if (typeof e.ch === 'number' && !('charges' in cur)) cur.charges = e.ch;
+  const rows = rowsOf(e);
+  rows.forEach((r, ri) => {
+    prevLabs.filter(p => p.ri === ri).forEach(p => { p.el.textContent = (p.k in cur ? show(e, p.k, cur[p.k]) + (isPct(e, p.k) ? '%' : '') : 'new') + ' →'; });
+    Object.keys(r.n).forEach(k => { if (r.n[k] != null) cur[k] = r.n[k]; });
+  });
+}
+function paintEntity() {
+  const ent = $('ent'), ups = $('ups');
+  ent.textContent = ''; ups.textContent = ''; prevLabs = [];
+  const e = BY[state.key];
+  $('done').setAttribute('aria-pressed', String(!!(e && isDone(e))));
+  $('done').textContent = e && isDone(e) ? 'Done' : 'Mark done';
+  paintPos();
+  if (!e) { ent.append(h('p', { class: 'hint', text: 'Nothing matches this filter.' })); return; }
+  const k = keyOf(e), o = ED[k] || {};
+
+  /* top: who it is */
+  const rar = h('select', { class: 'rar rar-' + (o.rar || e.rar), 'aria-label': 'Rarity', id: 'f-rar' }, RARS.map(r => h('option', { value: r, text: r })));
+  rar.value = o.rar || e.rar;
+  rar.addEventListener('change', () => { ed(e).rar = rar.value; rar.className = 'rar rar-' + rar.value; touch(e); });
+  const meta = h('div', { class: 'meta' }, rar, h('span', { class: 'chip', text: e.t === 'trick' ? (e.fused ? 'Fused Trick' : 'Trick') : e.t === 'sleight' ? 'Sleight' : 'Knack' }),
+    e.act ? h('span', { class: 'chip', text: e.act.replace(/_/g, ' ') }) : null,
+    e.ch != null ? h('span', { class: 'chip', text: e.ch === 'inf' ? 'unlimited charges' : e.ch + ' charges' }) : null,
+    h('span', { class: 'mono', text: e.id }));
+  const name = h('input', { class: 'name' + (o.name != null ? ' changed' : ''), id: 'f-name', type: 'text', value: o.name != null ? o.name : e.name, 'aria-label': 'Name', autocomplete: 'off' });
+  name.addEventListener('input', () => { ed(e).name = name.value; touch(e); name.classList.toggle('changed', ED[k].name != null); });
+  const desc = h('textarea', { class: 'txt' + (o.desc != null ? ' changed' : ''), id: 'f-desc', rows: 1, 'aria-label': 'Description at v1' });
+  desc.value = o.desc != null ? o.desc : e.desc;
+  desc.addEventListener('input', () => { ed(e).desc = desc.value; grow(desc); touch(e); desc.classList.toggle('changed', ED[k].desc != null); });
+  ent.append(meta, name, desc);
+  if (e.top) ent.append(h('div', { class: 'fold', text: 'Renamed at its top version: ' + e.top }));
+  e.flags.forEach(f => ent.append(h('div', { class: 'flag', text: f.replace(/^REVIEW: /, 'Review: ') })));
+  if (e.nums.length) {
+    const grid = h('div', { class: 'nums' });
+    e.nums.forEach(([nk, nv]) => {
+      const cell = h('div', { class: 'num' + (o.nums && nk in o.nums ? ' changed' : '') });
+      cell.append(h('label', { text: label(nk), title: nk }), numField(e, nk, o.nums && nk in o.nums ? o.nums[nk] : nv, v => {
+        const x = ed(e); x.nums = x.nums || {};
+        if (v == null) delete x.nums[nk]; else x.nums[nk] = v;
+        touch(e); cell.classList.toggle('changed', !!(ED[k].nums && nk in ED[k].nums)); refreshPrev(e);
+      }));
+      grid.append(cell);
+    });
+    ent.append(grid);
+  }
+  const note = h('input', { class: 'note', id: 'f-note', type: 'text', placeholder: 'Notes', value: o.note || '', 'aria-label': 'Notes', autocomplete: 'off' });
+  note.addEventListener('input', () => { ed(e).note = note.value; touch(e); });
+  ent.append(note);
+
+  /* bottom: its upgrades */
+  const rows = rowsOf(e), cap = CAP[e.t];
+  ups.append(h('div', { class: 'uhead' }, h('h2', { text: 'Upgrades' }), h('span', { class: 'count', text: rows.length + ' / ' + cap + (rows.length > cap ? ' (over)' : '') })),
+    h('p', { class: 'hint', text: HINT[e.t] }));
+  const own = () => { const x = ed(e); if (!x.up) x.up = defRows(e); return x.up; };
+  const keys = e.nums.map(n => n[0]).concat(typeof e.ch === 'number' && !e.nums.some(n => n[0] === 'charges') ? ['charges'] : []);
+  rows.forEach((r, ri) => {
+    const body = h('div', { class: 'body' });
+    const rns = h('div', { class: 'rns' });
+    Object.keys(r.n).forEach(nk => {
+      const was = h('span', { class: 'was' });
+      prevLabs.push({ ri, k: nk, el: was });
+      rns.append(h('span', { class: 'rn' }, h('span', { class: 'lab', text: label(nk), title: nk }), was,
+        numField(e, nk, r.n[nk], v => { own()[ri].n[nk] = v; touch(e); refreshPrev(e); })));
+    });
+    if (rns.childNodes.length) body.append(rns);
+    const hasText = r.k === 'rule' || !!r.x;
+    if (hasText) {
+      const ta = h('textarea', { class: 'txt', rows: 1, 'aria-label': 'What v' + (ri + 2) + ' reads', placeholder: 'What this upgrade changes' });
+      ta.value = r.x || '';
+      ta.addEventListener('input', () => { own()[ri].x = ta.value; grow(ta); touch(e); });
+      body.append(ta);
+    }
+    const tools = h('div', {});
+    if (!hasText) tools.append(h('button', { class: 'mini', type: 'button', text: '+ rule text', onclick: () => { own()[ri].k = 'rule'; touch(e); paintEntity(); } }));
+    const free = keys.filter(x => !(x in r.n));
+    if (free.length) {
+      const sel = h('select', { class: 'mini', 'aria-label': 'Add a number to v' + (ri + 2) }, h('option', { value: '', text: '+ number' }), free.map(x => h('option', { value: x, text: label(x) })));
+      sel.addEventListener('change', () => { if (!sel.value) return; own()[ri].n[sel.value] = null; touch(e); paintEntity(); });
+      if (tools.childNodes.length) sel.style.marginLeft = '12px';
+      tools.append(sel);
+    }
+    if (tools.childNodes.length) body.append(tools);
+    if (e.t === 'trick' && e.fold && r.row === 5) {
+      const f = e.fold, n = Object.keys(f.n || {}).map(x => label(x) + ' ' + show(e, x, f.n[x]) + (isPct(e, x) ? '%' : '')).join(', ');
+      body.append(h('div', { class: 'fold', text: 'This was v6. The old v5 it replaced: ' + (f.k4 === 'rule' ? f.d : (n || 'no change')) }));
+    }
+    ups.append(h('div', { class: 'row' }, h('div', { class: 'v', text: 'v' + (ri + 2) }), body,
+      h('button', { class: 'x', type: 'button', title: 'Remove this upgrade', 'aria-label': 'Remove v' + (ri + 2), text: '×', onclick: () => { own().splice(ri, 1); touch(e); paintEntity(); } })));
+  });
+  if (!rows.length) ups.append(h('p', { class: 'hint', text: 'No upgrades.' }));
+  const add = h('button', { class: 'add', type: 'button', text: rows.length >= cap ? 'At the limit of ' + cap + ' upgrades' : '+ Add an upgrade', onclick: () => { own().push({ n: {}, x: '', k: 'rule', row: null, s: [] }); touch(e); paintEntity(); } });
+  if (rows.length >= cap) add.disabled = true;
+  ups.append(add);
+  if (e.was && e.was.length) {
+    const ol = h('ol', {});
+    e.was.forEach((d, i) => ol.append(h('li', {}, h('b', { text: 'v' + (i + 2) }), d)));
+    ups.append(h('details', {}, h('summary', { text: 'In the game today (v2 to v6)' }), ol));
+  }
+  if (edited(e)) ups.append(h('button', { class: 'reset', type: 'button', text: 'Reset this one to the game\'s values', onclick: () => { const d = isDone(e); ED[k] = d ? { done: true } : {}; touch(e); paintEntity(); } }));
+  refreshPrev(e);
+  ent.querySelectorAll('textarea.txt').forEach(grow); ups.querySelectorAll('textarea.txt').forEach(grow);
+  ent.scrollTop = 0; ups.scrollTop = 0;
+}
+function paintAll() { paintTabs(); paintFilters(); paintList(); paintEntity(); }
+
+/* ── wiring ─────────────────────────────────────────────────────────── */
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+$('done').addEventListener('click', () => {
+  const e = BY[state.key]; if (!e || !store.ready) return;
+  const now = !isDone(e); ed(e).done = now; touch(e);
+  $('done').setAttribute('aria-pressed', String(now)); $('done').textContent = now ? 'Done' : 'Mark done';
+  if (now) step(1);
+});
+$('close-list').addEventListener('click', () => $('list').classList.remove('open'));
+$('q').addEventListener('input', () => { state.q = $('q').value; paintList(); paintPos(); });
+$('copy').addEventListener('click', async () => {
+  const docs = Object.keys(ED).map(buildDoc).filter(Boolean);
+  const text = JSON.stringify({ basis: BUILD, edits: docs }, null, 1);
+  try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied ' + docs.length + ' edited entries.'; }
+  catch (err) { const d = $('dump'); d.value = text; d.classList.add('on'); d.focus(); d.select(); $('copied').textContent = 'Select the text below and copy it.'; }
+});
+addEventListener('resize', () => document.querySelectorAll('textarea.txt').forEach(grow));
+
+fetch('data.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  BUILD = (String(d.build).match(/r\d+/) || [''])[0];
+  ENTS = d.ents; ENTS.forEach(e => { BY[keyOf(e)] = e; });
+  try { const at = JSON.parse(localStorage.getItem(LS + '.at') || 'null'); if (at && BY[at.key]) { state.t = at.t; state.key = at.key; } } catch (e) {}
+  if (!state.key) pickFirst();
+  setStatus('Connecting');
+  paintAll();
+  connect();
+}).catch(() => setStatus('Could not load the entity list. Reload the page.', 'bad'));
+})();
+</script>
+</body>
+</html>

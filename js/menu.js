@@ -1,4 +1,4 @@
-const BUILD = "2026-12-12 · r907 · keys: arrow or boxed count beside the word, words in columns; card ranks in Righteous; score letters from a million";
+const BUILD = "2026-12-12 · r908 · Tricks stop at v5 (v5 is what v6 was); the upgrade triage page and its dump tool";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

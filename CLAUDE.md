@@ -221,7 +221,7 @@ a tuning note, edited in place from dev -> Probabilities; a new weighted roll go
 `fitEntityName` shrinks names; words never break mid-word. `emGlyph` sizes emoji ink.
 
 ### Entity improvement (`js/improve.js`)
-Tier 0-5 per owned entity, ladder `0 1 2 3 4 7` steps. Allowlist of parameter names only.
+Tier 0-5 per owned entity, ladder `0 1 2 3 4 7` steps (r908: a Trick stops at tier 4, v5, and reads the last row there; see r908). Allowlist of parameter names only.
 `applyBalDescriptions` + the once-only number substitution keep descriptions honest. The badge
 prints tier + 1 (`v2.0` is the first improvement). Primes show as `+N` (violet pill).
 
@@ -7252,3 +7252,38 @@ with numbers; reward pick, shop and Balance Sheet 3 / 3 / 3, every key standing 
 phone's SWAP key lay flat before); two- and three-word labels (TAKE NOTHING, OPEN THE GRID, LEAVE AS IT
 IS) stood in columns; a real hand with numbers on read 3/3 in the box and scored; 999,999 / 1m, 1.25m /
 2.5m, 18.2m / 25m, 346m / 1.25b on the display. Golden: 846 match. No page errors.
+
+## r908 - Tricks stop at v5; the upgrade triage page (`tools/upgrade-triage/`, owner)
+Owner's plan: Tricks v1 to v5 (4 upgrades), Sleights v1 to v4 (3 upgrades, charges up about 25% an
+upgrade), each Knack a count of its own (0 to 5). **Only the Trick cap is in the game so far.**
+- **`UPGRADE_MAX_TIER`** (js/improve.js) `{ trick: 4, sleight: 5, knack: 5 }` is the top tier per type
+  (`improveTypeOf(id)`: an id that is a Knack or Sleight now and a retired Trick row is the Knack / Sleight).
+  **`improveMaxTier(id)`** is the one cap read (canImprove, improvePreview, the ↑ ladder, Builds' ladder,
+  Deluxe Subscription, Trophy Case, Temp, the role-change Knacks); `IMPROVE_MAX_TIER` (5) is only the
+  number of ladder ROWS now. Ladders are still written as six rows. **`improvePlanTier(id, tier)`** is
+  the row a tier reads: at its top tier a type reads the LAST row and skips the ones between, so a
+  Trick's v5 is what its v6 was (rows are cumulative, so the skipped v5's gain is in it). Hooks
+  (`IMPROVE_HOOKS`) are given the ROW and a jump they return is a row (`improveRowTier`); a hook that
+  needs the entity's own tier reads `entityTierOf` (Temp, the Floater). `entityTierOf` clamps, so a
+  saved Trick at the old v6 reads v5. The art class follows the row (`entityTierClass`), so a Trick's
+  v5 wears the top art; the top-version name (`V6_NAMES`) applies at the type's top tier.
+- **A new ladder for a Trick writes its top version in row 5** (row 4 is never read for a Trick).
+- **The triage page** (artifact "Upgrade triage", slug `66c45ba8-07bb-4236-a135-902b41c39209`): one
+  page, Tricks / Sleights / Knacks. Top: name, rarity, the v1 sentence, every BAL number, a notes line.
+  Below: one row per upgrade (numbers only for a number step, the whole sentence for a rule change).
+  Everything is editable; edits save to the page's own store, one document per entity at
+  `ents/<type>_<id>` (`{ done, note, name, rar, desc, nums, up: [{ n, x, k, row, s }], basis }`; read
+  them with `db_list` on the slug). Tricks open on the game's ladder; **Sleights open on a PROPOSAL**
+  (3 upgrades, charges compounding +25%, the old ladder's distinct changes laid over them); Knacks on
+  today's ladder with do-nothing rows dropped. REVIEW flags: 5 Tricks whose old v5 AND v6 were both rule
+  changes (Perfect Timing, To the Clouds, Small Change, Cloud Nine, Employee of the Month), and the
+  Sleights whose changes were folded.
+- `node tools/upgrade-triage/dump.js` rewrites `tools/upgrade-triage/page/data.json` from the game
+  (rerun and republish both files after applying a batch of the owner's edits; stored edits carry the
+  build they were made against in `basis`). The page source is `tools/upgrade-triage/page/index.html`.
+- Not built: the first-upgrade explainer (TODO.md 0h), the Sleight and Knack caps.
+Measured in headless Chromium at 1440x820 and 420x900 through `?lab`: Perk Package, High Voltage, Cloud
+Nine upgraded 4 times and refused a 5th (v5.0, top art, +96 mult, the second line marked, 24 cards
+added), Straight Shot once to v5, a Sleight and a Knack still 5 times; a Trick saved at tier 5 read v5
+with its top name; the ↑ ladder printed 5 rows for a Trick and 6 for a Sleight. Golden: 846 match.
+
