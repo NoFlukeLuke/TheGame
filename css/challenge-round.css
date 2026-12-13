@@ -235,3 +235,22 @@ body.crfx-raise #grid .cr-card.cr-raised { border-color: #ff5c5c; animation: cr-
 /* r685: Stacked primes a Trick from a Sleight on the grid: the Sleight flashes violet. */
 #grid .sleight-card.stk-fire { animation: stkFire 0.9s ease-out; }
 @keyframes stkFire { 0%, 100% { filter: none; } 30% { filter: brightness(1.5) drop-shadow(0 0 8px #b48cff); } }
+
+/* ── r911 (owner): the details screen a tap on a challenge card opens (crInfoOpen):
+   the board screen's amber glass, one wireframe box each for the requirement, the
+   time left, the progress and the reward ── */
+.cri-screen .bs-body { display: flex; flex-direction: column; justify-content: center; }
+.cri-wrap { display: flex; flex-direction: column; gap: 14px; padding: 6px 2px; }
+.cri-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cri-box {
+  position: relative; box-sizing: border-box; padding: 12px 8px 7px; text-align: left;
+  border: 1px solid var(--am-dim); border-radius: 2px; color: var(--am-hi);
+  font-size: 17px; line-height: 1.15;
+}
+.cri-box > b { position: absolute; left: 6px; top: -8px; padding: 0 4px; font-weight: normal; font-size: 13px; letter-spacing: 1px; background: #0e150a; color: var(--am); line-height: 1; }
+.cri-box > span { display: block; }
+.cri-box small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.1; color: var(--am-dim); }
+.cri-two .cri-box > span { font-size: 22px; line-height: 1; }
+.cri-pips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-style: normal; }
+.cri-pips > i { width: 11px; height: 11px; box-sizing: border-box; border: 1px solid var(--am); }
+.cri-pips > i.on { background: var(--am-hi); box-shadow: 0 0 5px rgba(255,176,46,.6); }

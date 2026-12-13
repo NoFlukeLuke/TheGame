@@ -419,8 +419,85 @@ function crShowInfo(r, c) {
   const pays = (typeof crrInfoText === 'function') ? ' ' + crrInfoText(q) : '';
   showMessage(`⚑ ${crReqText(q)}${extra ? extra + '.' : ''}${ladder}${pays}`, 'var(--c-amber, #ffb347)', { ms: 4200 });
 }
+// ── The details screen (r911, owner) ────────────────────────────────────────
+// A tap on a challenge card PAUSES THE GAME and brings its details up on the board:
+// what it asks, the time left, the progress and the reward. The clock is held as a
+// claim on gameTimerPaused (the round tick, so the card's own clock too) and given
+// back when the screen closes, unless a screen between rounds has taken the board.
+// PLAY reads RESUME while it is up; the other two keys are idle.
+let _crInfo = null;   // { id, ctl, held, timer, sig }
+function crInfoOpenNow() { return !!_crInfo; }
+function _crClock(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function crInfoHTML(cd) {
+  const q = cd.cr, [done, of] = crProg(q), id = crPayOf(q), r = CRR[id] || CRR.credits;
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const box = (title, main, small) => `<div class="cri-box"><b>${title}</b><span>${main}</span>${small ? `<small>${small}</small>` : ''}</div>`;
+  const stage = q.ladder.length > 1 ? `Stage ${q.tier + 1} of ${q.ladder.length}.` : '';
+  let prog;
+  if (q.kind === 'big') prog = done >= of ? 'Done' : `Best ${done.toLocaleString()} of ${of.toLocaleString()}`;
+  else prog = `${done} of ${of}`;
+  if (q.done === 'won' || crCleared(q)) prog = 'Cleared';
+  let boxes = '';
+  if (q.kind !== 'big' && of <= 8) { boxes = '<i class="cri-pips">'; for (let i = 0; i < of; i++) boxes += `<i class="${i < done ? 'on' : ''}"></i>`; boxes += '</i>'; }
+  const pen = crTimed(q.src) ? `Runs out: ${esc((r.penCan() ? r : CRR.credits).penSay)}.` : '';
+  const time = crTimed(q.src) ? _crClock(q.timeLeft) : _crClock(typeof clockToGo === 'function' ? clockToGo() : roundSeconds);
+  const timeNote = crTimed(q.src) ? pen : 'The level clock.';
+  const pays = esc(r.say(Math.max(0, q.tier))) + '.';
+  const raise = (q.ladder.length > 1 && q.tier === 0) ? `Raised to stage 2: ${esc(r.say(1))}.` : '';
+  return `<div class="cri-wrap">`
+       + box('REQUIREMENT', esc(crReqText(q)), stage)
+       + `<div class="cri-two">` + box('TIME LEFT', time, timeNote) + box('PROGRESS', prog + boxes, '') + `</div>`
+       + box('REWARD', pays, raise)
+       + `</div>`;
+}
+function crInfoClose() {
+  const h = _crInfo; if (!h) return;
+  _crInfo = null;
+  clearInterval(h.timer);
+  document.removeEventListener('keydown', h.onKey, true);
+  if (h.ctl) h.ctl.close(true);
+  if (typeof keysReturn === 'function' && h.keys) keysReturn();
+  // the clock is ours to give back only while no screen between rounds has the board
+  if (h.held && !roundEnded && !(typeof readHoldScreenUp === 'function' && readHoldScreenUp())
+      && !(typeof runIsOver === 'function' && runIsOver())) gameTimerPaused = false;
+  if (typeof sfxKeyClick === 'function') { try { sfxKeyClick('up'); } catch (e) {} }
+}
+function crInfoOpen(r, c) {
+  const cd = gridData[r]?.[c];
+  if (!cd || !cd.cr || !cd.cr.ladder || _crInfo) return;
+  const stageOk = typeof boardScreenOpen === 'function' && typeof bsStage === 'function' && bsStage();
+  if (!stageOk || roundEnded || (typeof runIsOver === 'function' && runIsOver())
+      || (typeof keysTaken === 'function' && keysTaken())) { crShowInfo(r, c); return; }
+  const h = { id: cd._id, held: false, keys: false };
+  const hold = () => { if (!roundEnded && !gameTimerPaused) { gameTimerPaused = true; h.held = true; } };
+  hold();
+  const ctl = boardScreenOpen({ head: '> CHALLENGE · GAME PAUSED', html: crInfoHTML(cd), cls: 'cri-screen',
+    keys: [{ label: 'RESUME', primary: true, fn: () => crInfoClose() }] });
+  if (!ctl) { if (h.held) gameTimerPaused = false; crShowInfo(r, c); return; }
+  h.ctl = ctl; _crInfo = h;
+  if (typeof keysTake === 'function') { keysTake({ play: { word: 'RESUME', fn: () => crInfoClose() } }); h.keys = true; }
+  // a tap on the glass once the header is typed resumes (the quarter screen's rule)
+  ctl.el.addEventListener('pointerdown', e => { if (!ctl.finishTyping && !e.target.closest('.bs-key')) crInfoClose(); }, true);
+  h.onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); crInfoClose(); } };
+  document.addEventListener('keydown', h.onKey, true);
+  // While it is up: hold the clock if something else let it go, follow the card,
+  // and leave when the card or the level is gone.
+  h.timer = setInterval(() => {
+    if (_crInfo !== h) return;
+    const hit = crFindById(h.id);
+    if (!hit || roundEnded || (typeof runIsOver === 'function' && runIsOver())
+        || (typeof readHoldScreenUp === 'function' && readHoldScreenUp())
+        || (typeof boardScreenOpenNow === 'function' && boardScreenOpenNow() !== ctl)) { crInfoClose(); return; }
+    hold();
+    const html = crInfoHTML(hit[2]);
+    if (html !== h.sig) { h.sig = html; ctl.body.innerHTML = html; }
+  }, 250);
+  h.sig = crInfoHTML(cd);
+}
+
 // A tap on a challenge card (input.js). On a cleared card: tap takes the banked
-// payout, double-tap raises. Otherwise it reads out what the card asks.
+// payout, double-tap raises. Otherwise (r911) it pauses the game and opens the
+// card's details (crInfoOpen).
 // r681 (owner): the take waits 0.15s longer for a second tap than a card's double-tap (0.35s).
 const CR_TAP_WAIT_MS = 500;
 let _crTapAt = 0, _crTapId = null, _crTapTimer = null;
@@ -428,7 +505,7 @@ function crTap(r, c) {
   const cd = gridData[r]?.[c];
   if (!cd || !cd.cr) return;
   if (crFxOn('press') && !cd.cr.done) crFxPress(cd);
-  if (!crCanRaise(cd.cr)) { crShowInfo(r, c); return; }
+  if (!crCanRaise(cd.cr)) { if (!cd.cr.done) crInfoOpen(r, c); return; }
   const now = Date.now();
   if (_crTapId === cd._id && now - _crTapAt < CR_TAP_WAIT_MS) {
     clearTimeout(_crTapTimer); _crTapId = null;
@@ -1047,6 +1124,7 @@ function crTakePrize() {
   return won;
 }
 function crReset() {
+  if (_crInfo) crInfoClose();
   crFailGen++; crFailing.clear();   // drops a failed card's penalty bursts still to come
   crTele.forEach(t => { if (t.el) t.el.remove(); clearTimeout(t.timer); });
   crRound = null; crArmed = null; crFlow = null; crSpot = null; crHandPlays = {}; crTele = []; crQueue = []; crRecent = []; crFallSnap = null;

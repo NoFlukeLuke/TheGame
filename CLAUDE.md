@@ -7336,3 +7336,22 @@ Weight `CR_RANK_W` (5 in Letters, 1 elsewhere). Face: `PLAY K`, `PLAY K+7`, `PLA
 Measured in headless Chromium at 1440x820 and 420x900, Flow Letters and Classic: a rank card landed,
 a hand holding the rank and not touching the card, played by real taps, cleared its stage; faces for
 one letter, two letters and x3 inside the card; no page errors. Golden: 846 match.
+
+## r911 - a tap on a challenge card pauses the game and opens its details (owner)
+js/challenge-round.js `crInfoOpen(r, c)` (from `crTap`, for a card that is not cleared and not done):
+a board screen (`cri-screen`, css/challenge-round.css) with four wireframe boxes: REQUIREMENT
+(`crReqText`, and the stage of a two-stage card), TIME LEFT (the card's own clock and what running out
+costs; a challenge round's card shows the level clock), PROGRESS (n of N with boxes) and REWARD (this
+stage's, and the raised one). The header reads "> CHALLENGE · GAME PAUSED". **The pause is a claim on
+`gameTimerPaused`** (the round tick, so the card's clock holds too), given back in `crInfoClose` unless
+the level ended or a between-rounds screen has the board; a 250ms check re-takes the clock if something
+else let it go, repaints the boxes when they change, and closes when the card or the level is gone.
+PLAY is borrowed as RESUME (`keysTake`), so no hand can be played under it. Closed by RESUME (the
+screen's key or PLAY), a tap on the glass once the header is typed, or Escape. `crInfoOpenNow()`.
+r453's printed "what the card asks" notice (`crShowInfo`) is only the fallback (no stage, the level
+over, the keys already borrowed). **A cleared card waiting for take-or-raise keeps tap = take,
+double-tap = raise** (r465): it does not open the screen.
+Measured in headless Chromium at 1440x820 (click) and 420x900 (tap), Flow Letters and Classic: the tap
+opened the screen, the level clock and the card's clock held for 3s, PLAY read RESUME and played no
+hand, RESUME / a tap on the glass / Escape each closed it and both clocks ran again; nothing past the
+glass, no scroll, no page errors. Golden: 846 match.

@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r910 · challenge cards can name a rank (a letter in Letters); Letters asks for no hand types";
+const BUILD = "2026-12-13 · r911 · a tap on a challenge card pauses the game and opens its details";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
