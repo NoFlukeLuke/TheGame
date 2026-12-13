@@ -213,6 +213,27 @@ const _crTouch = l => l.map(t => ({ d: Math.min(3, t.d + 1), n: t.n }));
 // Pair on every board, Run of 3 73%, Straight 34%, Flush 17%, Four of a Kind 1-2%).
 const CR_HAND_SIZE = { 'Pair': 2, 'Three of a Kind': 3, 'Run of 3': 3, 'Two Pair': 4, 'Run of 4': 4, 'Four of a Kind': 4,
                        'Straight': 5, 'Flush': 5, 'Full House': 5 };
+// r910 (owner): "play a hand with a K in it". The rank is one the board holds now
+// (a random board card's, so common ranks come up more), with two or more copies
+// in the deck. Wilds are not a rank. `n` different ranks, or null if the board
+// cannot name that many.
+function _crRankPick(n) {
+  const cnt = {};
+  (typeof everyDeckCard === 'function' ? everyDeckCard() : []).forEach(c => { if (crOrdinary(c) && !isWildCard(c)) cnt[c.rank] = (cnt[c.rank] || 0) + 1; });
+  const pool = [];
+  for (let r = 0; r < gridRows; r++) for (let c = 0; c < gridCols; c++) {
+    const cd = gridData[r]?.[c];
+    if (crOrdinary(cd) && !isWildCard(cd) && !cd._temp && (cnt[cd.rank] || 0) >= 2) pool.push(cd.rank);
+  }
+  const out = [];
+  while (out.length < n) {
+    const left = pool.filter(rk => !out.includes(rk));
+    if (!left.length) return null;
+    out.push(_crPick(left));
+  }
+  return out;
+}
+const _crLetters = () => typeof lettersOn === 'function' && lettersOn();
 // Every type the board can actually support right now, with its ladder.
 function crTypeDefs() {
   const sel = limits.selection.current, can = _crCanMake(), out = [];
@@ -220,8 +241,20 @@ function crTypeDefs() {
   // Every ask but the fall cards and "N hands touching" comes in both tiers.
   const both = t => { out.push({ ...t, touch: false }); out.push({ ...t, touch: true, ladder: _crTouch(t.ladder) }); };
   const tight = h => (CR_HAND_SIZE[h] || 3) >= sel;
-  const named = (list, easy, hard) => list.filter(h => can.has(h)).forEach(h => both({ kind: 'hand', hand: h, ladder: tight(h) ? hard(h) : easy(h) }));
+  // r910 (owner): a Letters run asks for no hand types (a word's type is not chosen).
+  const lt = _crLetters();
+  const named = (list, easy, hard) => { if (!lt) list.filter(h => can.has(h)).forEach(h => both({ kind: 'hand', hand: h, ladder: tight(h) ? hard(h) : easy(h) })); };
   out.push({ kind: 'touch', ladder: _crL([1, 3], [2, 5], [3, 7]) });
+  // r910 (owner): a hand holding a named rank (a letter, in Letters), anywhere on the
+  // board: never a touching tier. At Hand Limit 5+ a second card asks for two
+  // different ranks in one hand.
+  const r1 = _crRankPick(1), r2 = sel >= 5 ? _crRankPick(2) : null;
+  if (r1) out.push({ kind: 'rank', ranks: r1, ladder: _crL([1, 1], [2, 2]) });
+  if (r2) out.push({ kind: 'rank', ranks: r2, ladder: _crL([2, 1], [3, 2]) });
+  // A Letters run leans on the letter ask at every difficulty: 2 words with one
+  // letter, and 3 with another, so a harder card is still a letter card.
+  const r3 = lt ? _crRankPick(3) : null;
+  if (r3) { out.push({ kind: 'rank', ranks: [r3[1]], ladder: _crL([2, 2], [3, 3]) }); out.push({ kind: 'rank', ranks: [r3[2]], ladder: _crL([3, 3], [3, 4]) }); }
   named(CR_HANDS_LOW, () => _crL([1, 3], [2, 5], [3, 7]), () => _crL([1, 2], [2, 3], [3, 5]));
   named(CR_HANDS_MID, () => _crL([1, 2], [2, 3], [3, 5]), () => _crL([2, 1], [3, 2]));
   named(CR_HANDS_TOP, () => _crL([2, 1], [3, 2]), () => _crL([3, 1], [3, 2]));
@@ -229,7 +262,7 @@ function crTypeDefs() {
   // whole hand, owner: "crazy hard"); at 4 the hand has one spare card.
   if (sel >= 4) both({ kind: 'suit', suit: _crPick(suits), per: 3, ladder: sel === 4 ? _crL([2, 1], [3, 2]) : _crL([1, 1], [2, 2], [3, 3]) });
   if (sel >= 4) both({ kind: 'size', per: 4, ladder: sel === 4 ? _crL([2, 1], [3, 2]) : _crL([1, 2], [2, 4], [3, 6]) });
-  if (can.size >= 3) both({ kind: 'types', ladder: can.size >= 5 ? _crL([2, 3], [3, 5]) : _crL([2, 3], [3, can.size]).filter((t, i, a) => i === 0 || t.n > a[0].n) });
+  if (can.size >= 3 && !lt) both({ kind: 'types', ladder: can.size >= 5 ? _crL([2, 3], [3, 5]) : _crL([2, 3], [3, can.size]).filter((t, i, a) => i === 0 || t.n > a[0].n) });
   both({ kind: 'big', ladder: _crL([2, _crBigTarget(1.3)], [3, _crBigTarget(1.8)]) });
   out.push({ kind: 'colfall', ladder: _crL([1, 2], [2, 3], [3, 5]) });
   out.push({ kind: 'rowhit', ladder: _crL([1, 2], [2, 3], [3, 5]) });
@@ -253,9 +286,12 @@ function crRollReq(b) {
 const CR_HAND_W = { 'Two Pair': 0.8, 'Run of 4': 0.8, 'Straight': 0.6, 'Flush': 0.5, 'Full House': 0.5,
                     'Four of a Kind': 0.25 };
 const CR_UNPLAYED_W = 0.6, CR_UNPLAYED_AFTER = 5;
+// r910 (owner): how often a card names a rank. A Letters run leans on it.
+const CR_RANK_W = { letters: 5, other: 1 };
 function crReqWeight(t) {
   // r555: the two tiers of one ask share a little more than one ask's weight.
   const two = ('touch' in t) ? 0.6 : 1;
+  if (t.kind === 'rank') return _crLetters() ? CR_RANK_W.letters : CR_RANK_W.other;
   if (t.kind !== 'hand') return two;
   const plays = crHandPlays || {}, total = Object.values(plays).reduce((a, b) => a + b, 0);
   return two * (CR_HAND_W[t.hand] ?? 1) * (total >= CR_UNPLAYED_AFTER && !plays[t.hand] ? CR_UNPLAYED_W : 1);
@@ -279,15 +315,21 @@ function crHandShort(h) {
   if (l.fam === 'TWO') return '2 PAIR';
   return l.fam + (l.size ? (/^\d/.test(l.size) ? ' OF ' : ' ') + l.size : '');
 }
+// r910: what a hand and a card are called on a challenge card (a word and a letter
+// in a Letters run), and "a K" / "an A".
+function _crNoun(k) { const lt = _crLetters(); return k === 'hand' ? (lt ? 'word' : 'hand') : (lt ? 'letter' : 'card'); }
+function _crA(rk) { return ((_crLetters() ? /^[AEFHILMNORSX]$/ : /^(A|8)$/).test(String(rk)) ? 'an ' : 'a ') + rk; }
+function _crSuit(s) { return typeof lettersColorWord === 'function' ? lettersColorWord(s) : s; }
 function crReqShort(q) {
   if (!q) return '';
-  const n = crTarget(q);
+  const n = crTarget(q), H = _crNoun('hand').toUpperCase(), C = _crNoun('card').toUpperCase();
   switch (q.kind) {
-    case 'touch':   return `${n} HANDS TOUCHING`;
+    case 'touch':   return `${n} ${H}S TOUCHING`;
     case 'hand':    return n > 1 ? `${n}× ${crHandShort(q.hand)}` : crHandShort(q.hand);
-    case 'suit':    return `${q.per}${q.suit} IN A HAND`;
-    case 'size':    return `${n}× ${q.per}+ CARDS`;
-    case 'big':     return `${n.toLocaleString()} IN 1 HAND`;
+    case 'rank':    return `PLAY ${q.ranks.join('+')}${n > 1 ? ' ×' + n : ''}`;   // one line: a 5 x 5 card is small
+    case 'suit':    return _crLetters() ? `${q.per} ${String(_crSuit(q.suit)).toUpperCase()} IN A ${H}` : `${q.per}${q.suit} IN A HAND`;
+    case 'size':    return `${n}× ${q.per}+ ${C}S`;
+    case 'big':     return `${n.toLocaleString()} IN 1 ${H}`;
     case 'types':   return `${n} HAND TYPES`;
     case 'colfall':
     case 'rowhit':  return `IMPACT ${n}×`;
@@ -297,13 +339,15 @@ function crReqShort(q) {
 function crReqText(q, tier) {
   if (!q) return '';
   const n = q.ladder[tier == null ? q.tier : tier].n;
-  const T = q.touch ? ' The hand must touch this card.' : '';   // r555: the touching tier
+  const T = q.touch ? ` The ${_crNoun('hand')} must touch this card.` : '';   // r555: the touching tier
+  const H = _crNoun('hand'), C = _crNoun('card');
   switch (q.kind) {
-    case 'touch':   return `Score ${n} hands that touch this card.`;
+    case 'touch':   return `Score ${n} ${H}s that touch this card.`;
     case 'hand':    return (n > 1 ? `Score ${n} ${q.hand}s.` : `Score a ${q.hand}.`) + T;
-    case 'suit':    return `Score a hand with ${q.per} or more ${q.suit} cards.` + T;
-    case 'size':    return `Score ${n} hands of ${q.per} or more cards.` + T;
-    case 'big':     return `Score ${n.toLocaleString()} or more in one hand.` + T;
+    case 'rank':    return `Score ${n > 1 ? n + ' ' + H + 's' : 'a ' + H} with ${q.ranks.map(_crA).join(' and ')} in ${n > 1 ? 'each' : 'it'}.`;
+    case 'suit':    return `Score a ${H} with ${q.per} or more ${_crSuit(q.suit)} ${_crLetters() ? 'tiles' : 'cards'}.` + T;
+    case 'size':    return `Score ${n} ${H}s of ${q.per} or more ${C}s.` + T;
+    case 'big':     return `Score ${n.toLocaleString()} or more in one ${H}.` + T;
     case 'types':   return `Score ${n} different hand types.` + T;
     // r517 (owner): either kind takes an IMPACT both ways: the card falls, or a card lands on it.
     case 'colfall': return `Impact this card ${n} times: make it fall, or land a card on it. No discards in its column.`;
@@ -567,6 +611,8 @@ function crOnHand(hand, handCells, finalScore) {
     switch (q.kind) {
       case 'touch': if (touches(r, c)) { q.prog++; inc = true; } break;
       case 'hand':  if (hand === q.hand) { q.prog++; inc = true; } break;
+      // r910: every named rank is in the hand (a second rank counts; a wild is no rank)
+      case 'rank':  if ((q.ranks || []).every(rk => cards.some(x => !isWildCard(x) && (x.rank === rk || x.rank2 === rk)))) { q.prog++; inc = true; } break;
       case 'suit':  if (cards.filter(x => x.suit === q.suit && !isWildCard(x)).length >= q.per) { q.prog++; inc = true; } break;
       case 'size':  if (handCells.length >= q.per) { q.prog++; inc = true; } break;
       case 'big':   if (finalScore > q.prog) { q.prog = Math.round(finalScore); inc = true; } break;

@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r909 · Letters: red, yellow, blue tiles with no suit mark; the letter twice the size";
+const BUILD = "2026-12-13 · r910 · challenge cards can name a rank (a letter in Letters); Letters asks for no hand types";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

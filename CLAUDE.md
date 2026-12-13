@@ -7314,3 +7314,25 @@ Measured in headless Chromium at 1440x820 and 420x900 (Flow and the Schedule): 2
 `.suit` element on any tile, no letter past its tile, a word played by real taps with the preview
 copies at the same size and no suit, audit 77 / 77; a Classic run after it had its suits, colours and
 marks back. Golden: 846 match. No page errors.
+
+## r910 - challenge cards can name a rank; a Letters run asks for no hand types (owner)
+js/challenge-round.js. New ask kind **`rank`**: score a hand that holds a named rank (a word with a
+named letter, in Letters). Never a touching tier (it is pushed plain, not through `both`). The rank is
+one the board holds when the card is rolled (`_crRankPick(n)`: a random ordinary board card's, so
+common ranks come up more; two or more copies in the deck; never a wild or a temp card). A dual card's
+second rank counts; a wild does not. Ladders: one rank, 1 hand then 2 (difficulty 1 / 2); **at Hand
+Limit 5+ a second def names TWO different ranks in one hand**, 1 hand then 2 (difficulty 2 / 3).
+Weight `CR_RANK_W` (5 in Letters, 1 elsewhere). Face: `PLAY K`, `PLAY K+7`, `PLAY K ×2`.
+- **Letters:** no `hand` and no `types` asks (`crTypeDefs` skips them), and two more letter defs so
+  harder cards are letter cards too: 2 words with a letter (d2), 3 with another (d3). Measured over
+  1,000 rolls a difficulty at Hand Limit 3: a letter ask is 62% of d1 cards, 88% of d2 and d3; the rest
+  are touching, fall cards and "N in one word". The other asks read word / letter / the colour's
+  name (`_crNoun`, `_crSuit`). The Schedule's priority accounts drop `types`, `specialist` and `widenet`
+  there (`avail`, js/guided-mode.js).
+- **Other modes** (Classic at Hand Limit 3, 1,000 rolls a difficulty): the rank ask is 19% of d1 cards;
+  at 5, one rank 13% of d1 and two ranks 15% of d2.
+- The stage line and the ask scale with the card's width (css/challenge-round.css: they were fixed 10
+  and 11px, so ONE STAGE ran past a 5 x 5 board's 49px card).
+Measured in headless Chromium at 1440x820 and 420x900, Flow Letters and Classic: a rank card landed,
+a hand holding the rank and not touching the card, played by real taps, cleared its stage; faces for
+one letter, two letters and x3 inside the card; no page errors. Golden: 846 match.

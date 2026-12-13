@@ -15,9 +15,11 @@
 #grid .cr-card.cr-thud { border-color: #b8c4d6; color: #e6edf7; --cr-ink: #b8c4d6;
   background: radial-gradient(circle at 50% 30%, #3b4350 0%, #20252d 70%, #0f1216 100%);
   --crt1: #4c5666; --crt2: #282e38; }
-#grid .cr-card .cr-req   { font-size: 11px; line-height: 1; max-width: 100%; word-break: normal; overflow-wrap: normal; }
+/* r910: the stage and the ask scale down with the card (a 5 x 5 board's card is 49 wide
+   against a 4 x 4's 63), so ONE STAGE and a one-line ask stay inside it */
+#grid .cr-card .cr-req   { font-size: max(6.5px, min(11px, calc(var(--card-w, 57px) * 0.175))); line-height: 1; max-width: 100%; word-break: normal; overflow-wrap: normal; }
 /* r681 (owner): the stage on top, in its difficulty's colour, where the pips were */
-#grid .cr-card .cr-head { display: flex; gap: 3px; align-items: center; justify-content: center; font-size: 10px; line-height: 1; letter-spacing: 0.06em; color: var(--cr-ink, #ffb347); }
+#grid .cr-card .cr-head { display: flex; gap: 3px; align-items: center; justify-content: center; font-size: max(6px, min(10px, calc(var(--card-w, 57px) * 0.15))); line-height: 1; letter-spacing: 0.06em; color: var(--cr-ink, #ffb347); }
 #grid .cr-card .cr-stage { display: inline-block; white-space: nowrap; }
 /* a challenge round's card number takes its own small line above the stage */
 #grid .cr-card .cr-head:has(.cr-idx) { flex-wrap: wrap; row-gap: 2px; }
