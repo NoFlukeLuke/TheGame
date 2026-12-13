@@ -7355,3 +7355,17 @@ Measured in headless Chromium at 1440x820 (click) and 420x900 (tap), Flow Letter
 opened the screen, the level clock and the card's clock held for 3s, PLAY read RESUME and played no
 hand, RESUME / a tap on the glass / Escape each closed it and both clocks ran again; nothing past the
 glass, no scroll, no page errors. Golden: 846 match.
+
+## r912 - a hand resolving fast fuses PIPS, MULT and FOCUS in one step (owner)
+`pmfMergeIn(score, { ..., one })` (js/pmf-merge.js). The dance passes `one` (`_mone`, js/score-dance.js)
+when the hand is resolving fast: SPEED UP or SKIP pressed (`dncUserPace > 1`, held for the burst by
+`dncCarry`), a fast forward (`dncFF`), its beats cut (the blast), Overdrive's `skipBeats`, or another hand
+waiting in the scoring queue. Then `_pmfCarry` runs ONE carry: PIPS, Focus and every Focus copy leave at
+once and the tray (MULT, or FOCUS when the carry ends there) reads the hand's score; the pips and Focus
+sounds play together on the landing. LEDs sends every number's squares in one flight (`_pmfLedCarry`
+takes a list of sources); the other carry looks rise together; Hold and Melt use the r157 one-step look.
+A lone hand at the ordinary pace keeps the two steps (Focus lifting the pace or the per-payout wind-up
+does not count, nor does the Scoring speed setting). `pmfPreview(look, { one: true })` plays it.
+Measured at 1440x820 (click) and 420x900 (tap), real hands: plain two steps; SPEED UP, SKIP and the first
+two hands of a 3-hand burst one step, the burst's last hand two; totals as banked, nothing left on the
+row, no timeline drift, no page errors.

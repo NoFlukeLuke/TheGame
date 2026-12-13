@@ -2161,7 +2161,10 @@ async function playPreviewDance(result, toRemove, isGoalHand = false){
   // let the SCORE climb below run against the fused chip. (js/pmf-merge.js)
   if(typeof pmfMergeIn==='function'){
     const _mspeed = skipBeats ? 3.2 : (dncFF ? DANCE_CFG.ff : dncPace());
-    await pmfMergeIn(finalScore, { speed: _mspeed, signal: sig, pips: _finalPips, mult: _finalMult, focus: focusOne, focusN: focusApplies });   // r592: the two-step fuse reads the chips' totals; r708: Focus applies focusN times onto MULT
+    // r912 (owner): a hand resolving fast fuses in ONE step: SPEED UP or SKIP pressed, a
+    // fast forward, beats cut (the blast), or another hand waiting in the scoring queue.
+    const _mone = skipBeats || beatsCut || dncFF || dncUserPace > 1 || dncQueue.length > 0;
+    await pmfMergeIn(finalScore, { speed: _mspeed, signal: sig, pips: _finalPips, mult: _finalMult, focus: focusOne, focusN: focusApplies, one: _mone });   // r592: the two-step fuse reads the chips' totals; r708: Focus applies focusN times onto MULT
     if(aborted()){ dncFinishAbort(stage,isGoalHand,myGen); return; }
     // ── THE THROW ── the fused chip flies into the SCORE. This beat is never
     // skipped, at any burst depth: it is the one moment that says "this hand

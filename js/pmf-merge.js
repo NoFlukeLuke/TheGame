@@ -487,14 +487,15 @@ function _pmfDotsFrame(now) {
   if (more) _pmfDotsTick();
 }
 // One carry in squares. Resolves true once dst shows `text` as its own figure again.
+// r912: `src` may be a list (the one-step fuse sends every number at once).
 async function _pmfLedCarry(wrap, src, dst, text, last, F, bail, sound) {
   const L = _pmfDotLayer(wrap);
-  const A = _pmfDotsOf(L, src), B = _pmfDotsOf(L, dst);
-  // both numbers become squares where they stand; their own figures are gone from here on
+  const srcs = (Array.isArray(src) ? src : [src]).filter(Boolean);
+  // every number becomes squares where it stands; their own figures are gone from here on
   const olds = [];
-  [A, B].forEach(S => S.dots.forEach(d => olds.push({ x0: d.x, y0: d.y, P0: S.P, rgb0: S.rgb })));
+  [...srcs, dst].map(el => _pmfDotsOf(L, el)).forEach(S => S.dots.forEach(d => olds.push({ x0: d.x, y0: d.y, P0: S.P, rgb0: S.rgb })));
   L.items = olds;
-  src.classList.add('pmf-dots-hide'); dst.classList.add('pmf-dots-hide');
+  srcs.forEach(el => el.classList.add('pmf-dots-hide')); dst.classList.add('pmf-dots-hide');
   _pmfDotsFrame(performance.now());
   // the tray takes the new number, unseen, so its squares can be placed (the HUD's fitter
   // resizes a long figure on a mutation, so measure after it has run)
@@ -668,6 +669,38 @@ async function _pmfCarry(handScore, pips, mult, speed, sig, p, o, look) {
     return !bail();
   };
 
+  // r912 (owner): a hand resolving fast (SPEED UP, SKIP, a blast, a hand waiting behind it)
+  // fuses in ONE step: PIPS, Focus and every Focus copy leave at once and the tray reads the
+  // hand's score. LEDs sends all their squares together; the other carry looks rise together.
+  if (o.one) {
+    const dst = toFocus ? fv : mv, text = _pmfFmt(handScore);
+    const copies = _pmfFCopies.splice(0); _pmfFSpent.push(...copies);
+    const srcs = [pv, toFocus ? mv : fv, ...copies];
+    const n = Math.max(1, Math.round(o.focusN || 1));
+    const sound = () => { _pmfSoundPips(); _pmfSound(n); };
+    if (look === 'leds') {
+      if (!(await _pmfLedCarry(wrap, srcs, dst, text, true, F, bail, sound))) return false;
+    } else {
+      const b = _pmfRel(dst, wrap), n0 = _pmfFliers.length;
+      if (typeof sfxScoreTick === 'function') sfxScoreTick();
+      const noop = () => {};
+      srcs.forEach(src => {
+        const fl = _pmfFlier(src, wrap);
+        _pmfAnim(src, [{ opacity: 1 }, { opacity: 0 }], { duration: 80, fill: 'forwards' });
+        PMF_FLIGHT.rise({ fl, a: fl.r, b, F, land: noop, text, wrap, src, dst });
+      });
+      await _pmfWait(F);
+      _pmfFliers.splice(n0).forEach(el => { try { el.remove(); } catch (e) {} });
+      if (bail()) return false;
+      dst.textContent = text; dst.classList.add('pmf-hold-score');
+      _pmfPopVal(dst, true); sound();
+    }
+    await _pmfWait(S); if (bail()) return false;
+    times.forEach(t => { if (t) _pmfAnim(t, [{ opacity: 1 }, { opacity: .35 }], { duration: 200 / speed, fill: 'forwards' }); });
+    _pmfFlyFrom = toFocus ? p.boxes[2] : p.boxes[1]; _pmfFlyText = text;
+    return true;
+  }
+
   // ── step 1: PIPS into MULT ──
   if (!(await carry(pv, mv, _pmfFmt(pips * mult), 1, false, true, true))) return false;
   if (times[0]) _pmfAnim(times[0], [{ opacity: 1 }, { opacity: .35 }], { duration: 200 / speed, fill: 'forwards' });
@@ -722,6 +755,7 @@ async function _pmfOne(handScore, speed, sig, p) {
 
 // Jitter → fuse → the fused number is ready to fly. `opts.pips` / `opts.mult`
 // are the chips' landed totals; without them the one-step look runs.
+// r912 (owner): `opts.one` fuses in one step (the dance passes it for a hand resolving fast).
 // `speed` divides every duration so the merge keeps pace with a fast-forwarded dance.
 async function pmfMergeIn(handScore, opts) {
   const o = opts || {};
@@ -737,6 +771,7 @@ async function pmfMergeIn(handScore, opts) {
   p.boxes.forEach(b => b.classList.remove('subbox-pop'));
   const twoStep = typeof o.pips === 'number' && typeof o.mult === 'number';
   _pmfMode = twoStep ? pmfLook() : 'one';
+  if (o.one && !PMF_CARRY.includes(_pmfMode)) _pmfMode = 'one';   // r912: Hold / Melt have no one-step form of their own
   const gen = _pmfGen;
   const ok = PMF_CARRY.includes(_pmfMode) ? await _pmfCarry(handScore, o.pips, o.mult, speed, sig, p, o, _pmfMode)
     : _pmfMode === 'hold' ? await _pmfHold(handScore, o.pips, o.mult, speed, sig, p, o)
@@ -908,7 +943,7 @@ async function pmfPreview(look, o) {
     const total = Math.round(pips * mult * Math.pow(focus, n));
     await _pmfWait(200);
     for (let k = 1; k < n; k++) { pmfFocusCopyAdd(k); await _pmfWait(160); }
-    if (await pmfMergeIn(total, { speed: 1, pips, mult, focus, focusN: n })) {
+    if (await pmfMergeIn(total, { speed: o.speed || 1, pips, mult, focus, focusN: n, one: !!o.one })) {
       await pmfFlyToScore({ speed: 1 });
       await _pmfWait(300);
       await pmfSplitOut({ speed: 1 });

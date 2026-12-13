@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r911 · a tap on a challenge card pauses the game and opens its details";
+const BUILD = "2026-12-13 · r912 · a hand resolving fast fuses PIPS, MULT and FOCUS in one step";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
