@@ -138,3 +138,20 @@ closed between visits until the anytime node.
 - [ ] Second and third tiers on a few nodes at large prices
 - [ ] The five warm colours
 - [ ] Text triage export for the owner's rewrite
+
+### Group 11, the owner's calls so far (r916, nothing built)
+- [x] The store sells no Tricks and no Knacks.
+- [x] Row 1 CARDS: single cards (50% carry a buff) and packs (25% carry a buff): a run of 3, or 2 of one rank.
+- [x] Row 2 CARD EDITOR: cut, stamp, spread, buffs on chosen cards. Paid edits still roll to land.
+      A Knack (rare or epic) makes card edits always land.
+- [x] Row 3 SLEIGHTS: two Sleights and a double-wide Recharge.
+- [x] Row 4 ODD JOBS: one slot (limit raise, remove a curse card, Line Shift, the Editor, an event).
+      A second slot holds one upgrade, dear, never rerolled; it unlocks by paying (a flat price, or a
+      10 credit gamble at 15%) or at Q3. Row 4 itself is a Personal Development node.
+- [x] A limit raise costs more each time it is bought.
+- [x] SWAP no longer moves rows; it still swaps options. The row label still rerolls its row.
+- [x] Flow's deck editor reward stays, a couple of points rarer.
+- [ ] How Flow reaches the store (after each review; a Knack that buys entry for 10 on any reward screen).
+- [ ] The Benefits Package (prize grid) removed; the Balance Sheet after a boss instead.
+- [ ] Credit-balance entities weakened; scoring Knacks reviewed (owner, later).
+

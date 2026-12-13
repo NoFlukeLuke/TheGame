@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r915 · Stretch Goal is once per level, in the owner's words";
+const BUILD = "2026-12-13 · r916 · PD_COVERAGE: the store, calls so far";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
