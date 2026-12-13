@@ -83,7 +83,9 @@ function pxArtFaceHTML(card, { isWild = false, isNum = false, dual = false, fogg
   const glyphs = [...word].map(ch => kdGlyph(7, ch)).filter(Boolean);
   if (!glyphs.length) return '';
   const rw = glyphs.reduce((w, g) => w + g.w, 0) + glyphs.length - 1;
-  const suit = _pxaGrid(suitSrc), sw = 7, gap = 2;
+  // r905 (Letters): a letter tile is its letter alone, no suit grid
+  const _lt = !isWild && typeof lettersOn === 'function' && lettersOn() && lettersIsLetter(card.rank);
+  const suit = _lt ? [] : _pxaGrid(suitSrc), sw = _lt ? 0 : 7, gap = _lt ? 0 : 2;
   const W = Math.max(rw, sw), H = 7 + gap + suit.length;
   let rects = '';
   const sq = (x, y) => { rects += `<rect x="${x + .1}" y="${y + .1}" width=".8" height=".8"/>`; };

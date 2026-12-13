@@ -36,7 +36,7 @@ function lettersIsLetter(rank) { return typeof rank === 'string' && rank.length 
 function lettersPips(rank) { return (LETTER_SCRABBLE[rank] || 0) * LETTER_PIP_MULT; }
 function lettersDeckSize() { return LETTERS.reduce((n, L) => n + LETTER_COUNTS[L], 0); }
 function lettersSay() {
-  return `Letter tiles instead of cards: ${lettersDeckSize()} letters and ${LETTER_BLANKS} blanks in three colours. Tap ${LETTER_MIN} or more touching letters in order to spell a word. A word with no repeated letter is a Run, one with a repeated letter is a Set, and one in a single colour is also a Flush. Vowels are the face cards. A letter's pips are its Scrabble value times ${LETTER_PIP_MULT}. The board starts ${LETTER_GRID.rows} x ${LETTER_GRID.cols}.`;
+  return `Letter tiles instead of cards: ${lettersDeckSize()} letters and ${LETTER_BLANKS} blanks in three colours (red, yellow, blue). Tap ${LETTER_MIN} or more touching letters in order to spell a word. A word with no repeated letter is a Run, one with a repeated letter is a Set, and one in a single colour is also a Flush. Vowels are the face cards. A letter's pips are its Scrabble value times ${LETTER_PIP_MULT}. The board starts ${LETTER_GRID.rows} x ${LETTER_GRID.cols}.`;
 }
 
 // ── Tables a Letters run installs (startGame; a resumed save runs startGame first) ──
@@ -49,6 +49,9 @@ function lettersSyncTables() {
     else delete RANK_ORDER[L];
   });
   if (on) lettersLoadWords();
+  // r905: html.lt-run re-declares the three suit colours as red, yellow, blue
+  // (css/letters.css), so every place that draws a suit colour follows.
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.classList.toggle('lt-run', on);
 }
 function lettersInstallLists() {
   ACTIVE_SUITS = LETTER_SUITS.slice();
@@ -222,6 +225,21 @@ function lettersWordOf(result) {
 // ── Wording: an entity's sentence in a Letters run ──
 // Called by flowWordApply (js/improve.js) on each sentence, after Flow's own
 // phrases, so the two share one base and one undo.
+// r905 (owner): a tile's face is its letter alone, in its colour; no suit mark.
+// A second colour (the Second Suit buff) is a bar under the letter; a second
+// letter splits the tile on the diagonal like any dual-rank card.
+function lettersFaceHTML(card) {
+  const bar = card.suit2 ? `<div class="lt-c2 ${suitClass(card.suit2)}"></div>` : '';
+  if (!card.rank2) return `<div class="rank">${card.rank}</div>${bar}`;
+  return `<div class="dual-slash"></div><div class="rank dual-r1">${card.rank}</div><div class="rank dual-r2">${card.rank2}</div>${bar}`;
+}
+// What a sentence calls a suit here: its colour ('red'), or the mark elsewhere.
+// A suit's row label (Records, the deck picker): a colour square here, the mark elsewhere.
+function lettersSuitMark(suit) {
+  return (lettersOn() && LETTER_COLOR_WORDS[suit]) ? `<i class="lt-dot ${suitClass(suit)}" title="${LETTER_COLOR_WORDS[suit]}"></i>` : suit;
+}
+function lettersColorWord(suit) { return (lettersOn() && LETTER_COLOR_WORDS[suit]) || suit; }
+
 function lettersPhrase(e, d) {
   if (!lettersOn()) return d;
   if (e && e.id === 'free_assoc') return LETTER_FREE_ASSOC_DESC;

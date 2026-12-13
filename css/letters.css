@@ -1,6 +1,11 @@
 /* LETTERS (r897): the Letters protocol, js/letters.js. A tile is an ordinary card;
    these are the only marks of its own. */
 
+/* r905 (owner): the three colours are red, yellow, blue (hearts, diamonds, clubs).
+   html.lt-run is set while a Letters run is live (lettersSyncTables), so every
+   place that draws a suit colour (tiles, Records, the deck views) follows. */
+html.lt-run { --suit-hearts: #d1202a; --suit-diamonds: #ebb400; --suit-clubs: #1f5be0; }
+
 /* A tile's pips (Scrabble value x 2), small, in the top right corner. Drawn inside
    the card's own markup, so it flies to the preview with the card. */
 .card .lt-val {
@@ -8,9 +13,34 @@
   font-family: 'VT323 Local', 'VT323', monospace; font-size: 12px; line-height: 1;
   color: #3a3226; opacity: .85; pointer-events: none;
 }
-/* the tile's letter reads a size up: it is the thing being read */
-#grid .card.lt-card .rank { font-size: 1.18em; }
+/* r905 (owner): the tile is its letter alone, no suit mark, twice the size it was
+   (0.29 of the card's height at r904). */
+html .card.lt-card:not(.card-dual-rank) .rank { font-size: calc(var(--card-h, 75px) * 0.58); line-height: .8; }
+html .card.lt-card.card-dual-rank .rank { font-size: calc(var(--card-h, 75px) * 0.36); }
+/* yellow on the cream stock needs an edge to read */
+html .card.lt-card.suit-diamonds .rank { -webkit-text-stroke: 0.7px rgba(70, 46, 0, .6); paint-order: stroke fill; }
+/* a second colour (the Second Suit buff): a bar under the letter */
+.card .lt-c2 { width: 46%; height: calc(var(--card-h, 75px) * 0.07); margin-top: 3px; border-radius: 1px; background: currentColor; }
+.card .lt-c2.suit-hearts { color: var(--suit-hearts); }
+.card .lt-c2.suit-diamonds { color: var(--suit-diamonds); }
+.card .lt-c2.suit-clubs { color: var(--suit-clubs); }
+.card .lt-c2.suit-spades { color: var(--suit-spades); }
+
+/* a colour's row label where a suit mark would be (Records, the deck picker) */
+.lt-dot { display: inline-block; width: .8em; height: .8em; border-radius: 2px; background: currentColor; vertical-align: -0.05em; }
+.lt-dot.suit-hearts { color: var(--suit-hearts); }
+.lt-dot.suit-diamonds { color: var(--suit-diamonds); }
+.lt-dot.suit-clubs { color: var(--suit-clubs); }
 
 /* The hand label: the word first, then what kind of hand it is. */
 #hand-name .hn-word b { letter-spacing: 2px; color: var(--gold, #f0d58a); }
 #hand-name .hn-spell b { letter-spacing: 2px; opacity: .6; }
+
+/* Records on a phone tucks 25 tiles into one row, so only a sliver of each shows:
+   there the letter sits small at the tile's left edge, where the sliver is. */
+@media (max-width: 700px) {
+  html .rec-card-fan .card.lt-card:not(.card-dual-rank) .rank {
+    font-size: calc(var(--card-h, 75px) * 0.3); align-self: flex-start; margin-left: 2px; -webkit-text-stroke: 0;
+  }
+  .rec-card-fan .card.lt-card .lt-val { display: none; }
+}

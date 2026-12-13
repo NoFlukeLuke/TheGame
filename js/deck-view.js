@@ -41,7 +41,7 @@ function showDeck() {
     return SUIT_DISPLAY_ORDER.filter(s => bySuit[s]).map(s => {
       const chips = bySuit[s].map(c => makeChip(c, state)).join('');
       return `<div class="deck-suit-row">
-        <span class="deck-suit-symbol ${suitClass(s)}">${s}</span>${chips}
+        <span class="deck-suit-symbol ${suitClass(s)}">${typeof lettersSuitMark === 'function' ? lettersSuitMark(s) : s}</span>${chips}
       </div>`;
     }).join('');
   }

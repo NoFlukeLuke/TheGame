@@ -103,6 +103,7 @@ function renderRecords() {
 // r805 (owner): Records reads ranks Ace HIGH: the deck's order with the Ace moved to the end.
 function recRanksShown() {
   const r = [...(typeof ACTIVE_RANKS !== 'undefined' ? ACTIVE_RANKS : RANKS)];
+  if (typeof lettersOn === 'function' && lettersOn()) return r;   // r905: letters read A to Z
   const i = r.indexOf('A'); if (i >= 0) { r.splice(i, 1); r.push('A'); }
   return r;
 }
@@ -181,7 +182,7 @@ function recordsRenderDeckCards() {
       return `<div class="rec-card-slot w-${w}" data-rci="${i}">` +
              `<div class="${className}">${innerHTML}</div></div>`;
     }).join('');
-    return `<div class="rec-card-row"><span class="rec-card-suit ${cls}">${label}<b>${cards.length}</b></span>` +
+    return `<div class="rec-card-row"><span class="rec-card-suit ${cls}">${typeof lettersSuitMark === 'function' ? lettersSuitMark(label) : label}<b>${cards.length}</b></span>` +
            `<div class="rec-card-fan">${html}</div></div>`;
   };
   let rows = suits.map(s => rowOf(s, suitClass(s), all.filter(c => c.suit === s && !isWildCard(c)))).join('');
@@ -634,15 +635,15 @@ const REC_FAMILIES = [
 // a repeated letter, a run one without, a flush one colour. Pair, Two Pair and Full House
 // cannot be spelled and are left out (recHandEx returns '').
 const REC_FAMILIES_LT = {
-  set:   _RX('T♠ O♥ O♣ T♠ H♥ E♣ D♠'),
-  run:   _RX('C♠ A♥ R♣ T♠ E♥ D♣ S♠'),
+  set:   _RX('T♦ O♥ O♣ T♦ H♥ E♣ D♦'),
+  run:   _RX('C♦ A♥ R♣ T♦ E♥ D♣ S♦'),
   flush: _RX('H♥ E♥ A♥ R♥ T♥ E♥ N♥'),
 };
 const REC_HAND_EX_LT = {
-  'Three of a Kind': 'T♠ O♥ O♣', 'Four of a Kind': 'T♠ O♥ O♣ T♠', 'Five of a Kind': 'T♠ O♥ O♣ T♠ H♥',
-  'Six of a Kind': 'L♠ E♥ T♣ T♠ E♥ R♣', 'Seven of a Kind': 'L♠ E♥ T♣ T♠ E♥ R♣ S♠',
-  'Run of 3': 'C♠ A♥ R♣', 'Run of 4': 'C♠ A♥ R♣ T♠', 'Straight': 'C♠ A♥ R♣ T♠ S♥',
-  'Run of 6': 'P♠ L♥ A♣ N♠ E♥ T♣', 'Run of 7': 'P♠ L♥ A♣ N♠ E♥ T♣ S♠',
+  'Three of a Kind': 'T♦ O♥ O♣', 'Four of a Kind': 'T♦ O♥ O♣ T♦', 'Five of a Kind': 'T♦ O♥ O♣ T♦ H♥',
+  'Six of a Kind': 'L♦ E♥ T♣ T♦ E♥ R♣', 'Seven of a Kind': 'L♦ E♥ T♣ T♦ E♥ R♣ S♦',
+  'Run of 3': 'C♦ A♥ R♣', 'Run of 4': 'C♦ A♥ R♣ T♦', 'Straight': 'C♦ A♥ R♣ T♦ S♥',
+  'Run of 6': 'P♦ L♥ A♣ N♦ E♥ T♣', 'Run of 7': 'P♦ L♥ A♣ N♦ E♥ T♣ S♦',
   'Flush of 3': 'H♥ E♥ R♥', 'Flush of 4': 'H♥ E♥ A♥ R♥', 'Flush': 'H♥ E♥ A♥ R♥ T♥',
   'Flush of 6': 'H♥ E♥ A♥ R♥ T♥ S♥', 'Flush of 7': 'H♥ E♥ A♥ R♥ T♥ E♥ N♥',
 };
