@@ -103,7 +103,7 @@ function renderRecords() {
 // r805 (owner): Records reads ranks Ace HIGH: the deck's order with the Ace moved to the end.
 function recRanksShown() {
   const r = [...(typeof ACTIVE_RANKS !== 'undefined' ? ACTIVE_RANKS : RANKS)];
-  if (typeof lettersOn === 'function' && lettersOn()) return r;   // r905: letters read A to Z
+  if (typeof lettersOn === 'function' && lettersOn()) return r;   // r909: letters read A to Z
   const i = r.indexOf('A'); if (i >= 0) { r.splice(i, 1); r.push('A'); }
   return r;
 }

@@ -294,7 +294,7 @@ const INFO_TOPICS = [
       'Three offers, and you take one. The Schedule pays one after an ordinary level. In Flow it is one of the rewards a level-up can pay.',
       'Each offer rolls its own type. The chances depend on the mode; see that mode\'s entry under Modes.',
       'A tap selects an option and shows its description. CONFIRM takes it.',
-      'The other two keys reroll (\u21bb): OPTIONS the three options, TYPE the kind of reward. Each is free once for every discard or swap the level ended with, then costs credits, more each time.',
+      'The other two keys reroll (\u21bb): PICKS the three options, TYPE the kind of reward. Each is free once for every discard or swap the level ended with, then costs credits, more each time.',
     ] },
 
   { id: 'shop', group: 'between', title: 'The company store',

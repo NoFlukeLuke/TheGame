@@ -403,7 +403,7 @@ function gridPickSyncButtons() {
     const swap = document.getElementById('swap-indicator');
     const hasOpts = (gridPickState.actions || []).some(a => a && a.reroll);
     disc.disabled = !hasOpts;
-    disc.innerHTML = `<span class="rr-ico">\u21bb</span><span class="rr-word">${gpStack('OPTIONS')}</span><span class="rr-n">${flowRrLabel('opt')}</span>`;
+    disc.innerHTML = `<span class="rr-ico">\u21bb</span><span class="rr-word">${gpStack('PICKS')}</span><span class="rr-n">${flowRrLabel('opt')}</span>`;
     const typeOk = gridPickState.split ? !!gridPickState.split.onType : !(typeof flowrQueue !== 'undefined' && flowrQueue && flowrQueue[flowrIdx] === 'prize');
     if (swap) {
       swap.classList.toggle('gp-rr-off', !typeOk);

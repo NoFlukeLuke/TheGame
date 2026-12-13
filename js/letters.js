@@ -49,7 +49,7 @@ function lettersSyncTables() {
     else delete RANK_ORDER[L];
   });
   if (on) lettersLoadWords();
-  // r905: html.lt-run re-declares the three suit colours as red, yellow, blue
+  // r909: html.lt-run re-declares the three suit colours as red, yellow, blue
   // (css/letters.css), so every place that draws a suit colour follows.
   if (typeof document !== 'undefined' && document.documentElement) document.documentElement.classList.toggle('lt-run', on);
 }
@@ -225,7 +225,7 @@ function lettersWordOf(result) {
 // ── Wording: an entity's sentence in a Letters run ──
 // Called by flowWordApply (js/improve.js) on each sentence, after Flow's own
 // phrases, so the two share one base and one undo.
-// r905 (owner): a tile's face is its letter alone, in its colour; no suit mark.
+// r909 (owner): a tile's face is its letter alone, in its colour; no suit mark.
 // A second colour (the Second Suit buff) is a bar under the letter; a second
 // letter splits the tile on the diagonal like any dual-rank card.
 function lettersFaceHTML(card) {

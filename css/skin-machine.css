@@ -150,6 +150,10 @@ html.skin-machine #cabinet #cab-screen #stage :is(#score-total-num, #goal-displa
 html.skin-machine #mc-flip :is(.mcf-top, .mcf-bot, .mcf-flap) > span {
   filter: url(#mc-crisp); text-shadow: none !important;
 }
+/* r905: the quota's box holds its LED canvas (js/led-matrix.js), and the filter hardened the
+   squares' soft glow into a white block that filled the gaps and joined the digits. A box
+   that holds a canvas of lit squares takes no crisp filter. */
+html.skin-machine #cabinet #cab-screen #stage #score-to-go:has(> .led-c) { filter: none; }
 
 /* PIPS / MULT / FOCUS keep their colours, drawn as phosphor beside a green terminal's:
    bright, a little pale, glowing (the crisp filter adds the bloom). */

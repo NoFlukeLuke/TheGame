@@ -155,7 +155,7 @@ function renderCardAppearance(card, r, c, {
         fogged: !isWild && typeof bossFogHides === 'function' && bossFogHides(isSel || revealFog) })
     : '';
   // r897 (Letters): a letter tile prints its pips (Scrabble value x 2) in its corner.
-  // r905 (owner): and no suit mark, only the letter in its colour (lettersFaceHTML).
+  // r909 (owner): and no suit mark, only the letter in its colour (lettersFaceHTML).
   const _ltTile = !isWild && !card._isSleight && typeof lettersOn === 'function' && lettersOn() && lettersIsLetter(card.rank);
   const className = [
     _pxf ? 'has-pxf' : '', _pxa ? 'has-pxa' : '',
@@ -202,7 +202,7 @@ function renderCardAppearance(card, r, c, {
                  : _ltTile ? `<div class="rank fog-rank">?</div>`
                  : `<div class="rank fog-rank">?</div><div class="suit">${card.suit}</div>`)
         : (isNum ? `<div class="rank num-rank${String(card.rank).length > 1 ? ' num-wide' : ''}">${card.rank}</div>`
-                 : _ltTile ? lettersFaceHTML(card)   // r905: the letter alone, in its colour
+                 : _ltTile ? lettersFaceHTML(card)   // r909: the letter alone, in its colour
                  : _dual ? cardDualFaceHTML(card)
                  : `<div class="rank">${card.rank}</div><div class="suit">${card.suit}</div>`)}
     ${(typeof cardBandsHTML === 'function') ? cardBandsHTML(card) : ''}

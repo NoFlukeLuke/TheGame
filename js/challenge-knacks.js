@@ -34,8 +34,8 @@ function trophyCaseGrant() {
   const def = pickEntityByRarity(pool, j => j.rarity || 'common') || pool[0];
   const start = Math.max(0, ((BAL.trophy_case && BAL.trophy_case.starts) || 1) - 1);
   if (start > entityTierOf(def.id)) {
-    entityTier[def.id] = Math.min(IMPROVE_MAX_TIER, start); applyEntityTiers();
-    const hook = IMPROVE_HOOKS[def.id]; if (hook) { try { hook(entityTier[def.id], null); } catch (e) {} }
+    entityTier[def.id] = Math.min(improveMaxTier(def.id), start); applyEntityTiers();
+    const hook = IMPROVE_HOOKS[def.id]; if (hook) { try { hook(improvePlanTier(def.id, entityTier[def.id]), null); } catch (e) {} }
     if (typeof markTierSeen === 'function') markTierSeen(def.id, entityTier[def.id]);
   }
   grantSleight(def);

@@ -221,7 +221,7 @@ a tuning note, edited in place from dev -> Probabilities; a new weighted roll go
 `fitEntityName` shrinks names; words never break mid-word. `emGlyph` sizes emoji ink.
 
 ### Entity improvement (`js/improve.js`)
-Tier 0-5 per owned entity, ladder `0 1 2 3 4 7` steps. Allowlist of parameter names only.
+Tier 0-5 per owned entity, ladder `0 1 2 3 4 7` steps (r908: a Trick stops at tier 4, v5, and reads the last row there; see r908). Allowlist of parameter names only.
 `applyBalDescriptions` + the once-only number substitution keep descriptions honest. The badge
 prints tier + 1 (`v2.0` is the first improvement). Primes show as `+N` (violet pill).
 
@@ -7186,3 +7186,131 @@ paying nothing; three levels played through their reward chains (goals 1,000 / 1
 audit matched; a Schedule run saved, reloaded and resumed with the tables and word list back. Base
 game with Free Association: K, K apart read NOT JOINED, joined they played as a Set of 3, a loose
 discard was refused. Golden: 846 match. No page errors.
+
+## r905 - lit-square displays: the quota's glow, and every canvas on whole device pixels (owner's bug)
+Owner's phone screenshot: the QUOTA number was fat white shapes with a grid over them, digits joined.
+- **The quota:** console mode's crisp-text filter (`#mc-crisp`) is on `#score-to-go`, which is the
+  PARENT of the quota's LED canvas, so the canvas's soft glow was thresholded into a hard white block.
+  `#score-to-go:has(> .led-c) { filter: none }` in css/skin-machine.css (and css/pixel-art.css for
+  `#pxa-crisp`). Phone with the LED matrix on, and every desktop (r834). **A filter that hardens edges
+  never goes on a box that holds a canvas of lit squares.**
+- **Key words** (js/key-dots.js): the dot grid's origin in the glass was half the spare room, x.5
+  when the spare was odd, so every dot straddled two pixels (`kdOrg`, whole px). The canvas was sized
+  in design px from the key's rect over its offsetWidth (a whole number: up to 0.6% off on a desktop
+  key, `kdZoom` now) and sat wherever the key sat; `kdSnap` nudges it under a pixel, from its own
+  inset each time, onto a whole device px (not while the key is pressed or springing).
+- **LED readouts** (js/led-matrix.js `ledDraw`): the padding box's origin was the parent's edge plus
+  its border width, but a border is drawn in whole device px, so the canvas sat up to 0.17 px off.
+  The origin's error is now measured off the canvas once per place the parent sits (`st.org`). A
+  readout that is not on show empties its canvas (the hidden `.rp-lv` left a 300 x 150 blank one).
+  The draw signature carries where the parent sits between device px, so a screen that shifts a
+  fraction after load re-places its canvas at the next 700ms check (the level and quarter stayed off).
+- **Score merge squares** (`_pmfDotLayer`, js/pmf-merge.js) and the flow layer (js/pixel-flow.js) are
+  sized in their own device px and start on a whole one; the merge's squares are placed from where
+  the canvas really is, so they stand exactly on the readouts' squares.
+- **A new dot canvas:** backing size W x H device px, CSS size W / dpr / zoom (zoom from
+  `currentCSSZoom`, never rect over offsetWidth), corner on a whole device px, measured on the canvas.
+Measured in a served headless Chromium at 411x891 (DPR 2.625, the owner's phone), 420x900 (3),
+393x851 (2.75), 1440x820 (1 and 2) and 1536x730 (1.25), LED matrix on: every dot canvas (readouts, keys,
+merge, flow) polled every 110ms through a hand, its tally and the payout: backing size equals drawn
+size and every corner within 0.1 device px of a whole one (before: quota filtered, keys up to 0.63 px
+off and 0.6% stretched, readouts up to 0.17 px off); the only canvases still flagged are score chips in
+flight (scaled and turned on purpose). Score landed on the banked total, no page errors.
+
+## r906 - the home menu's title and tagline (owner)
+Owner: the Obliviscore terminal makes work seem like a game, so it does not call itself one. The
+"THE GAME" line (`#menu-title`, its rule in css/style.css and its two entries in css/type.css) is
+gone, and the tagline under the rule reads "Please continue playing until further notice." alone
+("A LETHE amusement product." removed). "brought to you by Lethe Corp" stays.
+
+## r907 - keys: the arrow or the count sits beside the word; card ranks in Righteous; score letters from a million (owner)
+- **A key's parts sit side by side** (`kdStand`, js/key-dots.js). A lone mark (the reroll arrow) or a stock
+  count is a SIDE column left of the word, the gap between them on the key's middle (clamped to the
+  glass); words stand in as few columns as the height allows (`kdSplitCols`: one column if it fits, else
+  two or three, level at the top); small print (a cost) lies flat under the lot. `kdItems` marks a line
+  `box` (`KD_COUNT`: `#swap-count`, `#disc-count`, `#play-count`, the shop's `.srr-left`), `mark` (one
+  non-letter glyph) or `small`. **A count is drawn in a box** (a `frame` row: a one-dot frame, the 7-row
+  number inside; "2/3" is 2 over a bar over 3), so Stock display on Numbers reads [4] SWAP, [4] DEFER,
+  [2/3] PLAY. With the dot words on, the count's own text is `position: absolute` (css/stock-bulbs.css)
+  so it no longer changes a key's height. `kdMeasure`'s skip test now includes `<html>`'s classes (the
+  Stock display switch shows or hides the counts without touching the key).
+- **Reroll keys** read ↻ TYPE (SWAP) and ↻ PICKS (DISCARD; was OPTIONS), arrow left of the word. The
+  arrow glyph is redrawn in the 7- and 5-row faces. Handbook line follows.
+- **The keys' cost lines are real** (`interactCostsNow()`, js/game-control.js, also what the Time pop-up
+  reads; written by `render()`): they had printed a fixed "4s" / "3s" since r113. Empty at 0s, so the
+  board's keys are at the big dot size again outside Flow.
+- **No stock squares on a key an event, a briefing or the end screen has borrowed** (`body.kb-keys`,
+  js/stock-bulbs.js): they sat on the words.
+- **Card ranks are Righteous** (css/card-face.css: print and phosphor faces, the mini cards), sized so the
+  capitals stand as tall as VT323's did (0.285 x the card's height).
+- **SCORE and QUOTA read letters from a million**, to three figures (`SCORE_SHORT_FROM` 1e6,
+  `fmtBig(n, null, 3)`: 1.25m, 12.5m, 125m, 1.25b); under a million every digit. PIPS / MULT / FOCUS keep
+  letters from 100k (r806); past decillion, powers of ten (r842). The odometer writes plain text from a million.
+- TODO.md 0g: the owner's reminder to shorten the multi-word event key labels.
+Measured in headless Chromium at 1440x820 and 420x900 (dpr 2): board 4 / 4 / 4 dot pitch with squares and
+with numbers; reward pick, shop and Balance Sheet 3 / 3 / 3, every key standing on both sizes (the
+phone's SWAP key lay flat before); two- and three-word labels (TAKE NOTHING, OPEN THE GRID, LEAVE AS IT
+IS) stood in columns; a real hand with numbers on read 3/3 in the box and scored; 999,999 / 1m, 1.25m /
+2.5m, 18.2m / 25m, 346m / 1.25b on the display. Golden: 846 match. No page errors.
+
+## r908 - Tricks stop at v5; the upgrade triage page (`tools/upgrade-triage/`, owner)
+Owner's plan: Tricks v1 to v5 (4 upgrades), Sleights v1 to v4 (3 upgrades, charges up about 25% an
+upgrade), each Knack a count of its own (0 to 5). **Only the Trick cap is in the game so far.**
+- **`UPGRADE_MAX_TIER`** (js/improve.js) `{ trick: 4, sleight: 5, knack: 5 }` is the top tier per type
+  (`improveTypeOf(id)`: an id that is a Knack or Sleight now and a retired Trick row is the Knack / Sleight).
+  **`improveMaxTier(id)`** is the one cap read (canImprove, improvePreview, the ↑ ladder, Builds' ladder,
+  Deluxe Subscription, Trophy Case, Temp, the role-change Knacks); `IMPROVE_MAX_TIER` (5) is only the
+  number of ladder ROWS now. Ladders are still written as six rows. **`improvePlanTier(id, tier)`** is
+  the row a tier reads: at its top tier a type reads the LAST row and skips the ones between, so a
+  Trick's v5 is what its v6 was (rows are cumulative, so the skipped v5's gain is in it). Hooks
+  (`IMPROVE_HOOKS`) are given the ROW and a jump they return is a row (`improveRowTier`); a hook that
+  needs the entity's own tier reads `entityTierOf` (Temp, the Floater). `entityTierOf` clamps, so a
+  saved Trick at the old v6 reads v5. The art class follows the row (`entityTierClass`), so a Trick's
+  v5 wears the top art; the top-version name (`V6_NAMES`) applies at the type's top tier.
+- **A new ladder for a Trick writes its top version in row 5** (row 4 is never read for a Trick).
+- **The triage page** (artifact "Upgrade triage", slug `66c45ba8-07bb-4236-a135-902b41c39209`): one
+  page, Tricks / Sleights / Knacks. Top: name, rarity, the v1 sentence, every BAL number, a notes line.
+  Below: one row per upgrade (numbers only for a number step, the whole sentence for a rule change).
+  Everything is editable; edits save to the page's own store, one document per entity at
+  `ents/<type>_<id>` (`{ done, note, name, rar, desc, nums, up: [{ n, x, k, row, s }], basis }`; read
+  them with `db_list` on the slug). Tricks open on the game's ladder; **Sleights open on a PROPOSAL**
+  (3 upgrades, charges compounding +25%, the old ladder's distinct changes laid over them); Knacks on
+  today's ladder with do-nothing rows dropped. REVIEW flags: 5 Tricks whose old v5 AND v6 were both rule
+  changes (Perfect Timing, To the Clouds, Small Change, Cloud Nine, Employee of the Month), and the
+  Sleights whose changes were folded.
+- `node tools/upgrade-triage/dump.js` rewrites `tools/upgrade-triage/page/data.json` from the game
+  (rerun and republish both files after applying a batch of the owner's edits; stored edits carry the
+  build they were made against in `basis`). The page source is `tools/upgrade-triage/page/index.html`.
+- Not built: the first-upgrade explainer (TODO.md 0h), the Sleight and Knack caps.
+Measured in headless Chromium at 1440x820 and 420x900 through `?lab`: Perk Package, High Voltage, Cloud
+Nine upgraded 4 times and refused a 5th (v5.0, top art, +96 mult, the second line marked, 24 cards
+added), Straight Shot once to v5, a Sleight and a Knack still 5 times; a Trick saved at tier 5 read v5
+with its top name; the ↑ ladder printed 5 rows for a Trick and 6 for a Sleight. Golden: 846 match.
+
+
+## r909 - Letters: red, yellow, blue tiles with no suit mark; the letter twice the size (owner)
+Built as r905 while main shipped its own r905 to r908.
+- **Colours:** `LETTER_SUITS` is ♥ ♦ ♣ (hearts red, diamonds yellow, clubs blue; was ♠ ♥ ♣).
+  `html.lt-run` (toggled in `lettersSyncTables`) re-declares `--suit-hearts` / `--suit-diamonds` /
+  `--suit-clubs` as #d1202a / #ebb400 / #1f5be0 (css/letters.css), so every place that draws a suit
+  colour follows; the yellow letter takes a thin dark edge. `LETTER_COLOR_WORDS` is what a sentence
+  calls each. A Letters run saved before this keeps its ♠ tiles (black letters) until it ends.
+- **No suit mark:** a tile's face is `lettersFaceHTML(card)` (from `renderCardAppearance`): the letter
+  alone. A second colour (the Second Suit buff) is a bar under the letter (`.lt-c2`); a second letter
+  splits the tile like any dual-rank card. The LED matrix face draws no suit grid for a tile
+  (`pxArtFaceHTML`). Suit row labels in Records, the deck picker and the deck view are colour squares
+  (`lettersSuitMark`, `.lt-dot`). Records lists letters A to Z (`recRanksShown`).
+- **Letter size:** 0.46 of the card's height in Righteous (r907's card face), which stands as tall as
+  2x the r904 letter (0.29 in VT323). On a phone Records tucks 25 tiles a row, so there the letter is
+  small, in the narrow face, at the tile's left edge.
+- **Ban list:** spade Tricks are out (In the Black, Relentless); diamond Tricks are back (Gold
+  Standard, Buried Treasure, Red Water Diamonds). 54 ids.
+- **Wording** (`LETTER_PHRASES`): "Each heart" reads "Each red tile", "Each club" "Each blue tile",
+  "Diamonds score" "Yellow tiles score", "hearts AND diamonds" "red AND yellow tiles", suit / suits
+  read colour / colours. Identity Crisis's v4 reads the colour words (`identitySuit`).
+- **Still a small suit mark (TBD):** text that names a card as rank + suit: card tooltips' titles,
+  notices, card pack labels ("A-E ♥"), the deck editor's Suit Spread / Second Suit names.
+Measured in headless Chromium at 1440x820 and 420x900 (Flow and the Schedule): 25 tiles a colour, no
+`.suit` element on any tile, no letter past its tile, a word played by real taps with the preview
+copies at the same size and no suit, audit 77 / 77; a Classic run after it had its suits, colours and
+marks back. Golden: 846 match. No page errors.

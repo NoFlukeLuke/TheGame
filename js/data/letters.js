@@ -21,7 +21,7 @@ const LETTER_SCRABBLE = {
 };
 // Three colours, carried as three of the game's suits so every suit Trick keeps
 // working. Each letter's tiles are spread across them (per tile, owner).
-// r905 (owner): red, yellow, blue = hearts, diamonds, clubs. A tile shows no suit
+// r909 (owner): red, yellow, blue = hearts, diamonds, clubs. A tile shows no suit
 // mark, only the colour (LETTER_COLOR_WORDS is what a sentence calls each).
 const LETTER_SUITS = ['♥', '♦', '♣'];
 const LETTER_COLOR_WORDS = { '♥': 'red', '♦': 'yellow', '♣': 'blue' };
@@ -49,7 +49,7 @@ const LETTER_BANNED = new Set([
   'prime_time', 'prime_times', 'small_change', 'fives_discard', 'nines_mult', 'tens_mult', 'two_d20',
   'twos_retrigger', 'eights_retrigger', 'queens_upgrade', 'kings_downgrade', 'monopoly', 'ready_set_go',
   'little_guys', 'court_of_leaves', 'to_the_clouds', 'natural_20', 'omega_prime',
-  // Tricks: a fourth suit, or spades (r905: the colours are hearts, diamonds, clubs)
+  // Tricks: a fourth suit, or spades (r909: the colours are hearts, diamonds, clubs)
   'full_color', 'spade_flood', 'relentless',
   // Knacks: kickers, flush unlocks, wild stand-ins, rank order, board searches
   'tagalong', 'kick_in', 'threes_crowd_k', 'stand_in', 'short_suit', 'high_and_mighty', 'low_and_behold',
@@ -84,7 +84,7 @@ const LETTER_PHRASES = [
   [/\bFive randomly rolled ranks\b/g, 'Five randomly rolled letters'], [/\brerolls the ranks\b/g, 'rerolls the letters'],
   [/\ba second rank one above its own\b/g, 'a second letter, the next in the alphabet'],
   [/\bof the last rank you scored\b/g, 'of the last letter you scored'],
-  // r905 (owner): tiles show a colour and no suit mark, so a sentence names the colour
+  // r909 (owner): tiles show a colour and no suit mark, so a sentence names the colour
   [/\bhearts AND diamonds\b/g, 'red AND yellow tiles'],
   [/\bEach heart\b/g, 'Each red tile'], [/\bEach club\b/g, 'Each blue tile'],
   [/\bDiamonds score\b/g, 'Yellow tiles score'], [/\bEach scored diamond\b/g, 'Each scored yellow tile'],

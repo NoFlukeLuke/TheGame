@@ -39,6 +39,31 @@
 
 const IMPROVE_MAX_TIER = 5;
 
+// r908 (owner): the top version is per TYPE. Tricks stop at v5 (4 upgrades); Sleights and Knacks
+// still run to v6 until the owner's upgrade triage settles them (Sleights are headed for v4, each
+// Knack for a count of its own). Ladders are still WRITTEN as six rows (0..5). A type that stops
+// sooner reads the LAST row at its top tier and skips the rows in between, so a Trick's v5 is what
+// its v6 was (rows are cumulative, so nothing the skipped row gave is lost).
+//   improveMaxTier(id)        the top tier this entity can reach
+//   improvePlanTier(id, tier) the ladder row that tier reads (what hooks and IMPROVE_PLAN are given)
+//   improveRowTier(id, row)   the tier a ladder row stands for (a hook's jump is a row)
+const UPGRADE_MAX_TIER = { trick: 4, sleight: 5, knack: 5 };
+let _impTypes = null;
+function improveTypeOf(id) {
+  if (!_impTypes) {
+    _impTypes = new Map();
+    // Later pools win: an id that is a Knack or a Sleight now and a retired Trick row for old saves
+    // keeps the Knack's / Sleight's ladder (BAL is one row per id).
+    (typeof TRICK_POOL_ALL !== 'undefined' ? TRICK_POOL_ALL : []).forEach(e => { if (e) _impTypes.set(e.id, 'trick'); });
+    (typeof SLEIGHT_POOL !== 'undefined' ? SLEIGHT_POOL : []).forEach(e => { if (e && (!e.retired || !_impTypes.has(e.id))) _impTypes.set(e.id, 'sleight'); });
+    (typeof KNACK_POOL !== 'undefined' ? KNACK_POOL : []).forEach(e => { if (e && (!e.retired || !_impTypes.has(e.id))) _impTypes.set(e.id, 'knack'); });
+  }
+  return _impTypes.get(id) || null;
+}
+function improveMaxTier(id) { const ty = improveTypeOf(id); return ty ? UPGRADE_MAX_TIER[ty] : IMPROVE_MAX_TIER; }
+function improvePlanTier(id, tier) { return tier >= improveMaxTier(id) ? IMPROVE_MAX_TIER : Math.max(0, tier | 0); }
+function improveRowTier(id, row) { return Math.min(improveMaxTier(id), Math.max(0, row | 0)); }
+
 // Cumulative steps at a tier. The 5th improvement is worth 3, so 4 -> 7.
 function improveSteps(tier) { return tier >= IMPROVE_MAX_TIER ? 7 : Math.max(0, tier); }
 
@@ -420,7 +445,7 @@ function rewriteDescForTier(e) {
 
 // id -> tier. Per run; in SAVE_VARS.
 let entityTier = {};
-function entityTierOf(id) { return (entityTier && entityTier[id]) || 0; }
+function entityTierOf(id) { const t = (entityTier && entityTier[id]) || 0; return t ? Math.min(t, improveMaxTier(id)) : 0; }   // r908: a saved Trick at the old v6 reads v5
 
 // Every id the player can actually own. Rebuilt on demand rather than cached,
 // because the mode entity filter rewrites TRICK_POOL in place at startGame.
@@ -452,7 +477,7 @@ function improveStepsFor(id) {
 }
 
 // True when improving this entity would actually change a number.
-function canImprove(id) { return (!!IMPROVE_PLAN[id] || !!improveStepsFor(id)) && entityTierOf(id) < IMPROVE_MAX_TIER; }
+function canImprove(id) { return (!!IMPROVE_PLAN[id] || !!improveStepsFor(id)) && entityTierOf(id) < improveMaxTier(id); }
 
 // Recompute every entity's numbers from the pristine table. Called whenever a
 // tier changes, and on restore.
@@ -461,11 +486,12 @@ function applyEntityTiers() {
   ids.forEach(id => {
     const base = BAL_BASE[id];
     if (!base || !BAL[id]) return;
-    const steps = improveSteps(entityTierOf(id));
+    const row   = improvePlanTier(id, entityTierOf(id));   // r908: the ladder row this tier reads
+    const steps = improveSteps(row);
     const plan  = improveStepsFor(id);
     for (const k in base) BAL[id][k] = base[k];          // reset first, so a tier can go down
     if (IMPROVE_PLAN[id]) {                               // r624: a ladder of its own, no generic step
-      const v = IMPROVE_PLAN[id](Math.min(IMPROVE_MAX_TIER, entityTierOf(id)));
+      const v = IMPROVE_PLAN[id](row);
       for (const k in v) if (v[k] !== undefined) BAL[id][k] = typeof v[k] === 'number' ? Math.round(v[k] * 1000) / 1000 : v[k];
       return;
     }
@@ -532,7 +558,7 @@ const NAME_BASE = {};
 function v6NameApply(e) {
   if (typeof V6_NAMES === 'undefined' || !V6_NAMES[e.id]) return;
   if (!(e.id in NAME_BASE)) NAME_BASE[e.id] = e.name;
-  e.name = entityTierOf(e.id) >= IMPROVE_MAX_TIER ? V6_NAMES[e.id] : NAME_BASE[e.id];
+  e.name = entityTierOf(e.id) >= improveMaxTier(e.id) ? V6_NAMES[e.id] : NAME_BASE[e.id];   // r908: the top version's name (a Trick's v5)
 }
 
 // The pools hold the canonical entity; what the player OWNS are copies made at
@@ -573,8 +599,9 @@ function improveEntity(id) {
   // something onto the owned Trick; the tiers are applied again after a jump.
   const hook = IMPROVE_HOOKS[id];
   if (hook) {
-    const jump = hook(entityTier[id], ownedTrickObj(id));
-    if (typeof jump === 'number' && jump > entityTier[id]) { entityTier[id] = Math.min(IMPROVE_MAX_TIER, jump); applyEntityTiers(); hook(entityTier[id], ownedTrickObj(id)); }
+    // r908: a hook is given the ladder ROW (a Trick's v5 is row 5), and a jump it returns is a row.
+    const jump = hook(improvePlanTier(id, entityTier[id]), ownedTrickObj(id));
+    if (typeof jump === 'number' && improveRowTier(id, jump) > entityTier[id]) { entityTier[id] = improveRowTier(id, jump); applyEntityTiers(); hook(improvePlanTier(id, entityTier[id]), ownedTrickObj(id)); }
   }
   sleightRefillAll(id);   // r739: a Sleight's improvement refills it
   improveRepaintArt();
@@ -705,7 +732,7 @@ function improvePreview(id, steps) {
   if (!e) return null;
   const before = e.desc, was = entityTierOf(id);
   if (!canImprove(id)) return { before, after: before, tier: was };
-  const to = Math.min(IMPROVE_MAX_TIER, was + Math.max(1, steps || 1));
+  const to = Math.min(improveMaxTier(id), was + Math.max(1, steps || 1));
   entityTier[id] = to;
   applyEntityTiers();
   const after = src().desc;

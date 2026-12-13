@@ -580,7 +580,7 @@ function _generateRewardContent() {
     // that does nothing is worse than an ordinary one.
     if (!pick) return makeTrickPayload();
     const prev = (typeof improvePreview === 'function') ? improvePreview(pick.id) : null;
-    const tierTxt = prev ? ` (tier ${prev.tier}/${IMPROVE_MAX_TIER})` : '';
+    const tierTxt = prev ? ` (tier ${prev.tier}/${improveMaxTier(pick.id)})` : '';
     // The sentence ONCE, with the number that moves marked in place (r281).
     // improveDeltaHTML returns null when the two descriptions are not provably
     // the same sentence, and only then do we fall back to printing both.

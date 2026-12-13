@@ -106,7 +106,8 @@ function entityTierClass(p) {
   // bands. A Knack has no object yet, so it is left out rather than guessed at.
   if ((kind !== 'trick' && kind !== 'sleight') || !p.id || typeof entityTierOf !== 'function') return '';
   const t = (typeof entityShownTier === 'function' ? entityShownTier(p.id) : entityTierOf(p.id)) || 0;
-  return t > 0 ? 'tier-' + Math.min(t, TIER_ART_MAX) : '';
+  // r908: the art follows the ladder row, so a Trick's top version (v5) wears the top art.
+  return t > 0 ? 'tier-' + Math.min(typeof improvePlanTier === 'function' ? improvePlanTier(p.id, t) : t, TIER_ART_MAX) : '';
 }
 
 // The class list for the .reward-cell that entityTileInner fills. Kept beside the

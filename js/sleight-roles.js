@@ -235,7 +235,7 @@ function sleightRoleChange(id) {
   drawPile = drawPile.filter(cd => !(cd && cd._isSleight && cd.sleightId === id));
   playedPile = playedPile.filter(cd => !(cd && cd._isSleight && cd.sleightId === id));
   if (typeof grantedSleightIds !== 'undefined') grantedSleightIds.delete(id);
-  entityTier[kid] = IMPROVE_MAX_TIER;
+  entityTier[kid] = improveMaxTier(kid);
   acquiredKnacks.push({ ...k });
   if (typeof applyEntityTiers === 'function') applyEntityTiers();
   if (typeof updateKnackList === 'function') updateKnackList();

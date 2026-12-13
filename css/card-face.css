@@ -7,15 +7,17 @@
 @font-face { font-family: 'VT323 Local'; src: url('../fonts/vt323-latin-400.woff2') format('woff2'); font-display: block; }
 
 /* ── print ── */
+/* r907 (owner): the rank is Righteous (css/type.css's face at its true size; it was VT323).
+   Sized so its capitals stand as tall as VT323's did: 0.36 x .56 / .71. */
 html.cf-print .card .rank,
 html.cf-print .mini-card .mini-rank {
-  font-family: 'VT323 Local', 'VT323', monospace !important; font-weight: 400 !important;
+  font-family: 'Righteous', 'VT323 Local', sans-serif !important; font-weight: 400 !important;
   font-size-adjust: none !important; letter-spacing: 0;
   filter: url(#cf-dot);
 }
-html.cf-print .card .rank { font-size: calc(var(--card-h, 75px) * 0.36); line-height: .8; }
+html.cf-print .card .rank { font-size: calc(var(--card-h, 75px) * 0.285); line-height: .95; }
 html.cf-print .card .suit { filter: url(#cf-dot); }
-html.cf-print .mini-card .mini-rank { font-size: 14px; }
+html.cf-print .mini-card .mini-rank { font-size: 11px; }
 
 /* ── phosphor ── */
 html.cf-phosphor .card { --pg: 150, 255, 170; }
@@ -39,8 +41,8 @@ html.cf-phosphor .card .wild-glyph, html.cf-phosphor .card .wild-label {
   text-shadow: 0 0 3px rgba(var(--pg), .9), 0 0 10px rgba(var(--pg), .45) !important;
 }
 html.cf-phosphor .card .rank {
-  font-family: 'VT323 Local', 'VT323', monospace !important; font-weight: 400 !important;
-  font-size-adjust: none !important; font-size: calc(var(--card-h, 75px) * 0.38); line-height: .8;
+  font-family: 'Righteous', 'VT323 Local', sans-serif !important; font-weight: 400 !important;
+  font-size-adjust: none !important; font-size: calc(var(--card-h, 75px) * 0.3); line-height: .95;
 }
 html.cf-phosphor .card.selected { border-color: rgb(var(--pg)); box-shadow: 0 0 10px rgba(var(--pg), .55), inset 0 0 14px rgba(var(--pg), .2); }
 

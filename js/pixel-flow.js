@@ -26,6 +26,7 @@ function pxfLayer() {
   const c = document.createElement('canvas'); c.className = 'pxf-layer'; c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:710;';
   c.width = Math.max(1, Math.round(innerWidth * dpr)); c.height = Math.max(1, Math.round(innerHeight * dpr));
+  c.style.width = (c.width / dpr) + 'px'; c.style.height = (c.height / dpr) + 'px';   // r905: its own device px exactly (100vw x a fractional pixel ratio is not a whole number)
   document.body.appendChild(c);
   _pxf = { c, x: c.getContext('2d'), dpr, items: [], raf: 0 };
   return _pxf;

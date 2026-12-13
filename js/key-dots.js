@@ -20,6 +20,10 @@
 // at which every key's words fit, and every word stands up, one letter a line, whatever
 // way its markup wrote it; small print lies flat under it. A key whose words cannot
 // stand at any size lies them flat at the same dot size.
+// r907 (owner): a key's parts sit SIDE BY SIDE. A mark (the reroll arrow) or a stock count
+// (Stock display on Numbers; drawn in a box) is a column on the left of the word, the gap
+// between them on the key's middle. Words that cannot stack in one column for height stand
+// in two or more columns. Small print (a cost) still lies flat under the lot.
 const KD_IN_DELAY = 300;     // ms from the old word starting to fall to the new one starting
 const KD_OUT_SPREAD = 90;    // ms over which the old dots let go
 const KD_IN_SPREAD = 380;    // ms over which the new dots set off
@@ -50,6 +54,7 @@ function dotDevSync() {
   if (f) f.value = dotCfg.face; if (gr) gr.checked = !!dotCfg.group; if (kp) kp.value = dotCfg.keyPitch; if (ch) ch.checked = !!dotCfg.chips;
 }
 // Small print on a key: counts, costs, what a press gives. Everything else is a word.
+const KD_COUNT = '#swap-count, #disc-count, #play-count, .srr-left';   // a stock count: boxed, left of the word (r907)
 const KD_SMALL = '#swap-count, #disc-count, #play-count, .act-cost, .rr-n, .kb-sub, .srr-left, .srr-cost, .sh-sub, .rskip-gain, .sq-ends, small';
 
 // x = a lit dot. Rows top to bottom, space-separated.
@@ -85,7 +90,7 @@ const KD_F7_SRC = {
   '←': '..... ..x.. .x... xxxxx .x... ..x.. .....', '→': '..... ..x.. ...x. xxxxx ...x. ..x.. .....',
   '◆': '..... ..x.. .xxx. xxxxx .xxx. ..x.. .....', '¢': '..x.. .xxx. x.x.. x.x.. x.x.. .xxx. ..x..', '∞': '..... ..... .x.x. x.x.x .x.x. ..... .....',
   '▶': 'x... xx.. xxx. xxxx xxx. xx.. x...', '$': '..x.. .xxxx x.x.. .xxx. ..x.x xxxx. ..x..',
-  '\u21bb': '.xxx... x...x.. x...x.. x.xxxxx x..xxx. x...x.. .xx....',   // r897: the circular arrow, REROLL on the keys
+  '\u21bb': '..xxx.x .x...xx x...xxx x...... x.....x .x...x. ..xxx..',   // r897: the circular arrow, REROLL on the keys
 };
 const KD_F5_SRC = {
   A: '.x. x.x xxx x.x x.x', B: 'xx. x.x xx. x.x xx.', C: '.xx x.. x.. x.. .xx', D: 'xx. x.x x.x x.x xx.',
@@ -104,7 +109,7 @@ const KD_F5_SRC = {
   '·': '. . x . .', '•': '. . x . .', '×': '... x.x .x. x.x ...', '◆': '... .x. xxx .x. ...', '¢': '.x. xxx x.. xxx .x.',
   '↓': '.x. .x. .x. xxx .x.', '↑': '.x. xxx .x. .x. .x.', '←': '... .x. xxx .x. ...', '→': '... .x. xxx .x. ...',
   '∞': '..... .x.x. x.x.x .x.x. .....', '▶': 'x.. xx. xxx xx. x..', '#': 'x.x xxx x.x xxx x.x',
-  '\u21bb': '.xx.. x..x. x.xxx x..x. .x...',
+  '\u21bb': '.xx.x x..xx x.xxx x...x .xxx.',
 };
 function kdFont(src) {
   const f = {};
@@ -160,7 +165,7 @@ function kdRead(el, z) {
     const p = n.parentElement; if (!p) continue;
     if (p.closest(KD_SKIP)) { line = null; continue; }
     if (p !== lastP) { lastP = p; gid++; }
-    const small = !!p.closest(KD_SMALL);
+    const small = !!p.closest(KD_SMALL), count = !!p.closest(KD_COUNT);
     const cs = getComputedStyle(p);
     if (cs.visibility === 'hidden') continue;
     // dimmed words (a tool that cannot act) keep their dimming; the key's own opacity is the canvas's too
@@ -176,17 +181,20 @@ function kdRead(el, z) {
       const x = (r.left - kr.left) / z, y = (r.top - kr.top) / z, w = r.width / z, h = r.height / z, cy = y + h / 2;
       if (!line || Math.abs(cy - line.cy) > Math.max(h, line.h) * .45 || x < line.r - Math.max(1, w * .4)) {
         if (/\s/.test(ch)) continue;   // a line never starts on a space
-        line = { t: '', cy, h, l: x, r: x + w, fs, a, small, g: gid }; lines.push(line);
+        line = { t: '', cy, h, l: x, r: x + w, fs, a, small, count, g: gid }; lines.push(line);
       }
       line.t += /\s/.test(ch) ? ' ' : ch; line.r = Math.max(line.r, x + w); line.fs = Math.max(line.fs, fs); line.a = Math.min(line.a, a);
     }
   }
-  return { lines: lines.map(l => ({ text: l.t.trim(), cx: (l.l + l.r) / 2, cy: l.cy, fs: l.fs, a: l.a, small: l.small, g: l.g })).filter(l => l.text).sort((p, q) => p.cy - q.cy), blocks };
+  return { lines: lines.map(l => ({ text: l.t.trim(), cx: (l.l + l.r) / 2, cy: l.cy, fs: l.fs, a: l.a, small: l.small, count: l.count, g: l.g })).filter(l => l.text).sort((p, q) => p.cy - q.cy), blocks };
 }
 
+// r905: where the dot grid starts in the glass, in WHOLE device px. Half the spare room was
+// x.5 whenever the spare was odd, so every dot was drawn across two pixels and came out soft.
+function kdOrg(W, P) { return Math.floor((W % P) / 2); }
 // Fits the lines on a dot grid of pitch P device px. kinds[i] is 7 or 5.
 function kdTry(L, kinds, P, W, H, s, blocks) {
-  const gap = Math.max(1, Math.round(P * .25)), ox = (W % P) / 2, oy = (H % P) / 2;
+  const gap = Math.max(1, Math.round(P * .25)), ox = kdOrg(W, P), oy = kdOrg(H, P);
   const out = [];
   for (let i = 0; i < L.length; i++) {
     const k = kinds[i], wd = kdLineDots(k, L[i].text);
@@ -206,7 +214,7 @@ function kdTry(L, kinds, P, W, H, s, blocks) {
 // to the glass's width, the lot stacked a clear row of dots apart (two where the words
 // had a wider gap), centred where they were.
 function kdFlow(L, kinds, P, W, H, s) {
-  const gap = Math.max(1, Math.round(P * .25)), ox = (W % P) / 2, oy = (H % P) / 2, fits = (k, t) => kdLineDots(k, t) * P - gap <= W - P;
+  const gap = Math.max(1, Math.round(P * .25)), ox = kdOrg(W, P), oy = kdOrg(H, P), fits = (k, t) => kdLineDots(k, t) * P - gap <= W - P;
   const rows = [];
   for (let i = 0; i < L.length; i++) {
     const k = kinds[i]; let cur = '';
@@ -233,22 +241,24 @@ function kdFlow(L, kinds, P, W, H, s) {
 }
 // ── The plan (r897): what stands, what lies flat ────────────────────────────
 // A key's lines as items. A word is letters only and stands up; consecutive one-letter
-// lines from one element are one word (the markup's own stacks). Anything else is small
-// print, or a lone mark (an arrow), and lies flat.
+// lines from one element are one word (the markup's own stacks). A stock count is a `box`
+// and a lone mark (an arrow) a `mark`: both go beside the word (r907). Anything else is
+// small print and lies flat.
 function kdItems(L) {
   const out = [], has = c => !!kdGlyph(KD_BIG, c);
   L.forEach((l, i) => {
     const ch = [...l.text];
+    if (l.count) { const t = l.text.replace(/[^0-9/]/g, ''); if (t) out.push({ box: true, text: t, i, cx: l.cx, cy: l.cy }); return; }
     if (l.small || (ch.length > 1 && !/^[A-Za-z ]+$/.test(l.text))) { out.push({ small: true, text: l.text, i, cx: l.cx, cy: l.cy }); return; }
     if (ch.length === 1) {
       if (!has(ch[0])) return;
       const last = out[out.length - 1], letter = /[A-Za-z]/.test(ch[0]);
       if (letter && last && last.stack && last.g === l.g) { last.ch.push(ch[0]); last.idx.push(i); last.cxs.push(l.cx); last.cy2 = l.cy; return; }
-      out.push({ stack: letter, g: l.g, ch: [ch[0]], idx: [i], cxs: [l.cx], cy: l.cy, cy2: l.cy }); return;
+      out.push({ stack: letter, mark: !letter, g: l.g, ch: [ch[0]], idx: [i], cxs: [l.cx], cy: l.cy, cy2: l.cy }); return;
     }
     l.text.split(' ').filter(Boolean).forEach(w => { const c = [...w].filter(has); if (c.length) out.push({ ch: c, idx: c.map(() => i), cxs: [l.cx], cy: l.cy, cy2: l.cy }); });
   });
-  out.forEach(it => { if (!it.small) it.cx = it.cxs.reduce((a, b) => a + b, 0) / it.cxs.length; });
+  out.forEach(it => { if (!it.small && !it.box) it.cx = it.cxs.reduce((a, b) => a + b, 0) / it.cxs.length; });
   return out;
 }
 // Small print wrapped at its spaces to the glass, or null when one piece is too wide.
@@ -260,38 +270,94 @@ function kdWrapSmall(text, P, W) {
   if (cur) rows.push(cur);
   return rows;
 }
-// Every word standing, one letter a line, small print flat under it, at pitch P. Null if it does not fit.
+// Sizes in dots. A word standing: its letters a row apart. A box: its number (the two
+// halves of "2/3" one over the other with a bar between) with a clear dot and a frame round it.
+const KD_WORD_GAP = 2, KD_SM_GAP = 2;   // clear rows between two words in a column; above each line of small print
+const kdWordH = it => it.ch.length * (KD_BIG + 1) - 1;
+const kdWordW = it => Math.max(...it.ch.map(c => kdGlyph(KD_BIG, c).w));
+function kdBoxDims(it) {
+  const parts = it.text.split('/').filter(Boolean), iw = Math.max(...parts.map(t => kdLineDots(KD_BIG, t)));
+  return { parts, iw, w: iw + 4, h: parts.length * KD_BIG + (parts.length - 1) * 3 + 4 };
+}
+// `words` cut in order into n columns, the tallest column as short as it can be.
+function kdSplitCols(words, n) {
+  const hOf = g => g.reduce((a, w) => a + kdWordH(w), 0) + (g.length - 1) * KD_WORD_GAP;
+  let best = null;
+  const walk = (from, left, acc) => {
+    if (left === 1) { const g = [...acc, words.slice(from)], h = Math.max(...g.map(hOf)); if (!best || h < best.h) best = { h, g }; return; }
+    for (let to = from + 1; to <= words.length - left + 1; to++) walk(to, left - 1, [...acc, words.slice(from, to)]);
+  };
+  walk(0, n, []);
+  return best.g.map(g => ({ words: g, w: Math.max(...g.map(kdWordW)), h: hOf(g) }));
+}
+// The key at pitch P: the side column (marks, the boxed count), then the words standing in as
+// few columns as the height allows, small print flat under them. Null if it does not fit.
 function kdStand(items, P, W, H, s, blocks) {
-  if (!items.length) return { P, gap: Math.max(1, Math.round(P * .25)), rows: [], stood: true };
-  const gap = Math.max(1, Math.round(P * .25)), ox = (W % P) / 2, oy = (H % P) / 2;
-  const parts = [];   // { rows, small, lines | it }
-  for (const it of items) {
-    if (it.small) { const w = kdWrapSmall(it.text, P, W); if (!w) return null; w.forEach(t => parts.push({ rows: 5, small: true, text: t, it })); }
-    else parts.push({ rows: it.ch.length * KD_BIG + (it.ch.length - 1), it });
+  const gap = Math.max(1, Math.round(P * .25));
+  if (!items.length) return { P, gap, rows: [], stood: true };
+  const ox = kdOrg(W, P), oy = kdOrg(H, P), nC = Math.floor((W - ox + gap) / P);
+  const side = items.filter(it => it.box || it.mark), words = items.filter(it => !it.small && !it.box && !it.mark);
+  const sm = [];
+  for (const it of items) if (it.small) { const w = kdWrapSmall(it.text, P, W); if (!w) return null; w.forEach(t => sm.push({ text: t, it })); }
+  const smH = sm.length * (5 + KD_SM_GAP);
+  const top0 = blocks.length ? Math.max(...blocks.map(b => b.bot)) * s + P : 0, nR = Math.floor((H - top0 - oy + gap) / P);
+  side.forEach(it => { if (it.box) it.d = kdBoxDims(it); });
+  const sW = it => it.box ? it.d.w : kdGlyph(KD_BIG, it.ch[0]).w, sH = it => it.box ? it.d.h : KD_BIG;
+  const sideW = side.length ? Math.max(...side.map(sW)) : 0, sideH = side.reduce((a, it) => a + sH(it), 0) + Math.max(0, side.length - 1) * 2;
+  // the fewest word columns that fit, the columns three dots apart if there is room, else two
+  let cols = [], cg = 0, mainW = sideW, mainH = sideH, ok = !words.length;
+  for (let n = 1; n <= words.length && !ok; n++) for (const g of [3, 2]) {
+    const c = kdSplitCols(words, n), w = (side.length ? sideW + g : 0) + c.reduce((a, x) => a + x.w, 0) + (n - 1) * g, h = Math.max(sideH, ...c.map(x => x.h));
+    if (w <= nC && h + smH <= nR) { cols = c; cg = g; mainW = w; mainH = h; ok = true; break; }
   }
-  let total = 0; parts.forEach((p, j) => { p.at = total + (j ? 2 : 0); total = p.at + p.rows; });   // two clear rows between a word, a mark and small print
-  const hpx = total * P - gap;
-  const top0 = blocks.length ? Math.max(...blocks.map(b => b.bot)) * s + P : 0;
-  if (hpx > H - top0) return null;
-  let y = blocks.length ? top0 : (H - hpx) / 2;
-  y = Math.round((y - oy) / P) * P + oy;
-  if (y < top0) y += P;
-  if (y + hpx > H) y -= P;
-  if (y < 0) return null;
-  const rows = [], snapX = (cx, gw) => Math.max(0, Math.min(W - gw, Math.round((cx * s - gw / 2 - ox) / P) * P + ox));
-  for (const p of parts) {
-    const top = y + p.at * P;
-    if (p.small) { const gw = kdLineDots(5, p.text) * P - gap; rows.push({ i: p.it.i, k: 5, text: p.text, left: snapX(p.it.cx, gw), top, gw, gh: 5 * P - gap }); continue; }
-    p.it.ch.forEach((c, j) => { const g = kdGlyph(KD_BIG, c), gw = g.w * P - gap;
-      rows.push({ i: p.it.idx[j], k: KD_BIG, text: c, left: snapX(p.it.cx, gw), top: top + j * (KD_BIG + 1) * P, gw, gh: KD_BIG * P - gap }); });
-  }
+  if (!ok || mainW > nC || mainH + smH > nR) return null;
+  // across: the gap between the side column and the words sits on the key's middle (owner); with
+  // no side column the lot is centred. `mid` is where the key's own text was centred.
+  const main = items.filter(it => !it.small), midPx = main.length ? main.reduce((a, it) => a + it.cx, 0) / main.length * s : W / 2;
+  const mid = (midPx - ox) / P;
+  let x0 = side.length && cols.length ? Math.round(mid - cg / 2 - sideW) : Math.round(mid - mainW / 2);
+  x0 = Math.max(0, Math.min(nC - mainW, x0));
+  // down: centred in the glass, or under what the browser draws
+  let y0 = blocks.length ? Math.ceil((top0 - oy) / P) : Math.round(((H - (mainH + smH) * P + gap) / 2 - oy) / P);
+  y0 = Math.max(0, Math.min(Math.floor((H - oy + gap) / P) - (mainH + smH), y0));
+  if (y0 < 0) return null;
+  const px = c => ox + c * P, py = r => oy + r * P, rows = [];
+  // the side column
+  let sy = y0 + Math.floor((mainH - sideH) / 2);
+  side.forEach(it => {
+    const w = sW(it), l = x0 + Math.floor((sideW - w) / 2);
+    if (it.box) {
+      const d = it.d, bars = d.parts.slice(1).map((t, j) => 2 + (j + 1) * (KD_BIG + 3) - 2);
+      rows.push({ i: it.i, frame: { w: d.w, h: d.h, bars }, left: px(l), top: py(sy) });
+      d.parts.forEach((t, j) => { const lw = kdLineDots(KD_BIG, t);
+        rows.push({ i: it.i, k: KD_BIG, text: t, left: px(l + 2 + Math.floor((d.iw - lw) / 2)), top: py(sy + 2 + j * (KD_BIG + 3)), gw: lw * P - gap, gh: KD_BIG * P - gap }); });
+    } else rows.push({ i: it.idx[0], k: KD_BIG, text: it.ch[0], left: px(l), top: py(sy), gw: w * P - gap, gh: KD_BIG * P - gap });
+    sy += sH(it) + 2;
+  });
+  // the words
+  let cx = x0 + (side.length ? sideW + cg : 0);
+  const wordsH = cols.length ? Math.max(...cols.map(c => c.h)) : 0;   // word columns start level with each other
+  cols.forEach(c => {
+    let wy = y0 + Math.floor((mainH - wordsH) / 2);
+    c.words.forEach(it => {
+      it.ch.forEach((ch, j) => { const g = kdGlyph(KD_BIG, ch);
+        rows.push({ i: it.idx[j], k: KD_BIG, text: ch, left: px(cx + Math.floor((c.w - g.w) / 2)), top: py(wy + j * (KD_BIG + 1)), gw: g.w * P - gap, gh: KD_BIG * P - gap }); });
+      wy += kdWordH(it) + KD_WORD_GAP;
+    });
+    cx += c.w + cg;
+  });
+  // small print
+  const snapX = (c, gw) => Math.max(0, Math.min(W - gw, Math.round((c * s - gw / 2 - ox) / P) * P + ox));
+  sm.forEach((p, j) => { const gw = kdLineDots(5, p.text) * P - gap;
+    rows.push({ i: p.it.i, k: 5, text: p.text, left: snapX(p.it.cx, gw), top: py(y0 + mainH + j * (5 + KD_SM_GAP) + KD_SM_GAP), gw, gh: 5 * P - gap }); });
   return { P, gap, rows, stood: true };
 }
 // The same items lying flat at pitch P: each a line, stacked, centred where the words were.
 function kdFlat(items, P, W, H, s, blocks) {
   if (blocks.length || !items.length) return null;
-  const L = items.map(it => ({ text: it.small ? it.text : it.ch.join(''), cx: it.cx, cy: it.cy, src: it.small ? it.i : it.idx[0] }));
-  const kinds = items.map(it => it.small ? 5 : KD_BIG);
+  const flat = it => it.small || it.box;
+  const L = items.map(it => ({ text: flat(it) ? it.text : it.ch.join(''), cx: it.cx, cy: it.cy, src: flat(it) ? it.i : it.idx[0] }));
+  const kinds = items.map(it => flat(it) ? 5 : KD_BIG);
   const r = kdFlow(L, kinds, P, W, H, s) || kdFlow(L, L.map(() => 5), P, W, H, s);
   if (!r) return null;
   r.rows.forEach(row => { row.i = L[row.i].src; });
@@ -350,6 +416,14 @@ function kdGlyphs(L, lay) {
   const out = [];
   lay.rows.forEach(row => {
     const l = L[row.i] || { a: 1 }; let x = row.left;
+    if (row.frame) {   // r907: the count's box, a one-dot frame with its corners off, and the bar of a "2/3"
+      const f = row.frame, dots = [], at = (c, r) => dots.push([x + c * lay.P, row.top + r * lay.P]);
+      for (let c = 1; c < f.w - 1; c++) { at(c, 0); at(c, f.h - 1); }
+      for (let r = 1; r < f.h - 1; r++) { at(0, r); at(f.w - 1, r); }
+      f.bars.forEach(r => { for (let c = 2; c < f.w - 2; c++) at(c, r); });
+      out.push({ id: `box@${x},${row.top},${f.w},${f.h},${f.bars},${lay.P}`, dots, a: l.a });
+      return;
+    }
     for (const ch of row.text) {
       const g = ch === ' ' ? null : kdGlyph(row.k, ch);
       if (g) {
@@ -389,22 +463,46 @@ function kdMeasure(el, instant) {
   el.querySelectorAll('canvas.kd-c').forEach(c => { if (c !== st.c) c.remove(); });
   const kr = el.getBoundingClientRect();
   if (!kr.width || !el.offsetWidth) { st.in = null; return; }
-  const z = kr.width / el.offsetWidth, dpr = window.devicePixelRatio || 1, s = z * dpr;
+  const z = kdZoom(el), dpr = window.devicePixelRatio || 1, s = z * dpr;
   const inset = parseFloat(getComputedStyle(el).getPropertyValue('--kr')) || 5;
   const wCss = Math.max(1, el.offsetWidth - 2 * inset), hCss = Math.max(1, el.offsetHeight - 2 * inset);
   const W = Math.max(1, Math.round(wCss * s)), H = Math.max(1, Math.round(hCss * s));
   const sized = st.W !== W || st.H !== H || st.s !== s;
-  if (sized) { st.c.width = W; st.c.height = H; st.c.style.width = wCss + 'px'; st.c.style.height = hCss + 'px'; st.W = W; st.H = H; st.s = s; st.sig = ''; }
+  // r905: the canvas is drawn at exactly W x H device px (wCss x s is a fraction, so it was
+  // stretched by up to a pixel) and starts on a whole device px (the key itself sits at a
+  // fraction): otherwise some rows of dots came out a pixel taller than others.
+  if (sized) { st.c.width = W; st.c.height = H; st.c.style.width = (W / s) + 'px'; st.c.style.height = (H / s) + 'px'; st.W = W; st.H = H; st.s = s; st.sig = ''; }
+  kdSnap(st, z, dpr, inset);
   // r717 (perf): reading the words back is a Range per character. The 600ms check and
   // every class / style change on the key (a press, the fitter) asked for it; when the
   // key's markup and box are what they were, nothing it draws can have moved.
-  const quick = el.className + '|' + (el.getAttribute('style') || '') + '|' + el.innerHTML;
+  const quick = document.documentElement.className + '|' + el.className + '|' + (el.getAttribute('style') || '') + '|' + el.innerHTML;   // r907: <html>'s classes too (Stock display shows or hides the counts)
   if (!instant && !sized && quick === st.quick && st.in) return;
   st.quick = quick;
   const read = kdRead(el, z);
   const L = read.lines.map(l => ({ ...l, cx: l.cx - inset, cy: l.cy - inset }));
   const blocks = read.blocks.map(b => ({ top: b.top - inset, bot: b.bot - inset }));
   st.in = { L, blocks, items: kdItems(L) };
+}
+// Nudges the canvas (under a pixel, always from the key's own inset, so it never drifts) so
+// its corner lands on a whole device px. Measured on the canvas itself: a border is drawn in
+// whole device px, so working it out from the key's box was off. Not while the key is pressed
+// or springing back: its box is moving, and the next check places it at rest.
+function kdSnap(st, z, dpr, inset) {
+  const el = st.el, c = st.c;
+  if (el.classList.contains('key-dn') || (el.getAnimations && el.getAnimations().some(a => a.playState === 'running'))) return;
+  const r = c.getBoundingClientRect(); if (!r.width) return;
+  const at = (edge, cur) => { const now = parseFloat(cur), e0 = edge - ((isNaN(now) ? inset : now) - inset) * z; return (inset + (Math.round(e0 * dpr) / dpr - e0) / z).toFixed(3) + 'px'; };
+  const l = at(r.left, c.style.left), t = at(r.top, c.style.top);
+  if (c.style.left !== l) c.style.left = l;
+  if (c.style.top !== t) c.style.top = t;
+}
+// The cabinet's zoom. Not the key's rect over its offsetWidth: offsetWidth is a whole number,
+// so on a desktop key that ratio was up to 0.6% off and the canvas was stretched to match.
+function kdZoom(el) {
+  if (el.currentCSSZoom > 0) return el.currentCSSZoom;
+  const s = document.getElementById('stage');
+  return s && s.offsetWidth ? s.getBoundingClientRect().width / s.offsetWidth : 1;
 }
 // Brings the canvas to the key's planned layout: new glyphs fall in, gone ones fall out.
 function kdCommit(st) {

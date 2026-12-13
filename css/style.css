@@ -4230,10 +4230,6 @@
     width: 72%; height: 0; margin: 4px 0 2px;
     border-top: 3px double var(--am-dim);
   }
-  #menu-title {
-    font-size: 30px; line-height: 1; letter-spacing: 8px;
-    color: var(--am); text-transform: uppercase;
-  }
   #menu-tagline {
     font-size: 17px; line-height: 1.15; letter-spacing: 1px;
     color: var(--am); opacity: .82; max-width: 340px;

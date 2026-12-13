@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r905 · Letters: red, yellow, blue tiles with no suit mark; the letter twice the size";
+const BUILD = "2026-12-13 · r909 · Letters: red, yellow, blue tiles with no suit mark; the letter twice the size";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

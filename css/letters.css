@@ -1,7 +1,7 @@
 /* LETTERS (r897): the Letters protocol, js/letters.js. A tile is an ordinary card;
    these are the only marks of its own. */
 
-/* r905 (owner): the three colours are red, yellow, blue (hearts, diamonds, clubs).
+/* r909 (owner): the three colours are red, yellow, blue (hearts, diamonds, clubs).
    html.lt-run is set while a Letters run is live (lettersSyncTables), so every
    place that draws a suit colour (tiles, Records, the deck views) follows. */
 html.lt-run { --suit-hearts: #d1202a; --suit-diamonds: #ebb400; --suit-clubs: #1f5be0; }
@@ -13,10 +13,11 @@ html.lt-run { --suit-hearts: #d1202a; --suit-diamonds: #ebb400; --suit-clubs: #1
   font-family: 'VT323 Local', 'VT323', monospace; font-size: 12px; line-height: 1;
   color: #3a3226; opacity: .85; pointer-events: none;
 }
-/* r905 (owner): the tile is its letter alone, no suit mark, twice the size it was
-   (0.29 of the card's height at r904). */
-html .card.lt-card:not(.card-dual-rank) .rank { font-size: calc(var(--card-h, 75px) * 0.58); line-height: .8; }
-html .card.lt-card.card-dual-rank .rank { font-size: calc(var(--card-h, 75px) * 0.36); }
+/* r909 (owner): the tile is its letter alone, no suit mark, twice the size it was
+   (0.29 of the card's height in VT323 at r904; x2 is 0.58, and Righteous, the card
+   face since r907, stands as tall at .79 of that: 0.46). */
+html .card.lt-card:not(.card-dual-rank) .rank { font-size: calc(var(--card-h, 75px) * 0.46); line-height: .95; }
+html .card.lt-card.card-dual-rank .rank { font-size: calc(var(--card-h, 75px) * 0.285); }
 /* yellow on the cream stock needs an edge to read */
 html .card.lt-card.suit-diamonds .rank { -webkit-text-stroke: 0.7px rgba(70, 46, 0, .6); paint-order: stroke fill; }
 /* a second colour (the Second Suit buff): a bar under the letter */
@@ -37,10 +38,11 @@ html .card.lt-card.suit-diamonds .rank { -webkit-text-stroke: 0.7px rgba(70, 46,
 #hand-name .hn-spell b { letter-spacing: 2px; opacity: .6; }
 
 /* Records on a phone tucks 25 tiles into one row, so only a sliver of each shows:
-   there the letter sits small at the tile's left edge, where the sliver is. */
+   there the letter sits small at the tile's left edge, where the sliver is, in the
+   narrow face (Righteous is too wide for the sliver). */
 @media (max-width: 700px) {
   html .rec-card-fan .card.lt-card:not(.card-dual-rank) .rank {
-    font-size: calc(var(--card-h, 75px) * 0.3); align-self: flex-start; margin-left: 2px; -webkit-text-stroke: 0;
+    font-family: 'VT323 Local', 'VT323', monospace !important; font-size: calc(var(--card-h, 75px) * 0.3); line-height: .8; align-self: flex-start; margin-left: 2px; -webkit-text-stroke: 0;
   }
   .rec-card-fan .card.lt-card .lt-val { display: none; }
 }
