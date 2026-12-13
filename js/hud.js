@@ -444,6 +444,12 @@ function knackLiveDesc(k) {
     const pct = (typeof BAL !== 'undefined' && BAL.challenge_dial && BAL.challenge_dial.pct) || 25;
     return base + `<div class="kn-reveal"><span class="kn-reveal-q">NOW</span><b>${challengeDial < 0 ? `${pct}% fewer challenges` : `${pct}% more challenges`}</b><span>Double-tap the chip to turn it.</span></div>`;
   }
+  // r914 Stretch Goal: what the next time costs, or that it cannot go off.
+  if (k.id === 'growth_spurt') {
+    if (typeof stretchGoalCost !== 'function' || (typeof hasKnack === 'function' && !hasKnack('growth_spurt'))) return base;
+    const cost = stretchGoalCost();
+    return base + `<div class="kn-reveal"><span class="kn-reveal-q">NEXT</span><b>Focus Limit −${cost}</b>${stretchGoalCanPay() ? '' : '<span>The limit cannot drop that far.</span>'}</div>`;
+  }
   if (k.id !== 'advance_notice') return base;
   // Belt and braces: the dev panel can put a chip on screen for a knack the
   // run does not own, and an unowned Advance Notice must not reveal anything.

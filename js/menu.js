@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r913 · Giving 110% (Trick) and THE MICROMANAGER (boss)";
+const BUILD = "2026-12-13 · r914 · Stretch Goal: Focus Limit -3, -6, -9..., all Focus lost, a Limit Break pick of three";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

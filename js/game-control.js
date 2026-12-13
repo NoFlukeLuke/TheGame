@@ -472,8 +472,8 @@ function startGame() {
   if (typeof logisticsReset === 'function') logisticsReset();   // r647
   if (typeof sleightTriageReset === 'function') sleightTriageReset();   // r739
   if (typeof bossJumpReset === 'function') bossJumpReset();   // r606
-  growthSpurtCapPenalty = 0;      // reset Growth Spurt's eroded Focus ceiling
-  growthSpurtMaxedThisRound = false;
+  growthSpurtCapPenalty = 0;      // Stretch Goal: what it took off the Focus Limit
+  stretchGoalHits = 0;            // r914: and how many times it has gone off
   siphonMultX = 1;               // clear any pending Siphon charge
   slotBuffIdx = 0;               // the slot machines' rotating buff cursor (js/events-slots.js)
   recentEventIds = [];           // the event no-repeat memory is per run, not per session
