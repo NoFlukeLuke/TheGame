@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r912 · a hand resolving fast fuses PIPS, MULT and FOCUS in one step";
+const BUILD = "2026-12-13 · r913 · Giving 110% (Trick) and THE MICROMANAGER (boss)";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

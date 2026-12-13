@@ -326,6 +326,7 @@ function playHand() {
   if (typeof endPausesForPlay === 'function') endPausesForPlay();
   if (_pestSel.length && typeof pestPlayed === 'function') pestPlayed(_pestSel);   // r726: held off, stays on the grid
   const { hand, handCells, penaltyCells, penaltyPips } = result;
+  _playedCardN = handCells.length;   // r913: what Giving 110% compares with the Hand Limit
   // Kickers (r326, renamed r385): cards inside the hand that no component claims.
   // Every hand may carry one; Tagalong allows more and makes them free. Unless
   // free (or scoring, under Pip In) their pips come off the score, and unless
@@ -1258,6 +1259,12 @@ function scalingCount(hand, handCells, reps) {
   // Hard Labour: the round ladder climbs by this hand's club scores (incl. replays).
   if (hasTrick('club_double')) clubsScoredRound += clubHitsPending;
   clubHitsPending = 0;
+  // Giving 110% (r913): a hand with fewer cards than the Hand Limit costs it `drop`, for good.
+  if (hasTrick('full_effort') && _playedCardN > 0 && _playedCardN < limits.selection.current && fullEffortX() > TB('full_effort').floor) {
+    fullEffortShort++;
+    if (typeof entityPing === 'function') entityPing('trick', 'full_effort');
+    noteMessage(`${trickNameOf('full_effort')} x${fullEffortX().toFixed(2)} mult`, 'var(--red)');
+  }
   // Compound: +0.1 mult per hand played.
   if (hasTrick('compound_mult')) bonusMult_compound = Math.round((bonusMult_compound + BAL.compound_mult.mult_per_hand) * 10) / 10;
   // Acorns: each card scored grows the stored Focus by 0.05 (per game).

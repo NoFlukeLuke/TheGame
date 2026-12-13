@@ -190,7 +190,7 @@ a modifier; `bossWindowDuration` is its length). Flow's and Crunch's clocks span
 0.5 Flow / 1), read by both charge sites and the Time pop-up. `currentRoundDuration()` for lengths.
 
 ### Boss system
-`BOSS_PRESETS` (34), dealt from a bag (`nextBossPreset`, `bossPresetIsLive` skips no-ops).
+`BOSS_PRESETS` (39), dealt from a bag (`nextBossPreset`, `bossPresetIsLive` skips no-ops).
 `triggerBoss` -> briefing -> PROCEED -> `startBossTimer`. Effects are `bossSchedule(secs, fn)`
 armed and started with the clock. `bossGoalMet()` is `score >= roundGoal`. `bossCardPipScale`
 is the one place a boss changes a card's pips (read-only). `isCellBlocked` covers void,
@@ -7369,3 +7369,27 @@ does not count, nor does the Scoring speed setting). `pmfPreview(look, { one: tr
 Measured at 1440x820 (click) and 420x900 (tap), real hands: plain two steps; SPEED UP, SKIP and the first
 two hands of a 3-hand burst one step, the burst's last hand two; totals as banked, nothing left on the
 row, no timeline drift, no page errors.
+
+## r913 - Giving 110% (Trick) and THE MICROMANAGER (boss) (owner; both working names)
+- **Giving 110%** (epic Trick `full_effort`, `BAL.full_effort` { mult_mult 3, drop 0.25, floor 1 }): hands score
+  x3 mult; every hand played with fewer cards than the Hand Limit costs it x0.25 for good, never under x1.
+  `fullEffortShort` (SAVE_VARS, reset in startGame and on pickup) counts those hands; `fullEffortX()`
+  (js/trick-fx/hand-x.js, a `handX` row, xOrder 135) is the one value read (scoring, the tray's "now" line).
+  The count moves in `scalingCount`, comparing `_playedCardN` (set in playHand: every card of the hand,
+  kickers and pulled cards included) with `limits.selection.current`. Upgrades raise the start only
+  (`IMPROVE_STEP` +0.5: x3 3.5 4 4.5, top x6.5); what it has lost stays lost. Out of Temp's forms and Old
+  Tricks' second copies (one shared counter). Unlock: 40 hands of 5 cards. Rarity, name, ladder and
+  unlock are mine: the owner gave the x3 and the 0.25.
+- **THE MICROMANAGER** (boss `the_micromanager`, modifier `mult_drag`, rate 0.15): every swap and every
+  discard this level multiplies the mult of every LATER hand by 0.85, compounding (so never 0):
+  `bossMultDragN` counted in `bossOnInteract`, `bossDragMult()` read in calcScore beside The Grind
+  (timeline id `_drag`, source boss, unrounded). A red notice prints the new figure on each use.
+  Contingency Plan shrinks the rate (`bossMagScale`). Score already banked is not touched, which is
+  the difference from THE RATCHET (+5% quota per use). The owner means to drop one of the two;
+  both are live until the owner says which.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap) through `?lab`, dev mode on:
+K K K at Hand Limit 3 scored 540 (mult 6 x3) and kept x3; two 3-card hands at Hand Limit 5 took it to x2.75
+then x2.50, the tray line following; four upgrades read x3.5 / 4 / 4.5 / 6.5 and a fifth was refused. The
+boss: a hand scored 180, then a real swap and a real discard read x0.85 and x0.72 and the same hand scored
+130. No timeline drift, no page errors. Golden: the 846 old cases match with the Trick held out; baseline
+rewritten (850).

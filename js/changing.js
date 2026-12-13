@@ -24,7 +24,7 @@
 
 const CHG_TRICK_ID = 'changeling', CHG_SLEIGHT_ID = 'floater';
 const CHG_TRICK_OUT = new Set(['mirror', 'middle_man', 'compound_mult', 'acorns', 'fives_discard', 'tens_mult', 'more_better', 'feng_shui',
-  'relentless', 'quick_draw', 'expanse', 'little_guys', 'nines_mult', 'rising_tide', 'life_lessons', 'assembly_line']);
+  'relentless', 'quick_draw', 'expanse', 'little_guys', 'nines_mult', 'rising_tide', 'life_lessons', 'assembly_line', 'full_effort']);
 const CHG_SLEIGHT_OUT = new Set(['slow_burn', 'whetstone']);
 // Rolled state a form keeps on its tray object, cleared when the form changes.
 const CHG_FORM_FIELDS = ['_posAxis', '_posIndex', '_posDescBase', '_posAssigned', '_luckyRanks', '_luckySells', '_luckyFixed',

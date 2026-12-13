@@ -167,6 +167,8 @@ const TRICK_POOL = [
   { id:'middle_man',     name:'Middle Man',          tier:'rare',    desc:'Scales +3 mult every time you gain or lose credits during play', tags:['mult','hand','scores','scaling'] },
   { id:'rising_tide',    name:'inflation',         tier:'rare',    desc:'Scales +5 mult x the quarter every time you pass a level', tags:['mult','hand','level','scores','scaling'] },
   // ── Accumulating ──
+  // r913 (owner): starts high, drops for good on every hand under the Hand Limit (fullEffortShort, js/trick-fx/hand-x.js). Working name.
+  { id:'full_effort',    name:'Giving 110%',         tier:'epic',      desc:'Hands score x3 mult. Drops x0.25 every time you play a hand with fewer cards than your Hand Limit, never under x1', tags:['xmult','hand','size','scores'] },
   { id:'compound_mult',  name:'Compound',            tier:'epic',      desc:'Scales +0.3 mult every time you play a hand', tags:['mult','hand','scores','scaling'] },
   { id:'acorns',         name:'Pé-de-Meia',              tier:'rare',      tags:['focus','hand','scaling'], desc:'Scales +0.025 Focus every time a card scores, starting at +0; adds its whole-number Focus each hand' },
   { id:'plan_ahead',     name:'Plan Ahead',          tier:'rare',      tags:['focus','hand'], desc:'Every 3rd hand adds Focus equal to 2x your average hands per level' },
@@ -293,7 +295,7 @@ const TRICK_CATEGORIES = [
   { emoji:'🎯', ids:['study_hall','meditation','tunnel_vision','first_wind','rhythm','cull','expanse','kaleidoscope','flow_state','hyper_focus','overclock','release_valve','life_lessons','wellspring'] }, // Focus
   { emoji:'⭐', ids:['heartwood'] }, // Legendary misc
   { emoji:'🏆', ids:['employee_month'] }, // r802: the name's theme (an award); the Trophy Case knack's trophy
-  { emoji:'💎', ids:['obsessed','buried_treasure','relentless','patient_rulers','even_better','what_odds','critical','twinners','marathon','feelin_lucky'] }, // r359 multipliers
+  { emoji:'💎', ids:['full_effort','obsessed','buried_treasure','relentless','patient_rulers','even_better','what_odds','critical','twinners','marathon','feelin_lucky'] }, // r359 multipliers
   { emoji:'🐦', ids:['swift','cuckoo','woodpecker','hummingbird','albatross','vulture','phoenix','early_bird','night_owl','patience_reward','still_water','kingfisher'] }, // Birds (by name)
   { emoji:'3️⃣', ids:['third_down','ready_set_go','third_charm'] }, // 3-card hands
   { emoji:'4️⃣', ids:['four_eyes','four_horseman','wait_four_it','fours_perm'] }, // 4-card hands

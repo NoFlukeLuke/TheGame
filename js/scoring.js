@@ -1327,6 +1327,8 @@ function calcScore(handName, cells, contrib = null, ledger = null) {
   // The Grind (boss): a hand type pays less every time you repeat it inside its
   // window. Read-only here; playHand is what pushes the history.
   if (typeof bossGrindMult === 'function') _xs('_grind', bossGrindMult(handName), 'boss');
+  // The Micromanager (boss, r913): x0.85 for every swap and discard used this level.
+  if (typeof bossDragMult === 'function') _xs('_drag', bossDragMult(), 'boss');
   // Smog curse cards (r590, js/boss.js): x0.8 mult for each one touching the hand.
   if (typeof curseCardsTouching === 'function') { const _sm = curseCardsTouching(_allCells, 'smog'); if (_sm) _xs('_smog', Math.pow(CURSE_CARD_DEFS.smog.mult, _sm), 'curse'); }
   // Low and Behold is a PER-CARD REPLAY now (see _labOn in the card loop), not a

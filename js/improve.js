@@ -127,6 +127,7 @@ const IMPROVE_STEP = {
   quarter_chime:  { pips: 30 },
   // r625, the owner's epic sheet
   rerun:          { pip_mult: 0.25 },
+  full_effort:    { mult_mult: 0.5 },   // r913: x3 3.5 4 4.5, top x6.5; what it has lost stays lost
   royal_trio:     { mult_mult: 1 },
   frozen_moment:  { focus: 5 },
   before_the_tide:{ max_rank: 1 },

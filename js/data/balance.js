@@ -254,6 +254,7 @@ const BAL = {
   tens_mult: { mult_per_milestone: 3 },   // r708 owner: To The Nines, +3 mult per 9 discarded or played
   two_d20: { lo: 1, hi: 20, d6: 0 },   // r880 (owner): each 4 6 8 10 scores a random lo-hi pips and lo-hi mult
   sixes_perm: { roll_min: 6, roll_max: 18, interval: 6, interval2: 0, roll2_min: 1, roll2_max: 20 },   // r831 (owner): 6-18 (was 1-6, r817 2-12)
+  full_effort:   { mult_mult: 3, drop: 0.25, floor: 1 },   // r913 (owner): x3 mult, -x0.25 for good per hand under the Hand Limit
   compound_mult: { mult_per_hand: 0.3 },   // r817 (owner, the averages pass): was 0.1
   // ── clock-mark Tricks ──
   ticktock: { focus: 4 },
@@ -525,6 +526,7 @@ const DESC_TEMPLATES = {
   rowcol_triple_pips: 'Cards scored in a marked row or column score +{flat_pips} pips',
   first_fruits: 'Each card in the first [[hands>1:{hands} ]]hand[[hands>1:s]] each level permanently gains +{pips} pips',
   relentless: 'Scales +x{mult_per_spade} mult every time a spade scores. That amount drops by {step} for each spade scored, never under {floor}, and resets to x{mult_per_spade} each new level (replays count). Each spade scores x mult equal to the total',
+  full_effort: 'Hands score x{mult_mult} mult. Drops x{drop} every time you play a hand with fewer cards than your Hand Limit, never under x{floor}',
   compound_mult: 'Scales +{mult_per_hand} mult every time you play a hand',
   quick_draw: 'Hands played within 3 seconds of the previous hand remove {focus_cut_pct}% of your Focus and add +{cap_gain} to your Focus Limit (max +{cap}). When max bonus is reached, +{sell_bonus} to sell value. If sold, keep half the bonus you\'ve reached',
   expanse: 'Each time you hit your Focus Limit, increase it by {cap_gain} (max +{cap}), then lose half your Focus. When max bonus is reached, +{sell_bonus} to sell value. If sold, keep half the bonus you\'ve reached',

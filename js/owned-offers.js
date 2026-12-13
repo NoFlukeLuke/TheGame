@@ -17,7 +17,7 @@
 // TBD: the two copies' chips fly from the first copy's tray tile, and primes are
 // read per Trick id, not per copy.
 // Tricks whose pickup writes run state or a line: a second copy would reset or double it.
-const OWNED_NO_COPY = new Set(['feelin_lucky', 'nines_mult', 'rising_tide', 'assembly_line', 'middle_man', 'fire_sale', 'changeling', 'tens_mult']);
+const OWNED_NO_COPY = new Set(['feelin_lucky', 'nines_mult', 'rising_tide', 'assembly_line', 'middle_man', 'fire_sale', 'changeling', 'tens_mult', 'full_effort']);
 
 function ownedOffersOn() { return typeof hasKnack === 'function' && hasKnack('old_tricks'); }
 function ownedTrickCopyable(id) {
