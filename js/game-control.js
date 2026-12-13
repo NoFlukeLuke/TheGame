@@ -474,6 +474,7 @@ function startGame() {
   if (typeof bossJumpReset === 'function') bossJumpReset();   // r606
   growthSpurtCapPenalty = 0;      // Stretch Goal: what it took off the Focus Limit
   stretchGoalHits = 0;            // r914: and how many times it has gone off
+  stretchGoalLevel = null;        // r915: once per level
   siphonMultX = 1;               // clear any pending Siphon charge
   slotBuffIdx = 0;               // the slot machines' rotating buff cursor (js/events-slots.js)
   recentEventIds = [];           // the event no-repeat memory is per run, not per session

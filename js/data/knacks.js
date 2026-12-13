@@ -115,7 +115,7 @@ const KNACK_POOL = [
   { id:'trade_winds',  emoji:'⛵',  name:'Trade Winds',   rarity:'rare', desc:'Your Focus Limit is 10 lower. At the end of each level, gain credits equal to half your current Focus.', tags:['credits','focus','other','level','cost'] },
   { id:'knock_on',     emoji:'🔗',  name:'Knock-On',      rarity:'rare', desc:'Whenever a limit other than the Focus Limit goes up, another random limit goes up too.', tags:['limit','other'] },
   { id:'four_by_four', emoji:'4️⃣',  name:'4x4',           rarity:'rare', desc:'Scored 4s have a 44% chance to force trigger the Trick in slot 4', tags:['retrigger','card','rank','chance','tricks'] },
-  { id:'growth_spurt', emoji:'🌱',  name:'Stretch Goal',  rarity:'rare', desc:'Each time you reach your Focus Limit: you lose all Focus and the limit drops, by 3 the first time and 3 more each time after. For each time, pick 1 of 3 Limit Breaks at the end of the level. Nothing happens if the limit cannot drop that far.', tags:['limit','focus','other','level','cost'] },
+  { id:'growth_spurt', emoji:'🌱',  name:'Stretch Goal',  rarity:'rare', desc:'Once per level when you hit your Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus Limit by a scaling -3. A reward is not earned if the Focus Limit cannot decrease sufficiently.', tags:['limit','focus','other','level','cost'] },
   // ── Focus-capacity knacks (r104) ──
   { id:'stimulants',      emoji:'💊',  name:'Stimulants',       rarity:'rare', desc:'+10 to your Focus Limit.', tags:['focus','other'] },
   // ── Focus RATE batch (r180) - these scale how fast Focus ACCRUES. Every knack

@@ -59,6 +59,9 @@ function focusCapRaw() {
 // can drop that far and stay at one threshold (10) or more; otherwise nothing happens.
 function stretchGoalCost() { return BAL.growth_spurt.cap_reduction * ((typeof stretchGoalHits === 'number' ? stretchGoalHits : 0) + 1); }
 function stretchGoalCanPay() { return focusCapRaw() - stretchGoalCost() >= FOCUS_THRESHOLD; }
+// r915 (owner): once per level. A boss window is a level of its own.
+function stretchGoalLevelKey() { return level + ((typeof bossActive !== 'undefined' && bossActive) ? 'b' : ''); }
+function stretchGoalUsed() { return stretchGoalLevel === stretchGoalLevelKey(); }
 function focusCapNodes() {
   const cap = focusCapRaw();
   // The Swell (boss): the ceiling is halved. Applied to the TOTAL, after every

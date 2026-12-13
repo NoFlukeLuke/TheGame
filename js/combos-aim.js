@@ -190,6 +190,7 @@ let sleightAmplifierMult = 0;     // Amplifier: accumulated trick mult for next 
 let siphonMultX          = 1;     // Siphon: multiplies the next hand's mult (×4), cleared after the hand
 let growthSpurtCapPenalty = 0;    // Stretch Goal: what it has taken off the Focus Limit this run (read in focusCapRaw)
 let stretchGoalHits = 0;          // r914 Stretch Goal: times it has gone off this run; the next costs cap_reduction x (hits + 1)
+let stretchGoalLevel = null;      // r915: the level it last went off in (stretchGoalLevelKey); once per level
 let grantedSleightIds = new Set(); // dedup: tracks which sleight IDs have been granted
 
 // Altar effect tracking - investments that pay off over future rounds

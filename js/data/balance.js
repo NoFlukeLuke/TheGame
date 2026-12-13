@@ -474,7 +474,7 @@ const DESC_TEMPLATES = {
   tempo: 'When acquired, sets your Swap Limit and Discard Limit to {limit}. Every {interval_seconds} seconds, gain 1 back - alternating swap, then discard.',
   release_valve: 'Each time you hit your Focus Limit, gain +{swaps} swap[[swaps>1:s]] and +{discards} discard[[discards>1:s]] and lose {focus_drop} Focus.',
   dividend: 'Each time you hit your Focus Limit, gain {credits} credits, then Focus resets to a third of the limit.',
-  growth_spurt: 'Each time you reach your Focus Limit: you lose all Focus and the limit drops, by {cap_reduction} the first time and {cap_reduction} more each time after. For each time, pick 1 of 3 Limit Breaks at the end of the level. Nothing happens if the limit cannot drop that far.',
+  growth_spurt: 'Once per level when you hit your Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus Limit by a scaling -{cap_reduction}. A reward is not earned if the Focus Limit cannot decrease sufficiently.',
   overclock: 'The Focus speed bonus is multiplied by {speed_mult}.',
   long_fuse: 'You have {window_mult}× as long to earn the same Focus speed bonus.',
   shorthand: 'Hands generate {complexity_mult}× their listed Focus.',

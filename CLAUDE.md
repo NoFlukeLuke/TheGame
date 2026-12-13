@@ -7409,3 +7409,14 @@ Measured in a served headless Chromium at 1440x820 and 420x900: Classic limit 30
 Focus at 0 each time, a fourth max did nothing (cost 12), and after the payout three LIMIT BREAK picks
 opened and each raised the limit chosen; Flow (limit 20) went 17, 11, then nothing, and the level-up
 chain read tricks, limits, limits. No page errors.
+
+## r915 - Stretch Goal is once per level; the owner's sentence
+Supersedes r914's "one pick each time". Stretch Goal goes off once per level (`stretchGoalUsed()`:
+`stretchGoalLevel`, SAVE_VARS, against `stretchGoalLevelKey()` = `level`, a boss window its own level).
+A second time at the Focus Limit in that level does nothing: no drop, no Focus lost, no pick. The cost
+still scales for the run (3, 6, 9...). The sentence is the owner's: "Once per level when you hit your
+Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus
+Limit by a scaling -3. A reward is not earned if the Focus Limit cannot decrease sufficiently." The
+tooltip's NEXT line adds "Used this level." Measured at 1440x820 (Classic) and 420x900 (Flow): the
+first max dropped the limit 3 and zeroed Focus, a second in the same level left Focus at the limit,
+one LIMIT BREAK pick was paid; in Flow's level 2 it went off again for 6. No page errors.

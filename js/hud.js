@@ -448,7 +448,7 @@ function knackLiveDesc(k) {
   if (k.id === 'growth_spurt') {
     if (typeof stretchGoalCost !== 'function' || (typeof hasKnack === 'function' && !hasKnack('growth_spurt'))) return base;
     const cost = stretchGoalCost();
-    return base + `<div class="kn-reveal"><span class="kn-reveal-q">NEXT</span><b>Focus Limit −${cost}</b>${stretchGoalCanPay() ? '' : '<span>The limit cannot drop that far.</span>'}</div>`;
+    return base + `<div class="kn-reveal"><span class="kn-reveal-q">NEXT</span><b>Focus Limit −${cost}</b>${!stretchGoalCanPay() ? '<span>The Focus Limit cannot decrease that far.</span>' : stretchGoalUsed() ? '<span>Used this level.</span>' : ''}</div>`;
   }
   if (k.id !== 'advance_notice') return base;
   // Belt and braces: the dev panel can put a chip on screen for a knack the

@@ -415,12 +415,13 @@ function onFocusMaxed() {
   }
   // r914 Stretch Goal (owner): the Focus Limit drops by 3, then 6, then 9... (stretchGoalCost),
   // all Focus is lost, and a Limit Break pick of three is queued for the level's end
-  // (crrScreen: after the payout, or a step of Flow's next reward chain). One pick each
-  // time it goes off. It does nothing when the limit cannot drop that far.
-  const _gs = hasKnack('growth_spurt') && stretchGoalCanPay();
+  // (crrScreen: after the payout, or a step of Flow's next reward chain). r915: once per
+  // level. It does nothing when the limit cannot drop that far.
+  const _gs = hasKnack('growth_spurt') && !stretchGoalUsed() && stretchGoalCanPay();
   const _gsCost = _gs ? stretchGoalCost() : 0;
   if (_gs) {
     stretchGoalHits++;
+    stretchGoalLevel = stretchGoalLevelKey();   // r915: once per level
     const _when = (typeof crrScreen === 'function') ? crrScreen('limits') : '';
     knackNotice('growth_spurt', `${knackName('growth_spurt')}: Focus Limit −${_gsCost}, Limit Break${_when}`);
   }

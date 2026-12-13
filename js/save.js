@@ -97,7 +97,7 @@ const SAVE_VARS = [
   'freeDiscardsLeft', 'pauseSecondsLeft', 'pauseInstanceGame', 'rewindInstanceGame',
   // ── Focus ──
   'focusNodes', 'focusCapBase', 'focusCapPerm', 'focusCapGains', 'focusGenGame', 'focusGenRound',
-  'growthSpurtCapPenalty', 'stretchGoalHits',   // r914 Stretch Goal (the penalty was never saved before)
+  'growthSpurtCapPenalty', 'stretchGoalHits', 'stretchGoalLevel',   // r914 Stretch Goal (the penalty was never saved before)
   'lastCalcMult', 'lastCalcFocus', 'lastPreHandFocus', 'lastPreFocusMult',
   // ── Entities owned ──
   'acquiredTricks', 'acquiredKnacks', 'trickTray',

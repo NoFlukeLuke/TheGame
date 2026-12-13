@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r914 · Stretch Goal: Focus Limit -3, -6, -9..., all Focus lost, a Limit Break pick of three";
+const BUILD = "2026-12-13 · r915 · Stretch Goal is once per level, in the owner's words";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
