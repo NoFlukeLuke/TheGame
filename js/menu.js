@@ -1,4 +1,4 @@
-const BUILD = "2026-12-13 · r913 · Giving 110% (Trick) and THE MICROMANAGER (boss)";
+const BUILD = "2026-12-14 · r914 · an owned Trick is offered again only with Old Tricks";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

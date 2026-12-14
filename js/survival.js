@@ -91,8 +91,9 @@ const SURVIVAL_GRID_OFFER = {
 // has not been OFFERED for this many levels, force it into the next initial draw.
 const SURVIVAL_GUARANTEE_GAP = 3;     // 0,1,2 dry → force on the 4th (gap>=3)
 
-// Tricks that stack, so they may be offered even when already owned (mirrors pickTrickOptions).
-const SURVIVAL_STACKABLE_TRICKS = ['rich_soil','rowcol_triple_pips','rowcol_mult','rowcol_retrigger','rowcol_perm_double'];
+// r914 (owner): a Trick you own is offered again only through the Old Tricks Knack
+// (ownedAllowIds). The old list of five "stackable" Tricks is gone: a second Power
+// Line, Right Place, Second Opinion or Matrix Management took a slot and did nothing.
 
 // ── Per-run state ──
 let survivalBossTimeBank      = 0;   // leftover seconds accumulated toward the next boss
@@ -298,7 +299,7 @@ function survivalEntityBanned(id) {
 function survivalBuildPools() {
   const ownedTrick = new Set(acquiredTricks.map(b => b.id));
   const okT = (typeof ownedAllowIds === 'function') ? ownedAllowIds('trick') : new Set();   // r809: Old Tricks
-  const tricks = TRICK_POOL.filter(b => !survivalEntityBanned(b.id) && (!ownedTrick.has(b.id) || okT.has(b.id) || SURVIVAL_STACKABLE_TRICKS.includes(b.id)));
+  const tricks = TRICK_POOL.filter(b => !survivalEntityBanned(b.id) && (!ownedTrick.has(b.id) || okT.has(b.id)));
   // The reward-grid offer rides the trick pool for its odds (see the const) -
   // APPENDED after the filters, never injected into TRICK_POOL itself, or it
   // would leak into the shop, the reward grid and every other draw.

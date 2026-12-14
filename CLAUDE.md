@@ -7393,3 +7393,19 @@ then x2.50, the tray line following; four upgrades read x3.5 / 4 / 4.5 / 6.5 and
 boss: a hand scored 180, then a real swap and a real discard read x0.85 and x0.72 and the same hand scored
 130. No timeline drift, no page errors. Golden: the 846 old cases match with the Trick held out; baseline
 rewritten (850).
+
+## r914 - a Trick you own is offered again only with Old Tricks (owner)
+Five Tricks were still on a pre-r277 "stackable" list (`SURVIVAL_STACKABLE_TRICKS` in js/survival.js and
+a copy in `pickTrickOptions`, js/tricks-ui.js): Perk Package, Right Place, Power Line, Second Opinion and
+Matrix Management could be offered while owned in Flow's Tricks step, the pick of three and Classic's
+pick. Taking one put the SAME pool row in the tray a second time: a slot spent, and for the four line
+Tricks nothing gained (the row already had its line, so no second line was marked; measured: same line,
+same score). Only Perk Package's second copy paid. The r805 fly-in made it look deliberate (the tile
+flew out of the tray and left the dotted outline). Both lists are gone: `survivalBuildPools` and
+`pickTrickOptions` never offer an owned Trick, and the Old Tricks Knack (`ownedAllowIds`) is the one
+way one comes back, as a copy-or-upgrade choice. `ownedShelfPool` no longer leaves the five out, so with
+Old Tricks they are offered like any other (Perk Package can be copied; the four others upgrade only).
+A saved run that already holds two copies keeps them.
+Measured in headless Chromium at 1440x820 and 420x900 with all five owned: 0 of 1,500 Flow Tricks
+screens and 0 of 1,500 Classic picks offered one (before: all five were in the pool); with Old Tricks
+all five are in the pool again. Golden: 850 match. No page errors.

@@ -1,8 +1,7 @@
 function pickTrickOptions(n) {
   const pool = [...TRICK_POOL];
-  // Don't offer already acquired bonuses (except stackable ones)
-  const stackableIds = ['rich_soil','rowcol_triple_pips','rowcol_mult','rowcol_retrigger','rowcol_perm_double'];
-  const filtered = pool.filter(b => !acquiredTricks.some(a => a.id === b.id && !stackableIds.includes(b.id)));
+  // Never a Trick you own (r914: the five "stackable" exceptions are gone).
+  const filtered = pool.filter(b => !acquiredTricks.some(a => a.id === b.id));
   // This held a THREE-tier bag written before `epic` existed, so epic fell through
   // to weight 1 and carried the same per-entity odds as legendary. Main's shared
   // table (and Luck) now decide it; drawn one at a time so they stay distinct.

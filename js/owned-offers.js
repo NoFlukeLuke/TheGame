@@ -42,7 +42,7 @@ function ownedOfferable(type, id) { return !ownedCopyBlock(type, id) || !ownedIm
 // The owned entities a shelf of `type` may show: [{ def, id }].
 function ownedShelfPool(type) {
   let list = [];
-  if (type === 'trick') list = (typeof trickTray !== 'undefined' ? trickTray : []).filter(t => t && !t.fused && t.id !== 'changeling' && !(typeof SURVIVAL_STACKABLE_TRICKS !== 'undefined' && SURVIVAL_STACKABLE_TRICKS.includes(t.id))).map(t => TRICK_POOL_ALL.find(r => r.id === t.id)).filter(Boolean);
+  if (type === 'trick') list = (typeof trickTray !== 'undefined' ? trickTray : []).filter(t => t && !t.fused && t.id !== 'changeling').map(t => TRICK_POOL_ALL.find(r => r.id === t.id)).filter(Boolean);
   else if (type === 'knack') list = (typeof acquiredKnacks !== 'undefined' ? acquiredKnacks : []).filter(k => k && k.id !== 'old_tricks').map(k => KNACK_POOL.find(r => r.id === k.id)).filter(Boolean);
   else if (type === 'sleight') {
     const ids = new Set((typeof allOwnedSleightCards === 'function' ? allOwnedSleightCards() : []).filter(c => c && !c._floater).map(c => c.sleightId));
