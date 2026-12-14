@@ -52,7 +52,7 @@ const KNACK_POOL = [
   { id:'overdrive',       emoji:'⚡',  name:'Overdrive',        rarity:'epic',   desc:'Double-tap the Focus bar: the board plays its best hand for 5 Focus, again and again until Focus runs out. Hand 1 scores x1.5 mult, hand 2 x2, and so on. These hands make no Focus of their own. Then 45 seconds to cool down. Replaces the Reserve.', tags:['xmult','focus','other','scores','cost'] },
   { id:'long_pause',      emoji:'⏸️',  name:'Long Pause',       rarity:'common', desc:'All clock pauses last 1.5× as long.', tags:['time','other','pause'] },
   { id:'sundial',         emoji:'🌇',  name:'Vertical Thinking',          rarity:'common', desc:'Hands where every card shares a column pause the clock for 8s.', tags:['time','hand','position'] },
-  { id:'metronome',       emoji:'🥁',  name:'Metronome',        rarity:'common', desc:'Each level a hand type you can make is chosen; playing that hand type pauses the clock for 5s.', tags:['time','hand','chance','start'] },
+  { id:'metronome',       emoji:'🥁',  name:'Metronome',        rarity:'common', desc:'Each level a hand type that takes your whole Hand Limit is chosen; playing that hand type pauses the clock for 5s.', tags:['time','hand','chance','start'] },
   // ── Rewind knacks ──
   { id:'time_slip',       emoji:'⏮️',  name:'Time Slip',        rarity:'common', desc:'Whenever the clock would pause, 5% chance to rewind the clock that many seconds instead.', tags:['time','other','pause','chance'] },
   { id:'replay_rewind',   emoji:'🔂',  name:'eeruh eeruh',     rarity:'common', desc:'Any time a card replays, 10% chance to rewind the clock 2s.', tags:['time','card','chance','replays'] },

@@ -479,7 +479,7 @@ function _pmfDotsFrame(now) {
     }
     const gap = P >= 3 ? 1 : .5, D = Math.max(1, P - gap), col = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
     x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(px - .5, py - .5, D + 1, D + 1);
-    x.shadowColor = col; x.shadowBlur = P * 1.3;
+    x.shadowColor = col; x.shadowBlur = P * .6;   // r919: less glow, with the readouts
     x.fillStyle = col; x.fillRect(px, py, D, D);
     x.shadowBlur = 0; x.shadowColor = 'transparent';
     x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(px, py, D, D);

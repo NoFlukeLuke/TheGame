@@ -255,7 +255,7 @@ const BAL = {
   two_d20: { lo: 1, hi: 20, d6: 0 },   // r880 (owner): each 4 6 8 10 scores a random lo-hi pips and lo-hi mult
   sixes_perm: { roll_min: 6, roll_max: 18, interval: 6, interval2: 0, roll2_min: 1, roll2_max: 20 },   // r831 (owner): 6-18 (was 1-6, r817 2-12)
   full_effort:   { mult_mult: 3, drop: 0.25, floor: 1 },   // r913 (owner): x3 mult, -x0.25 for good per hand under the Hand Limit
-  compound_mult: { mult_per_hand: 0.3 },   // r817 (owner, the averages pass): was 0.1
+  compound_mult: { mult_per_hand: 0.4 },   // r919 (owner): common, 0.4 (r817: 0.3, before that 0.1)
   // ── clock-mark Tricks ──
   ticktock: { focus: 4 },
   quarter_chime: { pips: 60 },
@@ -590,7 +590,7 @@ const DESC_TEMPLATES = {
   vulture: 'Cards discarded during a level’s first pause permanently gain a {pause_seconds}s pause (cannot stack from this source)',
   wait_four_it: '4-card hands permanently buff their 4th card: it pauses the clock for {pause}s when scored (time buffs do not stack)',
   sundial: 'Hands where every card shares a column pause the clock for {seconds}s.',
-  metronome: 'Each level a hand type you can make is chosen; playing that hand type pauses the clock for {seconds}s.',
+  metronome: 'Each level a hand type that takes your whole Hand Limit is chosen; playing that hand type pauses the clock for {seconds}s.',
   replay_rewind: 'Any time a card replays, {chance_pct}% chance to rewind the clock {seconds}s.',
   snooze: 'Double-tap: pause the clock for {seconds}s, then Snooze returns to your deck. (5 charges)',
   monochrome: 'Hands containing exclusively hearts AND diamonds score +{mult} mult, grant +{coins} credits, and cost {seconds} seconds',

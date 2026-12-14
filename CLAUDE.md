@@ -7448,3 +7448,30 @@ start again from the click. **A Sleight's tooltip still shows at once** (it is h
 Touch is unchanged: a 500ms press and hold. Measured with a real mouse at 1440x820: no tooltip at 1.0s
 or 1.8s, shown at 2.3s; moving to another card hid it and that card's showed 2.3s later; a 0.8s pass
 showed nothing; a Sleight's showed within 0.25s. Touch at 420x900: a 0.8s hold showed it. No page errors.
+
+## r919 - score chips fit and read short; less LED glow; Compound common +0.4; Metronome asks the whole Hand Limit (owner)
+- **Chip numbers** (`chipNum(n, mul)` / `chipText(label)`, js/labels.js; applied in the ONE chip builder,
+  `ptPlateEl`, so the dance, the blast, the payout plates and every `efxFly` caller follow): no decimal
+  places, and letters from 1,000 up with no decimals either (+1k, +12k, +346k, +2m; 1,510 reads +2k).
+  Two cases keep a decimal because the whole number would be false: a multiplier under x10 that is not
+  whole (x1.25 would read x1) and an amount under 1 (+0.3 would read +0). **A new chip never formats its
+  own number.**
+- **The number always sits inside the chip** (`ptFitDots(label, shape, side, maxP, ico)`,
+  js/score-dance.js): the biggest dot pitch at which the label's ink is inside the plate's border (a
+  diamond holds a box whose width + height is under its diagonal, a circle one whose diagonal is under
+  its diameter), never bigger than before; a long label takes the 5-row small face when that is over 30%
+  taller than the 7-row face would be; a rewind / pause mark scales with its number; a label too long
+  for one device px a dot is scaled as a picture. Before, every label spilled (measured at 1440x820: "+7"
+  5.6px past the diamond, "+25" 17.6, "x1.25" 29.6; phone 2.1 / 10.1 / 18.1). After: every test label
+  2 to 8px inside. Desktop sizes: two glyphs 21px tall (was 28), three 14, five ("+125k", "x1.25") 10.
+- **LED glow** (css/led-matrix.css `.led-c`): 1px at 50% plus 2.5px at 18% (was 1.5px at full ink plus
+  4px at 45%); the flying squares (js/pmf-merge.js, js/pixel-flow.js) `shadowBlur` P x 0.6 (was 1.3).
+- **Compound** (`compound_mult`): common (was epic), +0.4 mult a hand (was 0.3).
+- **Metronome** (`metronomeHands()`, js/combos-aim.js): the hand it names always takes the whole Hand
+  Limit: of the hands you can make and have unlocked, only those with the most cards (Hand Limit 2 Pair;
+  3 Three of a Kind / Run of 3; 4 Two Pair / Four of a Kind / Run of 4; 5 and up Straight / Flush / Full
+  House). Its sentence says so (my wording; the owner may reword).
+Measured in headless Chromium at 1440x820 and 420x900 (dpr 3) through `?lab`: twelve built chips all
+inside their plates; a real hand's chips read +2K, +12, +10, +3, +1 with nothing left on screen and the
+score as banked; Compound read 0.4 after one hand; Metronome's list per Hand Limit as above. Golden:
+850 match. No page errors.

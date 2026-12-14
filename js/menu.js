@@ -1,4 +1,4 @@
-const BUILD = "2026-12-14 · r918 · a card's tooltip needs 2 seconds of hover on a desktop";
+const BUILD = "2026-12-14 · r919 · score chips: no decimals, letters from 1k, the number fits the chip; less LED glow; Compound common +0.4; Metronome asks the whole Hand Limit";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

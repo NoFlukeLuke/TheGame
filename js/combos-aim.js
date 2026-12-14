@@ -290,6 +290,18 @@ function achievableHandTypes() {
   return t;
 }
 
+// r919 (owner): the Metronome always names a hand that takes the whole Hand Limit: of the
+// hands you can make (and have unlocked), only the ones with the most cards. Hand Limit 3:
+// Three of a Kind or Run of 3; 4: Two Pair, Four of a Kind or Run of 4; 5 and up: Straight,
+// Flush or Full House.
+function metronomeHands() {
+  const size = h => (typeof CR_HAND_SIZE !== 'undefined' && CR_HAND_SIZE[h]) || 0;
+  let t = achievableHandTypes().filter(h => typeof handIsActive !== 'function' || handIsActive(h));
+  if (!t.length) t = achievableHandTypes();
+  const top = Math.max(0, ...t.map(size));
+  return t.filter(h => size(h) === top);
+}
+
 // ── Dead Drop (r194): a cell that plays but does not pay ────────────────────
 // Deliberately NOT part of isCellBlocked. The two boss cell states both take the
 // cell out of play - VOID returns the card to the deck, QUARANTINED lets a card

@@ -108,6 +108,28 @@ function creditsTxt(n) { return CREDIT_SYM + n; }
 // Sp septillion, Oc octillion, No nonillion, Dc decillion (1e33). Past decillion, powers of
 // ten (1e36, 2.3e40). The LED font prints them upper case (QA, DC...). One table: FMT_BIG_UNITS.
 const FMT_BIG_UNITS = ['k', 'm', 'b', 't', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+// r919 (owner): a number on a SCORE CHIP. No decimal places, and letters from 1,000 up with
+// no decimals either (1k, 12k, 346k, 2m). Two cases keep a decimal because the whole number
+// would say something false: a multiplier under x10 that is not whole (x1.25 would read x1),
+// and an amount under 1 (+0.3 would read +0). chipText runs every number in a chip's label
+// through it and is called by the one chip builder (ptPlateEl), so no caller formats its own.
+function chipNum(n, mul) {
+  n = +n || 0;
+  const a = Math.abs(n), sg = n < 0 ? '-' : '';
+  if (a >= 999.5) {
+    let i = 0, v = a / 1000;
+    while (v >= 999.5 && i < 40) { v /= 1000; i++; }
+    if (i < FMT_BIG_UNITS.length) return sg + Math.round(v) + FMT_BIG_UNITS[i];
+    return sg + '1e' + Math.round(Math.log10(a));
+  }
+  if (mul && a < 10 && a % 1) return sg + Math.round(a * 100) / 100;
+  if (a > 0 && a < 1) return sg + Math.round(a * 10) / 10;
+  return sg + Math.round(a);
+}
+function chipText(label) {
+  const s = String(label == null ? '' : label), mul = /^\s*[×x]/i.test(s);
+  return s.replace(/\d[\d,]*(?:\.\d+)?/g, m => chipNum(parseFloat(m.replace(/,/g, '')), mul));
+}
 function fmtBig(n, small, sig) {
   n = +n || 0;
   const a = Math.abs(n), sg = n < 0 ? '-' : '';

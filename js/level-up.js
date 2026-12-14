@@ -310,7 +310,7 @@ function triggerLevelUp() {
   woodpeckerActiveBlock = -1;
   // Metronome knack: pick this round's target hand type from those the player can actually make.
   if (hasKnack('metronome')) {
-    const _ach = achievableHandTypes();
+    const _ach = metronomeHands();
     metronomeHandType = _ach[Math.floor(Math.random() * _ach.length)] || null;
     if (metronomeHandType) showMessage('🥁 Metronome: ' + metronomeHandType, '#5aa9e6');
   } else metronomeHandType = null;

@@ -169,7 +169,7 @@ const TRICK_POOL = [
   // ── Accumulating ──
   // r913 (owner): starts high, drops for good on every hand under the Hand Limit (fullEffortShort, js/trick-fx/hand-x.js). Working name.
   { id:'full_effort',    name:'Giving 110%',         tier:'epic',      desc:'Hands score x3 mult. Drops x0.25 every time you play a hand with fewer cards than your Hand Limit, never under x1', tags:['xmult','hand','size','scores'] },
-  { id:'compound_mult',  name:'Compound',            tier:'epic',      desc:'Scales +0.3 mult every time you play a hand', tags:['mult','hand','scores','scaling'] },
+  { id:'compound_mult',  name:'Compound',            tier:'common',    desc:'Scales +0.4 mult every time you play a hand', tags:['mult','hand','scores','scaling'] },
   { id:'acorns',         name:'Pé-de-Meia',              tier:'rare',      tags:['focus','hand','scaling'], desc:'Scales +0.025 Focus every time a card scores, starting at +0; adds its whole-number Focus each hand' },
   { id:'plan_ahead',     name:'Plan Ahead',          tier:'rare',      tags:['focus','hand'], desc:'Every 3rd hand adds Focus equal to 2x your average hands per level' },
   { id:'fives_discard',  name:'Nickel Saved',        tier:'rare',      tags:['pips','hand','rank','discard','scores','scaling'], desc:'Scales +5 pips every time you discard or play a 5' },
