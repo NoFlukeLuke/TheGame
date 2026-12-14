@@ -7437,3 +7437,14 @@ A saved run that already holds two copies keeps them.
 Measured in headless Chromium at 1440x820 and 420x900 with all five owned: 0 of 1,500 Flow Tricks
 screens and 0 of 1,500 Classic picks offered one (before: all five were in the pool); with Old Tricks
 all five are in the pool again. Golden: 850 match. No page errors.
+
+## r918 - a card's tooltip needs 2 seconds of hover on a desktop (owner)
+`attachLongPress` (js/sleights-runtime.js) showed an ordinary card's tooltip the moment the mouse
+entered it. It now arms one board-wide timer (`cardHoverTipArm`, `CARD_HOVER_TIP_MS` 2000): the
+tooltip shows only if the pointer is still on that card when it fires (`el.matches(':hover')`, and the
+element still in the page, since `render()` rebuilds cards). Entering another card, leaving, or pressing
+a mouse button drops the timer (`cardHoverTipCancel`); a click re-renders the card, so the 2 seconds
+start again from the click. **A Sleight's tooltip still shows at once** (it is how its effect is read).
+Touch is unchanged: a 500ms press and hold. Measured with a real mouse at 1440x820: no tooltip at 1.0s
+or 1.8s, shown at 2.3s; moving to another card hid it and that card's showed 2.3s later; a 0.8s pass
+showed nothing; a Sleight's showed within 0.25s. Touch at 420x900: a 0.8s hold showed it. No page errors.

@@ -1,4 +1,4 @@
-const BUILD = "2026-12-14 · r917 · an owned Trick is offered again only with Old Tricks";
+const BUILD = "2026-12-14 · r918 · a card's tooltip needs 2 seconds of hover on a desktop";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
