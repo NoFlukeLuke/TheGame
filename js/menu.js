@@ -1,4 +1,4 @@
-const BUILD = "2026-12-14 · r914 · an owned Trick is offered again only with Old Tricks";
+const BUILD = "2026-12-14 · r917 · an owned Trick is offered again only with Old Tricks";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -326,7 +326,7 @@ const BAL = {
   release_valve:{ swaps: 1, discards: 1, focus_drop: 16 },   // r624: improvements cycle swap / discard / -4 drop (IMPROVE_PLAN)
   dividend:     { credits: 8, keep_fraction: 0.33 },
   trade_winds:  { cap_reduction: 10, payout_fraction: 0.5 },
-  growth_spurt: { cap_reduction: 5 },
+  growth_spurt: { cap_reduction: 3 },   // r914: x the time it is (3, 6, 9...)
   // ── knacks ──
   tempo:    { limit: 2, interval_seconds: 15 },
   jury_rig: { chance: 0.5, charges: 1 },
@@ -474,7 +474,7 @@ const DESC_TEMPLATES = {
   tempo: 'When acquired, sets your Swap Limit and Discard Limit to {limit}. Every {interval_seconds} seconds, gain 1 back - alternating swap, then discard.',
   release_valve: 'Each time you hit your Focus Limit, gain +{swaps} swap[[swaps>1:s]] and +{discards} discard[[discards>1:s]] and lose {focus_drop} Focus.',
   dividend: 'Each time you hit your Focus Limit, gain {credits} credits, then Focus resets to a third of the limit.',
-  growth_spurt: 'Each time you hit your Focus Limit, the limit drops by {cap_reduction}. If you hit it during a level, a random limit rises by 1 at the end of that level.',
+  growth_spurt: 'Once per level when you hit your Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus Limit by a scaling -{cap_reduction}. A reward is not earned if the Focus Limit cannot decrease sufficiently.',
   overclock: 'The Focus speed bonus is multiplied by {speed_mult}.',
   long_fuse: 'You have {window_mult}× as long to earn the same Focus speed bonus.',
   shorthand: 'Hands generate {complexity_mult}× their listed Focus.',

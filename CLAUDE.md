@@ -7394,7 +7394,35 @@ boss: a hand scored 180, then a real swap and a real discard read x0.85 and x0.7
 130. No timeline drift, no page errors. Golden: the 846 old cases match with the Trick held out; baseline
 rewritten (850).
 
-## r914 - a Trick you own is offered again only with Old Tricks (owner)
+## r914 - Stretch Goal: the Focus Limit drops 3, 6, 9...; all Focus lost; a Limit Break pick of three (owner)
+Knack `growth_spurt`. Each time Focus reaches its limit (`onFocusMaxed`, js/focus.js): the Focus Limit drops
+by `stretchGoalCost()` = `BAL.growth_spurt.cap_reduction` (3) x the time it is this run (`stretchGoalHits`:
+3, 6, 9...), all Focus is lost, and one Limit Break pick of three is queued through `crrScreen('limits')`:
+after the level's payout in Classic and the Schedule, a LIMIT BREAK step of Flow's next reward chain. One
+pick each time it goes off (was one random limit a level, -5 a time). **It does nothing when the limit
+cannot drop that far** (`stretchGoalCanPay()`: `focusCapRaw()` less the cost must stay at 10 or more;
+mine, so a floored limit cannot farm picks). `focusCapRaw()` (js/focus-config.js) is the limit before a
+boss's squeeze, the floor and the hard cap. The tooltip's NEXT line prints the next cost
+(`knackLiveDesc`). `growthSpurtCapPenalty` and `stretchGoalHits` are in SAVE_VARS (the penalty was never
+saved before, so a resumed run got its Focus Limit back). `grantRandomLimit` has no caller left.
+Measured in a served headless Chromium at 1440x820 and 420x900: Classic limit 30 went 27, 21, 12 with
+Focus at 0 each time, a fourth max did nothing (cost 12), and after the payout three LIMIT BREAK picks
+opened and each raised the limit chosen; Flow (limit 20) went 17, 11, then nothing, and the level-up
+chain read tricks, limits, limits. No page errors.
+
+## r915 - Stretch Goal is once per level; the owner's sentence
+Supersedes r914's "one pick each time". Stretch Goal goes off once per level (`stretchGoalUsed()`:
+`stretchGoalLevel`, SAVE_VARS, against `stretchGoalLevelKey()` = `level`, a boss window its own level).
+A second time at the Focus Limit in that level does nothing: no drop, no Focus lost, no pick. The cost
+still scales for the run (3, 6, 9...). The sentence is the owner's: "Once per level when you hit your
+Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus
+Limit by a scaling -3. A reward is not earned if the Focus Limit cannot decrease sufficiently." The
+tooltip's NEXT line adds "Used this level." Measured at 1440x820 (Classic) and 420x900 (Flow): the
+first max dropped the limit 3 and zeroed Focus, a second in the same level left Focus at the limit,
+one LIMIT BREAK pick was paid; in Flow's level 2 it went off again for 6. No page errors.
+
+## r917 - a Trick you own is offered again only with Old Tricks (owner)
+Built as r914 while main shipped its own r914 to r916 (above); code comments say r914.
 Five Tricks were still on a pre-r277 "stackable" list (`SURVIVAL_STACKABLE_TRICKS` in js/survival.js and
 a copy in `pickTrickOptions`, js/tricks-ui.js): Perk Package, Right Place, Power Line, Second Opinion and
 Matrix Management could be offered while owned in Flow's Tricks step, the pick of three and Classic's
