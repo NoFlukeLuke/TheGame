@@ -1,4 +1,4 @@
-const BUILD = "2026-12-14 · r919 · score chips: no decimals, letters from 1k, the number fits the chip; less LED glow; Compound common +0.4; Metronome asks the whole Hand Limit";
+const BUILD = "2026-12-15 · r920 · CURSE_CARDS.md: the owner's curse card sheet verdicts, nothing built";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

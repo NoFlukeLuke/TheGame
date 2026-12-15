@@ -7475,3 +7475,10 @@ Measured in headless Chromium at 1440x820 and 420x900 (dpr 3) through `?lab`: tw
 inside their plates; a real hand's chips read +2K, +12, +10, +3, +1 with nothing left on screen and the
 score as banked; Compound read 0.4 after one hand; Metronome's list per Hand Limit as above. Golden:
 850 match. No page errors.
+
+## r920 - the owner's curse card sheet verdicts (CURSE_CARDS.md, no code)
+The first section of CURSE_CARDS.md. Direction: a CURSE CARD is its own card (locked, works against the
+cards round it), a STATUS is a mark on one of your cards, and nothing lifts by being scored any more.
+Curse cards sit 90s, then go to the played pile. Kept or new: Leech, Smog at x0.5 (name open), Junk, Toll,
+Cramp, Stagnant, NDA, Drain, Techbane, Rot, Breeder. Statuses: Deadweight (was Leaden, number open),
+Taxing. Five open calls are listed there (the horsemen against the 90s rule is the big one). Nothing built.
