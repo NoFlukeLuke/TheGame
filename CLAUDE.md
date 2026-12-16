@@ -7499,3 +7499,27 @@ Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap), Cl
 screen opened with three keys, both clocks and the 6s hold stood still for 3s; TAKE paid +8; RAISE (the
 DISCARD key) went to stage 2 with the count carried and stage 2 paid +20; RESUME (the SWAP key) took
 nothing and the card took +8 by itself 6s later; no hand, swap or discard spent; no page errors.
+
+## r922 - the fused line Tricks climb their parts' ladders and mark a second line (owner)
+Short Circuit, Advanced Interrogation, Right Place & Time and Lidar had generic or no ladders and never
+marked a second line (their parts do at the top). `IMPROVE_PLAN` rows (js/improve.js) now follow the
+parts row for row, and the top version (v5, row 5) marks a second line at the parts' base values
+(`IMPROVE_HOOKS` -> `markExtraLine`; a pair fused at its top version marks it at once, js/inseparable.js).
+- **Short Circuit**: Power Line's +15 a step (60 at v4, 120 at v5) and Live Wire's x1.5 to x2.5; the
+  second line +15 mult (`mult2`, read in calcScore's Power Line block) and x1.5 pips.
+- **Advanced Interrogation**: High Voltage's x1.5 to x2.5 and Obligatory's 25% to 65%; second line
+  x1.5 and 25%. (r901's `IMPROVE_STEP` rows for these two are gone.)
+- **Right Place & Time**: base +20 pips like Right Place (the fused row had kept r817's old 25), +20 a
+  step to 160; the pause `RIGHT_TIME_PAUSE` 2 / 3 / 3.5 / 4 / 5s a card (the generic step reached 16s);
+  the second line +20 pips (`flat_pips2`) and 2s (`pause2`). **Right Time** alone takes the same pause ladder.
+- **Lidar** could not be upgraded at all (none of its numbers was on the step lists). Now: one sure
+  replay and a 67 / 78 / 89% second, two sure at v4, and at v5 two sure plus two 50% rolls for one more,
+  with a second line whose cards replay once. Echo Location's roll now reads the MAIN line only
+  (`markedLineKind(...) === 'main'`), as Perfect Timing's second chance already did.
+- **Fix:** `lineHeld` kept a part's own second line under a FUSED Trick (r892's Temp exception), so
+  fusing a top-version Live Wire left three lines. The exception is Temp's alone now (`!t.fused`).
+Measured in headless Chromium at 1440x820 and 420x900 through `?lab`: every version's sentence, both
+lines marked at the top and no further upgrade offered; a Pair of Kings on each second line: Short
+Circuit pips 30 / mult 33 (plain 20 / 3), Right Place & Time pips 60, Lidar one replay each; a played
+Pair of Queens paused 10s on the main line and 4s on the second; a top Live Wire fused with Power Line
+left two lines. Golden: only the four fused Tricks moved; baseline rewritten (850 cases).

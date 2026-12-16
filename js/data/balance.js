@@ -24,9 +24,9 @@ const BAL = {
   lie_up:      { pips_per_card: 15, mult_per_card: 15, bends: 1 },   // r901 (owner): 15 / 15 and one bend (was 25 / 25, two bends);   // r828 (owner): was +24 mult a hand on one row or column
   // r651 (owner): the 21 fused Tricks. An `acts` row holds BOTH parts' keys (their code reads it through TB()).
   well_adjusted: { pips: 20, mult: 20 },
-  right_place_time: { flat_pips: 25, pause_seconds: 2 },
-  short_circuit: { mult: 15, pip_mult: 1.5, line2: 0 },   // r901 (owner): was x1.2, matches Live Wire
-  advanced_interrogation: { mult_mult: 1.5, line2: 0, chance: 0.25, chance2: 0 },   // r901 (owner): was x1.2, matches High Voltage
+  right_place_time: { flat_pips: 20, pause_seconds: 2, flat_pips2: 0, pause2: 0 },   // r922 (owner): 20 like Right Place (r817 cut it, the fused row was left at 25)
+  short_circuit: { mult: 15, pip_mult: 1.5, line2: 0, mult2: 0 },   // r901 (owner): x1.5 like Live Wire; r922 its parts' ladders
+  advanced_interrogation: { mult_mult: 1.5, line2: 0, chance: 0.25, chance2: 0 },   // r901 (owner): x1.5 like High Voltage; r922 its parts' ladders
   love_of_money: { per_credits: 100, pip_mult_per_10_credits: 0.1, max_pip_mult: 3 },
   penny_perfect: { every: 9, pips: 5, mult: 3 },   // retired r708, kept for saved runs
   to_the_clouds: { mult_per_nine: 9, mult_per_3: 0, mult_per_6: 0, added: 9, add3: 0, add6: 0, add9: 0, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, double: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
@@ -679,9 +679,9 @@ const DESC_TEMPLATES = {
   landfill: 'Score +{mult_per} mult for every swapped or discarded card this game',
   // r651 fused Tricks
   well_adjusted: 'Every hand scores +{pips} pips and +{mult} mult',
-  right_place_time: 'Cards scored in a marked row or column score +{flat_pips} pips and pause the clock for {pause_seconds}s',
-  short_circuit: 'Cards scored in a marked row or column score +{mult} mult and ×{pip_mult} pips',
-  advanced_interrogation: "Cards scored in a marked row or column score ×{mult_mult} mult and have a {chance_pct}% chance to force-trigger the Trick in the tray slot of that line's number",
+  right_place_time: 'Cards scored in a marked row or column score +{flat_pips} pips and pause the clock for {pause_seconds}s[[flat_pips2:; on a second line +{flat_pips2} pips and {pause2}s]]',
+  short_circuit: 'Cards scored in a marked row or column score +{mult} mult and ×{pip_mult} pips[[line2:; on a second line +{mult2} mult and ×{line2} pips]]',
+  advanced_interrogation: "Cards scored in a marked row or column score ×{mult_mult} mult and have a {chance_pct}% chance to force-trigger the Trick in the tray slot of that line's number[[line2:; on a second line ×{line2} mult and a {chance2_pct}% chance]]",
   love_of_money: 'Each heart applies x mult equal to 1 + (credits / {per_credits}); score ×1 pips, +{pip_mult_per_10_credits} for every 10 credits you hold, up to ×{max_pip_mult}',
   penny_perfect: 'Every {every} cards discarded or played permanently adds +{pips} pips and +{mult} mult to this trick',
   to_the_clouds: cloudNineDescT('Scales +{mult_per_milestone} more mult every time you discard or play a 9'),
@@ -689,7 +689,7 @@ const DESC_TEMPLATES = {
   hurricane: 'Runs score +{pips_per_card} pips and +{mult_per_card} mult per card',
   riptide: 'Runs score ×{mult_base} mult, +×{mult_step} per Run scored this level, and ×{pip_mult_base} pips, +×{pip_mult_step} per card beyond 3',
   encore_bang: '×{pip_mult} pips and ×{mult_mult} mult each time a card is replayed',
-  lidar: 'Cards scored in a marked row or column replay once, with a {chance_pct}% chance of a second replay',
+  lidar: 'Cards scored in a marked row or column replay [[chance<0.995:once, with a {chance_pct}% chance of a second replay]][[chance>0.995:twice]][[chance2:, then roll twice at {chance2_pct}% for one more]][[extra_line:. On a second line cards replay once]]',
   erosion: '+{mult_per_interval} mult and +{pips_per_interval} pips for every {interval_seconds} seconds elapsed this level',
   seabird: '+{pips_per_second} pips for every second the clock has spent paused this level, and +{mult_per_interval} mult for every {interval_seconds} seconds paused or rewound',
   flood: 'Runs pause the clock for {pause}s; Sets pause the clock for {pause_per_set}s for each Set played this level',

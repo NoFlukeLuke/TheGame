@@ -1,4 +1,4 @@
-const BUILD = "2026-12-16 · r921 · a cleared challenge card is answered on its details screen: TAKE and RAISE keys";
+const BUILD = "2026-12-16 · r922 · the fused line Tricks climb their parts' ladders and mark a second line; Right Time tops out at 5s";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -533,7 +533,9 @@ function calcScore(handName, cells, contrib = null, ledger = null) {
     // Double scaling pips (r554): the family's earned pips, on every card, every replay.
     if (!_G && _ns2.pips) { cp += _ns2.pips; _ev('_nsPips', 'pip+', _ns2.pips, 'card'); }
     // Right Place: marked row/column cards score +flat pips
-    if (!_G && cellHasRowColBonus(r, c, 'rowcol_triple_pips')) { cp += TB('rowcol_triple_pips').flat_pips; bPip('rowcol_triple_pips', TB('rowcol_triple_pips').flat_pips); }
+    // r922: a fused Trick's second line pays its own number (flat_pips2); a plain Right Place has one line
+    { const _k = _G ? null : markedLineKind(r, c, 'rowcol_triple_pips');
+      if (_k) { const _rp = TB('rowcol_triple_pips'), _v = (_k === 'extra' && _rp.flat_pips2) ? _rp.flat_pips2 : _rp.flat_pips; cp += _v; bPip('rowcol_triple_pips', _v); } }
     // Five Stack: +pips per card in a 5-card hand (before the retrigger multiply → replay-aware)
     if (!_G && _fiveCard) { cp += BAL.five_stack.pips; bPip('five_stack', BAL.five_stack.pips); }
     // 4x4, the retired Trick (r645: 4x4 is a Knack now; a saved run may still hold the Trick): the 4th and 6th columns score +pips
@@ -565,7 +567,8 @@ function calcScore(handName, cells, contrib = null, ledger = null) {
     // `(card._id + handsPlayedRound) % 2 === 0`, which IS a fair 50% but has no
     // probability in it for Luck to scale - so it is now the same
     // hash-vs-threshold shape as Wait For Iiiit, off the same BAL number.
-    let _rl = cellHasRowColBonus(r, c, 'rowcol_retrigger')
+    // r922: the replay roll belongs to the main line (Lidar's second line replays once, as Perfect Timing's does)
+    let _rl = markedLineKind(r, c, 'rowcol_retrigger') === 'main'
       ? luckRollDet(TB('rowcol_retrigger').chance, (card._id || 0) + 7919, handsPlayedRound) : 0;
     // r624: an improved Echo Location rolls a SECOND replay, only after the first lands.
     if (_rl && TB('rowcol_retrigger').chance2 > 0) _rl += luckRollDet(TB('rowcol_retrigger').chance2, (card._id || 0) + 7929, handsPlayedRound);
@@ -1018,8 +1021,10 @@ function calcScore(handName, cells, contrib = null, ledger = null) {
     // Emitted, but NOT billed to _cp/_cm: this bonus has never had a contributions
     // row and adding one would change what that tab reports. The timeline needs it
     // regardless - a mult the dance cannot see is a mult that makes the chip drift.
-    if (matches.length) _ev('rowcol_mult', 'mult+', matches.length * TB('rowcol_mult').mult);
-    mult += matches.length * TB('rowcol_mult').mult;
+    // r922: a second line pays mult2 (Short Circuit's top version); Power Line has one line
+    const _pl = TB('rowcol_mult'), _plAdd = matches.reduce((s, b) => s + (((b._extra || b._fixed) && _pl.mult2) ? _pl.mult2 : _pl.mult), 0);
+    if (matches.length) _ev('rowcol_mult', 'mult+', _plAdd);
+    mult += _plAdd;
   });
 
   // Straight Shot: a 5-card hand in a straight line adds every card's modified pips to mult
@@ -1868,7 +1873,7 @@ function cellHasRowColBonus(r, c, id) {
 // deleted for the rest of the run). Temp's and a fused Trick's lines carry their
 // own id, so they are held. A form's second line (`_extra`, marked by its
 // upgrade hook under the form's id) is held while Temp still acts as that form.
-function lineHeld(b) { return trickTray.some(t => t && (t.id === b.id || (b._extra && t.acts && t.acts.includes(b.id)))); }
+function lineHeld(b) { return trickTray.some(t => t && (t.id === b.id || (b._extra && !t.fused && t.acts && t.acts.includes(b.id)))); }
 function pruneRowColBonuses() {
   if (typeof rowColBonuses === 'undefined' || !rowColBonuses.length || typeof trickTray === 'undefined') return;
   const gone = rowColBonuses.filter(b => !lineHeld(b));

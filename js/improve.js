@@ -38,6 +38,7 @@
 // none of that belongs to anything the player can own.
 
 const IMPROVE_MAX_TIER = 5;
+const RIGHT_TIME_PAUSE = [2, 3, 3.5, 4, 4.5, 5];   // r922: Right Time's and Right Place & Time's pause a card, by ladder row
 
 // r908 (owner): the top version is per TYPE. Tricks stop at v5 (4 upgrades); Sleights and Knacks
 // still run to v6 until the owner's upgrade triage settles them (Sleights are headed for v4, each
@@ -97,10 +98,6 @@ const IMPROVE_MUL = new Set([
 // for that entity - nothing else on it scales.
 //   ENTITY_IMPROVEMENTS.md, "Improve option 1", is the source of truth.
 const IMPROVE_STEP = {
-  // r901: the fused line Tricks' base went x1.2 -> x1.5; the generic step (base - 1) would have
-  // grown with it (v6 x5), so the step stays the old 0.2 (v6 x2.9, was x2.6).
-  short_circuit:          { mult: 15, pip_mult: 0.2 },
-  advanced_interrogation: { mult_mult: 0.2 },
   first_light:    { worth: 10 },        // Aces worth 21; the sheet says +10, not +21
   face_value:     { face_pips: 5 },     // face cards 15; the sheet says +5
   king_guard:     { pips: 10 },         // +10 pips is option 1; the +2 mult is option 2
@@ -182,6 +179,14 @@ const IMPROVE_PLAN = {
   // r646 (owner): +2 swaps, +2 discards, alternating; the 5th does both
   bellhop:          t => ({ swaps: 2 + 2 * [0, 1, 1, 2, 2, 3][t], discards: 2 + 2 * [0, 0, 1, 1, 2, 3][t] }),
   // r646 line Tricks (owner): +0.2x / +10% a tier for four tiers; the 5th marks a SECOND line at the base value (line2 / chance2)
+  // r922 (owner): the four fused line Tricks climb their parts' ladders, and their top version marks a
+  // second line at the parts' base values (rows 0-3 and 5 are read; a Trick tops out at v5, r908).
+  short_circuit:          t => ({ mult: 15 + 15 * improveSteps(t), pip_mult: 1.5 + 0.25 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0, mult2: t >= 5 ? 15 : 0 }),
+  advanced_interrogation: t => ({ mult_mult: 1.5 + 0.25 * Math.min(4, t), chance: 0.25 + 0.1 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0, chance2: t >= 5 ? 0.25 : 0 }),
+  right_place_time:       t => ({ flat_pips: 20 + 20 * improveSteps(t), pause_seconds: RIGHT_TIME_PAUSE[t], flat_pips2: t >= 5 ? 20 : 0, pause2: t >= 5 ? 2 : 0 }),
+  lidar:                  t => ({ chance: [2/3, 0.78, 0.89, 1, 1, 1][t], chance2: t >= 5 ? 0.5 : 0, extra_line: t >= 5 ? 1 : 0 }),
+  // r922 (owner): a pause is per card scored, so it tops out at 5s (the generic step reached 16s)
+  right_time:             t => ({ pause_seconds: RIGHT_TIME_PAUSE[t] }),
   line_xpips:       t => ({ pip_mult: 1.5 + 0.25 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0 }),
   line_xmult:       t => ({ mult_mult: 1.5 + 0.25 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0 }),
   obligatory:       t => ({ chance: 0.25 + 0.1 * Math.min(4, t), chance2: t >= 5 ? 0.25 : 0 }),
@@ -352,6 +357,10 @@ const IMPROVE_HOOKS = {
   critical: (tier, t) => { if (t && BAL.critical.extra_family && !t._critFamily) t._critFamily = Math.random() < 0.5 ? 'set' : 'run'; },
   perfect_timing: () => { if (BAL.perfect_timing.extra_line && typeof markExtraLine === 'function') markExtraLine('perfect_timing'); },
   // r646: the line Tricks' 5th improvement marks a second line (js/scoring.js markExtraLine)
+  short_circuit:          () => { if (BAL.short_circuit.line2 && typeof markExtraLine === 'function') markExtraLine('short_circuit'); },
+  advanced_interrogation: () => { if (BAL.advanced_interrogation.line2 && typeof markExtraLine === 'function') markExtraLine('advanced_interrogation'); },
+  right_place_time:       () => { if (BAL.right_place_time.flat_pips2 && typeof markExtraLine === 'function') markExtraLine('right_place_time'); },
+  lidar:                  () => { if (BAL.lidar.extra_line && typeof markExtraLine === 'function') markExtraLine('lidar'); },
   line_xpips:    () => { if (BAL.line_xpips.line2 && typeof markExtraLine === 'function') markExtraLine('line_xpips'); },
   line_xmult:    () => { if (BAL.line_xmult.line2 && typeof markExtraLine === 'function') markExtraLine('line_xmult'); },
   obligatory:    () => { if (BAL.obligatory.chance2 && typeof markExtraLine === 'function') markExtraLine('obligatory'); },
