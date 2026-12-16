@@ -7482,3 +7482,20 @@ cards round it), a STATUS is a mark on one of your cards, and nothing lifts by b
 Curse cards sit 90s, then go to the played pile. Kept or new: Leech, Smog at x0.5 (name open), Junk, Toll,
 Cramp, Stagnant, NDA, Drain, Techbane, Rot, Breeder. Statuses: Deadweight (was Leaden, number open),
 Taxing. Five open calls are listed there (the horsemen against the 90s rule is the big one). Nothing built.
+
+## r921 - a cleared challenge card is answered on its details screen: TAKE and RAISE (owner)
+Supersedes r465's tap = take, double-tap = raise (and r681's 0.5s wait). A tap on a cleared card with a
+stage left opens r911's details screen like any other tap (`crTap` -> `crInfoOpen`, which now returns
+whether the screen opened), headed "> STAGE n CLEARED · GAME PAUSED", with keys TAKE, RAISE and RESUME;
+the borrowed keys read PLAY = TAKE, DISCARD = RAISE, SWAP = RESUME. `crInfoAct('take' | 'raise')` closes
+the screen and runs `crCollect` / `crRaise`. The REWARD box spells the choice out ("Take: ...", "Raise:
+<the stage 2 ask> Pays ... instead. Miss it: ...") and TIME LEFT adds "Takes the reward itself in Ns"
+(the 6s `CR_CLEAR_HOLD` auto-take is unchanged, and held while the screen is up). TAKE and RAISE show
+only on a card that can be raised; any other card's screen has RESUME alone. The card's face reads
+TAKE / RAISE (was TAP / 2-TAP) and the cleared notice says "tap the card to take X or raise". The old
+tap / double-tap is kept only as the fallback where the screen cannot open (no stage, keys already
+borrowed). The `?crfx` demos tap the card and then call `crInfoAct`. The wording on the screen is mine.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap), Classic spot card: the
+screen opened with three keys, both clocks and the 6s hold stood still for 3s; TAKE paid +8; RAISE (the
+DISCARD key) went to stage 2 with the count carried and stage 2 paid +20; RESUME (the SWAP key) took
+nothing and the card took +8 by itself 6s later; no hand, swap or discard spent; no page errors.

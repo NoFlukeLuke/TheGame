@@ -1,4 +1,4 @@
-const BUILD = "2026-12-15 · r920 · CURSE_CARDS.md: the owner's curse card sheet verdicts, nothing built";
+const BUILD = "2026-12-16 · r921 · a cleared challenge card is answered on its details screen: TAKE and RAISE keys";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

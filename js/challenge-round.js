@@ -23,7 +23,7 @@
 //   Solved: the card's reward. Timed out: stage 1's reward in reverse.
 //
 // TWO STAGES, ONE PAYOUT (r671, owner; CHALLENGE_REWARDS.md): clear stage 1 and
-// the card offers stage 2: tap to take, double-tap to raise. A raise that clears
+// the card offers stage 2: tap it and choose TAKE or RAISE (r921). A raise that clears
 // pays the reward's second tier INSTEAD of its first; one that fails pays nothing
 // and charges the penalty. What a card pays is js/challenge-rewards.js.
 //
@@ -181,8 +181,8 @@ function crOnRoundStart() {
 // ── Requirements: LADDERS (r463, owner spec) ────────────────────────────────
 // Every challenge is a ladder of tiers, each { d: difficulty 1-3, n: target }.
 // The card starts on its first tier. Clearing a tier BANKS it; if a higher tier
-// exists the card offers it: tap to take the banked payout, double-tap to raise
-// to the next tier (no extra time). A raise that fails loses everything banked
+// exists the card offers it: a tap opens its details with TAKE (the banked payout)
+// and RAISE (the next tier, no extra time; r921). A raise that fails loses everything banked
 // and takes the raised tier's penalty. Unanswered, a cleared card takes its
 // payout by itself after CR_CLEAR_HOLD live seconds. Counts carry across tiers.
 const CR_CLEAR_HOLD = 6;
@@ -382,13 +382,14 @@ function crCardFaceHTML(card) {
   const bg = !crTimed(q.src) ? '' : `<div class="cr-bg" style="--crt:${crt}"></div>`
            + (crFxOn('border') && !q.done ? `<div class="cr-clock" style="--crt:${crt}"></div>` : '');
   const more = !crCanRaise(q) ? '' : crFxOn('prompt') ? crMoreHTML(q)
-             : `<div class="cr-more">▲ MORE?<i>tap take · 2× raise</i></div>`;
+             : `<div class="cr-more">▲ MORE?<i>tap to choose</i></div>`;
   const pay = (typeof crrFaceHTML === 'function') ? crrFaceHTML(q) : '';
   return bg + `<div class="cr-head">${head}</div>`
        + `<div class="cr-req">${crReqShort(q)}</div>`
        + prog + pay + more;
 }
-// r677 'prompt': both answers with what each pays (r681: TAP / 2-TAP, no ask), and a bar draining
+// r677 'prompt': both answers with what each pays (r921: TAKE / RAISE, chosen on the details
+// screen a tap opens), and a bar draining
 // over the CR_CLEAR_HOLD live seconds before the card takes the payout itself. The face
 // is rebuilt on every render, so the bar's animation starts that far through.
 function crMoreHTML(q) {
@@ -396,8 +397,8 @@ function crMoreHTML(q) {
   const v = t => (r && r.face) ? crrFig(id, t) : crrShort(id, t);
   const gone = CR_CLEAR_HOLD - (q.hold != null ? q.hold : CR_CLEAR_HOLD);
   return `<div class="cr-more cr-more2">`
-       + `<div class="crm-row"><span>TAP</span><b>${v(0)}</b></div>`
-       + `<div class="crm-row crm-up"><span>2-TAP</span><b>${v(1)}</b></div>`
+       + `<div class="crm-row"><span>TAKE</span><b>${v(0)}</b></div>`
+       + `<div class="crm-row crm-up"><span>RAISE</span><b>${v(1)}</b></div>`
        + `<div class="crm-hold"><i style="animation-duration:${CR_CLEAR_HOLD}s;animation-delay:-${gone}s"></i></div></div>`;
 }
 function crRepaint(cd) {
@@ -425,6 +426,9 @@ function crShowInfo(r, c) {
 // claim on gameTimerPaused (the round tick, so the card's own clock too) and given
 // back when the screen closes, unless a screen between rounds has taken the board.
 // PLAY reads RESUME while it is up; the other two keys are idle.
+// r921 (owner): a CLEARED card with a stage left opens the same screen with TAKE and
+// RAISE (PLAY = TAKE, DISCARD = RAISE, SWAP = RESUME). That is the only place the two
+// are chosen; a card nobody answers still takes its payout after CR_CLEAR_HOLD.
 let _crInfo = null;   // { id, ctl, held, timer, sig }
 function crInfoOpenNow() { return !!_crInfo; }
 function _crClock(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
@@ -442,11 +446,18 @@ function crInfoHTML(cd) {
   const pen = crTimed(q.src) ? `Runs out: ${esc((r.penCan() ? r : CRR.credits).penSay)}.` : '';
   const time = crTimed(q.src) ? _crClock(q.timeLeft) : _crClock(typeof clockToGo === 'function' ? clockToGo() : roundSeconds);
   const timeNote = crTimed(q.src) ? pen : 'The level clock.';
-  const pays = esc(r.say(Math.max(0, q.tier))) + '.';
-  const raise = (q.ladder.length > 1 && q.tier === 0) ? `Raised to stage 2: ${esc(r.say(1))}.` : '';
+  let pays = esc(r.say(Math.max(0, q.tier))) + '.';
+  let raise = (q.ladder.length > 1 && q.tier === 0) ? `Raised to stage 2: ${esc(r.say(1))}.` : '';
+  let timeMore = '';
+  if (crCanRaise(q)) {   // r921: the choice, spelled out
+    pays = `Take: ${esc(r.say(q.tier))}.`;
+    const miss = crTimed(q.src) ? esc((r.penCan() ? r : CRR.credits).penSay) : 'the challenge is failed';
+    raise = `Raise: ${esc(crReqText(q, q.tier + 1))} Pays ${esc(r.say(q.tier + 1))} instead. Miss it: ${miss}.`;
+    if (q.hold != null) timeMore = ` Takes the reward itself in ${Math.max(0, q.hold)}s.`;
+  }
   return `<div class="cri-wrap">`
        + box('REQUIREMENT', esc(crReqText(q)), stage)
-       + `<div class="cri-two">` + box('TIME LEFT', time, timeNote) + box('PROGRESS', prog + boxes, '') + `</div>`
+       + `<div class="cri-two">` + box('TIME LEFT', time, timeNote + timeMore) + box('PROGRESS', prog + boxes, '') + `</div>`
        + box('REWARD', pays, raise)
        + `</div>`;
 }
@@ -462,20 +473,38 @@ function crInfoClose() {
       && !(typeof runIsOver === 'function' && runIsOver())) gameTimerPaused = false;
   if (typeof sfxKeyClick === 'function') { try { sfxKeyClick('up'); } catch (e) {} }
 }
+// r921: TAKE or RAISE from the details screen (also what the ?crfx demos press).
+function crInfoAct(kind) {
+  const h = _crInfo; if (!h) return;
+  const hit = crFindById(h.id);
+  crInfoClose();
+  if (!hit || !crCanRaise(hit[2].cr)) return;
+  if (kind === 'raise') crRaise(hit[2]); else crCollect(hit[2]);
+}
+// True when the screen is up (the tap is answered).
 function crInfoOpen(r, c) {
   const cd = gridData[r]?.[c];
-  if (!cd || !cd.cr || !cd.cr.ladder || _crInfo) return;
+  if (_crInfo) return true;
+  if (!cd || !cd.cr || !cd.cr.ladder) return false;
   const stageOk = typeof boardScreenOpen === 'function' && typeof bsStage === 'function' && bsStage();
   if (!stageOk || roundEnded || (typeof runIsOver === 'function' && runIsOver())
-      || (typeof keysTaken === 'function' && keysTaken())) { crShowInfo(r, c); return; }
+      || (typeof keysTaken === 'function' && keysTaken())) { crShowInfo(r, c); return false; }
   const h = { id: cd._id, held: false, keys: false };
   const hold = () => { if (!roundEnded && !gameTimerPaused) { gameTimerPaused = true; h.held = true; } };
   hold();
-  const ctl = boardScreenOpen({ head: '> CHALLENGE · GAME PAUSED', html: crInfoHTML(cd), cls: 'cri-screen',
-    keys: [{ label: 'RESUME', primary: true, fn: () => crInfoClose() }] });
-  if (!ctl) { if (h.held) gameTimerPaused = false; crShowInfo(r, c); return; }
+  const can = crCanRaise(cd.cr);
+  const resume = () => crInfoClose(), take = () => crInfoAct('take'), raise = () => crInfoAct('raise');
+  const ctl = boardScreenOpen({ head: can ? `> STAGE ${cd.cr.tier + 1} CLEARED · GAME PAUSED` : '> CHALLENGE · GAME PAUSED',
+    html: crInfoHTML(cd), cls: 'cri-screen' + (can ? ' cri-choice' : ''),
+    keys: can ? [{ label: 'TAKE', primary: true, fn: take }, { label: 'RAISE', fn: raise }, { label: 'RESUME', dim: true, fn: resume }]
+              : [{ label: 'RESUME', primary: true, fn: resume }] });
+  if (!ctl) { if (h.held) gameTimerPaused = false; crShowInfo(r, c); return false; }
   h.ctl = ctl; _crInfo = h;
-  if (typeof keysTake === 'function') { keysTake({ play: { word: 'RESUME', fn: () => crInfoClose() } }); h.keys = true; }
+  if (typeof keysTake === 'function') {
+    keysTake(can ? { play: { word: 'TAKE', fn: take }, disc: { word: 'RAISE', fn: raise }, swap: { word: 'RESUME', fn: resume } }
+                 : { play: { word: 'RESUME', fn: resume } });
+    h.keys = true;
+  }
   // a tap on the glass once the header is typed resumes (the quarter screen's rule)
   ctl.el.addEventListener('pointerdown', e => { if (!ctl.finishTyping && !e.target.closest('.bs-key')) crInfoClose(); }, true);
   h.onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); crInfoClose(); } };
@@ -493,19 +522,21 @@ function crInfoOpen(r, c) {
     if (html !== h.sig) { h.sig = html; ctl.body.innerHTML = html; }
   }, 250);
   h.sig = crInfoHTML(cd);
+  return true;
 }
 
-// A tap on a challenge card (input.js). On a cleared card: tap takes the banked
-// payout, double-tap raises. Otherwise (r911) it pauses the game and opens the
-// card's details (crInfoOpen).
-// r681 (owner): the take waits 0.15s longer for a second tap than a card's double-tap (0.35s).
+// A tap on a challenge card (input.js) pauses the game and opens its details
+// (crInfoOpen, r911). r921 (owner): a cleared card too; TAKE and RAISE are keys on
+// that screen. Only where the screen cannot open (no stage, the keys already
+// borrowed) does a cleared card fall back to r465's tap = take, double-tap = raise.
 const CR_TAP_WAIT_MS = 500;
 let _crTapAt = 0, _crTapId = null, _crTapTimer = null;
 function crTap(r, c) {
   const cd = gridData[r]?.[c];
   if (!cd || !cd.cr) return;
   if (crFxOn('press') && !cd.cr.done) crFxPress(cd);
-  if (!crCanRaise(cd.cr)) { if (!cd.cr.done) crInfoOpen(r, c); return; }
+  if (cd.cr.done) return;
+  if (crInfoOpen(r, c) || !crCanRaise(cd.cr)) return;
   const now = Date.now();
   if (_crTapId === cd._id && now - _crTapAt < CR_TAP_WAIT_MS) {
     clearTimeout(_crTapTimer); _crTapId = null;
@@ -764,7 +795,7 @@ function crAdvance(cd) {
     if (q.tier >= q.ladder.length - 1) { crCollect(cd); return; }
     q.hold = CR_CLEAR_HOLD;
     crRepaint(cd); crFxClear(cd);
-    showMessage(`⚑ Cleared · tap to take ${crrSay(crPayOf(q), 0)}, double-tap to raise: ${crReqText(q, q.tier + 1)} (${crrSay(crPayOf(q), 1)})`, 'var(--gold)', { ms: 4200 });
+    showMessage(`⚑ Cleared · tap the card to take ${crrSay(crPayOf(q), 0)} or raise: ${crReqText(q, q.tier + 1)} (${crrSay(crPayOf(q), 1)})`, 'var(--gold)', { ms: 4200 });
     return;
   }
   crRepaint(cd); crFxIncrement(cd);
