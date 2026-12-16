@@ -521,43 +521,17 @@ const PARTICLE_GAP = 0.045;
 function sfxParticleStep(type = 'pip') {
   const i = _particleStep++;
   const baseFreq = type === 'mult' ? 520 : 380;
-  const step = type === 'mult' ? 70 : 55;
-  const freq = baseFreq + i * step;
-
-  // 1. The tick: bright, tiny, no pitch to speak of. The "t".
-  playTone({
-    freq: freq * (type === 'mult' ? 3.1 : 2.7),
-    type: 'square',
-    gain: 0.030,
-    attack: 0.001,
-    decay: 0.012,
-    sustain: 0.05,
-    release: 0.02,
-    duration: 0.028,
-  });
-
-  // 2. The body: the note that actually carries the climb. The "ding".
-  playTone({
-    freq,
-    type: 'triangle',
-    gain: 0.08,
-    attack: 0.002,
-    decay: 0.04,
-    sustain: 0.1,
-    release: 0.06,
-    duration: 0.12,
-    delay: PARTICLE_GAP,
-  });
-  playTone({
-    freq: freq * 2,
-    type: 'sine',
-    gain: 0.030,
-    attack: 0.002,
-    decay: 0.03,
-    sustain: 0.08,
-    release: 0.05,
-    duration: 0.1,
-    delay: PARTICLE_GAP,
+  // r893: a whole tone a step on the looping scale (dShep), not +55 Hz for ever.
+  dShep(i * 2, (n, w) => {
+    const freq = baseFreq * Math.pow(2, n / 12);
+    // 1. The tick: bright, tiny, no pitch to speak of. The "t".
+    playTone({ freq: freq * (type === 'mult' ? 3.1 : 2.7), type: 'square', gain: 0.030 * w,
+      attack: 0.001, decay: 0.012, sustain: 0.05, release: 0.02, duration: 0.028 });
+    // 2. The body: the note that actually carries the climb. The "ding".
+    playTone({ freq, type: 'triangle', gain: 0.08 * w, attack: 0.002, decay: 0.04, sustain: 0.1,
+      release: 0.06, duration: 0.12, delay: PARTICLE_GAP });
+    playTone({ freq: freq * 2, type: 'sine', gain: 0.030 * w, attack: 0.002, decay: 0.03, sustain: 0.08,
+      release: 0.05, duration: 0.1, delay: PARTICLE_GAP });
   });
 }
 

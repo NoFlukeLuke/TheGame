@@ -154,6 +154,7 @@ const TRICK_UNLOCKS = {
   // ── EPIC: 5 start, 2 licensed, the rest the r706 proposals or a family goal
   twinners: { start: 1 }, even_better: { start: 1 }, compound_mult: { start: 1 }, heartwood: { start: 1 }, four_horseman: { start: 1 },
   feelin_lucky:       { s: 'sells', n: 10, unique: 1 },
+  full_effort:        { s: 'size:5', n: 40 },   // r913
   undue_influence:    { buy: 1 },
   clean_sweep:        { buy: 1 },
   tide_table:         { s: 'max:roundruns', n: 5, unique: 1 },
@@ -195,7 +196,7 @@ const TRICK_UNLOCKS = {
   queens_upgrade:     { s: 'faces', n: 600 },
   spade_flood:        { s: 'cards', n: 3000 },
   sixes_perm:         { s: 'cards', n: 2500 },
-  two_d20:            { s: 'cards', n: 2000 },
+  two_d20:            { s: 'hands', n: 400 },
   nines_mult:         { s: 'hands', n: 700 },
   feng_shui:          { s: 'linecards', n: 300 },
   assembly_line:      { s: 'linecards', n: 350 },

@@ -23,7 +23,7 @@
   padding: 7px 12px 9px; pointer-events: none; opacity: 0;
   background: linear-gradient(90deg, rgba(8,7,5,0) 0%, rgba(8,7,5,.96) 8%, rgba(8,7,5,.96) 92%, rgba(8,7,5,0) 100%);
   border-top: 2px solid var(--cas-c, #ffd36a); border-bottom: 2px solid var(--cas-c, #ffd36a);
-  font-family: 'VT323 Local', 'VT323', monospace; text-align: left;
+  font-family: var(--f-text); text-align: left;
   color: var(--cas-c, #ffd36a); text-shadow: 0 0 8px color-mix(in srgb, var(--cas-c, #ffd36a) 70%, transparent);
 }
 #cas-banner.show { animation: cas-banner 1.25s ease forwards; }

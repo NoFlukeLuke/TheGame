@@ -190,7 +190,7 @@ a modifier; `bossWindowDuration` is its length). Flow's and Crunch's clocks span
 0.5 Flow / 1), read by both charge sites and the Time pop-up. `currentRoundDuration()` for lengths.
 
 ### Boss system
-`BOSS_PRESETS` (34), dealt from a bag (`nextBossPreset`, `bossPresetIsLive` skips no-ops).
+`BOSS_PRESETS` (39), dealt from a bag (`nextBossPreset`, `bossPresetIsLive` skips no-ops).
 `triggerBoss` -> briefing -> PROCEED -> `startBossTimer`. Effects are `bossSchedule(secs, fn)`
 armed and started with the clock. `bossGoalMet()` is `score >= roundGoal`. `bossCardPipScale`
 is the one place a boss changes a card's pips (read-only). `isCellBlocked` covers void,
@@ -202,9 +202,9 @@ quarantined and held cells. Briefs state the mechanic and stop.
 refill holes). `rolloverQuarter` is the single quarter-advance site. `rewardGridContext` picks the
 continuation. Every reward pick goes through `openGridPick` (`js/grid-pick.js`): CONFIRM commits,
 SKIP skips, PLAY/DISCARD mirror them. Reward chrome leaves through `rewardTransitionOut`.
-- Flow's level-up can pay up to 5 screens (`js/flow-rewards.js`): count and kind are two flat
-  weighted tables, no repeats of PICK 3, the deck editor is a board takeover, panel and ladder
-  stay one pinned size for the chain.
+- Flow's level-up pays ONE reward screen (r900; `js/flow-rewards.js`), +1 per challenge card
+  finished and +1 for cleared Line Quotas. The kind is a flat weighted table, no repeats of PICK 3,
+  the deck editor is a board takeover, panel and ladder stay one pinned size for the chain.
 - Credits: interest and unused stock are capped at 10 (`BAL._resources`), Gross Pay lifts both.
   All payout figures and their printed labels come from one function each in `js/data/cards.js`.
 - The Schedule (`js/map-mode.js`): 4 lanes x 4 slots read top to bottom (r655), any two a slot
@@ -221,7 +221,7 @@ a tuning note, edited in place from dev -> Probabilities; a new weighted roll go
 `fitEntityName` shrinks names; words never break mid-word. `emGlyph` sizes emoji ink.
 
 ### Entity improvement (`js/improve.js`)
-Tier 0-5 per owned entity, ladder `0 1 2 3 4 7` steps. Allowlist of parameter names only.
+Tier 0-5 per owned entity, ladder `0 1 2 3 4 7` steps (r908: a Trick stops at tier 4, v5, and reads the last row there; see r908). Allowlist of parameter names only.
 `applyBalDescriptions` + the once-only number substitution keep descriptions honest. The badge
 prints tier + 1 (`v2.0` is the first improvement). Primes show as `+N` (violet pill).
 
@@ -6920,7 +6920,569 @@ Measured in headless Chromium at 1440x820 and 420x900: Line Shift paid 15 once a
 line Tricks moved one and closed paying nothing; a fusion left one line; a suspended Power Line kept its
 line; a sale removed it. Golden: 846 match. No page errors.
 
-## r893 - the review is the BOSS MEETING (owner)
+## r893 - scoring sounds climb on a looping scale (owner)
+The sound packs' pip and mult sounds stepped up a scale once per trigger with no ceiling (5 or 7
+triggers an octave), so a long hand ran past hearing and went silent; the eight Scoring sounds pairs
+stopped at 12 steps instead. Both now climb a Shepard scale: **`dShep(semi, fn)`** (js/audio-dsp.js)
+plays the note as two layers an octave apart inside one fixed two-octave window round the root, each
+as loud as it is close to the middle (`cos`, equal power; a layer under 6% is skipped), calling
+`fn(semi, w)` per layer. Step 0 is the root alone, so a hand starts as before; the line keeps rising
+and the register never moves. Readers: all four packs' `particle_pip` / `particle_mult`
+(js/audio-packs.js), the classic `sfxParticleStep` (a whole tone a step; was +55 / +70 Hz), and
+`ssPlay` (js/score-sounds.js: `ssSemi` has no clamp, primes and the wild's fifth down shift the same
+looped note). Vegas's detent click loops its own pitch every 10 steps. **A new sound that climbs per
+trigger goes through `dShep`.** Measured in headless Chromium at 1440x820 and 420x900: 80 steps of every
+pack sound and every pair built with no error and no silent step, and the highest oscillator frequency
+is the same however long the run. Not heard by ear here: the owner should listen.
+
+## r894 - the PAUSE key resumes (owner's bug)
+Built as r893 while main shipped its own r893 (above).
+The pause menu's clear full-screen overlay (r509) covers the PAUSE key, so a second press landed on the
+overlay and only the menu's own Resume worked. (It worked "sometimes" because a pause with no menu,
+such as leaving the tab, shows no overlay.) A click on the bare overlay inside `#btn-pause`'s box now
+resumes (js/game-control.js). Everything else under the overlay is still blocked.
+
+## r893-r895 numbering
+Three sessions shipped r893 in parallel: the scoring sounds and the PAUSE key fix (above, joined on main as r894) and the LED numbers / PLAY key hand count pass (below). The merge that joined them is r895.
+## r893 - LED numbers fit their screen and stay sharp; the hand count is on the PLAY key (owner)
+- **LED readouts** (js/led-matrix.js). Two faults made the quota look wrong. (1) Its squares were
+  fitted to `#score-to-go`, which hugs the hidden text, so 152,450 drew at a 3px pitch and
+  1,000,000 at 4. `ledPitch(el, cols, tr, dpr)` is the ONE pitch now: a scoring number
+  (`LED_BOXES`: `#score-center`, `#score-left`, `.score-subbox`) is fitted to its screen, starting
+  from the height its text had before `chipValFit` shrank it (`_ledBaseH`). The squares that fly
+  onto a readout (js/pmf-merge.js `_pmfDotsOf`, js/pixel-flow.js `pxfDotsOf`) read it too. (2) The
+  canvas size used a small box's rect over its whole-number offsetWidth as the zoom (up to 1% off),
+  and was snapped to whole pixels of its parent, which itself sits at a fraction: the squares came
+  out uneven. `ledZoom(el)` (`currentCSSZoom`, else the stage) and a snap to the display's pixels.
+  Measured at 1440x820: quota pitch 5 / 5 / 4 / 4 for 2,500 / 152,450 / 1,000,000 / 25,000,000.
+- **The hand count is on the PLAY key** in every look. `selTally()` (js/hud.js) is the one tally
+  (picked, cap, minimum, whether a count means anything). Stock display on **Squares**: the hand
+  squares stay on the key on the Balance Sheet (CONFIRM: the path) and in the store (BUY); swap,
+  discard and Trick squares are still hidden there (`sbGridScreen`, `sbHandStock`). On **Numbers**:
+  `playCountSync()` keeps a `#play-count` span ("2/3") in the key's own markup under its word, so
+  the dot words draw it; an observer puts it back when a screen rewrites the key. Not on a pick
+  of three, the deck editor, a borrowed key or Poker Squares. The old x/y readout
+  (`#sel-count-val`) is hidden in both settings now.
+
+## r895-r896 numbering
+The icons pass (below) was built as r895 while main shipped its own r895 (above). The merge that joined them is r896.
+## r896 (built as r895) - icons that fit their entity; 2d20 counts Queens and unlocks at 400 hands (owner)
+- **Icons** (owner: fix every mismatch flagged in r890). All from game-icons.net, nothing needed another
+  source. Tricks (`TRICK_CATEGORIES`): Waste Specialist the trash can; Middle Management the 4; Prime
+  Times the abacus; Royal Favour the crown; Type A the flame; In the Black a spade (♠️); Mirror the
+  mirror; Wild Side an imp (😈); Double Take a 2; Sideways Infinity the infinity; Cash Cow, Inspirato
+  and Aceimilation an Ace card (🅰️); Monopoly the top hat; Cloud Nine a cloud; To The Nines a 9; Lucky
+  Sevens a 7; More Better the checklist; Plan Ahead a calendar; One Twain a pause mark (⏸️); Midlife
+  Crisis the replay arrow; 关系 linked rings; Cogs and Counters a cog (🔩); The Grindset a grinder (🍖);
+  The Go-to Gal a medal. Knacks: Wait For Iiiit the imp, Rewards Member an id card, Lucky Seven the
+  7, Jeitinho the card exchange, Long Pause the pause mark, Morning Brew a coffee cup, Well-Rounded a
+  graduate cap, Politicians a speaker at a podium, Decisiveness a gavel, King Pawn a chess pawn,
+  Whiteout a white brush; Measure Twice a ruler and Safety Net a net (their manifest rows changed).
+  Sleights: Fresh Start a sunrise, All Hands hands, Theta a strongbox, Soul Mirror a shrine mirror.
+  Sheet 195 cells. Glyphs 🔨 ⚙️ 🌅 are used as text elsewhere, so they were not given rows.
+- **2d20**: Queens roll too (4, 6, 8, 10, Q; sentence and Natural 20's follow); unlocks at 400 hands
+  played (`{ s: 'hands', n: 400 }`, was 2,000 cards scored).
+- Reported, not changed: D6 has no upgrade ladder (none of its numbers is upgradeable).
+Measured at 1440x820 and 420x900 through `?lab`: every Trick, Knack and Sleight glyph has a cell on the
+sheet; a Queen paid +3 pips +11 mult, a King nothing; no page errors. Golden: only the 2d20 and Natural
+20 cases move (8); baseline rewritten in this commit.
+
+## r897 - Righteous and Caprasimo; the dot matrix is Righteous; keys and numbers share one size (owner)
+- **Two faces, shipped in `fonts/`** (SIL OFL; credited in the handbook): RIGHTEOUS for text, CAPRASIMO
+  for titles. `css/type.css` (the LAST stylesheet) is the one place: every stylesheet reads a role,
+  never a font's name: `--f-text` (where VT323 was), `--f-body` (where Crimson Pro was), `--f-ui`
+  (Share Tech Mono, Orbitron), `--f-head` / `--f-head-s` (Caprasimo). The first three are one file at
+  three `size-adjust`s (70 / 80 / 92%), so Righteous sits in each old face's place at that face's
+  apparent size and no box was re-measured. Both faces answer for every weight (no synthetic bold);
+  `b` / `strong` are a hair thicker by text-shadow. **A new rule writes `font-family: var(--f-...)`;
+  a new title joins the Caprasimo list at the foot of css/type.css** (console mode forces every word
+  in the stage with three ids, so stage titles are named there again, with `*` for typed letters).
+  Console mode's `font-size-adjust` is 0.5 (was 0.56 for VT323; 0.42 on tiles and chips): Righteous
+  capitals come out as wide as VT323's were. Left alone: playing-card faces (the print face's rank is
+  still VT323, css/card-face.css), the dev panel, the pixel art preview.
+- **The dot matrix has three faces** (js/key-dots.js `KD_FONTS`): **9 rows** = Righteous traced onto
+  squares (`js/data/dot-font.js`, GENERATED by `node tools/dotfont/build.js`; letters and digits are
+  traced, `tools/dotfont/hand.js` holds the hand fixes and every mark), the scoring numbers' face;
+  **7 rows** = the compact face (keys' words, score chips, pixel cards); **5 rows** = small print.
+  `kdSpace(kind)` is a space's width. A new mark needs a glyph in each face it can appear in.
+- **Scoring numbers share a square size by row** (js/led-matrix.js `LED_GROUPS`): SCORE + QUOTA are a
+  group, PIPS + MULT + FOCUS another. `ledPitch` gives every member the biggest pitch at which ALL the
+  group's numbers fit their own screens, from the tallest text in the group, so a row steps down and
+  back together. `LED_ROWS` is the face's rows (the flying squares in pmf-merge / pixel-flow read it).
+- **The three keys are planned together** (`kdPlan`): one dot pitch for all three (the biggest, up to
+  `dotCfg.keyPitch` design px, at which every key fits), and **every word stands up, one letter a
+  line**, however its markup wrote it (`kdItems`: letters-only lines are words; consecutive one-letter
+  lines from one element are one word). Small print (`KD_SMALL`: counts, costs) lies flat under it in
+  the 5-row face. A key whose words cannot stand at any pitch of 3 device px or more lies flat at the
+  same pitch (`kdFlat`); only then does the pitch drop to 2. Measured at 1440x820: board, plain pick,
+  deck edit at pitch 4; shop, split pick, Balance Sheet at 3, all three keys standing. On a phone the
+  short SWAP key lies flat when it carries three lines (shop).
+- **REROLL is a circular arrow** (`\u21bb`, a glyph in all three faces): the pick's keys read
+  ↻ TYPE (SWAP) and ↻ OPTIONS (DISCARD), stacked (`gpStack`), and keep their play heights (r441's
+  `gp-split` heights are gone); the shop's DISCARD reads ↻ over "n rows". "REWARD" was dropped from
+  the SWAP key so its word can stand: the owner has not confirmed that wording. The Balance Sheet's
+  SKIP lost its arrow (so SKIP stands) and its gain reads +L¢20.
+- **Score chips are lit squares** (`ptPlateEl`: `kdTextCanvas(label, 7, pitch, ink)` as `.pt-dots`,
+  pitch from `PARTICLE_CFG.font x dotInk`). The chip's last stretch flows those same squares onto the
+  figure (`pxfPlate` reads the canvas, `exact`). particle-preview.html does not draw them.
+- **Dev -> HUD & Display -> Aesthetics -> Dot matrix** (`dotCfg`, `lethe.dotType.v1`, overrides only):
+  the numbers' face (9 / 7), share-one-size on or off, the keys' biggest dot size, chips in squares.
+- Checked with a scan for text clipped by or spilling its box on 20 screens at 1440x820 against the
+  build before: nothing new. The Schedule's QUOTA stake line clipped before and is set smaller.
+
+
+## r898 - fused line Tricks on two lines, parked (owner)
+One line stays (r651). The two-line alternative and its numbers are TODO.md 0f.
+
+## r897-r900 numbering
+The Flow reward pass (below) was built as r897 while main shipped its own r897 to r899 (above). It is r900.
+
+## r900 - Flow: one reward a level; challenge cards on a schedule; fixed reviews with a level cap (owner)
+Owner: random reward counts made Flow hard to balance. Supersedes r441 / r449 / r619's count table and
+dry-spell build-up, r528's 50% per-level challenge roll, r671's two stages and reward table IN FLOW, and
+r754's "a review asks your own level" with its ahead pay.
+- **One reward a level-up** (`flowOneReward()`, `flowEcon.oneReward`, dev -> Flow; off = the old random
+  count). `flowrMaybeStart`: n = 1 + `crTakeFlowBonus()` (challenge cards finished since the last
+  level-up) + 1 for a cleared Line Quotas level (was a floor of 3), capped at `FLOWR_MAX`. Turbo still
+  doubles, Full Stack and a forced penalty still append. Limitless's "one reward" is now everyone's rule.
+  The EXECUTIVE tier's "chance of more than one reward is reduced" line is not printed (nothing to cut).
+- **Challenge cards** (`crFlowFlat()`, js/challenge-round.js): every `CR_FLOW_EVERY` (2nd) level (r903: the run's even levels) of a
+  quarter owes one (`crFlow.qlv` counts the quarter's levels, `owed`), arriving 3-8 live seconds in with
+  the same 15s refusable warning. One at a time: a card owed while another is live arrives when that one
+  is done. It needs its whole clock before the review (`crFlowGap()` 10s + the warning + 60s), and none
+  is owed at the level cap. ONE stage (no take-or-raise), pays `CRR.reward`: +1 reward at the level-up
+  of the level it is finished in (`crFlow.bonus`; a random kind like any other). It keeps its cell and
+  its clock through level-ups (r453 / r865, unchanged). Clock out: -`CR_FLOW_FAIL` (8) credits with the
+  r504 burst. Challenge Dial: up, the in-between levels owe one 25% of the time; down, a due level skips
+  25% of the time. Very Rewarding pays the +1 twice. Classic and the Schedule are untouched.
+- **Reviews are fixed**: `FLOW_BOSS_GOAL_LEVELS` 9 / 14 / 20 / 24 (`FLOW_BOSS_LEVELS_DEF`; dev -> Flow
+  text box, `lethe.flowBossLevels.v1`, stored only when different). Only review 1's 9 is the owner's
+  number; 14 / 20 / 24 are r754's, awaiting the owner. `flowBossGoalLevel()` is the table alone;
+  `flowBossQuota()` is the one quota read (flowTriggerBoss, the peek bubble: "Asks 50,000 (level 9).").
+- **The level cap**: reaching `flowLevelCap()` (the review's level + `FLOW_LEVEL_CAP_OVER` 1) starts the
+  review as soon as the board is free (`flowCapTick`, first thing in the round tick ->
+  `bossJumpStart({ capped: true })`, the r606 drain). **A review started early pays**: the cap and the
+  player's double-tap on the skull both pay `flowEarlyReviewCredits(seconds skipped)` = 1 credit per
+  `efficiencySecondsPerCoin()` (15s) at `bossJumpFinish` (`flowEarlyReviewPay`; notice "Work limit:
+  level 10 reached. Review now: +L¢19 for 290s left" / "Early review: ...").
+- **Sim**: `SIM_runFlow` plays the rule (the bot finishes a card `SIM_CFG.challengeDone` 0.75 of the
+  time; cap included). `tools/sim/probes/flow-cadence.js <runs> <secs a hand> <finish chance> <caps>`
+  plays four quarters with every review to the clock and no quota. Measured (40 runs, no caps): a 6s bot
+  meets review 1 at level 5 and makes 36k in the window (level 9 asks 50k), then 224k / 333k / 328k; a 9s
+  bot level 3 and 4.8k, then 29k / 62k / 91k. The bot's review score stops growing after Q3 (its tray is
+  full at 5 Tricks and it cannot use Sleights, deck edits or card buffs). `runner.js flow` at 6s: 0 of 16
+  wins, all at a review (was 92% at r687 on the old rule and quotas). The bot is a floor, not a person.
+- Open (owner): review levels 2-4 (9 / 16 / 23 / 30 keeps six levels a quarter under the cap; level 30
+  is 19m on Goldilocks); Wait For Iiiit's Flow rate (+5% per single-reward level-up is now nearly every
+  level); a d3 ask pays the same +1 as a d1 ask (`CR_FLOW_TIER_W` unchanged).
+- Seen while testing, not fixed: confirming a Flow pick while the winning hand's tally is still running
+  lets that tally's late `flashRoundEnd` stop the NEXT level's clock until its next hand ends the level.
+Measured in headless Chromium at 1440x820 and 420x900 (Flow, walkthrough ended, tips off): level 1 paid
+one reward; level 2 owed a card, the warning marked a cell, the card read ONE STAGE / REWARD +1 and
+"Pays +1 reward when this level ends. Runs out: -8 credits."; a level-up left it in its cell with its
+clock running (59 -> 57); finished, the next level-up paid two rewards; a second card run out took 50
+credits to 42; level set to 10: the review started with +19 credits for 290s, quota 50,000.
+## r901 - Short Circuit and Advanced Interrogation x1.5 (owner)
+The fused rows were left at x1.2 when Live Wire and High Voltage went to x1.5 (r817). Short Circuit's
+`pip_mult` and Advanced Interrogation's `mult_mult` are 1.5 now. The generic upgrade step is the base
+minus 1, which would have made v6 x5, so `IMPROVE_STEP` keeps their step at the old 0.2: x1.5 1.7 1.9
+2.1 2.3, v6 x2.9 (was x2.6). Short Circuit's +15 mult step is unchanged. Golden: only these two and
+the trays holding them moved; baseline rewritten.
+
+## r900-r901 numbering
+Two sessions shipped r900 in parallel: the Flow cadence pass (above, on main) and Short Circuit / Advanced Interrogation x1.5, which is r901 (its commit says r900).
+
+## r902 (built as r901) - Lie Up: 15 a version, one bend, any shape at v6 (owner)
+Owner: two bends was nearly every shape, too strong for a fusion of two commons. `BAL.lie_up` is +15
+pips and +15 mult per card for a hand whose shape bends no more than once (was 25 / 25, two bends).
+`IMPROVE_PLAN.lie_up`: +15 / +15 a version (15 30 45 60 75, v6 90) and v6 is any shape (`bends` 99;
+`lieUpShape` passes everything at 50+, since a T, a plus or a 2x2 is not a path and `handBends` alone
+would still refuse it). Golden: only Lie Up's cases move; baseline rewritten in this commit.
+
+## r903 - Flow: Line Quotas is every fifth level; challenge cards on even levels (owner)
+On the one-reward rule (`flowLinesScheduled()`) Line Quotas is not rolled: `flowLinesLevel(lv)` is true
+on every `LEVEL_TYPE_LINES_EVERY` (5th) level of the RUN (5, 10, 15...), always three lines
+(`roundQuotaBuild('lines', QUOTA_LINES_SCHEDULED)`), paying one reward more than a plain level
+(`quotaLinesRewardsNow()` 2, printed on its intro card, which had still said 3 after r900). Never at the
+level cap (that level goes straight to its review). The Relay keeps its 12.5% roll on the other levels
+(it pays nothing extra). **A Line Quotas level takes precedence over a challenge card**: none is owed on
+it (`crFlowLevelStart`), and one still owed from a faster earlier level waits for the next level
+(`crFlowTick`). Challenge cards now go by the run's level number, EVEN levels (r900 counted the quarter's
+levels), so the rule reads: even levels a challenge card, every fifth level Line Quotas, level 10 / 20
+Line Quotas only. The Line Quotas chance in dev -> Probabilities applies only with One reward a level-up
+off. The sim's Flow run follows (a fifth level pays +1; the bot is assumed to clear it).
+Measured in headless Chromium at 1440x820 and 420x900: level 4 owed a card; level 5 was three lines
+(1,750 / 2,630 / 3,500 of 8,750) with "Cleared, it pays 2 rewards" and no card, and paid two rewards;
+level 10 (review 2's quarter) was three lines with no warning and no card. No page errors.
+## r897-r904 numbering
+The Letters protocol (below) was built as r897 while main shipped its own r897 to r903 (above). The merge that joined them is r904; its code comments say r897.
+
+## r904 (built as r897) - the Letters protocol; the Free Association Knack (`js/letters.js`, owner)
+Letter tiles instead of cards, in Flow and the Schedule (`PROTOCOLS` row `letters`, `open`, its own
+difficulty key, no protocol Knack; `lettersOn()`). Content is `js/data/letters.js`; the dictionary is
+`js/data/words.js` (74,938 words of 3 to 7 letters, 445 KB, GENERATED by `tools/words/build.js` from
+the Letterpress list, CC0; loaded by a script tag the first time a Letters run starts, never at boot).
+- **A tile is an ordinary card**: the letter is its `rank` ('A'..'Z'), its colour its `suit`. The three
+  colours are three of the game's suits (`LETTER_SUITS` ♠ ♥ ♣), so every suit Trick works as written;
+  diamonds do not exist. `runSuitCount()` is 3. A blank is the wild card (`wilds: 2`).
+- **The deck** (`lettersBuildDeck`, from `freshShuffledDeck`): 75 tiles in Bananagrams' proportions
+  (`LETTER_COUNTS`, 41% vowels) + 2 blanks, colours dealt round the deck so each holds 25.
+  `lettersInstallLists` (startGame) sets ACTIVE_RANKS / ACTIVE_SUITS / expectedDeckTotal.
+- **A hand is a word** of 3 to 7 letters spelled in TAP ORDER. `handComponentsFor` hands the cells to
+  `lettersComponents`, which answers in the game's own hand names: no repeated letter = the RUN of
+  that length (Run of 3, Run of 4, Straight, Run of 6, Run of 7), a repeated letter = the SET (Three
+  of a Kind ... Seven of a Kind), one colour throughout = the FLUSH of that length on top (so every
+  letter replays). No kickers: the whole selection is the word or it does not play. No Pair, Two Pair
+  or Full House exists. A blank reads as any letter (first word in alphabet order); a dual card as
+  either of its letters; a word with a blank is never a flush. `result.word` rides on findBestHand's
+  answer; the hand label leads with it ("PLANT · RUN OF 5") and shows the letters tapped so far before
+  it is a word. Flush of 3 / 4 are active from the start (`lettersHandKeys`).
+- **Poker ranks read as letters** (owner): vowels are the face cards (`rankIsFace`, js/data/cards.js:
+  the one face test; use it, never a J/Q/K literal); Ace = A, King = O, Queen = E, Jack = I
+  (`lettersRanksFor`, inside `rkSet`); odd-ranked = A to M, even-ranked = N to Z (`_rankIsOddRank` /
+  `_rankIsEvenRank`). **`RANK_ORDER` holds alphabet order while a Letters run is live**
+  (`lettersSyncTables`, top of startGame, which a resumed save also runs; poker values are put back
+  for any other run). `rankRunVals` gives A one value there. `cardPips` is the Scrabble value x 2
+  (`LETTER_SCRABBLE`, `LETTER_PIP_MULT`), printed in the tile's top right corner (`.lt-val`, inside
+  `renderCardAppearance`). `randomDeckRank()` (js/data/cards.js) is a random rank for a card made on
+  the spot (the Reserve, the Lockbox): letter-frequency weighted here, uniform elsewhere.
+- **The shuffle** (`lettersStratify`, inside `deckShuffle`): vowels and consonants are dealt in blocks
+  of 5 tiles, each with the deck's vowel share; non-letters go back at random places. Measured over
+  20,000 shuffles: longest consonant streak avg 4.5, worst 6 (plain: 6.9, worst 18); a dealt 5 x 5
+  always holds 10 or 11 vowels (plain: 6 to 15).
+- **Start**: 5 x 5 board (`lettersLimitsSetup` from `protocolLimitsSetup`), Hand Limit 3, 4 swaps and
+  4 discards (the base). Hand Limit raises are offered twice as often (`lettersLimitWeight` in
+  `pickWeightedLimits`). Sleights are half as common (`lettersSleightMult`, multiplied inside
+  `dexSleightOfferMult`, the one number all five Sleight offer sites read).
+- **Left out of a Letters run** (`LETTER_BANNED`, 55 ids; `lettersEntityBanned` in
+  `survivalEntityBanned`, `applyModeEntityFilter` and `trickBannedInMode`): Tricks for hands a word
+  cannot be (pairs, Full House), number ranks, rank order, a fourth suit or diamonds; the kicker
+  Knacks, Short Suit, Stand-In; anything that searches the board for hands (Overdrive, Autopilot,
+  All Hands, Logistics Assistant, Whiteout, The Ringer); The Queen, Warehouse, Sandbag, Sequencer,
+  Corporate Ladder, Soul Mirror. Events out: The Editor, Card Slots (`LETTER_EVENTS_OUT`). No suit
+  packs. **A new entity that reads a number rank, a poker hand name or searches the board goes in
+  `LETTER_BANNED`.**
+- **Wording**: `LETTER_PHRASES` rewrites entity sentences ("Face cards (J/Q/K)" reads "Vowels",
+  "Odd-ranked cards" reads "Letters A to M"), applied by `lettersPhrase` INSIDE `flowWordApply` so the
+  two share one base and one undo. A keyword row's `lt` is its meaning in a Letters run (run, set,
+  flush, straight, wild; `kwDefBase`); a tip's `lt` / `ltTitle` likewise. Records' Hands tab shows
+  word examples (`REC_FAMILIES_LT`, `REC_HAND_EX_LT`). `achievableHandTypes` lists only word hands.
+- **Free Association** (rare Knack `free_assoc`, working name, offered in every mode): tap cards in
+  any order. `getReachable()` returns null (every card reachable), `deselect` no longer prunes, and a
+  selection that is not connected is no hand (`freeAssocLoose`: findBestHand returns null, the label
+  reads NOT JOINED, DISCARD refuses). Tap order is still scoring order. In a Letters run it also lets
+  a word be spelled in any order (`lettersAnyOrder`: the first arrangement in alphabet order names
+  it). Its icon is the emoji (no sheet cell yet, TBD).
+- **Known gaps (TBD)**: hand names printed raw outside the label (a challenge card or Metronome can
+  say "Three of a Kind" or "Straight" for a word); the wild's own tooltip text; unlock counters count
+  Letters hands under the poker names; tools/sim's bot cannot find words, so nothing here is
+  balance-tested. Average tile pips are 4.0 against a card's 7.3. Of the dictionary's words 11% of 3-letter,
+  22% of 4-letter, 36% of 5-letter and 67% of 7-letter ones have a repeated letter, so early on nearly
+  every hand is a Run and Run Tricks fire on most hands.
+Measured in headless Chromium at 1440x820 (click) and 420x900 (tap), Flow and the Schedule: 77 tiles,
+25 a colour, a 5 x 5 with 10 or 11 vowels; TRY in hearts read "TRY · RUN OF 3 + FLUSH OF 3" and scored
+288; EEL a Set; TAC refused, and ACT with Free Association; C blank T scored as CAT with the blank
+paying nothing; three levels played through their reward chains (goals 1,000 / 1,750 / 2,850), deck
+audit matched; a Schedule run saved, reloaded and resumed with the tables and word list back. Base
+game with Free Association: K, K apart read NOT JOINED, joined they played as a Set of 3, a loose
+discard was refused. Golden: 846 match. No page errors.
+
+## r905 - lit-square displays: the quota's glow, and every canvas on whole device pixels (owner's bug)
+Owner's phone screenshot: the QUOTA number was fat white shapes with a grid over them, digits joined.
+- **The quota:** console mode's crisp-text filter (`#mc-crisp`) is on `#score-to-go`, which is the
+  PARENT of the quota's LED canvas, so the canvas's soft glow was thresholded into a hard white block.
+  `#score-to-go:has(> .led-c) { filter: none }` in css/skin-machine.css (and css/pixel-art.css for
+  `#pxa-crisp`). Phone with the LED matrix on, and every desktop (r834). **A filter that hardens edges
+  never goes on a box that holds a canvas of lit squares.**
+- **Key words** (js/key-dots.js): the dot grid's origin in the glass was half the spare room, x.5
+  when the spare was odd, so every dot straddled two pixels (`kdOrg`, whole px). The canvas was sized
+  in design px from the key's rect over its offsetWidth (a whole number: up to 0.6% off on a desktop
+  key, `kdZoom` now) and sat wherever the key sat; `kdSnap` nudges it under a pixel, from its own
+  inset each time, onto a whole device px (not while the key is pressed or springing).
+- **LED readouts** (js/led-matrix.js `ledDraw`): the padding box's origin was the parent's edge plus
+  its border width, but a border is drawn in whole device px, so the canvas sat up to 0.17 px off.
+  The origin's error is now measured off the canvas once per place the parent sits (`st.org`). A
+  readout that is not on show empties its canvas (the hidden `.rp-lv` left a 300 x 150 blank one).
+  The draw signature carries where the parent sits between device px, so a screen that shifts a
+  fraction after load re-places its canvas at the next 700ms check (the level and quarter stayed off).
+- **Score merge squares** (`_pmfDotLayer`, js/pmf-merge.js) and the flow layer (js/pixel-flow.js) are
+  sized in their own device px and start on a whole one; the merge's squares are placed from where
+  the canvas really is, so they stand exactly on the readouts' squares.
+- **A new dot canvas:** backing size W x H device px, CSS size W / dpr / zoom (zoom from
+  `currentCSSZoom`, never rect over offsetWidth), corner on a whole device px, measured on the canvas.
+Measured in a served headless Chromium at 411x891 (DPR 2.625, the owner's phone), 420x900 (3),
+393x851 (2.75), 1440x820 (1 and 2) and 1536x730 (1.25), LED matrix on: every dot canvas (readouts, keys,
+merge, flow) polled every 110ms through a hand, its tally and the payout: backing size equals drawn
+size and every corner within 0.1 device px of a whole one (before: quota filtered, keys up to 0.63 px
+off and 0.6% stretched, readouts up to 0.17 px off); the only canvases still flagged are score chips in
+flight (scaled and turned on purpose). Score landed on the banked total, no page errors.
+
+## r906 - the home menu's title and tagline (owner)
+Owner: the Obliviscore terminal makes work seem like a game, so it does not call itself one. The
+"THE GAME" line (`#menu-title`, its rule in css/style.css and its two entries in css/type.css) is
+gone, and the tagline under the rule reads "Please continue playing until further notice." alone
+("A LETHE amusement product." removed). "brought to you by Lethe Corp" stays.
+
+## r907 - keys: the arrow or the count sits beside the word; card ranks in Righteous; score letters from a million (owner)
+- **A key's parts sit side by side** (`kdStand`, js/key-dots.js). A lone mark (the reroll arrow) or a stock
+  count is a SIDE column left of the word, the gap between them on the key's middle (clamped to the
+  glass); words stand in as few columns as the height allows (`kdSplitCols`: one column if it fits, else
+  two or three, level at the top); small print (a cost) lies flat under the lot. `kdItems` marks a line
+  `box` (`KD_COUNT`: `#swap-count`, `#disc-count`, `#play-count`, the shop's `.srr-left`), `mark` (one
+  non-letter glyph) or `small`. **A count is drawn in a box** (a `frame` row: a one-dot frame, the 7-row
+  number inside; "2/3" is 2 over a bar over 3), so Stock display on Numbers reads [4] SWAP, [4] DEFER,
+  [2/3] PLAY. With the dot words on, the count's own text is `position: absolute` (css/stock-bulbs.css)
+  so it no longer changes a key's height. `kdMeasure`'s skip test now includes `<html>`'s classes (the
+  Stock display switch shows or hides the counts without touching the key).
+- **Reroll keys** read ↻ TYPE (SWAP) and ↻ PICKS (DISCARD; was OPTIONS), arrow left of the word. The
+  arrow glyph is redrawn in the 7- and 5-row faces. Handbook line follows.
+- **The keys' cost lines are real** (`interactCostsNow()`, js/game-control.js, also what the Time pop-up
+  reads; written by `render()`): they had printed a fixed "4s" / "3s" since r113. Empty at 0s, so the
+  board's keys are at the big dot size again outside Flow.
+- **No stock squares on a key an event, a briefing or the end screen has borrowed** (`body.kb-keys`,
+  js/stock-bulbs.js): they sat on the words.
+- **Card ranks are Righteous** (css/card-face.css: print and phosphor faces, the mini cards), sized so the
+  capitals stand as tall as VT323's did (0.285 x the card's height).
+- **SCORE and QUOTA read letters from a million**, to three figures (`SCORE_SHORT_FROM` 1e6,
+  `fmtBig(n, null, 3)`: 1.25m, 12.5m, 125m, 1.25b); under a million every digit. PIPS / MULT / FOCUS keep
+  letters from 100k (r806); past decillion, powers of ten (r842). The odometer writes plain text from a million.
+- TODO.md 0g: the owner's reminder to shorten the multi-word event key labels.
+Measured in headless Chromium at 1440x820 and 420x900 (dpr 2): board 4 / 4 / 4 dot pitch with squares and
+with numbers; reward pick, shop and Balance Sheet 3 / 3 / 3, every key standing on both sizes (the
+phone's SWAP key lay flat before); two- and three-word labels (TAKE NOTHING, OPEN THE GRID, LEAVE AS IT
+IS) stood in columns; a real hand with numbers on read 3/3 in the box and scored; 999,999 / 1m, 1.25m /
+2.5m, 18.2m / 25m, 346m / 1.25b on the display. Golden: 846 match. No page errors.
+
+## r908 - Tricks stop at v5; the upgrade triage page (`tools/upgrade-triage/`, owner)
+Owner's plan: Tricks v1 to v5 (4 upgrades), Sleights v1 to v4 (3 upgrades, charges up about 25% an
+upgrade), each Knack a count of its own (0 to 5). **Only the Trick cap is in the game so far.**
+- **`UPGRADE_MAX_TIER`** (js/improve.js) `{ trick: 4, sleight: 5, knack: 5 }` is the top tier per type
+  (`improveTypeOf(id)`: an id that is a Knack or Sleight now and a retired Trick row is the Knack / Sleight).
+  **`improveMaxTier(id)`** is the one cap read (canImprove, improvePreview, the ↑ ladder, Builds' ladder,
+  Deluxe Subscription, Trophy Case, Temp, the role-change Knacks); `IMPROVE_MAX_TIER` (5) is only the
+  number of ladder ROWS now. Ladders are still written as six rows. **`improvePlanTier(id, tier)`** is
+  the row a tier reads: at its top tier a type reads the LAST row and skips the ones between, so a
+  Trick's v5 is what its v6 was (rows are cumulative, so the skipped v5's gain is in it). Hooks
+  (`IMPROVE_HOOKS`) are given the ROW and a jump they return is a row (`improveRowTier`); a hook that
+  needs the entity's own tier reads `entityTierOf` (Temp, the Floater). `entityTierOf` clamps, so a
+  saved Trick at the old v6 reads v5. The art class follows the row (`entityTierClass`), so a Trick's
+  v5 wears the top art; the top-version name (`V6_NAMES`) applies at the type's top tier.
+- **A new ladder for a Trick writes its top version in row 5** (row 4 is never read for a Trick).
+- **The triage page** (artifact "Upgrade triage", slug `66c45ba8-07bb-4236-a135-902b41c39209`): one
+  page, Tricks / Sleights / Knacks. Top: name, rarity, the v1 sentence, every BAL number, a notes line.
+  Below: one row per upgrade (numbers only for a number step, the whole sentence for a rule change).
+  Everything is editable; edits save to the page's own store, one document per entity at
+  `ents/<type>_<id>` (`{ done, note, name, rar, desc, nums, up: [{ n, x, k, row, s }], basis }`; read
+  them with `db_list` on the slug). Tricks open on the game's ladder; **Sleights open on a PROPOSAL**
+  (3 upgrades, charges compounding +25%, the old ladder's distinct changes laid over them); Knacks on
+  today's ladder with do-nothing rows dropped. REVIEW flags: 5 Tricks whose old v5 AND v6 were both rule
+  changes (Perfect Timing, To the Clouds, Small Change, Cloud Nine, Employee of the Month), and the
+  Sleights whose changes were folded.
+- `node tools/upgrade-triage/dump.js` rewrites `tools/upgrade-triage/page/data.json` from the game
+  (rerun and republish both files after applying a batch of the owner's edits; stored edits carry the
+  build they were made against in `basis`). The page source is `tools/upgrade-triage/page/index.html`.
+- Not built: the first-upgrade explainer (TODO.md 0h), the Sleight and Knack caps.
+Measured in headless Chromium at 1440x820 and 420x900 through `?lab`: Perk Package, High Voltage, Cloud
+Nine upgraded 4 times and refused a 5th (v5.0, top art, +96 mult, the second line marked, 24 cards
+added), Straight Shot once to v5, a Sleight and a Knack still 5 times; a Trick saved at tier 5 read v5
+with its top name; the ↑ ladder printed 5 rows for a Trick and 6 for a Sleight. Golden: 846 match.
+
+
+## r909 - Letters: red, yellow, blue tiles with no suit mark; the letter twice the size (owner)
+Built as r905 while main shipped its own r905 to r908.
+- **Colours:** `LETTER_SUITS` is ♥ ♦ ♣ (hearts red, diamonds yellow, clubs blue; was ♠ ♥ ♣).
+  `html.lt-run` (toggled in `lettersSyncTables`) re-declares `--suit-hearts` / `--suit-diamonds` /
+  `--suit-clubs` as #d1202a / #ebb400 / #1f5be0 (css/letters.css), so every place that draws a suit
+  colour follows; the yellow letter takes a thin dark edge. `LETTER_COLOR_WORDS` is what a sentence
+  calls each. A Letters run saved before this keeps its ♠ tiles (black letters) until it ends.
+- **No suit mark:** a tile's face is `lettersFaceHTML(card)` (from `renderCardAppearance`): the letter
+  alone. A second colour (the Second Suit buff) is a bar under the letter (`.lt-c2`); a second letter
+  splits the tile like any dual-rank card. The LED matrix face draws no suit grid for a tile
+  (`pxArtFaceHTML`). Suit row labels in Records, the deck picker and the deck view are colour squares
+  (`lettersSuitMark`, `.lt-dot`). Records lists letters A to Z (`recRanksShown`).
+- **Letter size:** 0.46 of the card's height in Righteous (r907's card face), which stands as tall as
+  2x the r904 letter (0.29 in VT323). On a phone Records tucks 25 tiles a row, so there the letter is
+  small, in the narrow face, at the tile's left edge.
+- **Ban list:** spade Tricks are out (In the Black, Relentless); diamond Tricks are back (Gold
+  Standard, Buried Treasure, Red Water Diamonds). 54 ids.
+- **Wording** (`LETTER_PHRASES`): "Each heart" reads "Each red tile", "Each club" "Each blue tile",
+  "Diamonds score" "Yellow tiles score", "hearts AND diamonds" "red AND yellow tiles", suit / suits
+  read colour / colours. Identity Crisis's v4 reads the colour words (`identitySuit`).
+- **Still a small suit mark (TBD):** text that names a card as rank + suit: card tooltips' titles,
+  notices, card pack labels ("A-E ♥"), the deck editor's Suit Spread / Second Suit names.
+Measured in headless Chromium at 1440x820 and 420x900 (Flow and the Schedule): 25 tiles a colour, no
+`.suit` element on any tile, no letter past its tile, a word played by real taps with the preview
+copies at the same size and no suit, audit 77 / 77; a Classic run after it had its suits, colours and
+marks back. Golden: 846 match. No page errors.
+
+## r910 - challenge cards can name a rank; a Letters run asks for no hand types (owner)
+js/challenge-round.js. New ask kind **`rank`**: score a hand that holds a named rank (a word with a
+named letter, in Letters). Never a touching tier (it is pushed plain, not through `both`). The rank is
+one the board holds when the card is rolled (`_crRankPick(n)`: a random ordinary board card's, so
+common ranks come up more; two or more copies in the deck; never a wild or a temp card). A dual card's
+second rank counts; a wild does not. Ladders: one rank, 1 hand then 2 (difficulty 1 / 2); **at Hand
+Limit 5+ a second def names TWO different ranks in one hand**, 1 hand then 2 (difficulty 2 / 3).
+Weight `CR_RANK_W` (5 in Letters, 1 elsewhere). Face: `PLAY K`, `PLAY K+7`, `PLAY K ×2`.
+- **Letters:** no `hand` and no `types` asks (`crTypeDefs` skips them), and two more letter defs so
+  harder cards are letter cards too: 2 words with a letter (d2), 3 with another (d3). Measured over
+  1,000 rolls a difficulty at Hand Limit 3: a letter ask is 62% of d1 cards, 88% of d2 and d3; the rest
+  are touching, fall cards and "N in one word". The other asks read word / letter / the colour's
+  name (`_crNoun`, `_crSuit`). The Schedule's priority accounts drop `types`, `specialist` and `widenet`
+  there (`avail`, js/guided-mode.js).
+- **Other modes** (Classic at Hand Limit 3, 1,000 rolls a difficulty): the rank ask is 19% of d1 cards;
+  at 5, one rank 13% of d1 and two ranks 15% of d2.
+- The stage line and the ask scale with the card's width (css/challenge-round.css: they were fixed 10
+  and 11px, so ONE STAGE ran past a 5 x 5 board's 49px card).
+Measured in headless Chromium at 1440x820 and 420x900, Flow Letters and Classic: a rank card landed,
+a hand holding the rank and not touching the card, played by real taps, cleared its stage; faces for
+one letter, two letters and x3 inside the card; no page errors. Golden: 846 match.
+
+## r911 - a tap on a challenge card pauses the game and opens its details (owner)
+js/challenge-round.js `crInfoOpen(r, c)` (from `crTap`, for a card that is not cleared and not done):
+a board screen (`cri-screen`, css/challenge-round.css) with four wireframe boxes: REQUIREMENT
+(`crReqText`, and the stage of a two-stage card), TIME LEFT (the card's own clock and what running out
+costs; a challenge round's card shows the level clock), PROGRESS (n of N with boxes) and REWARD (this
+stage's, and the raised one). The header reads "> CHALLENGE · GAME PAUSED". **The pause is a claim on
+`gameTimerPaused`** (the round tick, so the card's clock holds too), given back in `crInfoClose` unless
+the level ended or a between-rounds screen has the board; a 250ms check re-takes the clock if something
+else let it go, repaints the boxes when they change, and closes when the card or the level is gone.
+PLAY is borrowed as RESUME (`keysTake`), so no hand can be played under it. Closed by RESUME (the
+screen's key or PLAY), a tap on the glass once the header is typed, or Escape. `crInfoOpenNow()`.
+r453's printed "what the card asks" notice (`crShowInfo`) is only the fallback (no stage, the level
+over, the keys already borrowed). **A cleared card waiting for take-or-raise keeps tap = take,
+double-tap = raise** (r465): it does not open the screen.
+Measured in headless Chromium at 1440x820 (click) and 420x900 (tap), Flow Letters and Classic: the tap
+opened the screen, the level clock and the card's clock held for 3s, PLAY read RESUME and played no
+hand, RESUME / a tap on the glass / Escape each closed it and both clocks ran again; nothing past the
+glass, no scroll, no page errors. Golden: 846 match.
+
+## r912 - a hand resolving fast fuses PIPS, MULT and FOCUS in one step (owner)
+`pmfMergeIn(score, { ..., one })` (js/pmf-merge.js). The dance passes `one` (`_mone`, js/score-dance.js)
+when the hand is resolving fast: SPEED UP or SKIP pressed (`dncUserPace > 1`, held for the burst by
+`dncCarry`), a fast forward (`dncFF`), its beats cut (the blast), Overdrive's `skipBeats`, or another hand
+waiting in the scoring queue. Then `_pmfCarry` runs ONE carry: PIPS, Focus and every Focus copy leave at
+once and the tray (MULT, or FOCUS when the carry ends there) reads the hand's score; the pips and Focus
+sounds play together on the landing. LEDs sends every number's squares in one flight (`_pmfLedCarry`
+takes a list of sources); the other carry looks rise together; Hold and Melt use the r157 one-step look.
+A lone hand at the ordinary pace keeps the two steps (Focus lifting the pace or the per-payout wind-up
+does not count, nor does the Scoring speed setting). `pmfPreview(look, { one: true })` plays it.
+Measured at 1440x820 (click) and 420x900 (tap), real hands: plain two steps; SPEED UP, SKIP and the first
+two hands of a 3-hand burst one step, the burst's last hand two; totals as banked, nothing left on the
+row, no timeline drift, no page errors.
+
+## r913 - Giving 110% (Trick) and THE MICROMANAGER (boss) (owner; both working names)
+- **Giving 110%** (epic Trick `full_effort`, `BAL.full_effort` { mult_mult 3, drop 0.25, floor 1 }): hands score
+  x3 mult; every hand played with fewer cards than the Hand Limit costs it x0.25 for good, never under x1.
+  `fullEffortShort` (SAVE_VARS, reset in startGame and on pickup) counts those hands; `fullEffortX()`
+  (js/trick-fx/hand-x.js, a `handX` row, xOrder 135) is the one value read (scoring, the tray's "now" line).
+  The count moves in `scalingCount`, comparing `_playedCardN` (set in playHand: every card of the hand,
+  kickers and pulled cards included) with `limits.selection.current`. Upgrades raise the start only
+  (`IMPROVE_STEP` +0.5: x3 3.5 4 4.5, top x6.5); what it has lost stays lost. Out of Temp's forms and Old
+  Tricks' second copies (one shared counter). Unlock: 40 hands of 5 cards. Rarity, name, ladder and
+  unlock are mine: the owner gave the x3 and the 0.25.
+- **THE MICROMANAGER** (boss `the_micromanager`, modifier `mult_drag`, rate 0.15): every swap and every
+  discard this level multiplies the mult of every LATER hand by 0.85, compounding (so never 0):
+  `bossMultDragN` counted in `bossOnInteract`, `bossDragMult()` read in calcScore beside The Grind
+  (timeline id `_drag`, source boss, unrounded). A red notice prints the new figure on each use.
+  Contingency Plan shrinks the rate (`bossMagScale`). Score already banked is not touched, which is
+  the difference from THE RATCHET (+5% quota per use). The owner means to drop one of the two;
+  both are live until the owner says which.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap) through `?lab`, dev mode on:
+K K K at Hand Limit 3 scored 540 (mult 6 x3) and kept x3; two 3-card hands at Hand Limit 5 took it to x2.75
+then x2.50, the tray line following; four upgrades read x3.5 / 4 / 4.5 / 6.5 and a fifth was refused. The
+boss: a hand scored 180, then a real swap and a real discard read x0.85 and x0.72 and the same hand scored
+130. No timeline drift, no page errors. Golden: the 846 old cases match with the Trick held out; baseline
+rewritten (850).
+
+## r914 - Stretch Goal: the Focus Limit drops 3, 6, 9...; all Focus lost; a Limit Break pick of three (owner)
+Knack `growth_spurt`. Each time Focus reaches its limit (`onFocusMaxed`, js/focus.js): the Focus Limit drops
+by `stretchGoalCost()` = `BAL.growth_spurt.cap_reduction` (3) x the time it is this run (`stretchGoalHits`:
+3, 6, 9...), all Focus is lost, and one Limit Break pick of three is queued through `crrScreen('limits')`:
+after the level's payout in Classic and the Schedule, a LIMIT BREAK step of Flow's next reward chain. One
+pick each time it goes off (was one random limit a level, -5 a time). **It does nothing when the limit
+cannot drop that far** (`stretchGoalCanPay()`: `focusCapRaw()` less the cost must stay at 10 or more;
+mine, so a floored limit cannot farm picks). `focusCapRaw()` (js/focus-config.js) is the limit before a
+boss's squeeze, the floor and the hard cap. The tooltip's NEXT line prints the next cost
+(`knackLiveDesc`). `growthSpurtCapPenalty` and `stretchGoalHits` are in SAVE_VARS (the penalty was never
+saved before, so a resumed run got its Focus Limit back). `grantRandomLimit` has no caller left.
+Measured in a served headless Chromium at 1440x820 and 420x900: Classic limit 30 went 27, 21, 12 with
+Focus at 0 each time, a fourth max did nothing (cost 12), and after the payout three LIMIT BREAK picks
+opened and each raised the limit chosen; Flow (limit 20) went 17, 11, then nothing, and the level-up
+chain read tricks, limits, limits. No page errors.
+
+## r915 - Stretch Goal is once per level; the owner's sentence
+Supersedes r914's "one pick each time". Stretch Goal goes off once per level (`stretchGoalUsed()`:
+`stretchGoalLevel`, SAVE_VARS, against `stretchGoalLevelKey()` = `level`, a boss window its own level).
+A second time at the Focus Limit in that level does nothing: no drop, no Focus lost, no pick. The cost
+still scales for the run (3, 6, 9...). The sentence is the owner's: "Once per level when you hit your
+Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus
+Limit by a scaling -3. A reward is not earned if the Focus Limit cannot decrease sufficiently." The
+tooltip's NEXT line adds "Used this level." Measured at 1440x820 (Classic) and 420x900 (Flow): the
+first max dropped the limit 3 and zeroed Focus, a second in the same level left Focus at the limit,
+one LIMIT BREAK pick was paid; in Flow's level 2 it went off again for 6. No page errors.
+
+## r917 - a Trick you own is offered again only with Old Tricks (owner)
+Built as r914 while main shipped its own r914 to r916 (above); code comments say r914.
+Five Tricks were still on a pre-r277 "stackable" list (`SURVIVAL_STACKABLE_TRICKS` in js/survival.js and
+a copy in `pickTrickOptions`, js/tricks-ui.js): Perk Package, Right Place, Power Line, Second Opinion and
+Matrix Management could be offered while owned in Flow's Tricks step, the pick of three and Classic's
+pick. Taking one put the SAME pool row in the tray a second time: a slot spent, and for the four line
+Tricks nothing gained (the row already had its line, so no second line was marked; measured: same line,
+same score). Only Perk Package's second copy paid. The r805 fly-in made it look deliberate (the tile
+flew out of the tray and left the dotted outline). Both lists are gone: `survivalBuildPools` and
+`pickTrickOptions` never offer an owned Trick, and the Old Tricks Knack (`ownedAllowIds`) is the one
+way one comes back, as a copy-or-upgrade choice. `ownedShelfPool` no longer leaves the five out, so with
+Old Tricks they are offered like any other (Perk Package can be copied; the four others upgrade only).
+A saved run that already holds two copies keeps them.
+Measured in headless Chromium at 1440x820 and 420x900 with all five owned: 0 of 1,500 Flow Tricks
+screens and 0 of 1,500 Classic picks offered one (before: all five were in the pool); with Old Tricks
+all five are in the pool again. Golden: 850 match. No page errors.
+
+## r918 - a card's tooltip needs 2 seconds of hover on a desktop (owner)
+`attachLongPress` (js/sleights-runtime.js) showed an ordinary card's tooltip the moment the mouse
+entered it. It now arms one board-wide timer (`cardHoverTipArm`, `CARD_HOVER_TIP_MS` 2000): the
+tooltip shows only if the pointer is still on that card when it fires (`el.matches(':hover')`, and the
+element still in the page, since `render()` rebuilds cards). Entering another card, leaving, or pressing
+a mouse button drops the timer (`cardHoverTipCancel`); a click re-renders the card, so the 2 seconds
+start again from the click. **A Sleight's tooltip still shows at once** (it is how its effect is read).
+Touch is unchanged: a 500ms press and hold. Measured with a real mouse at 1440x820: no tooltip at 1.0s
+or 1.8s, shown at 2.3s; moving to another card hid it and that card's showed 2.3s later; a 0.8s pass
+showed nothing; a Sleight's showed within 0.25s. Touch at 420x900: a 0.8s hold showed it. No page errors.
+
+## r919 - score chips fit and read short; less LED glow; Compound common +0.4; Metronome asks the whole Hand Limit (owner)
+- **Chip numbers** (`chipNum(n, mul)` / `chipText(label)`, js/labels.js; applied in the ONE chip builder,
+  `ptPlateEl`, so the dance, the blast, the payout plates and every `efxFly` caller follow): no decimal
+  places, and letters from 1,000 up with no decimals either (+1k, +12k, +346k, +2m; 1,510 reads +2k).
+  Two cases keep a decimal because the whole number would be false: a multiplier under x10 that is not
+  whole (x1.25 would read x1) and an amount under 1 (+0.3 would read +0). **A new chip never formats its
+  own number.**
+- **The number always sits inside the chip** (`ptFitDots(label, shape, side, maxP, ico)`,
+  js/score-dance.js): the biggest dot pitch at which the label's ink is inside the plate's border (a
+  diamond holds a box whose width + height is under its diagonal, a circle one whose diagonal is under
+  its diameter), never bigger than before; a long label takes the 5-row small face when that is over 30%
+  taller than the 7-row face would be; a rewind / pause mark scales with its number; a label too long
+  for one device px a dot is scaled as a picture. Before, every label spilled (measured at 1440x820: "+7"
+  5.6px past the diamond, "+25" 17.6, "x1.25" 29.6; phone 2.1 / 10.1 / 18.1). After: every test label
+  2 to 8px inside. Desktop sizes: two glyphs 21px tall (was 28), three 14, five ("+125k", "x1.25") 10.
+- **LED glow** (css/led-matrix.css `.led-c`): 1px at 50% plus 2.5px at 18% (was 1.5px at full ink plus
+  4px at 45%); the flying squares (js/pmf-merge.js, js/pixel-flow.js) `shadowBlur` P x 0.6 (was 1.3).
+- **Compound** (`compound_mult`): common (was epic), +0.4 mult a hand (was 0.3).
+- **Metronome** (`metronomeHands()`, js/combos-aim.js): the hand it names always takes the whole Hand
+  Limit: of the hands you can make and have unlocked, only those with the most cards (Hand Limit 2 Pair;
+  3 Three of a Kind / Run of 3; 4 Two Pair / Four of a Kind / Run of 4; 5 and up Straight / Flush / Full
+  House). Its sentence says so (my wording; the owner may reword).
+Measured in headless Chromium at 1440x820 and 420x900 (dpr 3) through `?lab`: twelve built chips all
+inside their plates; a real hand's chips read +2K, +12, +10, +3, +1 with nothing left on screen and the
+score as banked; Compound read 0.4 after one hand; Metronome's list per Hand Limit as above. Golden:
+850 match. No page errors.
+
+## r920 - the owner's curse card sheet verdicts (CURSE_CARDS.md, no code)
+The first section of CURSE_CARDS.md. Direction: a CURSE CARD is its own card (locked, works against the
+cards round it), a STATUS is a mark on one of your cards, and nothing lifts by being scored any more.
+Curse cards sit 90s, then go to the played pile. Kept or new: Leech, Smog at x0.5 (name open), Junk, Toll,
+Cramp, Stagnant, NDA, Drain, Techbane, Rot, Breeder. Statuses: Deadweight (was Leaden, number open),
+Taxing. Five open calls are listed there (the horsemen against the 90s rule is the big one). Nothing built.
+## r921 (built as r893) - the review is the BOSS MEETING (owner)
 - **Boss names are the owner's to pick**: `BOSS_NAMES.md` lists every boss with what it does, overly wordy
   job titles and name ideas (very common 1970s names, slightly changed famous people of the decade, the
   Personal Development authors). Nothing is renamed yet. The Hollow's notice reads the preset's name.

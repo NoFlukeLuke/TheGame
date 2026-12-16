@@ -278,9 +278,11 @@ function pickWeightedLimits(n, pool) {
   const src = [...(pool || LIMITS_DEF.filter(d => limits[d.id].current < limits[d.id].max))];
   const out = [];
   while (src.length && out.length < n) {
-    const total = src.reduce((s, d) => s + (d.weight ?? 1), 0);
+    // r897: Letters offers the Hand Limit more often (lettersLimitWeight, js/letters.js).
+    const _w = d => (d.weight ?? 1) * (typeof lettersLimitWeight === 'function' ? lettersLimitWeight(d.id) : 1);
+    const total = src.reduce((s, d) => s + _w(d), 0);
     let rng = Math.random() * total, idx = src.length - 1;
-    for (let i = 0; i < src.length; i++) { rng -= (src[i].weight ?? 1); if (rng <= 0) { idx = i; break; } }
+    for (let i = 0; i < src.length; i++) { rng -= _w(src[i]); if (rng <= 0) { idx = i; break; } }
     out.push(src.splice(idx, 1)[0]);
   }
   return out;

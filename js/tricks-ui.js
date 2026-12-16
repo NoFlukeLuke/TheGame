@@ -1,8 +1,7 @@
 function pickTrickOptions(n) {
   const pool = [...TRICK_POOL];
-  // Don't offer already acquired bonuses (except stackable ones)
-  const stackableIds = ['rich_soil','rowcol_triple_pips','rowcol_mult','rowcol_retrigger','rowcol_perm_double'];
-  const filtered = pool.filter(b => !acquiredTricks.some(a => a.id === b.id && !stackableIds.includes(b.id)));
+  // Never a Trick you own (r914: the five "stackable" exceptions are gone).
+  const filtered = pool.filter(b => !acquiredTricks.some(a => a.id === b.id));
   // This held a THREE-tier bag written before `epic` existed, so epic fell through
   // to weight 1 and carried the same per-entity odds as legendary. Main's shared
   // table (and Luck) now decide it; drawn one at a time so they stay distinct.
@@ -39,6 +38,7 @@ function trickLiveDesc(trick) {
       case 'tens_mult':      return now(`+${bonusMult_tens || 0} mult`);
       case 'relentless':     { const f = Math.round((relentlessBonus || 0) * 100) / 100; return now(`x${Math.max(1, f).toFixed(2)} per spade · next spade adds ${relentlessStepNow().toFixed(2)}`); }
       case 'compound_mult':  return now(`+${(bonusMult_compound || 0).toFixed(1)} mult`);
+      case 'full_effort':    return now(`x${fullEffortX().toFixed(2)} mult`);
       case 'acorns':         return now(`+${Math.floor(bonusFocus_acorns || 0)} Focus/hand · ${(bonusFocus_acorns || 0).toFixed(2)} stored`);
       case 'plan_ahead':     return now(`+${(B.plan_ahead?.times ?? 2) * Math.max(1, Math.round((handsPlayedGame || 0) / Math.max(1, level)))} Focus every 3rd hand`);
       case 'patience_reward': return roundNow(`+${typeof heronMult === 'function' ? heronMult() : 0} mult`);
@@ -405,6 +405,7 @@ function selectTrick(trick, fromTrickFlow = false) {
   if (trick.id === 'rising_tide') { risingTideMult = 0; }    // r539: counts from the pick
   if (trick.id === 'assembly_line') asmLine = { prev: null, cur: 0 };   // r646: counts from the pick; this round stands in until one ends
   if (trick.id === 'middle_man') middleManMult = 0;      // r649: likewise
+  if (trick.id === 'full_effort') fullEffortShort = 0;   // r913: starts whole
   if (trick.id === 'fire_sale') fireSaleMult = 0;        // r722: counts from the pick
   if (trick.id === 'four_oh_one') { trick._k401m = 0; trick._k401p = 0; }   // r722: sales count from the pick
   if (typeof deluxeTake === 'function') deluxeTake(trick.id);   // Deluxe Subscription: arrives at the tier its offer showed

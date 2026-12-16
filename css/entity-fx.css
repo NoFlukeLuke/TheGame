@@ -188,7 +188,7 @@ body.reduced-motion .rc-line-ring { animation-name: none; }
 }
 .cd-badge .cd-num {
   position: relative;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 9px;
   line-height: 1;
   color: var(--cd-c);

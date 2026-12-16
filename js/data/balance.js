@@ -21,12 +21,12 @@ const BAL = {
   suggestive:  { chance: 0.35, chance2: 0 },
   coin_sword:  { credit_chance: 0.1, mult_chance: 0.2, credit_pct: 0.25, line2: 0 },
   // r646 INSEPARABLE: Lie Down + Stand-Up. r828: per card, when the hand's shape bends no more than `bends` times (the 5th improvement: 3).
-  lie_up:      { pips_per_card: 25, mult_per_card: 25, bends: 2 },   // r828 (owner): was +24 mult a hand on one row or column
+  lie_up:      { pips_per_card: 15, mult_per_card: 15, bends: 1 },   // r901 (owner): 15 / 15 and one bend (was 25 / 25, two bends);   // r828 (owner): was +24 mult a hand on one row or column
   // r651 (owner): the 21 fused Tricks. An `acts` row holds BOTH parts' keys (their code reads it through TB()).
   well_adjusted: { pips: 20, mult: 20 },
   right_place_time: { flat_pips: 25, pause_seconds: 2 },
-  short_circuit: { mult: 15, pip_mult: 1.2, line2: 0 },
-  advanced_interrogation: { mult_mult: 1.2, line2: 0, chance: 0.25, chance2: 0 },
+  short_circuit: { mult: 15, pip_mult: 1.5, line2: 0 },   // r901 (owner): was x1.2, matches Live Wire
+  advanced_interrogation: { mult_mult: 1.5, line2: 0, chance: 0.25, chance2: 0 },   // r901 (owner): was x1.2, matches High Voltage
   love_of_money: { per_credits: 100, pip_mult_per_10_credits: 0.1, max_pip_mult: 3 },
   penny_perfect: { every: 9, pips: 5, mult: 3 },   // retired r708, kept for saved runs
   to_the_clouds: { mult_per_nine: 9, mult_per_3: 0, mult_per_6: 0, added: 9, add3: 0, add6: 0, add9: 0, s1: 1, s2: 0, s3: 0, s4: 0, s5: 0, s6: 0, double: 0, mult_per_milestone: 3 },   // r708: Cloud Nine + To The Nines
@@ -254,7 +254,8 @@ const BAL = {
   tens_mult: { mult_per_milestone: 3 },   // r708 owner: To The Nines, +3 mult per 9 discarded or played
   two_d20: { lo: 1, hi: 20, d6: 0 },   // r880 (owner): each 4 6 8 10 scores a random lo-hi pips and lo-hi mult
   sixes_perm: { roll_min: 6, roll_max: 18, interval: 6, interval2: 0, roll2_min: 1, roll2_max: 20 },   // r831 (owner): 6-18 (was 1-6, r817 2-12)
-  compound_mult: { mult_per_hand: 0.3 },   // r817 (owner, the averages pass): was 0.1
+  full_effort:   { mult_mult: 3, drop: 0.25, floor: 1 },   // r913 (owner): x3 mult, -x0.25 for good per hand under the Hand Limit
+  compound_mult: { mult_per_hand: 0.4 },   // r919 (owner): common, 0.4 (r817: 0.3, before that 0.1)
   // ── clock-mark Tricks ──
   ticktock: { focus: 4 },
   quarter_chime: { pips: 60 },
@@ -325,7 +326,7 @@ const BAL = {
   release_valve:{ swaps: 1, discards: 1, focus_drop: 16 },   // r624: improvements cycle swap / discard / -4 drop (IMPROVE_PLAN)
   dividend:     { credits: 8, keep_fraction: 0.33 },
   trade_winds:  { cap_reduction: 10, payout_fraction: 0.5 },
-  growth_spurt: { cap_reduction: 5 },
+  growth_spurt: { cap_reduction: 3 },   // r914: x the time it is (3, 6, 9...)
   // ── knacks ──
   tempo:    { limit: 2, interval_seconds: 15 },
   jury_rig: { chance: 0.5, charges: 1 },
@@ -473,7 +474,7 @@ const DESC_TEMPLATES = {
   tempo: 'When acquired, sets your Swap Limit and Discard Limit to {limit}. Every {interval_seconds} seconds, gain 1 back - alternating swap, then discard.',
   release_valve: 'Each time you hit your Focus Limit, gain +{swaps} swap[[swaps>1:s]] and +{discards} discard[[discards>1:s]] and lose {focus_drop} Focus.',
   dividend: 'Each time you hit your Focus Limit, gain {credits} credits, then Focus resets to a third of the limit.',
-  growth_spurt: 'Each time you hit your Focus Limit, the limit drops by {cap_reduction}. If you hit it during a level, a random limit rises by 1 at the end of that level.',
+  growth_spurt: 'Once per level when you hit your Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus Limit by a scaling -{cap_reduction}. A reward is not earned if the Focus Limit cannot decrease sufficiently.',
   overclock: 'The Focus speed bonus is multiplied by {speed_mult}.',
   long_fuse: 'You have {window_mult}× as long to earn the same Focus speed bonus.',
   shorthand: 'Hands generate {complexity_mult}× their listed Focus.',
@@ -512,7 +513,7 @@ const DESC_TEMPLATES = {
   obligatory: "Cards scored in a marked row or column have a {chance_pct}% chance to force-trigger the Trick in the tray slot of that line's number[[chance2:; a second line at {chance2_pct}%]]",
   suggestive: "Cards scored in a marked row or column have a {chance_pct}% chance to prime the Trick in the tray slot of that line's number[[chance2:; a second line at {chance2_pct}%]]",
   coin_sword: 'Cards scored in a marked row or column have a {credit_chance_pct}% chance to pay credits equal to the hand size and a {mult_chance_pct}% chance to score mult equal to {credit_pct_pct}% of your credits[[line2:; a second line at the base odds]]',
-  lie_up: 'Hands whose shape bends {bends} times or fewer score +{pips_per_card} pips and +{mult_per_card} mult per card',
+  lie_up: '[[bends<50:Hands whose shape bends no more than once]][[bends>50:Hands of any shape]] score +{pips_per_card} pips and +{mult_per_card} mult per card',
   overtime:      "Every hand rewinds the clock {seconds_per_5}s for every 5 cards you have scored from this Trick's marked row or column. Resets each level.",
   feng_shui: 'Scales +{pips_per_hand} pips every time you score a hand with a row or column effect',
   sands_of_time: 'Score +pips equal to time remaining ÷ {divisor}[[flow_divisor: (÷ {flow_divisor} in Flow)]]',
@@ -525,6 +526,7 @@ const DESC_TEMPLATES = {
   rowcol_triple_pips: 'Cards scored in a marked row or column score +{flat_pips} pips',
   first_fruits: 'Each card in the first [[hands>1:{hands} ]]hand[[hands>1:s]] each level permanently gains +{pips} pips',
   relentless: 'Scales +x{mult_per_spade} mult every time a spade scores. That amount drops by {step} for each spade scored, never under {floor}, and resets to x{mult_per_spade} each new level (replays count). Each spade scores x mult equal to the total',
+  full_effort: 'Hands score x{mult_mult} mult. Drops x{drop} every time you play a hand with fewer cards than your Hand Limit, never under x{floor}',
   compound_mult: 'Scales +{mult_per_hand} mult every time you play a hand',
   quick_draw: 'Hands played within 3 seconds of the previous hand remove {focus_cut_pct}% of your Focus and add +{cap_gain} to your Focus Limit (max +{cap}). When max bonus is reached, +{sell_bonus} to sell value. If sold, keep half the bonus you\'ve reached',
   expanse: 'Each time you hit your Focus Limit, increase it by {cap_gain} (max +{cap}), then lose half your Focus. When max bonus is reached, +{sell_bonus} to sell value. If sold, keep half the bonus you\'ve reached',
@@ -588,7 +590,7 @@ const DESC_TEMPLATES = {
   vulture: 'Cards discarded during a level’s first pause permanently gain a {pause_seconds}s pause (cannot stack from this source)',
   wait_four_it: '4-card hands permanently buff their 4th card: it pauses the clock for {pause}s when scored (time buffs do not stack)',
   sundial: 'Hands where every card shares a column pause the clock for {seconds}s.',
-  metronome: 'Each level a hand type you can make is chosen; playing that hand type pauses the clock for {seconds}s.',
+  metronome: 'Each level a hand type that takes your whole Hand Limit is chosen; playing that hand type pauses the clock for {seconds}s.',
   replay_rewind: 'Any time a card replays, {chance_pct}% chance to rewind the clock {seconds}s.',
   snooze: 'Double-tap: pause the clock for {seconds}s, then Snooze returns to your deck. (5 charges)',
   monochrome: 'Hands containing exclusively hearts AND diamonds score +{mult} mult, grant +{coins} credits, and cost {seconds} seconds',
@@ -695,8 +697,8 @@ const DESC_TEMPLATES = {
   men_of_means: 'Face cards (J/Q/K) score +{pips} pips and +{mult} mult',
   omega_prime: 'Prime-ranked cards (A,2,3,5,7) score +{pips_per_card} pips and prime your leftmost Trick',
   stranger_still: 'Odd-ranked cards score +{mult_per_card} mult, then x{mult_mult} mult[[replay: and replay once]]',
-  two_d20: 'Each 4, 6, 8 and 10 scores a random +{lo}–{hi} pips and +{lo}–{hi} mult',
-  natural_20: 'Each 4, 6, 8 and 10 scores a random +{lo}–{hi} pips and +{lo}–{hi} mult, each plus a random 1–{d6}. Every {interval}th card scored permanently gains a random +{roll_min}–{roll_max} pips or mult, and every {interval2}th a random +{roll2_min}–{roll2_max}',
+  two_d20: 'Each 4, 6, 8, 10 and Queen scores a random +{lo}–{hi} pips and +{lo}–{hi} mult',
+  natural_20: 'Each 4, 6, 8, 10 and Queen scores a random +{lo}–{hi} pips and +{lo}–{hi} mult, each plus a random 1–{d6}. Every {interval}th card scored permanently gains a random +{roll_min}–{roll_max} pips or mult, and every {interval2}th a random +{roll2_min}–{roll2_max}',
   can_even: 'Even-ranked cards score +{pips_per_card} pips and have a {chance_pct}% chance to score x{pip_mult} pips[[replay: and replay once]]',
   inferno: 'Same-hand streaks score +{mult_per_streak} mult × the streak count; reaching a streak of 3 adds +{focus} Focus',
   serenity: 'A hand that is not a straight line scores +{mult} mult and adds +{focus} Focus',

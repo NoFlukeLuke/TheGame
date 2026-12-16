@@ -52,7 +52,7 @@ const BR_TRACE = [
   // bosses
   'triggerBoss', 'startBossTimer', 'endBoss', 'flowTriggerBoss', 'flowEndBoss', 'bossJumpStart',
   // challenge cards
-  'crBeginArrival', 'crTeleNow', 'crLand', 'crTap', 'crRaise', 'crCollect', 'crFail', 'crDrain',
+  'crBeginArrival', 'crTeleNow', 'crLand', 'crTap', 'crInfoOpen', 'crInfoClose', 'crRaise', 'crCollect', 'crFail', 'crDrain',
   'crOnClockOut', 'crSettle', 'crSpotSettle', 'crTakePrize', 'crFlowSpawn', 'crFlowCancel',
   'crrGrant', 'crrPenaltyPlan', 'crrRunScreens', 'crrPendingApply', 'downgradeEntity',
   // between rounds

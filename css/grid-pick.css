@@ -80,7 +80,7 @@
 
 .gp-tag {
   flex: 0 0 auto;
-  font-family: 'Share Tech Mono', monospace; font-size: 6px; letter-spacing: 1.5px;
+  font-family: var(--f-ui); font-size: 6px; letter-spacing: 1.5px;
   color: #0e0c0a; background: var(--rc, var(--c-mint, #35d59b));
   padding: 1px 5px; border-radius: 999px; text-transform: uppercase; font-weight: 700;
 }
@@ -127,7 +127,7 @@
    fourth cell is the room to say it at a readable size. */
 .gp-name {
   flex: 0 0 auto; margin-top: 3px;
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.4px;
+  font-family: var(--f-head); font-weight: 700; font-size: 11px; letter-spacing: 0.4px;
   color: var(--cream, #f0e6c8); text-align: center; line-height: 1.12;
 }
 /* THE ENTITY TILE - the entity and its name, 60% of the choice (r590; the top
@@ -158,7 +158,7 @@
    value before gpFitDesc measures the block (js/grid-pick.js) - it is a
    pre-measure default, not the shipped number of lines. */
 .gp-desc {
-  font-family: 'Crimson Pro', serif; font-size: 7.5px; line-height: 1.3;
+  font-family: var(--f-body); font-size: 7.5px; line-height: 1.3;
   color: var(--cream-dim, #9a8d70); text-align: center;
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical;
   overflow: hidden;
@@ -176,7 +176,7 @@
 .gp-more { display: none; }
 .gp-opt.gp-clipped .gp-more {
   display: block; width: 100%; text-align: center; pointer-events: none;
-  font-family: 'Crimson Pro', serif; font-size: 10px; line-height: 1;
+  font-family: var(--f-body); font-size: 10px; line-height: 1;
   color: var(--c-yellow, #ffce2b); letter-spacing: 1px;
 }
 
@@ -201,11 +201,11 @@
 #grid .gp-act.gp-act-off:hover { border-color: rgba(183,172,147,0.42); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5); }
 .gp-act-icon  { font-size: 15px; line-height: 1; }
 .gp-act-label {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 6.5px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 6.5px; letter-spacing: 1px;
   text-transform: uppercase; color: var(--cream, #f0e6c8); line-height: 1.1;
 }
 .gp-act-sub {
-  font-family: 'Share Tech Mono', monospace; font-size: 6px; letter-spacing: 0.5px;
+  font-family: var(--f-ui); font-size: 6px; letter-spacing: 0.5px;
   color: var(--c-yellow, #ffce2b);
 }
 /* The shop tile is the one that costs credits, so it is the one that is gold. */
@@ -259,8 +259,8 @@
    #grid-pick .gp-row   { position:absolute; inset:0; }
    #grid-pick .gp-head  { position:absolute; left:0; right:0; top:0;
      display:flex; flex-direction:column; align-items:center; justify-content:center; }
-   .gp-kicker { font-family:'Share Tech Mono',monospace; font-size:7px; letter-spacing:3px; color:var(--c-mint,#35d59b); }
-   .gp-title  { font-family:'Orbitron',sans-serif; font-weight:900; font-size:14px; letter-spacing:4px; }
+   .gp-kicker { font-family: var(--f-ui); font-size:7px; letter-spacing:3px; color:var(--c-mint,#35d59b); }
+   .gp-title  { font-family: var(--f-head); font-weight:900; font-size:14px; letter-spacing:4px; }
    #sv-pick-cards.gp-row { display:flex; gap:var(--gp-gap,10px); justify-content:center; align-items:flex-start; }
    #sv-pick-cards.gp-row .gp-opt { flex:1 1 0; max-width:var(--gp-tile-w,150px); height:min(var(--gp-tile-h,200px),100%); }
    (r254 only) .gp-art { flex:1 1 auto; min-height:0; }  .gp-desc { -webkit-line-clamp:4; }
@@ -357,22 +357,26 @@ body.gp-active #grid:has(.gp-sel) { z-index: 9; }
 #stage.landscape #swap-indicator, #stage.landscape #btn-discard {
   transition: top .35s cubic-bezier(.2,.8,.3,1), height .35s cubic-bezier(.2,.8,.3,1);
 }
-#stage.landscape.gp-split #swap-indicator { height: 27.5%; }
-#stage.landscape.gp-split #btn-discard    { top: 40%; height: 21.5%; }
+/* r897 (owner): the keys keep their play heights. REROLL is a circular arrow and the word
+   under it stands up (TYPE on SWAP, OPTIONS on DISCARD), so the short key has the short word. */
+#swap-indicator.gp-rr-type .rr-ico, #btn-discard.gp-rr-opt .rr-ico { font-size: 15px; line-height: 1; }
 #swap-indicator.gp-rr-type, #btn-discard.gp-rr-opt {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   writing-mode: horizontal-tb; text-align: center; cursor: var(--cur-pointer, pointer);
 }
 #swap-indicator.gp-rr-type .rr-word, #btn-discard.gp-rr-opt .rr-word {
-  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 1px; line-height: 1.25;
+  font-family: var(--f-ui); font-size: 9px; letter-spacing: 1px; line-height: 1.25;
 }
 #swap-indicator.gp-rr-type .rr-n, #btn-discard.gp-rr-opt .rr-n {
-  font-family: 'Share Tech Mono', monospace; font-size: 10px; opacity: .85;
+  font-family: var(--f-ui); font-size: 10px; opacity: .85;
 }
-/* r691 (owner): the reroll words were the smallest print on the keys; on a phone they are
-   the keys' word size (the dots read the drawn size, js/key-dots.js). */
-#stage:not(.landscape) #swap-indicator.gp-rr-type .rr-word, #stage:not(.landscape) #btn-discard.gp-rr-opt .rr-word { font-size: 13px; }
-#stage:not(.landscape) #swap-indicator.gp-rr-type .rr-n, #stage:not(.landscape) #btn-discard.gp-rr-opt .rr-n { font-size: 13px; }
+/* r897: on a phone the keys are a flex column sized by their content, and a stacked word is
+   tall. The dots draw the words (js/key-dots.js reads only what they say), so the words
+   themselves are set small enough that the keys keep their play heights. */
+#stage:not(.landscape) #swap-indicator.gp-rr-type, #stage:not(.landscape) #btn-discard.gp-rr-opt { gap: 2px; padding: 4px; min-height: 0; overflow: hidden; }
+#stage:not(.landscape) #swap-indicator.gp-rr-type .rr-word, #stage:not(.landscape) #btn-discard.gp-rr-opt .rr-word { font-size: 9px; line-height: 1; letter-spacing: 0; }
+#stage:not(.landscape) #swap-indicator.gp-rr-type .rr-ico, #stage:not(.landscape) #btn-discard.gp-rr-opt .rr-ico { font-size: 11px; }
+#stage:not(.landscape) #swap-indicator.gp-rr-type .rr-n, #stage:not(.landscape) #btn-discard.gp-rr-opt .rr-n { font-size: 10px; line-height: 1; }
 #stage.landscape #swap-indicator.gp-rr-type .rr-word, #stage.landscape #btn-discard.gp-rr-opt .rr-word { font-size: 11px; }
 #stage.landscape #swap-indicator.gp-rr-type .rr-n, #stage.landscape #btn-discard.gp-rr-opt .rr-n { font-size: 12px; }
 #swap-indicator.gp-rr-off { opacity: .4; pointer-events: none; }

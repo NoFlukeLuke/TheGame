@@ -97,6 +97,7 @@ const SAVE_VARS = [
   'freeDiscardsLeft', 'pauseSecondsLeft', 'pauseInstanceGame', 'rewindInstanceGame',
   // ── Focus ──
   'focusNodes', 'focusCapBase', 'focusCapPerm', 'focusCapGains', 'focusGenGame', 'focusGenRound',
+  'growthSpurtCapPenalty', 'stretchGoalHits', 'stretchGoalLevel',   // r914 Stretch Goal (the penalty was never saved before)
   'lastCalcMult', 'lastCalcFocus', 'lastPreHandFocus', 'lastPreFocusMult',
   // ── Entities owned ──
   'acquiredTricks', 'acquiredKnacks', 'trickTray',
@@ -124,7 +125,7 @@ const SAVE_VARS = [
   'activeHands', 'unlockedHands', 'handsPendingUnlock', 'handTypesRound',
   '_comboAnnounced', '_comboHinted',
   // ── Trick / knack accumulators ──
-  'bonusMult_fives', 'bonusMult_nines', 'cloudNineDone', 'risingTideMult', 'middleManMult', 'deluxeOffers', 'bonusMult_tens', 'bonusMult_compound', 'spadesRelentless', 'relentlessBonus', 'relentlessLvN', 'relentlessLv',
+  'bonusMult_fives', 'bonusMult_nines', 'cloudNineDone', 'risingTideMult', 'middleManMult', 'deluxeOffers', 'bonusMult_tens', 'bonusMult_compound', 'spadesRelentless', 'relentlessBonus', 'relentlessLvN', 'relentlessLv', 'fullEffortShort',
   'bonusFocus_acorns', 'bonusMult_morebetter', 'bonusPips_fengshui',
   'safetyNetUsed', 'negativeTilesTakenRun',
   '_perMinuteFired', 'handsPlayedGame', 'rowColBonuses', 'positionAxisNext',

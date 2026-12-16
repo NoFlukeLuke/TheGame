@@ -56,6 +56,9 @@ const PROTOCOLS = [
   // r801 (owner): AGENTIC, js/agentic.js. Hands in a straight line play themselves.
   { id: 'agentic', name: 'Agentic', accent: '#5ad1c6', flag: 'agentic', open: true, short: 'Hands in a straight line play themselves.',
     say: { any: () => agenticSay() } },
+  // r897 (owner): LETTERS, js/letters.js. Letter tiles and words instead of cards and poker hands.
+  { id: 'letters', name: 'Letters', accent: '#f0d58a', flag: 'letters', open: true, short: 'Letter tiles. Hands are words.',
+    say: { any: () => lettersSay() }, mode: { wilds: LETTER_BLANKS } },
   // r875 (owner): Stacked, listed under both modes for convenience. `launch` rows
   // play a mode of their own (MODES.stacks, Classic's progression) whichever base
   // is chosen. The id is the mode's, so its difficulty key is the mode's too.
@@ -265,6 +268,7 @@ function precisionSay(base) {
 // Limits: after the rows are rebuilt, before swaps / discards / the board are read.
 function protocolLimitsSetup() {
   if (typeof limits === 'undefined') return;
+  if (typeof lettersLimitsSetup === 'function') lettersLimitsSetup();   // r897: a 5 x 5 board
   // Limitless: every limit at its max. The base stays, so Flow's Focus cap reads the raise.
   if (limitlessOn()) { LIMITS_DEF.forEach(d => { const l = limits[d.id]; if (l && l.max > l.current) l.current = l.max; }); return; }
   if (!precisionOn()) return;

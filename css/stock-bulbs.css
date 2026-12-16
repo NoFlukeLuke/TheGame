@@ -79,3 +79,15 @@ html.skin-machine:not(.stock-bulbs) #cabinet #cab-screen #stage #btn-discard #di
    'relative' there turned its stage placement into an offset that pushed it under the keys. */
 #stage #trick-tray-area:has(> .sb-in) { isolation: isolate; }
 #stage:not(.landscape) #trick-tray-area:has(> .sb-in) { position: relative; }
+
+/* r893 (owner): Stock display on Numbers puts the hand count ON the PLAY key (PLAY, CONFIRM,
+   BUY), under its word (js/hud.js playCountSync); the readout it replaces is hidden. */
+#play-count { display: block; margin-top: 5px; line-height: 1; font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+/* 12px keeps it on the dot words' 5x7 letters (js/key-dots.js: under 11.5px is small print) */
+html.kl #cabinet #cab-screen #stage #btn-play #play-count { font-size: 12px !important; }
+html:not(.stock-bulbs) #stage :is(#sel-count-val, #sel-count-hand) { visibility: hidden; }
+
+/* r907 (owner): with the dot words on, a key's stock count is drawn in a box beside its word
+   (js/key-dots.js), so the count's own text, still read for its number, takes no room in the key. */
+html.kd-on #cabinet #cab-screen #stage :is(#swap-indicator #swap-count, #btn-discard #disc-count, #btn-play #play-count) {
+  position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; }

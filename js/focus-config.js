@@ -44,14 +44,26 @@ function onGridSleightCapBonus() {
   }
   return n;
 }
-function focusCapNodes() {
+// The Focus Limit before a boss squeezes it and before the floor and the hard cap.
+function focusCapRaw() {
   const stim = (typeof hasKnack === 'function' && hasKnack('stimulants')) ? 10 : 0;
   // Trade Winds trades ceiling for income: −10 max Focus, floored at one threshold so
   // the meter is always usable.
   const trade = (typeof hasKnack === 'function' && hasKnack('trade_winds')) ? -BAL.trade_winds.cap_reduction : 0;
-  // Growth Spurt permanently erodes the ceiling as you repeatedly max (see onFocusMaxed).
+  // Stretch Goal lowers the limit for the run each time it goes off (see onFocusMaxed).
   const gs = (typeof growthSpurtCapPenalty === 'number') ? growthSpurtCapPenalty : 0;
-  const cap = focusCapBase + focusCapPerm + stim + trade - gs + onGridSleightCapBonus();
+  return focusCapBase + focusCapPerm + stim + trade - gs + onGridSleightCapBonus();
+}
+// r914 Stretch Goal (owner): the first time costs cap_reduction (3) off the Focus
+// Limit, the second 6, the third 9... for the run. It goes off only while the limit
+// can drop that far and stay at one threshold (10) or more; otherwise nothing happens.
+function stretchGoalCost() { return BAL.growth_spurt.cap_reduction * ((typeof stretchGoalHits === 'number' ? stretchGoalHits : 0) + 1); }
+function stretchGoalCanPay() { return focusCapRaw() - stretchGoalCost() >= FOCUS_THRESHOLD; }
+// r915 (owner): once per level. A boss window is a level of its own.
+function stretchGoalLevelKey() { return level + ((typeof bossActive !== 'undefined' && bossActive) ? 'b' : ''); }
+function stretchGoalUsed() { return stretchGoalLevel === stretchGoalLevelKey(); }
+function focusCapNodes() {
+  const cap = focusCapRaw();
   // The Swell (boss): the ceiling is halved. Applied to the TOTAL, after every
   // entity that raises it, so none of those picks become dead for the round.
   const squeeze = (typeof bossFocusCapScale === 'function') ? bossFocusCapScale() : 1;

@@ -10,7 +10,7 @@ const SLEIGHT_POOL = [
 //  { id:'shortcut',      name:'Shortcut',       emoji:'⏩', rarity:'legendary', activation:'on_play',    durability:1,          defaultRank:null, defaultSuit:null, tags:['challenge'],                 desc:'Play it in any 4-card hand to instantly complete the active challenge. (Once)' },
   { id:'the_ringer',    name:'The Ringer',      emoji:'🎩', rarity:'epic',      activation:'passive',    durability:10,         defaultRank:null, defaultSuit:null, tags:['board','hand','scores'],            desc:'' },
   { id:'fight_power',   name:'Fight the Power',emoji:'⚔️', rarity:'legendary', activation:'passive',    durability:9, secsPerCharge:20, defaultRank:null, defaultSuit:null, tags:['shield','other','boss'],                      desc:'' },
-  { id:'dazed',         name:'Fresh Start',    emoji:'😵', rarity:'rare',     activation:'on_discard', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['board','other','cost'],                      desc:'' },
+  { id:'dazed',         name:'Fresh Start',    emoji:'🌄', rarity:'rare',     activation:'on_discard', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['board','other','cost'],                      desc:'' },
   { id:'pivot',         name:'Pivot!',         emoji:'🔃', rarity:'common',    activation:'passive',    durability:3,          defaultRank:null, defaultSuit:null, tags:['stock','deck','mult','other','swap','position','scaling','scores'],        desc:'Cards touching Pivot swap for free. Swap two of its neighbours together and both gain +20 permanent mult, then Pivot leaves the board. (3 charges)' },
   // ── Play-based ──
   { id:'echo_play',      name:'Echo',           emoji:'🔁', rarity:'epic',      activation:'on_play',    durability:5,          defaultRank:null, defaultSuit:null, tags:['replay','card','scores'],           desc:'' },
@@ -48,17 +48,17 @@ const SLEIGHT_POOL = [
   { id:'lockbox',        name:'Lockbox',        emoji:'🔐', rarity:'rare',      activation:'double_tap', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['deck','board','other'],   desc:'' },
   { id:'dealers_choice', name:"Dealer's Choice", emoji:'🃏', rarity:'common', activation:'double_tap', durability:3, defaultRank:null, defaultSuit:null, tags:['board','other','chance','cost'], desc:'' },
   // r572: All Hands plays every hand on the board in reading order (js/sweep.js).
-  { id:'all_hands',      name:'All Hands',      emoji:'🧹', rarity:'legendary', activation:'double_tap', durability:3, defaultRank:null, defaultSuit:null, tags:['other'], desc:'' },
+  { id:'all_hands',      name:'All Hands',      emoji:'🙌', rarity:'legendary', activation:'double_tap', durability:3, defaultRank:null, defaultSuit:null, tags:['other'], desc:'' },
   // ── Aim-based (fixtures: tap to rotate aim; cannot be swapped or discarded) ──
   { id:'reflect',     name:'Reflect',     emoji:'🪞', rarity:'epic',   activation:'aim', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['replay','card','rank','position','scores'], desc:'' },
-  { id:'soul_mirror', name:'Soul Mirror', emoji:'👁️', rarity:'legendary', activation:'aim', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['replay','card','rank','position','scores'],     desc:'' },
+  { id:'soul_mirror', name:'Soul Mirror', emoji:'🪬', rarity:'legendary', activation:'aim', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['replay','card','rank','position','scores'],     desc:'' },
   // ── Adjacency / position sleights (r120) ──
   { id:'autopilot',  name:'Autopilot',  emoji:'🤖', rarity:'legendary', activation:'passive', durability:15, defaultRank:null, defaultSuit:null, tags:['focus','other','cost','scores'], desc:'' },
   { id:'whetstone',  name:'Whetstone',  emoji:'🔪', rarity:'epic', activation:'passive', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['mult','hand','position','swap','discard','scores','scaling'], desc:'' },
   { id:'entourage',  name:'Entourage',  emoji:'👥', rarity:'epic', activation:'passive', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['mult','hand','sleights','scores'],            desc:'' },
   { id:'lighthouse', name:'Lighthouse', emoji:'🗼', rarity:'rare', activation:'passive', durability:'infinite', defaultRank:null, defaultSuit:null, tags:['mult','hand','position','scores'], desc:'' },
   // ── Focus-spending sleights (r123) ──
-  { id:'capacitor', name:'Theta', emoji:'🔋', rarity:'common', activation:'on_discard', durability:5, defaultRank:null, defaultSuit:null, tags:['credits','other','clock','scaling'], desc:'' },
+  { id:'capacitor', name:'Theta', emoji:'🗄️', rarity:'common', activation:'on_discard', durability:5, defaultRank:null, defaultSuit:null, tags:['credits','other','clock','scaling'], desc:'' },
   { id:'siphon',    name:'Siphon',    emoji:'🩸', rarity:'rare',   activation:'double_tap', durability:4, defaultRank:null, defaultSuit:null, tags:['xmult','hand','scores','cost'],  desc:'' },
   // ── Rule Sleights (r675, owner; CHALLENGE_REWARDS.md section 1). While one is on the
   // grid its rule is in force. It lands INERT (cannot be swapped or discarded, only played)

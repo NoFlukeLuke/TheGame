@@ -1180,7 +1180,7 @@ function devRenderGoalPanel(liveLine) {
   const fgn = document.getElementById('dev-flow-goals-note');
   if (fgn) fgn.textContent = (flowGoalTableIsDefault() ? `The ${GOAL_SCALES[flowGoalScale()].name} table.` : 'Your table (stored in this browser).')
     + ` Past level ${flowGoalTable().length}: x${GOAL_PAST_BASE}, then x${(GOAL_PAST_BASE + GOAL_PAST_STEP).toFixed(2)}, x${(GOAL_PAST_BASE + 2 * GOAL_PAST_STEP).toFixed(2)}... (+${GOAL_PAST_STEP} a level). On the Schedule a table bridges x${MAP_PAST.mult} a level to ${MAP_PAST.until} first.`
-    + ` Reviews ask level ${FLOW_BOSS_GOAL_LEVELS.join(' / ')}, or your level if you are past it (+${FLOW_AHEAD_PAY} credits a level ahead).`;
+    + ` Reviews ask level ${FLOW_BOSS_GOAL_LEVELS.join(' / ')}. Reaching one level past it starts the review; an early review pays 1 credit per ${typeof efficiencySecondsPerCoin === 'function' ? efficiencySecondsPerCoin() : 15}s skipped.`;
   if (typeof mapGoalForLevel === 'function') fill('dev-goal-map-preview', _devGoalCurveLine(mapGoalForLevel, [1, 2, 3, 6, 9, 12, 15, 18, 27, 36]));
 
   const live = (typeof roundGoal === 'number' && typeof level === 'number' && typeof gridData !== 'undefined'
@@ -1489,7 +1489,7 @@ function devRenderImprove() {
       rows.push(`<div style="display:flex;align-items:center;gap:6px;margin:2px 0">
         <button class="dev-btn" style="padding:2px 7px" onclick="devImproveOne('${o.id}')">+1</button>
         <span style="min-width:118px;font-size:11px">${o.name}</span>
-        <span style="opacity:.6;font-size:10px">tier ${t}/${IMPROVE_MAX_TIER}</span>
+        <span style="opacity:.6;font-size:10px">tier ${t}/${improveMaxTier(o.id)}</span>
         <span style="opacity:.5;font-size:10px;flex:1">${(typeof improveDeltaFor === 'function' && improveDeltaFor(o.id)) || (pv ? pv.after : '')}</span></div>`);
     });
   });

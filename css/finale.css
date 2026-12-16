@@ -39,8 +39,8 @@
 .bs-screen.fn-screen .fn-share img { width: 100%; height: auto; border: 1px solid var(--am-dim); image-rendering: auto; background: #0a0d06; min-height: 60px; }
 
 /* pause menu: the build picker (js/finale.js pauseBuildsToggle) */
-#pause-builds { width: 100%; padding: 6px 2px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--cream); }
-#pause-builds .pb-head { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px; color: var(--gold-dim); margin-bottom: 5px; }
+#pause-builds { width: 100%; padding: 6px 2px; font-family: var(--f-ui); font-size: 11px; color: var(--cream); }
+#pause-builds .pb-head { font-family: var(--f-head); font-size: 9px; letter-spacing: 3px; color: var(--gold-dim); margin-bottom: 5px; }
 #pause-builds .pb-row { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 4px; cursor: var(--cur-pointer, pointer); border: 1px solid transparent; }
 #pause-builds .pb-row.on { border-color: var(--c-mint); color: var(--c-mint); }
 #pause-builds .pb-row input { margin: 0; }

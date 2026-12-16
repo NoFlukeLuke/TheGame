@@ -21,7 +21,7 @@ function showBonusHandScoreFlash(cells, scoreAmount) {
     left: ${avgX}px;
     top: ${avgY}px;
     transform: translate(-50%, -50%);
-    font-family: 'Cinzel', serif;
+    font-family: var(--f-ui);
     font-size: 32px;
     font-weight: 600;
     color: #f5c042;
@@ -129,7 +129,10 @@ function updateDanceSubboxes(pips, mult) {
 //     is in hand right now and y is the most this screen will take. On the reward
 //     grid that is picked tiles over the pick cap.
 // Both are written here so they can never disagree about the cap.
-function updateSelectionUI() {
+// r893: the one tally (what is picked, the most this screen takes, the least it needs, and
+// whether a count means anything here), read by the readout, the squares on the PLAY key
+// (js/stock-bulbs.js) and the number on it (playCountSync).
+function selTally() {
   const onReward = (typeof rewardOnGrid !== 'undefined' && rewardOnGrid);
   const onShop   = (typeof shopGridActive !== 'undefined' && shopGridActive);
   // The shop counts WEIGHT, not tiles: a row label takes two of your picks
@@ -140,20 +143,6 @@ function updateSelectionUI() {
   const min = onShop ? 1
             : onReward ? (typeof rewardMinPicks === 'function' ? rewardMinPicks() : 1)
                        : (typeof handMinSelection === 'function' ? handMinSelection() : 1);
-
-  // Top bar: the limit, not the count.
-  const el = document.getElementById('sel-display');
-  if (el) {
-    el.textContent = `${limits.selection.current}`;   // r691: no hand emoji
-    el.classList.remove('sel-full');
-  }
-  const st = document.getElementById('sel-stat');
-  if (st) st.classList.remove('sel-active');
-
-  // Board margin: the live tally.
-  const cEl = document.getElementById('sel-count');
-  const vEl = document.getElementById('sel-count-val');
-  if (!cEl || !vEl) return;
   // Only where a selection means something (r255). This used to be "gridData has
   // rows", which is true of a board of NULLS and of every screen that merely
   // BORROWS the grid - so the readout hung over the map, the crossroads, the
@@ -165,7 +154,25 @@ function updateSelectionUI() {
     && !body.contains('grid-screen')
     && typeof gridData !== 'undefined' && Array.isArray(gridData)
     && gridData.some(row => row && row.some(c => c));
-  const live = onReward || onShop || boardLive;
+  return { n, cap, min, onReward, onShop, live: !!(onReward || onShop || boardLive) };
+}
+function updateSelectionUI() {
+  const { n, cap, min, live } = selTally();
+
+  // Top bar: the limit, not the count.
+  const el = document.getElementById('sel-display');
+  if (el) {
+    el.textContent = `${limits.selection.current}`;   // r691: no hand emoji
+    el.classList.remove('sel-full');
+  }
+  const st = document.getElementById('sel-stat');
+  if (st) st.classList.remove('sel-active');
+
+  // Board margin: the live tally.
+  playCountSync();
+  const cEl = document.getElementById('sel-count');
+  const vEl = document.getElementById('sel-count-val');
+  if (!cEl || !vEl) return;
   cEl.classList.toggle('on', !!live);
   if (!live) return;
   vEl.textContent = `${n}/${cap}`;
@@ -173,6 +180,29 @@ function updateSelectionUI() {
   cEl.classList.toggle('full',  n >= cap);
   placeSelCountConsole(cEl);
 }
+// r893 (owner): with Stock display on Numbers the count is ON the PLAY key, under its word
+// (PLAY, CONFIRM, BUY), as "2/3"; with Squares the key carries squares instead
+// (js/stock-bulbs.js). A span in the key's own markup, so the key's dot words draw it; the
+// screens that rewrite the key (CONFIRM, BUY) drop it and an observer puts it back.
+function playCountSync() {
+  const play = document.getElementById('btn-play'); if (!play) return;
+  const t = selTally();
+  const want = t.live && !(typeof sbOn === 'function' && sbOn())
+    && !document.body.classList.contains('gp-active') && !play.classList.contains('sq-confirm')
+    && !play.querySelector('.kb-keep, .mapk-keep');
+  let el = document.getElementById('play-count');
+  if (!want) { if (el) el.remove(); return; }
+  if (!el || el.parentElement !== play) { if (el) el.remove(); el = document.createElement('span'); el.id = 'play-count'; play.appendChild(el); }
+  const txt = t.n + '/' + t.cap;
+  if (el.textContent !== txt) el.textContent = txt;
+  const cls = t.n > 0 && t.n < t.min ? 'below' : t.n >= t.cap ? 'full' : '';
+  if (el.className !== cls) el.className = cls;
+}
+(function () {
+  const go = () => { const play = document.getElementById('btn-play'); if (!play) return;
+    new MutationObserver(() => { if (!document.getElementById('play-count')) playCountSync(); }).observe(play, { childList: true }); };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
 // r558: console mode's board box (r540) has no side gutter for the x/y readout,
 // so with the stock bulbs off it sits on the hand preview tray's lower edge,
 // where the bulbs would be. Placed from live rects in the slot's design px (the
@@ -414,6 +444,12 @@ function knackLiveDesc(k) {
     const pct = (typeof BAL !== 'undefined' && BAL.challenge_dial && BAL.challenge_dial.pct) || 25;
     return base + `<div class="kn-reveal"><span class="kn-reveal-q">NOW</span><b>${challengeDial < 0 ? `${pct}% fewer challenges` : `${pct}% more challenges`}</b><span>Double-tap the chip to turn it.</span></div>`;
   }
+  // r914 Stretch Goal: what the next time costs, or that it cannot go off.
+  if (k.id === 'growth_spurt') {
+    if (typeof stretchGoalCost !== 'function' || (typeof hasKnack === 'function' && !hasKnack('growth_spurt'))) return base;
+    const cost = stretchGoalCost();
+    return base + `<div class="kn-reveal"><span class="kn-reveal-q">NEXT</span><b>Focus Limit −${cost}</b>${!stretchGoalCanPay() ? '<span>The Focus Limit cannot decrease that far.</span>' : stretchGoalUsed() ? '<span>Used this level.</span>' : ''}</div>`;
+  }
   if (k.id !== 'advance_notice') return base;
   // Belt and braces: the dev panel can put a chip on screen for a knack the
   // run does not own, and an unowned Advance Notice must not reveal anything.
@@ -561,6 +597,19 @@ function updateHandNameLabel(result, force) {
   names.forEach(n => { const last = runs[runs.length - 1]; if (last && last.n === n) last.k++; else runs.push({ n, k: 1 }); });
   names = runs;
   let html = names.length ? handLabelHTML(names) : '';
+  // r897: Free Association lets the taps come apart; say so where the hand name would go.
+  const _loose = !html && !force && typeof freeAssocLoose === 'function' && typeof selected !== 'undefined' && freeAssocLoose(selected);
+  if (_loose) html = `<span class="hn-l hn-need"><b>NOT</b><i>JOINED</i></span>`;
+  // r897 (Letters): the word leads the label; before it is a word, the letters tapped so far.
+  let _word = '';
+  if (!_loose && typeof lettersOn === 'function' && lettersOn()) {
+    _word = html ? lettersWordOf(result) : '';
+    if (_word) html = `<span class="hn-l hn-word"><b>${_word}</b></span><span class="hn-plus">·</span>` + html;
+    else if (!html && !force && typeof selected !== 'undefined' && selected.length) {
+      const _s = lettersSoFar(selected);
+      if (_s) html = `<span class="hn-l hn-need hn-spell"><b>${_s}</b>${lettersWordsReady() ? '' : '<i>LOADING</i>'}</span>`;
+    }
+  }
   // r254: the best hand DROPS some of the selection (r201's load-bearing rule).
   // Those cards are red on the board; here is the bill - N cards, minus their
   // pips - stated in the one place the player is already reading before commit.
@@ -593,7 +642,7 @@ function updateHandNameLabel(result, force) {
   if (html === _handNameKey && el.innerHTML === html) return;
   _handNameKey = html;
   el.innerHTML = html;
-  el.classList.toggle('hn-layered', names.length > 1);   // two or more components: step the type down
+  el.classList.toggle('hn-layered', names.length > 1 || !!_word);   // two or more components: step the type down
 }
 
 // ══════════════════════════════════════════════

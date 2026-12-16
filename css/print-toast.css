@@ -33,7 +33,7 @@
 .pt-lines { display: flex; flex-direction: column; }
 .pt-line {
   min-height: var(--lh); line-height: var(--lh); color: var(--ink, #f0e2c0); overflow-wrap: anywhere;
-  font-family: 'VT323', 'Share Tech Mono', monospace; font-size: var(--fpx, 21px); letter-spacing: .5px;
+  font-family: var(--f-text); font-size: var(--fpx, 21px); letter-spacing: .5px;
   text-shadow: 0 0 6px color-mix(in srgb, var(--ink, #f0e2c0) 45%, transparent);
   /* the printed line jumps down into view in jerks, not a glide */
   animation: ptFeed 110ms steps(3) both;

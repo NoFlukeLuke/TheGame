@@ -570,6 +570,8 @@ let bonusMult_compound  = 0;   // Compound Trick: +0.1 per hand played
 let spadesRelentless   = 0;   // Relentless Trick: spades scored since it was taken (r367)
 // r844: Relentless's built-up x mult, and this level's spade count (each spade adds 0.01 less, floor 0.01).
 let relentlessBonus = 0, relentlessLvN = 0, relentlessLv = 0;
+let fullEffortShort = 0;   // r913 Giving 110%: hands played under the Hand Limit since it was taken
+let _playedCardN = 0;      // r913: cards in the hand being played (kickers and pulled cards included), set in playHand
 let bonusFocus_acorns   = 0;   // Acorns Trick: +0.05 Focus per scored card (per game); grants floor each hand
 let handsPlayedGame     = 0;   // cumulative hands played this game (Plan Ahead average); reset on new game
 let bonusMult_morebetter = 0;  // More Better Trick: +4 mult per reward grid where 3+ tiles were selected (per game)
@@ -778,6 +780,7 @@ function freshShuffledDeck() {
     return out;
   };
   const _extra = () => (typeof modeExtraCards === 'function' ? modeExtraCards() : []).map(([r, s]) => stampId({ rank: r, suit: s }));   // r775
+  if (typeof lettersOn === 'function' && lettersOn()) return deckShuffle(lettersBuildDeck().concat(_wilds(), _extra()));   // r897: letter tiles
   if (typeof deckDesignActive === 'function' && deckDesignActive()) return deckShuffle(buildDesignedDeck().concat(_wilds(), _extra()));
   const d = [];
   for (const s of ACTIVE_SUITS) for (const r of ACTIVE_RANKS) d.push(stampId({ rank:r, suit:s }));
@@ -798,7 +801,10 @@ function shuffle(arr) {
 // Only the real deck operations are wrapped, which is what lets a seed promise
 // the same cards: an unrelated roll landing between two shuffles can no longer
 // change what you draw.
-function deckShuffle(arr) { return withSeededRng(() => shuffle(arr), 'deck'); }
+// r897: a Letters run then spreads the vowels through the order (lettersStratify, js/letters.js).
+function deckShuffle(arr) {
+  return withSeededRng(() => (typeof lettersOn === 'function' && lettersOn()) ? lettersStratify(shuffle(arr)) : shuffle(arr), 'deck');
+}
 
 function drawCard() {
   // r647: a dormant Sleight (0 charges, kept by Green Station) is never drawn; it
@@ -1110,6 +1116,7 @@ function dealGrid() {
 function cardPips(rank) {
   // NB: the old `parseInt(rank) || 10` turned Spectrum's 0 card into a 10 -
   // 0 is falsy. Check for a real number instead; classic ranks are unchanged.
+  if (typeof lettersOn === 'function' && lettersOn() && lettersIsLetter(rank)) return lettersPips(rank);   // r897: Scrabble value x 2
   if (RANK_PIPS[rank] != null) return RANK_PIPS[rank];
   const n = parseInt(rank);
   return Number.isFinite(n) ? n : 10;

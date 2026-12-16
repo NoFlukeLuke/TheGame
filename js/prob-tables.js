@@ -92,7 +92,7 @@ const PROB_TABLES = [
     rows: () => [{ k: 'v', label: 'Chance per screen', get: () => SUIT_PACK_CHANCE, set: v => { SUIT_PACK_CHANCE = v; } }] },
 
   { id: 'leveltype', group: 'Levels', type: 'p1', title: 'Flow shaped level chance',
-    desc: 'From level 3, the chance a Flow level is Line Quotas (marked lines, each with its own quota; clearing it pays at least 3 rewards) or a Relay (three quotas in a row) instead of a plain quota. Rolled once per level, Line Quotas first.',
+    desc: 'From level 3, the chance a Flow level is a Relay (three quotas in a row) instead of a plain quota. Line Quotas is not rolled on the one-reward rule: it is every fifth level, three lines, and pays one more reward. Its chance here applies only with One reward a level-up switched off (dev -> Flow).',
     how: '0% switches that shape off in Flow. The two together are the share of shaped levels.',
     rows: () => [{ k: 'lines', label: 'Line Quotas', get: () => LEVEL_TYPE_LINES_CHANCE, set: v => { LEVEL_TYPE_LINES_CHANCE = v; } },
                  { k: 'relay', label: 'Relay', get: () => LEVEL_TYPE_RELAY_CHANCE, set: v => { LEVEL_TYPE_RELAY_CHANCE = v; } }] },

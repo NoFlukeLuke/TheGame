@@ -188,8 +188,9 @@ let magnetArmed = null;             // {r,c,card} while Magnet waits for a targe
 let sleightLegacyMult    = false; // Legacy: next hand ×3
 let sleightAmplifierMult = 0;     // Amplifier: accumulated trick mult for next hand
 let siphonMultX          = 1;     // Siphon: multiplies the next hand's mult (×4), cleared after the hand
-let growthSpurtCapPenalty = 0;    // Growth Spurt: permanent max-Focus reduction (−5 per max), floored in focusCapNodes
-let growthSpurtMaxedThisRound = false; // Growth Spurt: hit max this round → grant a random limit at round end
+let growthSpurtCapPenalty = 0;    // Stretch Goal: what it has taken off the Focus Limit this run (read in focusCapRaw)
+let stretchGoalHits = 0;          // r914 Stretch Goal: times it has gone off this run; the next costs cap_reduction x (hits + 1)
+let stretchGoalLevel = null;      // r915: the level it last went off in (stretchGoalLevelKey); once per level
 let grantedSleightIds = new Set(); // dedup: tracks which sleight IDs have been granted
 
 // Altar effect tracking - investments that pay off over future rounds
@@ -275,11 +276,30 @@ let stopwatchCardPos = null;    // { card, r, c } of the active Stopwatch
 function achievableHandTypes() {
   const cap = limits.selection.current;
   const t = [];
+  // r897: in a Letters run a hand is a word, so no Pair, Two Pair or Full House (js/letters.js).
+  if (typeof lettersOn === 'function' && lettersOn()) {
+    if (cap >= 3) t.push('Three of a Kind', 'Run of 3');
+    if (cap >= 4) t.push('Four of a Kind', 'Run of 4');
+    if (cap >= 5) t.push('Straight', 'Flush');
+    return t;
+  }
   if (cap >= 2) t.push('Pair');
   if (cap >= 3) t.push('Three of a Kind', 'Run of 3');
   if (cap >= 4) t.push('Two Pair', 'Four of a Kind', 'Run of 4');
   if (cap >= 5) t.push('Straight', 'Flush', 'Full House');
   return t;
+}
+
+// r919 (owner): the Metronome always names a hand that takes the whole Hand Limit: of the
+// hands you can make (and have unlocked), only the ones with the most cards. Hand Limit 3:
+// Three of a Kind or Run of 3; 4: Two Pair, Four of a Kind or Run of 4; 5 and up: Straight,
+// Flush or Full House.
+function metronomeHands() {
+  const size = h => (typeof CR_HAND_SIZE !== 'undefined' && CR_HAND_SIZE[h]) || 0;
+  let t = achievableHandTypes().filter(h => typeof handIsActive !== 'function' || handIsActive(h));
+  if (!t.length) t = achievableHandTypes();
+  const top = Math.max(0, ...t.map(size));
+  return t.filter(h => size(h) === top);
 }
 
 // ── Dead Drop (r194): a cell that plays but does not pay ────────────────────

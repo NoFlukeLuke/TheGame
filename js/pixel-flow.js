@@ -26,6 +26,7 @@ function pxfLayer() {
   const c = document.createElement('canvas'); c.className = 'pxf-layer'; c.setAttribute('aria-hidden', 'true');
   c.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:710;';
   c.width = Math.max(1, Math.round(innerWidth * dpr)); c.height = Math.max(1, Math.round(innerHeight * dpr));
+  c.style.width = (c.width / dpr) + 'px'; c.style.height = (c.height / dpr) + 'px';   // r905: its own device px exactly (100vw x a fractional pixel ratio is not a whole number)
   document.body.appendChild(c);
   _pxf = { c, x: c.getContext('2d'), dpr, items: [], raf: 0 };
   return _pxf;
@@ -40,23 +41,30 @@ function pxfClear() {
 // A number's squares in device px of the display: the keys' 5x7 grid sized like the
 // LED matrix's readouts (js/led-matrix.js), centred on the text. `text` overrides what
 // is read; `rect` overrides where (an odometer's cells are not its number).
-function pxfDotsOf(el, text, rect) {
+function pxfDotsOf(el, text, rect, exact) {
   const dpr = window.devicePixelRatio || 1;
   const rgb = (typeof _pmfRGB === 'function') ? _pmfRGB(getComputedStyle(el).color) : [255, 255, 255];
   const t = String(text != null ? text : (el.textContent || '')).replace(/\s+/g, ' ').trim().toUpperCase();
   const tr = rect || ((typeof _pmfTextRect === 'function') ? _pmfTextRect(el) : el.getBoundingClientRect());
   if (!t || !tr || !tr.width || typeof kdGlyph !== 'function') return { P: 2, dots: [], rgb };
-  const glyphs = [...t].map(ch => ch === ' ' ? null : kdGlyph(7, ch));
-  let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : 3) + (i < glyphs.length - 1 ? 1 : 0); });
-  let P = Math.floor(tr.height * dpr * .72 / 7);
-  const room = tr.width * dpr;
-  if (cols && cols * P > room) P = Math.floor(room / cols);
-  P = Math.max(2, P);
-  const x0 = Math.round((tr.left + tr.width / 2) * dpr - cols * P / 2), y0 = Math.round((tr.top + tr.height / 2) * dpr - 7 * P / 2);
+  const rowsN = (typeof ledIsHost === 'function' && ledIsHost(el)) ? LED_ROWS : 7;   // r897: a drawn readout's own face, else the compact one
+  const glyphs = [...t].map(ch => ch === ' ' ? null : kdGlyph(rowsN, ch));
+  const sp = kdSpace(rowsN);
+  let cols = 0; glyphs.forEach((g, i) => { cols += (g ? g.w : sp) + (i < glyphs.length - 1 ? 1 : 0); });
+  let P;
+  if (typeof ledIsHost === 'function' && ledIsHost(el)) P = ledPitch(el, cols, tr, dpr);   // r893: the drawn readout's own pitch
+  else if (exact) P = Math.max(1, Math.round(tr.height * dpr / rowsN));                        // r897: squares already drawn (a chip's label): their own size
+  else {
+    P = Math.floor(tr.height * dpr * .72 / rowsN);
+    const room = tr.width * dpr;
+    if (cols && cols * P > room) P = Math.floor(room / cols);
+    P = Math.max(2, P);
+  }
+  const x0 = Math.round((tr.left + tr.width / 2) * dpr - cols * P / 2), y0 = Math.round((tr.top + tr.height / 2) * dpr - rowsN * P / 2);
   const dots = []; let gx = x0;
   glyphs.forEach(g => {
     if (g) g.rows.forEach((row, ry) => row.forEach((on, rx) => { if (on) dots.push({ x: gx + rx * P, y: y0 + ry * P }); }));
-    gx += ((g ? g.w : 3) + 1) * P;
+    gx += ((g ? g.w : sp) + 1) * P;
   });
   return { P, dots, rgb };
 }
@@ -99,7 +107,7 @@ function pxfFrame(now) {
     const rgb = [0, 1, 2].map(i => Math.round(it.rgb0[i] + (it.rgb1[i] - it.rgb0[i]) * e));
     const gap = P >= 3 ? 1 : .5, D = Math.max(1, P - gap), col = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
     x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(px - .5, py - .5, D + 1, D + 1);
-    x.shadowColor = col; x.shadowBlur = P * 1.3;
+    x.shadowColor = col; x.shadowBlur = P * .6;   // r919: less glow, with the readouts
     x.fillStyle = col; x.fillRect(px, py, D, D);
     x.shadowBlur = 0; x.shadowColor = 'transparent';
     x.fillStyle = 'rgba(255,255,255,.28)'; x.fillRect(px, py, D, D);
@@ -114,7 +122,8 @@ function pxfPlate(el, to, ms) {
   if (!el || !el.isConnected || !to || !to.isConnected) return;
   const lab = el.querySelector('.pt-lab'), box = el.querySelector('.pt-box');
   if (!lab) return;
-  const A = pxfDotsOf(lab), B = pxfDotsOf(to);
+  const cv = lab.querySelector('.pt-dots');
+  const A = cv ? pxfDotsOf(lab, cv.dataset.t, cv.getBoundingClientRect(), true) : pxfDotsOf(lab), B = pxfDotsOf(to);
   if (!A.dots.length || !B.dots.length) return;
   lab.style.visibility = 'hidden';
   if (box) box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(PXF_CFG.fade, ms * .5), easing: 'ease-out', fill: 'forwards' });

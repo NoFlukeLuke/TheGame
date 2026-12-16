@@ -36,6 +36,10 @@ fxDefine('blackjack_bonus', { xOrder: 110, handX: x => {
 } });
 fxDefine('perfect_storm',   { xOrder: 120, handX: x => (x.hand === 'Straight Flush' || (x.hand === 'Straight' && x.layers && x.layers.includes('Flush'))) ? { pipX: BAL.perfect_storm.pip_mult } : null });
 fxDefine('extinction',      { xOrder: 130, handX: x => x.hand === 'Four of a Kind' ? { multX: BAL.extinction.mult_mult } : null });
+// Giving 110% (r913, owner): starts at mult_mult and has lost `drop` for every hand played under the Hand Limit
+// since it was taken (fullEffortShort, counted in scalingCount), never under `floor`. An upgrade raises the start only.
+function fullEffortX() { const b = TB('full_effort'); return Math.max(b.floor, Math.round((b.mult_mult - b.drop * (fullEffortShort || 0)) * 100) / 100); }
+fxDefine('full_effort',     { xOrder: 135, handX: () => { const f = fullEffortX(); return f > 1 ? { multX: f } : null; } });
 // Deep Breath: while the clock is paused.
 fxDefine('deep_breath',     { xOrder: 140, handX: () => clockPausedForHand() ? { pipX: BAL.deep_breath.pip_mult } : null });
 

@@ -5,7 +5,7 @@
 #grid.sc-falling { clip-path: inset(0) !important; overflow: clip; }
 .sc-cmd {
   position: absolute; left: 8px; right: 8px; bottom: 6px; z-index: 35; pointer-events: none;
-  font-family: 'VT323 Local', 'VT323', monospace; font-size: 15px; letter-spacing: 1px; color: #ffcf6e;
+  font-family: var(--f-text); font-size: 15px; letter-spacing: 1px; color: #ffcf6e;
   text-shadow: 0 0 6px rgba(255,190,80,.6); white-space: nowrap; overflow: hidden;
 }
 .sc-cmd b { font-weight: normal; color: #ffe9a8; }

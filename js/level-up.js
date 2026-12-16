@@ -62,9 +62,6 @@ function triggerLevelUp() {
   if (typeof clockMarkLevelUp === 'function') clockMarkLevelUp();
   goalReachedThisRound = false;
   roundEnded = false;
-  // Growth Spurt: if the player reached max Focus at all this round, bank a random limit now.
-  if (hasKnack('growth_spurt') && growthSpurtMaxedThisRound) grantRandomLimit('🌱 ' + knackName('growth_spurt'));
-  growthSpurtMaxedThisRound = false;
 
   // Apply any pending grid-size changes for the new round, then resize cards.
   // Must happen before Trick re-placement and the deal animation populate gridData.
@@ -313,7 +310,7 @@ function triggerLevelUp() {
   woodpeckerActiveBlock = -1;
   // Metronome knack: pick this round's target hand type from those the player can actually make.
   if (hasKnack('metronome')) {
-    const _ach = achievableHandTypes();
+    const _ach = metronomeHands();
     metronomeHandType = _ach[Math.floor(Math.random() * _ach.length)] || null;
     if (metronomeHandType) showMessage('🥁 Metronome: ' + metronomeHandType, '#5aa9e6');
   } else metronomeHandType = null;

@@ -522,7 +522,8 @@ function bvLadderHTML(x) {
     return `<div class="bv-ladder"><div class="bv-lrow bv-ldim">Cannot be upgraded.</div></div>`;
   const was = entityTierOf(x.id);
   const rows = [];
-  for (let t = 1; t <= 4; t++) {
+  const top = improveMaxTier(x.id);   // r908: a Trick's ladder ends at v5
+  for (let t = 1; t < top; t++) {
     // r651 (owner): a tier reads only once it has been reached in a run (improveTierSeen; dev reveal shows all).
     // r859 (owner): v2 always reads, so a player can tell whether upgrading is worth it.
     if (t > 1 && !(typeof improveTierSeen === 'function' && improveTierSeen(x.id, t)) && !(typeof devRevealAll !== 'undefined' && devRevealAll)) {
@@ -533,10 +534,10 @@ function bvLadderHTML(x) {
     rows.push(`<div class="bv-lrow"><b>v${t + 1}</b><span>${highlightKeywords(d)}</span></div>`);
   }
   entityTier[x.id] = was; applyEntityTiers();
-  const seen = ((typeof improveTierSeen === 'function') && improveTierSeen(x.id, 5)) || (typeof devRevealAll !== 'undefined' && devRevealAll);
+  const seen = ((typeof improveTierSeen === 'function') && improveTierSeen(x.id, top)) || (typeof devRevealAll !== 'undefined' && devRevealAll);
   rows.push(seen
-    ? (() => { entityTier[x.id] = 5; applyEntityTiers(); const d = (TRICK_POOL_ALL.find(e => e.id === x.id) || SLEIGHT_POOL.find(e => e.id === x.id) || KNACK_POOL.find(e => e.id === x.id) || {}).desc || ''; entityTier[x.id] = was; applyEntityTiers(); const nm = (typeof V6_NAMES !== 'undefined' && V6_NAMES[x.id]) ? `<i>${V6_NAMES[x.id]}.</i> ` : ''; return `<div class="bv-lrow"><b>v6</b><span>${nm}${highlightKeywords(d)}</span></div>`; })()
-    : `<div class="bv-lrow bv-ldim"><b>v6</b><span>Not discovered yet. Upgrade this in a run to v6 to read it.</span></div>`);
+    ? (() => { entityTier[x.id] = top; applyEntityTiers(); const d = (TRICK_POOL_ALL.find(e => e.id === x.id) || SLEIGHT_POOL.find(e => e.id === x.id) || KNACK_POOL.find(e => e.id === x.id) || {}).desc || ''; entityTier[x.id] = was; applyEntityTiers(); const nm = (typeof V6_NAMES !== 'undefined' && V6_NAMES[x.id]) ? `<i>${V6_NAMES[x.id]}.</i> ` : ''; return `<div class="bv-lrow"><b>v${top + 1}</b><span>${nm}${highlightKeywords(d)}</span></div>`; })()
+    : `<div class="bv-lrow bv-ldim"><b>v${top + 1}</b><span>Not discovered yet. Upgrade this in a run to v${top + 1} to read it.</span></div>`);
   return `<div class="bv-ladder">${rows.join('')}</div>`;
 }
 

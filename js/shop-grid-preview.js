@@ -772,7 +772,7 @@ function syncShopActionChips() {
     disc.classList.add('shop-key');
     disc.classList.toggle('shop-leave', rows === 0);
     disc.innerHTML = rows > 0
-      ? `<span class="sh-word">REROLL</span><span class="sh-sub">${rows + (rows === 1 ? ' row' : ' rows')}</span>`
+      ? `<span class="sh-word sh-ico">\u21bb</span><span class="sh-sub">${rows + (rows === 1 ? ' row' : ' rows')}</span>`
       : `<span class="sh-word">LEAVE</span>`;
     disc.title = rows > 0
       ? `Reroll ${rows === 1 ? 'this row' : rows + ' rows'} \u00b7 ${rows} discard${rows === 1 ? '' : 's'} (you have ${have})`

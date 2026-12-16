@@ -33,12 +33,12 @@
 }
 
 #quarter-card .qc-kicker {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 12px; letter-spacing: 6px; text-transform: uppercase;
   color: rgba(22,200,216,0.8);
 }
 #quarter-card .qc-big {
-  font-family: 'Orbitron', sans-serif; font-weight: 900;
+  font-family: var(--f-ui); font-weight: 900;
   font-size: 82px; letter-spacing: 8px; line-height: 1.05;
   color: #eafdff;
   text-shadow: 0 0 22px rgba(22,200,216,0.5);
@@ -55,20 +55,20 @@
   box-shadow: 0 0 10px rgba(22,200,216,0.8);
 }
 #quarter-card .qc-next {
-  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  font-family: var(--f-ui); font-weight: 700;
   font-size: 20px; letter-spacing: 5px;
   color: var(--c-yellow, #ffce2b);
 }
 /* r673: the department the opening Schedule quarter belongs to */
 #quarter-card .qc-dept {
   margin-top: 6px; min-height: 1em;
-  font-family: 'VT323', 'Share Tech Mono', monospace; font-size: 22px; letter-spacing: 4px;
+  font-family: var(--f-text); font-size: 22px; letter-spacing: 4px;
   color: var(--c-amber, #ffb347); text-shadow: 0 0 8px rgba(255, 179, 71, .55);
 }
 #quarter-card .qc-dept:empty { display: none; }
 #quarter-card .qc-skip {
   margin-top: 12px;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 9px; letter-spacing: 2px;
   color: rgba(244,234,213,0.34);
 }
@@ -113,14 +113,14 @@ body.reduced-motion .qs-next .bs-cur::after { animation: none; }
   font-size: 8px; line-height: 1.35;
 }
 #end-stats .rr-head {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 7px; letter-spacing: 3px; text-transform: uppercase;
   color: rgba(244,234,213,0.45);
   margin: 9px 0 3px;
 }
 #end-stats .rr-table {
   width: 100%; border-collapse: collapse;
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; line-height: 1.3;
+  font-family: var(--f-ui); font-size: 8px; line-height: 1.3;
 }
 #end-stats .rr-table th {
   font-weight: 400; font-size: 6px; letter-spacing: 1px; text-transform: uppercase;
@@ -134,8 +134,8 @@ body.reduced-motion .qs-next .bs-cur::after { animation: none; }
   color: var(--cream, #f4ead5);
   border-top: 1px solid rgba(244,234,213,0.10);
 }
-#end-stats .rr-table .rr-q { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 10px; color: var(--c-cyan, #16c8d8); }
-#end-stats .rr-table .rr-q i { display: block; font-style: normal; font-family: 'Share Tech Mono', monospace;
+#end-stats .rr-table .rr-q { font-family: var(--f-ui); font-weight: 900; font-size: 10px; color: var(--c-cyan, #16c8d8); }
+#end-stats .rr-table .rr-q i { display: block; font-style: normal; font-family: var(--f-ui);
   font-size: 5px; letter-spacing: 1px; color: rgba(244,234,213,0.35); font-weight: 400; }
 #end-stats .rr-table .rr-best i { display: block; font-style: normal; color: var(--c-yellow, #ffce2b); font-size: 7px; }
 #end-stats .rr-table .rr-boss { color: var(--red, #e05a4a); font-size: 7px; }
@@ -149,12 +149,12 @@ body.reduced-motion .qs-next .bs-cur::after { animation: none; }
   border: 1px solid rgba(244,234,213,0.10);
 }
 #end-stats .rr-tile span {
-  font-family: 'Share Tech Mono', monospace; font-size: 6px;
+  font-family: var(--f-ui); font-size: 6px;
   letter-spacing: 1px; text-transform: uppercase; color: rgba(244,234,213,0.45);
   white-space: nowrap;
 }
 #end-stats .rr-tile b {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 10px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 10px;
   color: var(--cream, #f4ead5);
 }
 #end-stats .rr-tile b i { font-style: normal; font-size: 7px; color: var(--c-yellow, #ffce2b); }

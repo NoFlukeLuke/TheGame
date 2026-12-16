@@ -86,15 +86,19 @@ const KEYWORD_DEFS = [
 
   // ── hand shapes ──
   { key:'run',       cls:'kw-hand',    terms:['runs','run'], basic:true,
-    name:'Run',      def:'Cards in consecutive rank order, e.g. 5-6-7. Ace counts high or low.' },
+    name:'Run',      def:'Cards in consecutive rank order, e.g. 5-6-7. Ace counts high or low.',
+    lt:'A word with no repeated letter, e.g. PLAN.' },
   { key:'set',       cls:'kw-hand',    terms:['sets','set'], basic:true,
-    name:'Set',      def:'Cards sharing the same rank, e.g. three 8s.' },
+    name:'Set',      def:'Cards sharing the same rank, e.g. three 8s.',
+    lt:'A word with a repeated letter, e.g. TREE.' },
   { key:'flush',     cls:'kw-hand',    terms:['flush'], basic:true,
-    name:'Flush',    def:'Cards all of the same suit.' },
+    name:'Flush',    def:'Cards all of the same suit.',
+    lt:'A word whose letters are all one colour. Every letter scores twice.' },
   { key:'pair',      cls:'kw-hand',    terms:['pair'], basic:true,
     name:'Pair',     def:'Two cards of the same rank.' },
   { key:'straight',  cls:'kw-hand',    terms:['straight'], basic:true,
-    name:'Straight', def:'Five cards in consecutive rank order.' },
+    name:'Straight', def:'Five cards in consecutive rank order.',
+    lt:'A five-letter word with no repeated letter.' },
   { key:'streak',    cls:'kw-streak',  terms:['streak','streaks'],
     name:'Streak',   def:'Playing the same hand type repeatedly. Streaks build bonuses and break when you switch.' },
   { key:'hand',      cls:'kw-hand',    terms:['hands','hand'], broad:true, basic:true,
@@ -120,7 +124,8 @@ const KEYWORD_DEFS = [
   { key:'rank',      cls:'kw-board',   terms:['ranks','rank'], basic:true,
     name:'Rank',     def:'A card’s number or letter, A through K.' },
   { key:'wild',      cls:'kw-wild',    terms:['wild','wildcard'],
-    name:'Wild',     def:'Stands in for any rank and/or suit when a hand is detected.' },
+    name:'Wild',     def:'Stands in for any rank and/or suit when a hand is detected.',
+    lt:'A blank. Stands for any letter. Scores no pips and fires no Tricks.' },
 
   // ── entities ──
   { key:'trick',     cls:'kw-trick',   terms:['tricks','trick'],
@@ -262,12 +267,13 @@ function upLadderHTML(id) {
   const lex = t => (typeof lexProse === 'function') ? lexProse(t) : String(t == null ? '' : t);
   const out = [];
   try {
-    for (let t = 0; t <= IMPROVE_MAX_TIER; t++) {
+    const top = improveMaxTier(id);   // r908: a Trick's ladder ends at v5
+    for (let t = 0; t <= top; t++) {
       const open = t <= 1 || t <= was || reveal || (typeof improveTierSeen === 'function' && improveTierSeen(id, t));
       if (!open) { out.push(`<div class="up-row up-dim"><b>v${t + 1}</b><span>Not reached yet.</span></div>`); continue; }
       entityTier[id] = t; applyEntityTiers();
       const d = (row() || {}).desc || '';
-      const nm = (t === IMPROVE_MAX_TIER && typeof V6_NAMES !== 'undefined' && V6_NAMES[id]) ? `<i>${V6_NAMES[id]}.</i> ` : '';
+      const nm = (t === top && typeof V6_NAMES !== 'undefined' && V6_NAMES[id]) ? `<i>${V6_NAMES[id]}.</i> ` : '';
       out.push(`<div class="up-row${t === was ? ' up-now' : ''}"><b>v${t + 1}</b><span>${nm}${highlightKeywords(lex(d))}</span></div>`);
     }
   } finally {
@@ -289,9 +295,11 @@ function kwLiveText(d) {
   if (typeof d.live !== 'function') return '';
   try { return d.live() || ''; } catch (e) { return ''; }
 }
+// r897: a row's `lt` is what the word means in a Letters run (js/letters.js).
+function kwDefBase(d) { return (d.lt && typeof lettersOn === 'function' && lettersOn()) ? d.lt : d.def; }
 function kwDefText(d) {
   const extra = kwLiveText(d);
-  return d.def + (extra ? ' ' + extra : '');
+  return kwDefBase(d) + (extra ? ' ' + extra : '');
 }
 function kwDefsHTML(text) {
   const defs = keywordDefsIn(text);
@@ -299,7 +307,7 @@ function kwDefsHTML(text) {
   const lex = t => (typeof lexProse === 'function') ? lexProse(t) : String(t == null ? '' : t);
   return `<div class="kw-defs">` + defs.map(d => {
     const live = kwLiveText(d);
-    return `<div class="kw-def"><b class="kw ${d.cls}">${lex(d.name)}</b><span>${lex(d.def)}`
+    return `<div class="kw-def"><b class="kw ${d.cls}">${lex(d.name)}</b><span>${lex(kwDefBase(d))}`
          + (live ? `<i class="kw-live">${lex(live)}</i>` : '')
          + `</span></div>`;
   }).join('') + `</div>`;

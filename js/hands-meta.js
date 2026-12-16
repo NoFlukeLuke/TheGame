@@ -49,7 +49,7 @@ function updateCounters(hand, handCells) {
     if (card.rank === 'A') C.aces++;
     if (card.rank === '2') C.twos++;
     if (card.rank === '4') C.fours++;
-    if (['J','Q','K'].includes(card.rank)) C.faces++;
+    if (rankIsFace(card.rank)) C.faces++;
     if (card.suit === '♥') C.hearts++;
   });
 

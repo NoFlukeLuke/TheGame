@@ -48,7 +48,7 @@
 }
 /* The one thing on the sheet that is allowed to be loud. */
 .sqc-total {
-  font-family: 'Crimson Pro', Georgia, serif; font-weight: 700;
+  font-family: var(--f-body); font-weight: 700;
   font-size: 72px; line-height: 1.02; text-align: center;
   letter-spacing: -2px; margin: 6px 0 2px; font-variant-numeric: tabular-nums;
 }
@@ -67,7 +67,7 @@
   text-transform: uppercase; color: var(--ink-3); text-align: center;
 }
 .sqc-v {
-  font-family: 'Crimson Pro', Georgia, serif; font-weight: 700; font-size: 25px;
+  font-family: var(--f-body); font-weight: 700; font-size: 25px;
   line-height: 1.1; font-variant-numeric: tabular-nums;
 }
 .sqc-sub2 { font-family: var(--sans); font-size: 10.5px; color: var(--accent); font-weight: 600; }
@@ -92,7 +92,7 @@
 }
 .sqc-bs { display: flex; align-items: baseline; gap: 8px; }
 .sqc-bs b {
-  font-family: 'Crimson Pro', Georgia, serif; font-size: 25px; font-weight: 700;
+  font-family: var(--f-body); font-size: 25px; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .sqc-bs span { font-family: var(--sans); font-size: 11px; color: var(--ink-2); }
@@ -126,7 +126,7 @@
   border: 1px solid #dcd9cf; box-shadow: 0 1px 2px rgba(0,0,0,0.07);
   display: flex; flex-direction: column; justify-content: space-between;
   padding: 3px 5px; color: var(--ink);
-  font-family: 'Crimson Pro', Georgia, serif; font-weight: 700;
+  font-family: var(--f-body); font-weight: 700;
 }
 .sqc-cell.empty { background: var(--sunk); border-style: dashed; box-shadow: none; }
 .sqc-cell.wild  { background: #f3edff; border-color: #b7a2e8; }

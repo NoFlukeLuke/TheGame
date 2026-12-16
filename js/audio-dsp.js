@@ -54,6 +54,16 @@ const D_SCALES = {
   min:     [0, 2, 3, 5, 7, 8, 10],
   whole:   [0, 2, 4, 6, 8, 10],   // no home note. Suspense, never resolution.
 };
+// r893 (owner): a climb that never runs out. A Shepard scale: the note at `semi` is
+// played as two layers an octave apart inside one fixed two-octave window around the
+// root, each as loud as it is close to the middle (equal power), so the line keeps
+// rising while the register stays put. fn(semi, w) is called once per audible layer.
+// Step 0 is the root alone, so a run starts as it always did.
+function dShep(semi, fn) {
+  const p = ((semi % 12) + 12) % 12;
+  [p - 12, p].forEach(s => { const w = Math.cos(Math.PI * s / 24); if (w > 0.06) fn(s, w); });
+}
+
 // The same thing in SEMITONES rather than Hz, for the packs whose voices take a
 // semitone offset (most of them do, so they can transpose a phrase in one place).
 function dDegree(name, i) {

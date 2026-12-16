@@ -39,14 +39,14 @@
 }
 
 .audio-note {
-  font-family: 'Crimson Pro', serif; font-size: 12.5px; line-height: 1.55;
+  font-family: var(--f-body); font-size: 12.5px; line-height: 1.55;
   color: var(--cream-dim, #8a7d60);
   background: rgba(0,0,0,0.25); border: 1px solid rgba(120,200,210,0.22);
   border-radius: 9px; padding: 10px 12px; margin-bottom: 4px;
 }
 .audio-note b { color: var(--cream, #f0e6c8); }
 .audio-note code, .audio-row-sub code {
-  font-family: 'Share Tech Mono', monospace; font-size: 11px;
+  font-family: var(--f-ui); font-size: 11px;
   color: var(--c-cyan, #7fd4dd); background: rgba(127,212,221,0.08);
   padding: 1px 4px; border-radius: 4px;
 }
@@ -63,13 +63,13 @@
 .audio-row.playing { background: rgba(53,213,155,0.06); border-radius: 7px; padding-left: 6px; padding-right: 6px; }
 
 .audio-row-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.audio-row-label { font-family: 'Crimson Pro', serif; font-size: 14.5px; color: var(--cream, #f0e6c8); }
+.audio-row-label { font-family: var(--f-body); font-size: 14.5px; color: var(--cream, #f0e6c8); }
 .audio-row-sub {
-  font-family: 'Crimson Pro', serif; font-size: 11px; line-height: 1.35;
+  font-family: var(--f-body); font-size: 11px; line-height: 1.35;
   color: var(--cream-dim, #8a7d60); overflow-wrap: anywhere;
 }
 .audio-nowplaying {
-  font-family: 'Share Tech Mono', monospace; font-size: 8.5px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-size: 8.5px; letter-spacing: 2px;
   color: var(--c-mint, #35d59b); margin-left: 6px; vertical-align: middle;
 }
 
@@ -83,7 +83,7 @@
 .audio-play:is(:active, .key-dn) { transform: scale(0.92); }
 
 .audio-src {
-  flex: 0 0 auto; font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 1.5px;
+  flex: 0 0 auto; font-family: var(--f-ui); font-size: 8px; letter-spacing: 1.5px;
   padding: 3px 6px; border-radius: 5px; border: 1px solid;
 }
 /* One badge colour per source, so a glance down the list says which sounds are
@@ -110,11 +110,11 @@
   padding: 4px 0;
 }
 .audio-source-lab {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 10px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 10px; letter-spacing: 2px;
   text-transform: uppercase; color: var(--cream, #f0e6c8);
 }
 .audio-source-desc {
-  font-family: 'Crimson Pro', serif; font-size: 11.5px; line-height: 1.4;
+  font-family: var(--f-body); font-size: 11.5px; line-height: 1.4;
   color: var(--cream-dim, #8a7d60); padding-bottom: 6px;
 }
 .audio-source-desc:last-child { padding-bottom: 0; }
@@ -123,7 +123,7 @@
 .audio-transport { display: flex; gap: 8px; align-items: center; justify-content: center; }
 .audio-tb {
   cursor: var(--cur-pointer, pointer); min-width: 42px; padding: 8px 12px; border-radius: 9px;
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 13px; letter-spacing: 1px;
   color: var(--c-cyan, #7fd4dd);
   background: linear-gradient(180deg, #1d3a3e, rgba(16,36,39,0));
   border: 1px solid var(--c-cyan, #7fd4dd); transition: all 0.12s ease;

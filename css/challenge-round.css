@@ -7,7 +7,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
   gap: 2px; padding: 4px 2px; box-sizing: border-box; text-align: center; isolation: isolate;
   color: #ffd9a0; cursor: var(--cur-pointer, pointer);
-  font-family: 'VT323', 'Courier New', monospace;
+  font-family: var(--f-text);
   animation: cr-pulse 1.6s ease-in-out infinite;
 }
 /* family tints: hands amber, touch teal, fall cards slate */
@@ -15,9 +15,11 @@
 #grid .cr-card.cr-thud { border-color: #b8c4d6; color: #e6edf7; --cr-ink: #b8c4d6;
   background: radial-gradient(circle at 50% 30%, #3b4350 0%, #20252d 70%, #0f1216 100%);
   --crt1: #4c5666; --crt2: #282e38; }
-#grid .cr-card .cr-req   { font-size: 11px; line-height: 1; max-width: 100%; word-break: normal; overflow-wrap: normal; }
+/* r910: the stage and the ask scale down with the card (a 5 x 5 board's card is 49 wide
+   against a 4 x 4's 63), so ONE STAGE and a one-line ask stay inside it */
+#grid .cr-card .cr-req   { font-size: max(6.5px, min(11px, calc(var(--card-w, 57px) * 0.175))); line-height: 1; max-width: 100%; word-break: normal; overflow-wrap: normal; }
 /* r681 (owner): the stage on top, in its difficulty's colour, where the pips were */
-#grid .cr-card .cr-head { display: flex; gap: 3px; align-items: center; justify-content: center; font-size: 10px; line-height: 1; letter-spacing: 0.06em; color: var(--cr-ink, #ffb347); }
+#grid .cr-card .cr-head { display: flex; gap: 3px; align-items: center; justify-content: center; font-size: max(6px, min(10px, calc(var(--card-w, 57px) * 0.15))); line-height: 1; letter-spacing: 0.06em; color: var(--cr-ink, #ffb347); }
 #grid .cr-card .cr-stage { display: inline-block; white-space: nowrap; }
 /* a challenge round's card number takes its own small line above the stage */
 #grid .cr-card .cr-head:has(.cr-idx) { flex-wrap: wrap; row-gap: 2px; }
@@ -233,3 +235,22 @@ body.crfx-raise #grid .cr-card.cr-raised { border-color: #ff5c5c; animation: cr-
 /* r685: Stacked primes a Trick from a Sleight on the grid: the Sleight flashes violet. */
 #grid .sleight-card.stk-fire { animation: stkFire 0.9s ease-out; }
 @keyframes stkFire { 0%, 100% { filter: none; } 30% { filter: brightness(1.5) drop-shadow(0 0 8px #b48cff); } }
+
+/* ── r911 (owner): the details screen a tap on a challenge card opens (crInfoOpen):
+   the board screen's amber glass, one wireframe box each for the requirement, the
+   time left, the progress and the reward ── */
+.cri-screen .bs-body { display: flex; flex-direction: column; justify-content: center; }
+.cri-wrap { display: flex; flex-direction: column; gap: 14px; padding: 6px 2px; }
+.cri-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cri-box {
+  position: relative; box-sizing: border-box; padding: 12px 8px 7px; text-align: left;
+  border: 1px solid var(--am-dim); border-radius: 2px; color: var(--am-hi);
+  font-size: 17px; line-height: 1.15;
+}
+.cri-box > b { position: absolute; left: 6px; top: -8px; padding: 0 4px; font-weight: normal; font-size: 13px; letter-spacing: 1px; background: #0e150a; color: var(--am); line-height: 1; }
+.cri-box > span { display: block; }
+.cri-box small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.1; color: var(--am-dim); }
+.cri-two .cri-box > span { font-size: 22px; line-height: 1; }
+.cri-pips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-style: normal; }
+.cri-pips > i { width: 11px; height: 11px; box-sizing: border-box; border: 1px solid var(--am); }
+.cri-pips > i.on { background: var(--am-hi); box-shadow: 0 0 5px rgba(255,176,46,.6); }

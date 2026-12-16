@@ -8,8 +8,9 @@
 // 3 cards - or is a Pair while Three's a Crowd is owned.
 // Even / odd rank, hoisted to the file so the per-card payer table (which runs
 // BEFORE the card loop) and the post-loop sites can share one definition.
-function _rankIsEvenRank(r) { return ['2','4','6','8','10'].includes(r); }
-function _rankIsOddRank(r)  { return ['A','3','5','7','9'].includes(r); }
+// r897: in a Letters run odd-ranked is A to M and even-ranked N to Z (owner; js/letters.js).
+function _rankIsEvenRank(r) { return (typeof lettersOn === 'function' && lettersOn()) ? lettersIsEven(r) : ['2','4','6','8','10'].includes(r); }
+function _rankIsOddRank(r)  { return (typeof lettersOn === 'function' && lettersOn()) ? lettersIsOdd(r) : ['A','3','5','7','9'].includes(r); }
 
 function counts3CardHand(handName, cells) {
   // "a 3-card hand" is a real 3-card hand - a Set/Run/Flush of 3 the recognition
@@ -1326,6 +1327,8 @@ function calcScore(handName, cells, contrib = null, ledger = null) {
   // The Grind (boss): a hand type pays less every time you repeat it inside its
   // window. Read-only here; playHand is what pushes the history.
   if (typeof bossGrindMult === 'function') _xs('_grind', bossGrindMult(handName), 'boss');
+  // The Micromanager (boss, r913): x0.85 for every swap and discard used this level.
+  if (typeof bossDragMult === 'function') _xs('_drag', bossDragMult(), 'boss');
   // Smog curse cards (r590, js/boss.js): x0.8 mult for each one touching the hand.
   if (typeof curseCardsTouching === 'function') { const _sm = curseCardsTouching(_allCells, 'smog'); if (_sm) _xs('_smog', Math.pow(CURSE_CARD_DEFS.smog.mult, _sm), 'curse'); }
   // Low and Behold is a PER-CARD REPLAY now (see _labOn in the card loop), not a
@@ -1945,7 +1948,7 @@ function handBends(cells) {
   return seen === pos.length ? bends : Infinity;
 }
 // Lie Up (r646; r828 per card): the hand's shape bends no more than BAL.lie_up.bends times.
-function lieUpShape(cells) { return handBends(cells) <= BAL.lie_up.bends; }
+function lieUpShape(cells) { return BAL.lie_up.bends >= 50 || handBends(cells) <= BAL.lie_up.bends; }   // r901: 50+ = any shape (v6); a T or a 2x2 is no path, so it needs this
 // Magician (r646, owner): the pips side pays only while you own no Sleight (r623 asked
 // for it to be the only Trick in the tray).
 function magicianNoSleights() { return ownedSleightCount() === 0; }

@@ -88,6 +88,7 @@ const PARTICLE_CFG = {
   // smaller still (ptFrames / ptHoldFrames open at .35).
   size: 30,                  // px, the plate
   font: 24,                  // px, the label
+  dots: true, dotInk: .78,   // r897: the label as lit squares; dotInk = the squares' 7 rows over the label's font size
   round: 0, borderW: 2, borderLight: 0, glow: 10,
   plate: '#0a0a0d',          // the fill; the kind's colour is the outline and the ink
   ink: '#ffffff',
@@ -535,19 +536,70 @@ function ptOrientScale(){
   const st = document.getElementById('stage');
   return (st && st.classList.contains('landscape')) ? DANCE_CFG.pScaleLand : DANCE_CFG.pScalePort;
 }
+// r919 (owner): the number always sits cleanly INSIDE its chip. Given the label, the chip's
+// shape and its side in device px, ptFitDots picks the dot face (7 rows, or the 5-row small
+// print for a long label) and the biggest pitch at which the label's box is inside the plate's
+// border: a diamond holds a box whose width + height is under its diagonal, a circle one whose
+// diagonal is under its diameter, a square one narrower than its side. Never bigger than
+// `maxP` (the size a short label had before). `ico` = a mark rides above the number.
+function ptFitDots(label, shape, side, maxP, ico){
+  const t = String(label).toUpperCase(), k = PARTICLE_CFG.dotInk || .78;
+  const fits = (w, h) => shape === 'diamond' ? w + h <= side * Math.SQRT2
+                       : shape === 'circle' ? w * w + h * h <= side * side
+                       : (shape === 'square') ? (w <= side && h <= side) : true;
+  let best = null;
+  [7, 5].forEach(kind => {
+    if([...t].some(ch => ch !== ' ' && !kdGlyph(kind, ch))) return;     // this face cannot spell it
+    const cols = kdLineDots(kind, t);
+    // with a mark above: the mark is .9em x .54em plus a .06em gap, an em being rows / dotInk
+    // the INK is a gap short of the canvas on its right and lower edge (kdTextCanvas)
+    const g = p => p >= 3 ? 1 : p >= 2 ? .5 : 0;
+    const W = p => ico ? Math.max(cols * p - g(p), .9 * kind * p / k) : cols * p - g(p), H = p => (ico ? kind * p * (1 + .6 / k) : kind * p) - g(p);
+    let p = Math.max(1, Math.round(maxP * (kind === 7 ? 1 : 1.2)));
+    while(p > 1 && !fits(W(p), H(p))) p--;
+    const c = { kind, p, h: kind * p, ok: fits(W(p), H(p)), w: W(p), H: H(p) };
+    if(!best || (c.ok && !best.ok) || (c.ok === best.ok && c.h > best.h * 1.3)) best = c;
+  });
+  return best;
+}
 function ptPlateEl(kind, label, scale, color, icon){
   const C = PARTICLE_CFG, col = (C.colors && C.colors[kind]) || color || '#d4a857', bg = C.plate || col;
   const zs = DANCE_CFG.pScaleMul * ptOrientScale() * scale;
+  if (label && typeof chipText === 'function') label = chipText(label);   // r919: no decimals, letters from 1k (js/labels.js)
   const el = document.createElement('div');
-  el.className = 'dnc-particle pt-' + ptShape(kind);
+  const shape = ptShape(kind), ico = !!(icon && PT_ICONS[icon]);
+  el.className = 'dnc-particle pt-' + shape;
   el.innerHTML = '<span class="pt-box"><span class="pt-lab"></span></span>';
   const lab = el.querySelector('.pt-lab');
-  if (icon && PT_ICONS[icon]) { lab.classList.add('pt-has-ico'); lab.innerHTML = PT_ICONS[icon]; if (label) lab.appendChild(document.createTextNode(label)); }
-  else lab.textContent = label;
+  // r897 (owner): the chip's number is lit squares, the compact dot face (js/key-dots.js),
+  // sized from the label's font; the text stays for a browser with no canvas.
+  // r919: and never bigger than fits inside the plate (ptFitDots).
+  const ink = C.plate ? ((C.inks && C.inks[kind]) || col) : ptInk(kind);
+  const dpr = window.devicePixelRatio || 1;
+  const inner = Math.max(4, C.size * zs - 2 * C.borderW) * dpr;      // the plate inside its border, device px
+  let fontPx = C.font * zs, dots = null;
+  if (label && C.dots !== false && typeof kdTextCanvas === 'function' && (typeof dotCfg === 'undefined' || dotCfg.chips)) {
+    const maxP = Math.max(2, Math.round(C.font * zs * dpr * C.dotInk / 7));
+    const f = (shape === 'pill' || shape === 'none') ? { kind: 7, p: maxP, ok: true, h: 7 * maxP } : ptFitDots(label, shape, inner, maxP, ico);
+    if (f) {
+      dots = kdTextCanvas(label, f.kind, f.p, ink); dots.className = 'pt-dots';
+      fontPx = f.h / dpr / C.dotInk;                                     // the mark above the number scales with it
+      // a label too long for even one device px a dot is scaled down as a picture
+      if (!f.ok) { const sc = shape === 'diamond' ? inner * Math.SQRT2 / (f.w + f.H) : inner / Math.hypot(f.w, f.H);
+        dots.style.width = (dots.width / dpr * sc) + 'px'; dots.style.height = (dots.height / dpr * sc) + 'px'; fontPx *= sc; }
+    }
+  } else if (label && shape !== 'pill' && shape !== 'none') {
+    // plain text (dot chips off): about .6em a character and 1em tall, same rule
+    const n = Math.max(1, [...String(label)].length), lim = shape === 'diamond' ? inner * Math.SQRT2 / dpr : inner / dpr;
+    fontPx = Math.min(fontPx, shape === 'diamond' ? lim / (.6 * n + (ico ? 1.6 : 1)) : lim / Math.hypot(.6 * n, ico ? 1.6 : 1));
+  }
+  const txt = () => dots || document.createTextNode(label);
+  if (icon && PT_ICONS[icon]) { lab.classList.add('pt-has-ico'); lab.innerHTML = PT_ICONS[icon]; if (label) lab.appendChild(txt()); }
+  else if (dots) lab.appendChild(dots); else lab.textContent = label;
   el.style.color = color || bg;               // only read by the no-plate shape
   el.style.setProperty('--dnc-pscale', DANCE_CFG.pScale);
   el.style.setProperty('--pt-size', (C.size * zs) + 'px');
-  el.style.setProperty('--pt-font', (C.font * zs) + 'px');
+  el.style.setProperty('--pt-font', fontPx + 'px');
   el.style.setProperty('--pt-round', C.round + 'px');
   el.style.setProperty('--pt-bw', C.borderW + 'px');
   el.style.setProperty('--pt-bg', bg);
@@ -2154,7 +2206,10 @@ async function playPreviewDance(result, toRemove, isGoalHand = false){
   // let the SCORE climb below run against the fused chip. (js/pmf-merge.js)
   if(typeof pmfMergeIn==='function'){
     const _mspeed = skipBeats ? 3.2 : (dncFF ? DANCE_CFG.ff : dncPace());
-    await pmfMergeIn(finalScore, { speed: _mspeed, signal: sig, pips: _finalPips, mult: _finalMult, focus: focusOne, focusN: focusApplies });   // r592: the two-step fuse reads the chips' totals; r708: Focus applies focusN times onto MULT
+    // r912 (owner): a hand resolving fast fuses in ONE step: SPEED UP or SKIP pressed, a
+    // fast forward, beats cut (the blast), or another hand waiting in the scoring queue.
+    const _mone = skipBeats || beatsCut || dncFF || dncUserPace > 1 || dncQueue.length > 0;
+    await pmfMergeIn(finalScore, { speed: _mspeed, signal: sig, pips: _finalPips, mult: _finalMult, focus: focusOne, focusN: focusApplies, one: _mone });   // r592: the two-step fuse reads the chips' totals; r708: Focus applies focusN times onto MULT
     if(aborted()){ dncFinishAbort(stage,isGoalHand,myGen); return; }
     // ── THE THROW ── the fused chip flies into the SCORE. This beat is never
     // skipped, at any burst depth: it is the one moment that says "this hand

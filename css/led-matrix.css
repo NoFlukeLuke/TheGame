@@ -6,7 +6,8 @@
 .led-c {
   visibility: visible !important; position: absolute; pointer-events: none; z-index: 2;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 1.5px var(--led-ink, #fff)) drop-shadow(0 0 4px color-mix(in srgb, var(--led-ink, #fff) 45%, transparent));
+  /* r919 (owner): less glow. Was 1.5px at full ink plus 4px at 45%. */
+  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--led-ink, #fff) 50%, transparent)) drop-shadow(0 0 2.5px color-mix(in srgb, var(--led-ink, #fff) 18%, transparent));
 }
 /* The console's flip clock gives way: the clock is drawn in squares instead. */
 html.led-on #mc-flip { display: none !important; }
