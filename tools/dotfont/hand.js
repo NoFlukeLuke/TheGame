@@ -1,0 +1,45 @@
+// Hand-drawn glyphs laid over the traced ones (tools/dotfont/build.js). Keyed by rows.
+// Letters here fix a trace that read badly; punctuation and symbols are all by hand
+// (a font's own marks do not survive nine rows). x = lit. Rows top to bottom.
+const g = s => s.trim().split(/\s+/).join(' ');
+module.exports = {
+  9: {
+    T: g('xxxxxx xxxxxx ..xx.. ..xx.. ..xx.. ..xx.. ..xx.. ..xx.. ..xx..'),
+    Y: g('xx..xx xx..xx xx..xx xx..xx xxxxxx .xxxx. ..xx.. ..xx.. ..xx..'),
+    8: g('.xxxxx. .xx.xx. .xx.xx. .xxxxx. xxxxxxx xx...xx xx...xx xxxxxxx .xxxxx.'),
+    Q: g('..xxxxx.. .xxxxxxx. xx....xxx xx.....xx xx.....xx xx..xx.xx xx...xxx. .xxxxxxx. ..xxxx.xx'),
+    '.': g('.. .. .. .. .. .. .. xx xx'),
+    ',': g('.. .. .. .. .. .. xx xx x.'),
+    ':': g('.. .. xx xx .. .. xx xx ..'),
+    '!': g('xx xx xx xx xx xx .. xx xx'),
+    '?': g('.xxxx. xxxxxx xx..xx ...xx. ..xx.. ..xx.. ...... ..xx.. ..xx..'),
+    "'": g('xx xx x. .. .. .. .. .. ..'),
+    '"': g('xx.xx xx.xx x..x. ..... ..... ..... ..... ..... .....'),
+    '+': g('...... ...... ..xx.. ..xx.. xxxxxx xxxxxx ..xx.. ..xx.. ......'),
+    '-': g('..... ..... ..... ..... xxxxx xxxxx ..... ..... .....'),
+    '=': g('..... ..... xxxxx xxxxx ..... xxxxx xxxxx ..... .....'),
+    '/': g('....xx ....xx ...xx. ...xx. ..xx.. .xx... .xx... xx.... xx....'),
+    '(': g('.xx xx. xx. xx. xx. xx. xx. xx. .xx'),
+    ')': g('xx. .xx .xx .xx .xx .xx .xx .xx xx.'),
+    '%': g('xx...xx xx..xx. ....xx. ...xx.. ...xx.. ..xx... .xx.... .xx..xx xx...xx'),
+    '#': g('.x...x. .x...x. xxxxxxx .x...x. .x...x. .x...x. xxxxxxx .x...x. .x...x.'),
+    '*': g('..... ..x.. x.x.x .xxx. xxxxx .xxx. x.x.x ..x.. .....'),
+    '_': g('...... ...... ...... ...... ...... ...... ...... xxxxxx xxxxxx'),
+    '<': g('..... ...xx ..xx. .xx.. xx... .xx.. ..xx. ...xx .....'),
+    '>': g('..... xx... .xx.. ..xx. ...xx ..xx. .xx.. xx... .....'),
+    '·': g('.. .. .. .. xx xx .. .. ..'),
+    '•': g('.... .... .... .xx. xxxx xxxx .xx. .... ....'),
+    '×': g('...... ...... xx..xx .xxxx. ..xx.. .xxxx. xx..xx ...... ......'),
+    '↓': g('..xx.. ..xx.. ..xx.. ..xx.. ..xx.. xxxxxx .xxxx. ..xx.. ......'),
+    '↑': g('...... ..xx.. .xxxx. xxxxxx ..xx.. ..xx.. ..xx.. ..xx.. ..xx..'),
+    '←': g('....... ...x... ..xx... .xxxxxx xxxxxxx .xxxxxx ..xx... ...x... .......'),
+    '→': g('....... ...x... ...xx.. xxxxxx. xxxxxxx xxxxxx. ...xx.. ...x... .......'),
+    '◆': g('....... ...x... ..xxx.. .xxxxx. xxxxxxx .xxxxx. ..xxx.. ...x... .......'),
+    '¢': g('..xx.. .xxxxx xxxxxx xx.... xx.... xxxxxx .xxxxx ..xx.. ......'),
+    '∞': g('......... ......... .xx...xx. x..x.x..x x...x...x x..x.x..x .xx...xx. ......... .........'),
+    '▶': g('x.... xx... xxx.. xxxx. xxxxx xxxx. xxx.. xx... x....'),
+    '$': g('...x... .xxxxxx xxxxxxx xx.x... .xxxxx. ...x.xx xxxxxxx xxxxxx. ...x...'),
+    // the circular arrow: REROLL on the keys
+    '↻': g('..xxxx..x .xxxxxxxx xx...xxxx xx..xxxxx xx....... xx.....xx xx.....xx .xxxxxxx. ..xxxxx..'),
+  },
+};

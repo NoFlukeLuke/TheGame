@@ -89,3 +89,7 @@ html:not(.stock-bulbs) #stage :is(#sel-count-val, #sel-count-hand) { visibility:
 
 /* r897 (owner): no hand count on the board's top edge, in any setting. */
 #stage :is(#sel-count-val, #sel-count-hand) { visibility: hidden !important; }
+/* r907 (owner): with the dot words on, a key's stock count is drawn in a box beside its word
+   (js/key-dots.js), so the count's own text, still read for its number, takes no room in the key. */
+html.kd-on #cabinet #cab-screen #stage :is(#swap-indicator #swap-count, #btn-discard #disc-count, #btn-play #play-count) {
+  position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; }

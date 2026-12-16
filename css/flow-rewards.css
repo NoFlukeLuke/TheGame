@@ -57,15 +57,15 @@
   padding: 10px 26px 12px;
 }
 .fc-s-plate .fc-kick {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px;
+  font-family: var(--f-ui); font-size: 8px;
   letter-spacing: 3px; color: #8fb8ae; margin-bottom: 2px;
 }
 .fc-s-plate .fc-num {
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 34px;
+  font-family: var(--f-ui); font-weight: 900; font-size: 34px;
   color: #ffe9a8; text-shadow: 0 0 14px rgba(255, 210, 90, .55); line-height: 1.05;
 }
 .fc-s-plate .fc-sub {
-  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 4px;
+  font-family: var(--f-ui); font-size: 9px; letter-spacing: 4px;
   color: #5ad4c0; margin-top: 2px;
 }
 #flowr-counter.fc-s-plate.fc-pop { animation: fcPop .38s ease; }
@@ -104,17 +104,17 @@
   100% { transform: scale(2.1); opacity: 0; }
 }
 .fc-s-stamp .fc-kick {
-  font-family: 'Share Tech Mono', monospace; font-size: 7.5px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-size: 7.5px; letter-spacing: 2px;
   color: var(--si); border-top: 1.5px solid var(--si); border-bottom: 1.5px solid var(--si);
   padding: 1px 6px; opacity: .95;
 }
 .fc-s-stamp .fc-num {
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 46px;
+  font-family: var(--f-ui); font-weight: 900; font-size: 46px;
   color: #ffd9d3; line-height: 1; margin: 2px 0 1px;
   text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 18px rgba(224,72,60,.55);
 }
 .fc-s-stamp .fc-sub {
-  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 3px; color: var(--si);
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 3px; color: var(--si);
 }
 /* THE ENTRANCE IS THE SLAM, so it overrides the shared fade-and-grow rather
    than riding it: the transition above cannot express an overshoot. */
@@ -155,18 +155,18 @@
   mask: radial-gradient(circle 4px at 8px 100%, transparent 98%, #000 100%) 0 0 / 16px 100% repeat-x;
 }
 .fc-s-ticket .fc-kick {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 2.5px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 2.5px;
   color: #5a5040; border-bottom: 1px dashed #a89878; padding-bottom: 3px; margin-bottom: 4px;
   border-top: 1px solid #c8bc9c; padding-top: 2px;
 }
 .fc-s-ticket .fc-num {
-  font-family: 'Share Tech Mono', monospace; font-weight: 700; font-size: 38px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 38px;
   color: #c0392b; line-height: 1;
   /* struck on, not printed: a hair rotated with an ink shadow */
   transform: rotate(-2.5deg); text-shadow: 1px 1px 0 rgba(192,57,43,.28);
 }
 .fc-s-ticket .fc-sub {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 3px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 3px;
   color: #5a5040; border-top: 1px dashed #a89878; padding-top: 3px; margin-top: 4px;
 }
 #flowr-counter.fc-s-ticket.show { animation: fcFeed .42s steps(7, end) both; }
@@ -211,17 +211,17 @@
 @keyframes fcSweep { to { transform: translateX(120%); } }
 @keyframes fcBulbs { 0% { opacity: 1; } 50% { opacity: .35; } }
 .fc-s-marquee .fc-kick {
-  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 4px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 4px;
   color: #c9a8ff; margin-bottom: 1px;
 }
 .fc-s-marquee .fc-num {
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 40px;
+  font-family: var(--f-ui); font-weight: 900; font-size: 40px;
   color: #fff3d0; line-height: 1;
   /* extruded block type: a hard stack of offsets, not a blur */
   text-shadow: 0 1px 0 #b98fe0, 0 2px 0 #8a5fc0, 0 3px 0 #5e3d8a, 0 5px 10px rgba(0,0,0,.7);
 }
 .fc-s-marquee .fc-sub {
-  font-family: 'Orbitron', sans-serif; font-size: 8px; letter-spacing: 4px; color: #c9a8ff;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 4px; color: #c9a8ff;
 }
 #flowr-counter.fc-s-marquee.show { animation: fcBounce .5s cubic-bezier(.16,1.5,.4,1) both; }
 @keyframes fcBounce {
@@ -253,14 +253,14 @@
               0 0 22px rgba(255, 220, 140, .3);
 }
 .fc-s-reel .fc-kick {
-  font-family: 'Share Tech Mono', monospace; font-size: 7.5px; letter-spacing: 3px;
+  font-family: var(--f-ui); font-size: 7.5px; letter-spacing: 3px;
   color: #241f18; background: #cdbf9c; border-radius: 2px;
   padding: 1.5px 8px; margin-bottom: 6px; display: inline-block;
 }
 .fc-s-reel .fc-num {
   display: block; width: 118px; height: 54px; overflow: hidden;
   margin: 0 auto;   /* a fixed-width block does not centre itself */
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 40px;
+  font-family: var(--f-ui); font-weight: 900; font-size: 40px;
   line-height: 54px; color: #ffe9a8;
   /* the window: lit in the middle, shaded off at the top and bottom, so the
      glyph reads as one face of a drum rather than as text in a box */
@@ -270,7 +270,7 @@
   text-shadow: 0 0 14px rgba(255, 210, 90, .6);
 }
 .fc-s-reel .fc-sub {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 3px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 3px;
   color: #cdbf9c; margin-top: 5px;
 }
 #flowr-counter.fc-s-reel.show { animation: fcDrop .42s cubic-bezier(.2,1.35,.4,1) both; }
@@ -433,7 +433,7 @@ body.flowr-deck #flowr-bg .fbg-title { display: none; }
 #flowr-fall .ffl-title {
   position: absolute; left: 0; right: 0; top: 0; height: calc(var(--fbg-head, 15px) + 4px);
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 2.5px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 2.5px;
   color: var(--fc, #5ad4c0); opacity: .9; white-space: nowrap; pointer-events: none;
 }
 #flowr-fall { --fbg-head: 15px; }
@@ -454,7 +454,7 @@ body.flowr-deck #flowr-bg .fbg-title { display: none; }
 #flowr-stack .fst-chip span,
 #flowr-fall .ffl-tab span {
   display: block; text-align: center;
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 2.5px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 2.5px;
   color: var(--fst-c); padding-top: 3px; opacity: .9;
 }
 
@@ -480,11 +480,11 @@ body.flowr-deck #flowr-bg .fbg-title { display: none; }
   box-sizing: border-box;
 }
 #flowr-banner b {
-  font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-size: 11px; letter-spacing: 2px;
   color: #bfe2ff; white-space: nowrap;
 }
 #flowr-banner span {
-  font-family: 'Share Tech Mono', monospace; font-size: 9px; color: #8fa8c8;
+  font-family: var(--f-ui); font-size: 9px; color: #8fa8c8;
 }
 #flowr-banner i { font-style: normal; color: #ffe9a8; }
 
@@ -753,11 +753,11 @@ body.shop-active #flowr-bg, body.shop-active #flowr-stack { visibility: hidden; 
 }
 #flowr-cel.show { animation: fcelIn .46s cubic-bezier(.2, 1.6, .4, 1) forwards; }
 #flowr-cel .fcel-kick {
-  font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 3px;
+  font-family: var(--f-ui); font-size: 9px; letter-spacing: 3px;
   color: #d8c08a; margin-bottom: 3px; text-transform: uppercase;
 }
 #flowr-cel .fcel-title {
-  font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 30px; line-height: 1.05;
+  font-family: var(--f-head); font-weight: 900; font-size: 30px; line-height: 1.05;
   color: #fff3c4; letter-spacing: 1px;
   text-shadow: 0 0 10px rgba(255, 201, 74, .9), 0 0 26px rgba(255, 150, 40, .6);
 }

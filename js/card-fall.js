@@ -154,6 +154,9 @@ function renderCardAppearance(card, r, c, {
     ? cardFaceSpriteHTML(card, { isWild, isNum, dual: _dual,
         fogged: !isWild && typeof bossFogHides === 'function' && bossFogHides(isSel || revealFog) })
     : '';
+  // r897 (Letters): a letter tile prints its pips (Scrabble value x 2) in its corner.
+  // r909 (owner): and no suit mark, only the letter in its colour (lettersFaceHTML).
+  const _ltTile = !isWild && !card._isSleight && typeof lettersOn === 'function' && lettersOn() && lettersIsLetter(card.rank);
   const className = [
     _pxf ? 'has-pxf' : '', _pxa ? 'has-pxa' : '',
     'card',
@@ -178,6 +181,7 @@ function renderCardAppearance(card, r, c, {
     // know before building a plan around the card.
     (typeof cardStateCardClass === 'function') ? cardStateCardClass(card) : '',
     (typeof climbCardClass === 'function') ? climbCardClass(card) : '',
+    _ltTile ? 'lt-card' : '',
   ].filter(Boolean).join(' ');
 
   // r392: a dual card draws its second rank/suit on the face itself
@@ -187,7 +191,7 @@ function renderCardAppearance(card, r, c, {
   const innerHTML = `
     ${curseDef ? `<div class="curse-badge" title="${curseDef.name}: ${curseDef.desc}">${curseDef.icon}<span class="curse-left">${curse.left}</span></div>` : ''}
     ${(typeof cardIsFodder === 'function' && cardIsFodder(card)) ? `<div class="fodder-badge" title="Fodder: swap or discard it, or a card beside it, free${card._fodderTemp && !permFodder[cardId(card)] ? ' (until it leaves the board)' : ''}">♻</div>` : ''}
-    ${combinedLabel}${_coin}${_pxf}${_pxa}
+    ${combinedLabel}${_coin}${_pxf}${_pxa}${_ltTile ? `<div class="lt-val">${cardPips(card.rank)}</div>` : ''}
     ${isWild
         // The Fog hides RANKS, and a wild has none to hide - so it is drawn in
         // full even under the Fog rather than reading as a '?' the player would
@@ -195,8 +199,10 @@ function renderCardAppearance(card, r, c, {
         ? `<div class="wild-glyph">${WILD_RANK}</div><div class="wild-label">${WILD_NAME.toUpperCase()}</div>`
       : (typeof bossFogHides === 'function' && bossFogHides(isSel || revealFog))
         ? (isNum ? `<div class="rank num-rank fog-rank">?</div>`
+                 : _ltTile ? `<div class="rank fog-rank">?</div>`
                  : `<div class="rank fog-rank">?</div><div class="suit">${card.suit}</div>`)
         : (isNum ? `<div class="rank num-rank${String(card.rank).length > 1 ? ' num-wide' : ''}">${card.rank}</div>`
+                 : _ltTile ? lettersFaceHTML(card)   // r909: the letter alone, in its colour
                  : _dual ? cardDualFaceHTML(card)
                  : `<div class="rank">${card.rank}</div><div class="suit">${card.suit}</div>`)}
     ${(typeof cardBandsHTML === 'function') ? cardBandsHTML(card) : ''}

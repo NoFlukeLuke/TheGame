@@ -21,7 +21,8 @@ function fsFloppyUrl(rar) {
   const v = getComputedStyle(document.documentElement).getPropertyValue('--fa-' + rar).trim();
   const m = v.match(/url\("?([^")]+)"?\)/); return m ? m[1] : '';
 }
-function fsFont(px, hi) { return `${px}px "VT323 Local", "VT323", monospace`; }
+// r897: Righteous at the console size (css/type.css).
+function fsFont(px, hi) { return `${px}px "Righteous S", "VT323 Local", sans-serif`; }
 function fsText(x, t, x0, y, px, color, align) { x.font = fsFont(px); x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, x0, y); }
 function fsFit(x, t, px, maxW) { x.font = fsFont(px); while (px > 10 && x.measureText(t).width > maxW) { px -= 1; x.font = fsFont(px); } return px; }
 // A pixel icon from the sheet; a light one gets a dark outline (r600's rule).

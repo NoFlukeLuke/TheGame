@@ -349,6 +349,7 @@ function _chRoundHands() {
 const CHALLENGE_DEFS = [
   { id:'types',  goalMult:1.25, credits:25,
     label:'Score three different hand types.',
+    avail: () => !(typeof lettersOn === 'function' && lettersOn()),   // r910: no hand-type asks in a Letters run
     test: () => (handTypesRound?.size || 0) >= 3 },
   { id:'hands',  goalMult:1.20, credits:20,
     label:'Score at least five hands.',
@@ -376,6 +377,7 @@ const CHALLENGE_DEFS = [
     test: () => (roundSeconds || 0) >= 45 },
   { id:'specialist', goalMult:1.20, credits:22,
     label:'Score the same hand type three times.',
+    avail: () => !(typeof lettersOn === 'function' && lettersOn()),
     test: () => { const n = {};
       for (const h of _chRoundHands()) { n[h.hand] = (n[h.hand] || 0) + 1; if (n[h.hand] >= 3) return true; }
       return false; } },
@@ -383,7 +385,7 @@ const CHALLENGE_DEFS = [
   // bossPresetIsLive: a requirement that cannot be met must not be offered.
   { id:'widenet', goalMult:1.35, credits:35,
     label:'Score a run, a set and a flush.',
-    avail: () => (limits?.selection?.current || 0) >= 5,
+    avail: () => (limits?.selection?.current || 0) >= 5 && !(typeof lettersOn === 'function' && lettersOn()),
     test: () => { const fams = new Set();
       for (const h of _chRoundHands())
         (NS_HAND_FAMILIES[h.hand] || []).forEach(f => fams.add(f));

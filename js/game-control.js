@@ -178,6 +178,22 @@ function hideTimePopup() {
 }
 // Fill the time popup with LIVE values: interaction costs (incl. reward-grid
 // debuffs), the round's max time, and how many times it's been paused / rewound.
+// r907: the seconds a discard and a swap cost right now, for the Time pop-up and the two keys'
+// own cost lines (render() writes those; they had read a fixed "3s" / "4s" since r113).
+function interactCostsNow() {
+  const _tm = (typeof interactTimeCostMult === 'function') ? interactTimeCostMult() : 1;
+  if (_tm <= 0) return { swap: 0, disc: 0 };
+  const bm = typeof bossInteractMult === 'function' ? bossInteractMult() : 1, kn = id => typeof hasKnack === 'function' && hasKnack(id);
+  // Discard (flat, r727): the tier's figure, 0 with Free Discards, 2x with Spoiled (id hoarder), + reward debuff.
+  let disc = discardSecondsBase();
+  if (kn('free_discards')) disc = 0;
+  else { if (kn('hoarder')) disc = hoarderDiscardSecs(); disc += (discardCostThisRound || 0); }
+  // Swap: the tier's figure, 0 with Free Swaps, 2x with Steady Hand.
+  let swap = swapSecondsBase();
+  if (kn('free_swaps')) swap = 0;
+  else if (kn('steady_hand')) swap = steadyHandSwapSecs();
+  return { swap: Math.round(swap * bm * _tm), disc: Math.round(disc * bm * _tm) };
+}
 function updateInteractCosts() {
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   // Read the SAME multiplier the two charge sites read (js/round-timers.js), so
@@ -197,18 +213,9 @@ function updateInteractCosts() {
   }
   // Play is 0 by default (r50); a "Hands +Ns" debuff makes it cost that much.
   set('ic-play', `${playHandCostThisRound || 0}s`);
-  // Discard cost (flat, r727): the tier's figure, 0 with Free Discards, 2x with Spoiled (id hoarder), + reward debuff.
-  let disc = discardSecondsBase();
-  if (typeof hasKnack === 'function' && hasKnack('free_discards')) disc = 0;
-  else { if (typeof hasKnack === 'function' && hasKnack('hoarder')) disc = hoarderDiscardSecs(); disc += (discardCostThisRound || 0); }
-  disc = Math.round(disc * (typeof bossInteractMult === 'function' ? bossInteractMult() : 1) * _tm);
-  set('ic-discard', `${disc}s`);
-  // Swap cost: the tier's figure, 0 with Free Swaps, 2x with Steady Hand.
-  let swap = swapSecondsBase();
-  if (typeof hasKnack === 'function' && hasKnack('free_swaps')) swap = 0;
-  else if (typeof hasKnack === 'function' && hasKnack('steady_hand')) swap = steadyHandSwapSecs();
-  swap = Math.round(swap * (typeof bossInteractMult === 'function' ? bossInteractMult() : 1) * _tm);
-  set('ic-swap', `${swap}s`);
+  const _ic = interactCostsNow();
+  set('ic-discard', `${_ic.disc}s`);
+  set('ic-swap', `${_ic.swap}s`);
   // Starting Time less permanent (−5s) penalties. Not a ceiling: rewinds and round-start bonuses go above it.
   const cap  = (typeof startingTimeSeconds === 'function') ? startingTimeSeconds() : ROUND_DURATION;
   set('ic-maxtime', (typeof formatTime === 'function') ? formatTime(Math.max(0, cap)) : `${cap}s`);
@@ -353,7 +360,11 @@ function startGame() {
   // uses the expanded 6-suit list, Spectrum swaps both lists for the numeric
   // colour deck (7 colours × 1-15,20 = 112 cards); every other mode uses the
   // classic four suits and A-K.
-  if (ACTIVE_MODE.numeric) {
+  // r897: Letters swaps RANK_ORDER for alphabet order while its run is live (js/letters.js).
+  if (typeof lettersSyncTables === 'function') lettersSyncTables();
+  if (typeof lettersOn === 'function' && lettersOn()) {
+    lettersInstallLists();   // 26 letters x three colours, a deck in Bananagrams' proportions
+  } else if (ACTIVE_MODE.numeric) {
     // Spectrum reads its lists from the dev tuner (dev panel → Spectrum), which
     // defaults to every value and every colour. See js/spectrum.js.
     spectrumInstallLists();
@@ -386,7 +397,7 @@ function startGame() {
   // own deck - which has already added them (js/deck-design.js) - had them
   // counted TWICE: Six Suits audited 64/68 for the whole run. Measured before
   // and after: 60 designed + 4 wilds = 64 either way, expected 68 -> 64.
-  if (!(typeof deckDesignOwnsDeck === 'function' && deckDesignOwnsDeck())) {
+  if (!(typeof deckDesignOwnsDeck === 'function' && deckDesignOwnsDeck()) && !(typeof lettersOn === 'function' && lettersOn())) {
     expectedDeckTotal = ACTIVE_SUITS.length * ACTIVE_RANKS.length;
     expectedDeckTotal += (typeof wildCardCount === 'function') ? wildCardCount() : 0;   // r325
     expectedDeckTotal += (typeof modeExtraCards === 'function') ? modeExtraCards().length : 0;   // r775
@@ -461,8 +472,9 @@ function startGame() {
   if (typeof logisticsReset === 'function') logisticsReset();   // r647
   if (typeof sleightTriageReset === 'function') sleightTriageReset();   // r739
   if (typeof bossJumpReset === 'function') bossJumpReset();   // r606
-  growthSpurtCapPenalty = 0;      // reset Growth Spurt's eroded Focus ceiling
-  growthSpurtMaxedThisRound = false;
+  growthSpurtCapPenalty = 0;      // Stretch Goal: what it took off the Focus Limit
+  stretchGoalHits = 0;            // r914: and how many times it has gone off
+  stretchGoalLevel = null;        // r915: once per level
   siphonMultX = 1;               // clear any pending Siphon charge
   slotBuffIdx = 0;               // the slot machines' rotating buff cursor (js/events-slots.js)
   recentEventIds = [];           // the event no-repeat memory is per run, not per session
@@ -537,6 +549,7 @@ function startGame() {
   // Six Suits (6) and Spectrum (7 colours) both dilute the deck enough that the
   // short flushes are playable from the start alongside the 5-card Flush.
   if (runSuitCount() >= 6) startKeys.push('flush3', 'flush4');
+  if (typeof lettersHandKeys === 'function') lettersHandKeys(startKeys);   // r897: Letters scores short flushes from the start
   if (typeof resetNaturalScaling === 'function') resetNaturalScaling();
   activeHands = new Set(startKeys);
   unlockedHands = new Set(startKeys);
@@ -594,7 +607,7 @@ function startGame() {
   deluxeOffers = {};
   bonusMult_tens = 0;
   bonusMult_compound = 0;
-  spadesRelentless = 0; relentlessBonus = 0; relentlessLvN = 0; relentlessLv = 0;
+  spadesRelentless = 0; relentlessBonus = 0; relentlessLvN = 0; relentlessLv = 0; fullEffortShort = 0;
   goalHandCards = null; goalHandHeld = [];
   bonusFocus_acorns  = 0;   // Acorns (per-game Focus accumulator)
   handsPlayedGame    = 0;   // Plan Ahead (per-game hand count)

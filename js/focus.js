@@ -413,20 +413,26 @@ function onFocusMaxed() {
     if (!animating && !falling) render();
     dropFlat = Math.max(dropFlat, BAL.release_valve.focus_drop); // lose 16 Focus (r346, was half)
   }
-  const _gs = hasKnack('growth_spurt');
+  // r914 Stretch Goal (owner): the Focus Limit drops by 3, then 6, then 9... (stretchGoalCost),
+  // all Focus is lost, and a Limit Break pick of three is queued for the level's end
+  // (crrScreen: after the payout, or a step of Flow's next reward chain). r915: once per
+  // level. It does nothing when the limit cannot drop that far.
+  const _gs = hasKnack('growth_spurt') && !stretchGoalUsed() && stretchGoalCanPay();
+  const _gsCost = _gs ? stretchGoalCost() : 0;
   if (_gs) {
-    // Each max lowers the ceiling by 5 (permanent, floored in focusCapNodes); the random
-    // limit is banked once and granted at round end (triggerLevelUp) if you maxed at all.
-    growthSpurtMaxedThisRound = true;
-    knackNotice('growth_spurt', `${knackName('growth_spurt')}: Focus Limit −${BAL.growth_spurt.cap_reduction}`);
+    stretchGoalHits++;
+    stretchGoalLevel = stretchGoalLevelKey();   // r915: once per level
+    const _when = (typeof crrScreen === 'function') ? crrScreen('limits') : '';
+    knackNotice('growth_spurt', `${knackName('growth_spurt')}: Focus Limit −${_gsCost}, Limit Break${_when}`);
   }
   if (keepFrac !== null || dropFlat > 0 || _gs) setTimeout(() => {
-    if (_gs) growthSpurtCapPenalty += BAL.growth_spurt.cap_reduction;
+    if (_gs) growthSpurtCapPenalty += _gsCost;
     const cap = focusCapNodes();
     let target = focusNodes;
     if (keepFrac !== null) target = Math.min(target, Math.floor(cap * keepFrac));
     if (dropFlat > 0) target = Math.min(target, Math.max(0, focusNodes - dropFlat));
-    target = Math.min(target, cap);                  // Growth Spurt may have lowered the ceiling
+    if (_gs) target = 0;                             // Stretch Goal: all Focus
+    target = Math.min(target, cap);                  // Stretch Goal has lowered the limit
     const amt = Math.max(0, focusNodes - target);
     if (amt > 0) removeFocus(amt);
     else { buildFocusMeter(); syncFocusMeterState(); } // cap shrank but nothing to drop - resync

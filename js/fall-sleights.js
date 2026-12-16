@@ -245,7 +245,8 @@ function identitySuit() {
   for (const d of descs) {
     if (!d) continue;
     const txt = String(d).replace(/<[^>]*>/g, '');
-    const hit = SUIT_WORDS.find(([, re]) => re.test(txt));
+    const hit = SUIT_WORDS.find(([s, re]) => re.test(txt)
+      || (typeof lettersOn === 'function' && lettersOn() && LETTER_COLOR_WORDS[s] && new RegExp('\\b' + LETTER_COLOR_WORDS[s] + '\\b', 'i').test(txt)));
     if (hit) return hit[0];
   }
   return null;

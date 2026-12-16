@@ -123,12 +123,12 @@ const TRICK_POOL = [
   { id:'suggestive',     name:'根回し',          tier:'epic',      tags:['retrigger','card','position','tricks','chance','line'], desc:"Cards scored in a marked row or column have a 35% chance to prime the Trick in the tray slot of that line's number" },
   { id:'coin_sword',     name:'Coin and the Sword',  tier:'rare',      tags:['credits','mult','card','position','chance','scores','line'], desc:'Cards scored in a marked row or column have a 10% chance to pay credits equal to the hand size and a 20% chance to score mult equal to 25% of your credits' },
   // ── r646 INSEPARABLE (js/inseparable.js): two owned Tricks fuse into one. Never offered; fused: true. ──
-  { id:'lie_up',         name:'Lie Up',              tier:'epic',      fused:true, tags:['pips','mult','card','position','scores'], desc:'Hands whose shape bends 2 times or fewer score +25 pips and +25 mult per card' },
+  { id:'lie_up',         name:'Lie Up',              tier:'epic',      fused:true, tags:['pips','mult','card','position','scores'], desc:'Hands whose shape bends no more than once score +15 pips and +15 mult per card' },
   // r651 (owner): 21 more. `acts` = the fused Trick stands in for both parts (hasTrick, their BAL row through TB(), their line); the rest have their own scoring.
   { id:'well_adjusted',  name:'Well Adjusted',       tier:'rare',      fused:true, tags:['pips','mult','hand','scores'], desc:'Every hand scores +20 pips and +20 mult' },
   { id:'right_place_time', name:'Right Place & Time', tier:'epic',     fused:true, acts:['rowcol_triple_pips','right_time'], tags:['pips','time','card','position','scores','line'], desc:'Cards scored in a marked row or column score +25 pips and pause the clock for 2s' },
-  { id:'short_circuit',  name:'Short Circuit',       tier:'epic',      fused:true, acts:['rowcol_mult','line_xpips'], tags:['mult','xpips','card','position','scores','line'], desc:'Cards scored in a marked row or column score +15 mult and ×1.2 pips' },
-  { id:'advanced_interrogation', name:'Advanced Interrogation', tier:'epic', fused:true, acts:['line_xmult','obligatory'], tags:['xmult','retrigger','card','position','tricks','chance','scores','line'], desc:"Cards scored in a marked row or column score ×1.2 mult and have a 25% chance to force-trigger the Trick in the tray slot of that line's number" },
+  { id:'short_circuit',  name:'Short Circuit',       tier:'epic',      fused:true, acts:['rowcol_mult','line_xpips'], tags:['mult','xpips','card','position','scores','line'], desc:'Cards scored in a marked row or column score +15 mult and ×1.5 pips' },
+  { id:'advanced_interrogation', name:'Advanced Interrogation', tier:'epic', fused:true, acts:['line_xmult','obligatory'], tags:['xmult','retrigger','card','position','tricks','chance','scores','line'], desc:"Cards scored in a marked row or column score ×1.5 mult and have a 25% chance to force-trigger the Trick in the tray slot of that line's number" },
   { id:'love_of_money',  name:'Love of Money',       tier:'epic',      fused:true, acts:['obsessed','interest'], tags:['xmult','xpips','card','suit','held','scores'], desc:'Each heart applies x mult equal to 1 + (credits / 100); score ×1 pips, +0.1 for every 10 credits you hold, up to ×3' },
   { id:'penny_perfect',  name:'Penny Perfect',       tier:'epic',      fused:true, retired:true, tags:['pips','mult','hand','discard','scaling','scores'], desc:'Every 9 cards discarded or played permanently adds +5 pips and +3 mult to this trick' },
   { id:'to_the_clouds',  name:'To the Clouds',       tier:'epic',      fused:true, acts:['tens_mult','nines_mult'], tags:['deck','mult','hand','rank','discard','scores','scaling','cost'], desc:'Scales +9 mult every time a 9 scores, then destroys that card. When acquired, adds 9 9s to your deck. Scales +3 more mult every time you discard or play a 9. When no 9s are left, this trick deletes itself' },
@@ -167,7 +167,9 @@ const TRICK_POOL = [
   { id:'middle_man',     name:'Middle Man',          tier:'rare',    desc:'Scales +3 mult every time you gain or lose credits during play', tags:['mult','hand','scores','scaling'] },
   { id:'rising_tide',    name:'inflation',         tier:'rare',    desc:'Scales +5 mult x the quarter every time you pass a level', tags:['mult','hand','level','scores','scaling'] },
   // ── Accumulating ──
-  { id:'compound_mult',  name:'Compound',            tier:'epic',      desc:'Scales +0.3 mult every time you play a hand', tags:['mult','hand','scores','scaling'] },
+  // r913 (owner): starts high, drops for good on every hand under the Hand Limit (fullEffortShort, js/trick-fx/hand-x.js). Working name.
+  { id:'full_effort',    name:'Giving 110%',         tier:'epic',      desc:'Hands score x3 mult. Drops x0.25 every time you play a hand with fewer cards than your Hand Limit, never under x1', tags:['xmult','hand','size','scores'] },
+  { id:'compound_mult',  name:'Compound',            tier:'common',    desc:'Scales +0.4 mult every time you play a hand', tags:['mult','hand','scores','scaling'] },
   { id:'acorns',         name:'Pé-de-Meia',              tier:'rare',      tags:['focus','hand','scaling'], desc:'Scales +0.025 Focus every time a card scores, starting at +0; adds its whole-number Focus each hand' },
   { id:'plan_ahead',     name:'Plan Ahead',          tier:'rare',      tags:['focus','hand'], desc:'Every 3rd hand adds Focus equal to 2x your average hands per level' },
   { id:'fives_discard',  name:'Nickel Saved',        tier:'rare',      tags:['pips','hand','rank','discard','scores','scaling'], desc:'Scales +5 pips every time you discard or play a 5' },
@@ -293,7 +295,7 @@ const TRICK_CATEGORIES = [
   { emoji:'🎯', ids:['study_hall','meditation','tunnel_vision','first_wind','rhythm','cull','expanse','kaleidoscope','flow_state','hyper_focus','overclock','release_valve','life_lessons','wellspring'] }, // Focus
   { emoji:'⭐', ids:['heartwood'] }, // Legendary misc
   { emoji:'🏆', ids:['employee_month'] }, // r802: the name's theme (an award); the Trophy Case knack's trophy
-  { emoji:'💎', ids:['obsessed','buried_treasure','relentless','patient_rulers','even_better','what_odds','critical','twinners','marathon','feelin_lucky'] }, // r359 multipliers
+  { emoji:'💎', ids:['full_effort','obsessed','buried_treasure','relentless','patient_rulers','even_better','what_odds','critical','twinners','marathon','feelin_lucky'] }, // r359 multipliers
   { emoji:'🐦', ids:['swift','cuckoo','woodpecker','hummingbird','albatross','vulture','phoenix','early_bird','night_owl','patience_reward','still_water','kingfisher'] }, // Birds (by name)
   { emoji:'3️⃣', ids:['third_down','ready_set_go','third_charm'] }, // 3-card hands
   { emoji:'4️⃣', ids:['four_eyes','four_horseman','wait_four_it','fours_perm'] }, // 4-card hands
@@ -385,12 +387,14 @@ function applyModeEntityFilter() {
   // draws and scores it, never offered again (Stand Up duplicated Stand-Up).
   const keep = TRICK_POOL_ALL.filter(t =>
     !t.retired && !(banned && banned.has(t.id)) && (!t.modes || t.modes.some(id => tags.has(id)))
+    && !(typeof lettersEntityBanned === 'function' && lettersEntityBanned(t.id))   // r897
     && !(typeof trickLocked === 'function' && trickLocked(t.id))   // r706: a locked Trick is never offered
   );
   TRICK_POOL.length = 0;
   keep.forEach(t => TRICK_POOL.push(t));
 }
 function trickBannedInMode(id) {
+  if (typeof lettersEntityBanned === 'function' && lettersEntityBanned(id)) return true;   // r897
   if (typeof climbActive === 'function' && climbActive()) return CLIMB_BANNED_TRICKS.has(id);
   return isNumericMode() && NUMERIC_BANNED_TRICKS.has(id);
 }

@@ -33,6 +33,7 @@ function crrReset() { crPending = null; crInterestBoost = null; crBossGoalMult =
 
 function crHard(q) { return !!(q && q.ladder && q.ladder[0] && q.ladder[0].d >= CR_BONUS_D); }
 function crrRewardFor(q) {
+  if (q && q.src === 'flow' && typeof crFlowFlat === 'function' && crFlowFlat()) return 'reward';   // r900: Flow's cards all pay +1 reward
   const cls = crHard(q) ? 'hard' : 'std';
   const d = (typeof deptChallengePay === 'function') ? deptChallengePay(cls) : null;
   if (d && CRR[d]) return d;
@@ -231,6 +232,17 @@ const CRR = {
     penSay: '-8 credits', penTo: 'credits', penLabel: '-8',
     penCan: () => true,
     take() { coins = Math.max(0, coins - 8); updateCoinsUI(); },
+  },
+  // r900 (owner): Flow's one payout. The reward itself is a step of the level-up's chain
+  // (crTakeFlowBonus, read by flowrMaybeStart), of a random kind like any other.
+  reward: {
+    n: [1, 1], face: ['+1', '+1', 'REWARD'],
+    say: () => '+1 reward when this level ends',
+    can: () => typeof flowActive === 'function' && flowActive(),
+    give(t, ctx) { const st = crFlowState(); st.bonus = (st.bonus || 0) + 1; if (ctx.el) crrFly(ctx.el, 'level', '+1'); return ''; },
+    penSay: `-${CR_FLOW_FAIL} credits`, penTo: 'credits', penLabel: `-${CR_FLOW_FAIL}`,
+    penCan: () => true,
+    take() { coins = Math.max(0, coins - CR_FLOW_FAIL); updateCoinsUI(); },
   },
   time: {
     n: [15, 30], face: ['+15s', '+30s', ''],

@@ -72,7 +72,7 @@ function renderTrickGamble() {
   s.tgEls = trickGambleChoices().map(t => {
     const em = (typeof trickEmoji === 'function') ? trickEmoji(t) : '✦';
     const el = makeChoiceEl({ tile: { entity: 'trick', id: t.id, emoji: em, label: t.name }, rarity: t.tier, name: t.name,
-      desc: `v${entityTierOf(t.id) + 1}.0 → v${Math.min(IMPROVE_MAX_TIER, entityTierOf(t.id) + 2) + 1}.0`,
+      desc: `v${entityTierOf(t.id) + 1}.0 → v${Math.min(improveMaxTier(t.id), entityTierOf(t.id) + 2) + 1}.0`,
       onClick: () => {
         if (s.tgDone) return;
         const at = s.tgPicks.indexOf(t);

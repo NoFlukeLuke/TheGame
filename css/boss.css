@@ -126,28 +126,28 @@
 }
 #boss-preamble .bp-sigil::after { animation-delay: 1.7s; }
 #boss-preamble .bp-eyebrow {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 3px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 3px;
   color: rgba(255,120,120,0.7); text-transform: uppercase;
 }
 #boss-preamble .bp-name {
-  font-family: 'Cinzel', serif; font-weight: 900; font-size: 19px; letter-spacing: 3px;
+  font-family: var(--f-head); font-weight: 900; font-size: 19px; letter-spacing: 3px;
   color: #ff7b7b; text-shadow: 0 0 14px rgba(192,57,43,0.7);
 }
 #boss-preamble .bp-flavor {
-  font-family: 'Crimson Pro', serif; font-style: italic; font-size: 12px;
+  font-family: var(--f-body); font-style: italic; font-size: 12px;
   color: rgba(240,230,200,0.6); margin-top: -4px;
 }
 #boss-preamble .bp-brief {
-  font-family: 'Crimson Pro', serif; font-size: 13px; line-height: 1.45;
+  font-family: var(--f-body); font-size: 13px; line-height: 1.45;
   color: rgba(240,230,200,0.9); max-width: 330px;
 }
 #boss-preamble .bp-obj {
-  font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-size: 10px; letter-spacing: 1px;
   color: var(--gold); border-top: 1px solid rgba(255,120,120,0.25); padding-top: 7px; margin-top: 2px;
 }
 #boss-preamble .bp-go {
   margin-top: 6px; cursor: var(--cur-pointer, pointer);
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 3px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 11px; letter-spacing: 3px;
   padding: 9px 24px; border-radius: 5px; color: #1a0606;
   background: linear-gradient(180deg, #ff8a8a, #d63a3a);
   border: 1px solid #ff9d9d;
@@ -163,7 +163,7 @@ html.skin-machine #boss-preamble.bp-console {
   border-radius: 8px; border: 1px solid #000;
   background: radial-gradient(ellipse at center, #17240f 0%, #0a0d06 82%);
   box-shadow: inset 0 0 24px rgba(0,0,0,.8), inset 0 0 0 1px rgba(76,107,47,.46), inset 0 0 0 3px rgba(0,0,0,.55), inset 0 0 0 4px rgba(76,107,47,.24), 0 0 0 2px #0008;
-  font-family: 'VT323 Local', 'VT323', monospace; color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
+  font-family: var(--f-text); color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55);
   overflow: auto; scrollbar-width: thin; scrollbar-color: var(--am-dim) transparent;
 }
 html.skin-machine #boss-preamble.bp-console .bp-x { color: var(--am); border-color: var(--am-dim); background: transparent; font-family: inherit; z-index: 6; }
@@ -250,7 +250,7 @@ html.skin-machine #boss-preamble.bp-console #boss-trick-pools { font-family: inh
    the panel chrome is scoped off it. */
 
 #stage.landscape .payout-title {
-  font-family: 'Orbitron', sans-serif !important; font-weight: 800;
+  font-family: var(--f-head) !important; font-weight: 800;
   font-size: 10px !important; letter-spacing: 5px !important;
   color: var(--c-cyan, #16c8d8) !important;
   text-shadow: 0 0 12px rgba(22,200,216,0.5);
@@ -260,11 +260,11 @@ html.skin-machine #boss-preamble.bp-console #boss-trick-pools { font-family: inh
 #stage.landscape .payout-title::after {
   content: 'REMITTANCE ADVICE · LETHE CORP';
   display: block; margin-top: 4px;
-  font-family: 'Share Tech Mono', monospace; font-weight: 400;
+  font-family: var(--f-ui); font-weight: 400;
   font-size: 7px; letter-spacing: 2px; color: rgba(244,236,214,0.3);
 }
 #stage.landscape .payout-tab {
-  font-family: 'Share Tech Mono', monospace !important; font-size: 8px !important;
+  font-family: var(--f-ui) !important; font-size: 8px !important;
   letter-spacing: 2px !important; border-radius: 3px !important;
   border-color: rgba(22,200,216,0.28) !important;
 }
@@ -276,16 +276,16 @@ html.skin-machine #boss-preamble.bp-console #boss-trick-pools { font-family: inh
   border-bottom: 1px dashed rgba(244,236,214,0.10);
   padding-bottom: 5px; margin-bottom: 5px;
 }
-#stage.landscape .pl-name  { font-family: 'Share Tech Mono', monospace !important; font-size: 11px !important; letter-spacing: 1px; color: var(--cream, #f4ecd6) !important; }
-#stage.landscape .pl-desc  { font-family: 'Share Tech Mono', monospace !important; font-size: 8px !important; color: rgba(244,236,214,0.36) !important; letter-spacing: .5px; }
-#stage.landscape .pl-coins { font-family: 'Share Tech Mono', monospace !important; font-weight: 700; color: var(--c-mint, #35d59b) !important; }
-#stage.landscape .pl-clock { font-family: 'Share Tech Mono', monospace !important; color: rgba(244,236,214,0.5) !important; }
+#stage.landscape .pl-name  { font-family: var(--f-ui) !important; font-size: 11px !important; letter-spacing: 1px; color: var(--cream, #f4ecd6) !important; }
+#stage.landscape .pl-desc  { font-family: var(--f-ui) !important; font-size: 8px !important; color: rgba(244,236,214,0.36) !important; letter-spacing: .5px; }
+#stage.landscape .pl-coins { font-family: var(--f-ui) !important; font-weight: 700; color: var(--c-mint, #35d59b) !important; }
+#stage.landscape .pl-clock { font-family: var(--f-ui) !important; color: rgba(244,236,214,0.5) !important; }
 #stage.landscape .pl-sym   { color: var(--c-yellow, #ffce2b) !important; }
 #stage.landscape .payout-divider { background: linear-gradient(90deg, transparent, var(--c-cyan, #16c8d8), transparent) !important; opacity: .5; }
-#stage.landscape .pt-label { font-family: 'Orbitron', sans-serif !important; font-size: 10px !important; letter-spacing: 3px !important; color: rgba(244,236,214,0.55) !important; }
-#stage.landscape .pt-coins { font-family: 'Share Tech Mono', monospace !important; font-weight: 700; color: var(--c-yellow, #ffce2b) !important; text-shadow: 0 0 12px rgba(255,206,43,0.45); }
+#stage.landscape .pt-label { font-family: var(--f-ui) !important; font-size: 10px !important; letter-spacing: 3px !important; color: rgba(244,236,214,0.55) !important; }
+#stage.landscape .pt-coins { font-family: var(--f-ui) !important; font-weight: 700; color: var(--c-yellow, #ffce2b) !important; text-shadow: 0 0 12px rgba(255,206,43,0.45); }
 #stage.landscape .payout-valued-btn {
-  font-family: 'Orbitron', sans-serif !important; font-weight: 700;
+  font-family: var(--f-ui) !important; font-weight: 700;
   font-size: 10px !important; letter-spacing: 3px !important;
   color: #06110f !important; border-radius: 4px !important;
   background: linear-gradient(180deg, #6fe6d2, #35b9a4) !important;
@@ -293,7 +293,7 @@ html.skin-machine #boss-preamble.bp-console #boss-trick-pools { font-family: inh
   box-shadow: 0 0 16px -3px rgba(53,213,155,0.7);
 }
 #stage.landscape .payout-ff-btn {
-  font-family: 'Share Tech Mono', monospace !important;
+  font-family: var(--f-ui) !important;
   color: var(--c-cyan, #16c8d8) !important;
   border-color: rgba(22,200,216,0.4) !important;
 }
@@ -360,7 +360,7 @@ html.skin-machine #boss-preamble.bp-console #boss-trick-pools { font-family: inh
   position: absolute; left: 0; right: 0; top: 50%;
   transform: translateY(-72px);
   text-align: center; opacity: 0;
-  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  font-family: var(--f-ui); font-weight: 700;
   font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
   color: #ff8b7a;
   text-shadow: 0 0 12px rgba(192, 57, 43, 0.95), 0 2px 3px #000, 0 0 3px #000;
@@ -373,7 +373,7 @@ html.skin-machine #boss-preamble.bp-console #boss-trick-pools { font-family: inh
 #boss-approach-fx .ba-count {
   position: absolute; inset: 0; display: none;
   align-items: center; justify-content: center;
-  font-family: 'Cinzel', serif; font-weight: 900; font-size: 84px; line-height: 1;
+  font-family: var(--f-ui); font-weight: 900; font-size: 84px; line-height: 1;
   color: rgba(240, 230, 200, 0.92);
   text-shadow: 0 0 26px rgba(192, 57, 43, 0.95), 0 4px 10px rgba(0, 0, 0, 0.7);
 }

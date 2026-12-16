@@ -47,6 +47,8 @@ let bossInteractMultV  = 1;          // interact-cost multiplier (The Tollman)
 let bossPlayCostAdded  = 0;          // seconds this boss added to the play cost
 let bossGoalRatchet    = 0;          // fraction the objective grows per interact (The Ratchet)
 let bossInteractFee    = 0;          // credits charged per interact (The Turnstile)
+let bossMultDrag       = 0;          // fraction of mult lost per interact (The Micromanager, r913)
+let bossMultDragN      = 0;          // swaps and discards used this boss level
 let bossRedactedHand   = null;       // hand type marked down this round (The Redaction)
 let bossRedactedMult   = 1;          // what it is multiplied by
 let bossMarkEveryN     = 0;          // The Marker: 1 card in N is silently marked (0 = off)
@@ -207,6 +209,12 @@ function bossOnInteract(kind) {
     showMessage(`Objective ${before.toLocaleString()} → ${roundGoal.toLocaleString()}`, 'var(--red)');
     if (typeof updateBossObjectiveUI === 'function') updateBossObjectiveUI();
     if (typeof updateScoreUI === 'function') updateScoreUI();
+  }
+
+  // The Micromanager (r913): each interaction multiplies the mult of every hand from here on.
+  if (bossMultDrag) {
+    bossMultDragN++;
+    showMessage(`Mult x${bossDragMult().toFixed(2)}`, 'var(--red)');
   }
 
   // The Turnstile: a flat fee per interaction. Since r216 it is a REAL toll -
@@ -683,6 +691,15 @@ function bossPlayFeeFor(cardCount) {
   return Math.max(1, Math.round(cardCount * bossPlayFeeCards * bossMagScale()));
 }
 
+// ── THE MICROMANAGER (r913) ──────────────────────────────────────────────────
+// Every swap and discard this level is one more x(1 - rate) on a hand's mult, compounding, so it
+// never reaches 0. Counted in bossOnInteract; read-only in calcScore.
+function bossDragMult() {
+  if (!bossActive || !bossMultDrag || !bossMultDragN) return 1;
+  if (typeof bossEffectsIgnored === 'function' && bossEffectsIgnored()) return 1;
+  return Math.pow(Math.max(0, 1 - bossMultDrag * bossMagScale()), bossMultDragN);
+}
+
 // ── THE GRIND ────────────────────────────────────────────────────────────────
 // A hand type pays less every time you repeat it, and only forgets after five
 // other hands. Read-only in calcScore; the history is pushed from playHand.
@@ -995,6 +1012,9 @@ function applyBossEffectModifier(mod, params) {
     case 'interact_fee':
       bossInteractFee = params.fee || 3;
       return true;
+    case 'mult_drag':
+      bossMultDrag = params.rate || 0.15; bossMultDragN = 0;
+      return true;
     case 'discard_curse':
       bossMarkEveryN = Math.max(2, Math.round((params.everyNthCard || 10) / bossMagScale()));
       bossMarkCounter = 0;
@@ -1117,7 +1137,7 @@ function clearBossEffects() {
   bossTimeFromFocus = false; _bossTimeDebt = 0;
   if (bossPlayCostAdded) { playHandCostThisRound = Math.max(0, (playHandCostThisRound || 0) - bossPlayCostAdded); bossPlayCostAdded = 0; }
   bossInteractMultV = 1;
-  bossGoalRatchet = 0; bossInteractFee = 0;
+  bossGoalRatchet = 0; bossInteractFee = 0; bossMultDrag = 0; bossMultDragN = 0;
   bossRedactedHand = null; bossRedactedMult = 1;
   bossRedactedFamily = null; bossRedactBag = []; bossRedactUntil = 0; bossRedactHold = 90;
   // ── the r217 roster ──

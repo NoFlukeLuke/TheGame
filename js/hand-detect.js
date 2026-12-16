@@ -65,6 +65,7 @@ function isConnected(cells) {
 function selCountForCap() { return selected.filter(([r, c]) => gridData[r]?.[c]?._curseCard !== 'pest').length; }
 function getReachable() {
   if (selected.length === 0) return null; // all reachable
+  if (typeof freeAssocOn === 'function' && freeAssocOn()) return null;   // r897: Free Association, any card in any order
   const reachable = new Set(selected.map(([r,c])=>`${r}-${c}`));
   const _royals = royalReachCells();
   selected.forEach(([r,c]) => reachNeighbors(r, c, _royals).forEach(([nr,nc]) => {
@@ -266,6 +267,8 @@ function findBestHand(cells) {
   cells = cells.filter(([r,c]) => gridData[r][c] !== null);
   cells = cells.filter(([r,c]) => gridData[r][c]._curseCard !== 'pest');   // r726: Pestilence rides along, never in the hand (js/horsemen.js)
   if (cells.length < 2) return null;
+  // r897: Free Association lets the taps wander, so the group must be joined up before it is a hand.
+  if (typeof freeAssocLoose === 'function' && freeAssocLoose(cells)) { lastKickerRefusal = null; return null; }
 
   // Sleights: wild sleights get a temporary rank/suit and join detection; a
   // TINKERED sleight (given a real identity at the Mart's Tinker bench, r175)
@@ -336,7 +339,7 @@ function findBestHand(cells) {
     const rawScore = calcScore(hand, _hc);
     restoreWilds();
     lastKickerRefusal = null;
-    return _withTagalongs({ hand, handCells: _hc, penaltyCells: [],
+    return _withTagalongs({ hand, handCells: _hc, penaltyCells: [], word: _whole.word || '',   // r897: the word, in a Letters run
                             rawScore, penaltyPips: 0, finalScore: Math.max(0, rawScore) });
   }
   // ── r652 (owner): WHAT YOU SELECTED IS A HAND OR IT DOES NOT PLAY ──
@@ -786,6 +789,17 @@ function handComponentsFor(cells) {
   // the pulled cells added to the list, and its answer carries `cells`, the list
   // with the pulled cells in it, for findBestHand to play.
   if (typeof stkPullSearch === 'function' && !_stkSearching && stkPullOn() && cells && !cells.some(cellIsPulled)) return stkPullSearch(cells);
+  // r897 (Letters): a hand is a word, spelled in tap order. js/letters.js names it
+  // in the game's own hand names (a Run, a Set, a Flush on top); there are no kickers.
+  if (typeof lettersOn === 'function' && lettersOn()) {
+    if (!cells || !cells.length) return null;
+    const _lk = 'W' + (lettersAnyOrder() ? 'a' : 'o') + (lettersWordsReady() ? 1 : 0) + ((typeof activeHands !== 'undefined' && activeHands) ? activeHands.size : 0) + '|' + _compKey(cells);
+    if (_compCache.has(_lk)) return _compCache.get(_lk);
+    if (_compCache.size > 4000) _compCache.clear();
+    const _lr = lettersComponents(cells);
+    _compCache.set(_lk, _lr);
+    return _lr;
+  }
   // POKER SQUARES NAMES ITS OWN HANDS AND LAYERS NOTHING. A line there is five
   // cards scored as one real poker hand, kickers included, so a component list
   // would both pay for the same cards twice (the flush overlay ignores

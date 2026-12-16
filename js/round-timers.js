@@ -27,7 +27,7 @@ function showSuitEffect(text, color) {
     : '0 0 12px rgba(255,255,255,0.3)';
   const el = document.createElement('div');
   el.style.cssText = `position:fixed;top:46%;left:50%;transform:translate(-50%,-50%);
-    font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:${color};
+    font-family:var(--f-ui);font-size:22px;font-weight:700;color:${color};
     text-shadow:${shadow};pointer-events:none;z-index:499;opacity:0;`;
   el.textContent = text;
   document.body.appendChild(el);
@@ -106,6 +106,7 @@ function startRoundTimer(opts) {
     if (quotaIntroHold) return;  // the Line Quotas explainer card is up (js/level-types.js)
     if (typeof improveAnimRunning === 'function' && improveAnimRunning()) return;   // r671: an improvement screen covers the board
     if (match3NoTimer()) return; // Zen / infinite dev mode: the clock never runs down
+    if (typeof flowCapTick === 'function' && flowCapTick()) return;   // r900: Flow's level cap sends the run to its review (js/flow-mode.js)
     // One clock, one tick (r205). Under Time Dilation (the_metronome) bossClockStep() returns the
     // live Focus multiplier instead of 1, with a fractional carry so x1.4 really
     // costs 1.4s/s rather than rounding away.

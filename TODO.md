@@ -111,6 +111,43 @@ debuff you cannot refuse, none of it chosen. Worth bringing back only if the pai
 **tailored** - the debuff aimed at what the two Tricks are for, so the catch is legible
 before you accept it.
 
+## 0f. FUSED LINE TRICKS ON TWO LINES - parked, to try later (owner, r898)
+Today (r651, as designed): a fused line Trick keeps ONE line (the first part's in tray order) and
+pays both parts' bonuses at full strength on it. The owner is playing it this way first. If it
+feels like a loss of coverage, the alternative to try:
+- Keep BOTH parts' lines; every card on either line gets both bonuses, each at two thirds.
+- Flat numbers x2/3: Short Circuit +10 mult (was +15); Right Place & Time about +17 pips (was +25)
+  and a 1s pause (was 2s).
+- Multipliers: only the part above x1 is cut: x1.5 -> x1.33 (Short Circuit's pips, Advanced
+  Interrogation's mult).
+- Chances: Obligatory's force 25% -> about 17%.
+- Lidar: the sure replay stays (a replay cannot be cut by a third); the second-replay chance
+  67% -> about 45%.
+- The cell where the two lines cross pays once.
+- v6: a fused Trick already has two lines, so its v6 is a third line or a bigger number instead.
+- Short Circuit's pips and Advanced Interrogation's mult were left at x1.2 when Live Wire and
+  High Voltage went to x1.5 (r817); both are x1.5 since r901.
+
+## 0g. MULTI-WORD KEY LABELS IN EVENTS - shorten them (owner, r907: "remind me later")
+
+The owner asked to be reminded to look at the event options that put more than one word on a
+key. A key holds about 7 letters standing on DISCARD and PLAY and about 4 on SWAP; since r907 a
+longer label stands in two or three columns, which fits but reads worse than one word. The
+labels today, for the owner to reword (the owner writes all game text):
+
+- On PLAY: TAKE IT, WALK AWAY, OPEN THE GRID, CHOOSE CARDS, PICK N MORE, NO MORE PULLS.
+- On DISCARD: TAKE NOTHING, FACE THEM, LEAVE AS IT IS.
+- End of run, on PLAY: PLAY AGAIN, BACK TO BUILDS. The Schedule, on PLAY: CLOCK IN.
+
+## 0h. THE UPGRADE CAPS - explain them the first time an upgrade is offered (owner, r908)
+
+Owner: the first time an option to upgrade something appears (not in the walkthrough), say it once:
+Tricks upgrade to v5, Sleights to v4, each Knack has its own count (some 0, some 5). Waits for the
+Sleight and Knack caps to be real (today only Tricks are capped, `UPGRADE_MAX_TIER` in js/improve.js);
+read the numbers from that table, never type them. Candidate sites: the Balance Sheet's upgrade tile,
+the store's upgrade shelf, Flow's UPGRADE step, Spin to Upgrade. The owner's upgrade triage page
+(CLAUDE.md r908) is where the Sleight and Knack ladders get settled.
+
 ## 1. THE SCHEDULE - the owner's plan, in chunks (r656)
 
 The 4 x 4 to-do list shipped in r655 and its line items (idea 1) in r656. The owner's verdicts
@@ -297,7 +334,7 @@ Ideas raised and deliberately not built, kept because they are still good:
   MONEY_AND_SELLING.md (r709) lists what exists and ten ideas for each, for the owner to pick.
 
 
-## 9. THE GRID IN EVENTS AND THE STORE (owner, r897) - ideas, nothing built
+## 9. THE GRID IN EVENTS AND THE STORE (owner, r921) - ideas, nothing built
 
 The grid is the same size everywhere and the owner likes that. Three places to use it more:
 
@@ -314,4 +351,4 @@ The grid is the same size everywhere and the owner likes that. Three places to u
   is a 6x6 store: overwhelming, and on a phone the tiles are 44 px wide. Owner's lean: cap the
   store (5x5 is the most a phone should show) and let Personal Development raise it ("raising
   the grid twice also raises the store by 1"). Open: whether the cap is the same on a desktop.
-  r897 only made small tiles tidier (price chip, arrow, card face); it did not cap anything.
+  r921 only made small tiles tidier (price chip, arrow, card face); it did not cap anything.

@@ -1064,11 +1064,28 @@ function showCardTooltip(r, c, always) {
 }
 
 // Touch: tap-and-hold shows the tooltip. Desktop: hover shows it (no click-and-hold).
+// r918 (owner): an ordinary card's tooltip needs CARD_HOVER_TIP_MS of hover on a mouse.
+// A Sleight's still shows at once (it is how you read what the Sleight does). One
+// timer for the board: entering another card, leaving, or pressing a button drops it.
+const CARD_HOVER_TIP_MS = 2000;
+let _cardHoverTimer = null;
+function cardHoverTipCancel() { if (_cardHoverTimer) { clearTimeout(_cardHoverTimer); _cardHoverTimer = null; } }
+function cardHoverTipArm(el, r, c) {
+  cardHoverTipCancel();
+  const card = (typeof gridData !== 'undefined' && gridData[r]) ? gridData[r][c] : null;
+  if (card && card._isSleight) { showCardTooltip(r, c); return; }
+  _cardHoverTimer = setTimeout(() => {
+    _cardHoverTimer = null;
+    // render() may have rebuilt the card, or the pointer may have gone without a leave event.
+    if (!el.isConnected || !el.matches(':hover')) return;
+    showCardTooltip(r, c);
+  }, CARD_HOVER_TIP_MS);
+}
 function attachLongPress(el, r, c) {
   let timer = null, longFired = false;
   const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
   const start = (e) => {
-    if (e.pointerType === 'mouse') return; // desktop uses hover, not click-and-hold
+    if (e.pointerType === 'mouse') { cardHoverTipCancel(); return; } // desktop uses hover, not click-and-hold; a press is not a read
     longFired = false;
     timer = setTimeout(() => {
       longFired = true;
@@ -1080,8 +1097,8 @@ function attachLongPress(el, r, c) {
   el.onpointerup    = cancel;
   // Desktop hover in/out shows & hides the tooltip (only when no button is held -
   // a held button means a swipe-select is in progress, not a hover).
-  el.onpointerenter = (e) => { if (e.pointerType === 'mouse' && e.buttons === 0) showCardTooltip(r, c); };
-  el.onpointerleave = (e) => { cancel(); if (e.pointerType === 'mouse') hideCardTooltip(); };
+  el.onpointerenter = (e) => { if (e.pointerType === 'mouse' && e.buttons === 0) cardHoverTipArm(el, r, c); };
+  el.onpointerleave = (e) => { cancel(); if (e.pointerType === 'mouse') { cardHoverTipCancel(); hideCardTooltip(); } };
   const prev = el.onclick;
   el.onclick = (e) => {
     if (longFired) { longFired = false; e.stopPropagation(); return; }

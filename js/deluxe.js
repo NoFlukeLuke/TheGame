@@ -18,7 +18,7 @@ function deluxeRoll(id) {
   const B = BAL.deluxe_subscription;
   if (Math.random() >= B.chance) return 0;
   let n = 1;
-  while (B.chance2 > 0 && entityTierOf(id) + n < IMPROVE_MAX_TIER && Math.random() < B.chance2) n++;
+  while (B.chance2 > 0 && entityTierOf(id) + n < improveMaxTier(id) && Math.random() < B.chance2) n++;
   return n;
 }
 // Called on every entity draw. A fresh roll replaces the last one for that id.
@@ -26,7 +26,7 @@ function deluxeNote(x) {
   if (!x || !x.id || !deluxeKind(x.id)) return;
   const n = deluxeRoll(x.id);
   if (n > 0) if (typeof entityPing === 'function') entityPing('knack', 'deluxe_subscription');
-  if (n > 0) deluxeOffers[x.id] = Math.min(IMPROVE_MAX_TIER, entityTierOf(x.id) + n);
+  if (n > 0) deluxeOffers[x.id] = Math.min(improveMaxTier(x.id), entityTierOf(x.id) + n);
   else delete deluxeOffers[x.id];
 }
 // The tier a tile draws: an offer's Deluxe tier, else the entity's own.

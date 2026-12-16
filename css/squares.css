@@ -68,7 +68,7 @@
 #sq-round { display: none; }
 #stage.squares-mode #sq-round {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-family: 'Share Tech Mono', monospace; line-height: 1.1;
+  font-family: var(--f-ui); line-height: 1.1;
 }
 #sq-round .sqr-l { font-size: 8px; letter-spacing: 2px; color: var(--cream-dim); opacity: 0.8; }
 #sq-round .sqr-v { font-size: 13px; letter-spacing: 1px; color: var(--gold); }
@@ -129,7 +129,7 @@
   width: var(--smw, 22px); height: var(--smh, 29px);
   background: var(--card-bg); border: 1.5px solid #111; border-radius: 2px;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 1px 2px; font-family: 'Crimson Pro', serif; font-weight: 600; color: #111;
+  padding: 1px 2px; font-family: var(--f-body); font-weight: 600; color: #111;
 }
 /* A MINI DOES NOT GET THE ROTATED BOTTOM INDEX. At full size that upside-down
    corner is the real playing-card convention; at 20px it is an illegible smudge
@@ -138,7 +138,7 @@
 .sq-ms { font-size: var(--sfs, 9px); line-height: 1; align-self: flex-end; }
 .sq-mini.blank { background: transparent; border: none; box-shadow: none; }
 .sq-empty {
-  font-family: 'Share Tech Mono', monospace; font-size: 8px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-size: 8px; letter-spacing: 1px;
   color: var(--cream-dim); opacity: 0.7; align-self: center; margin: auto;
 }
 /* THE DRAG GHOST (r375). Not a thumbnail of the tile - the CARDS, at the board's
@@ -157,7 +157,7 @@
 .sq-ghost {
   position: absolute; border-radius: 5px; pointer-events: none; z-index: 3;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-family: 'Crimson Pro', serif; font-weight: 600; font-size: 13px;
+  font-family: var(--f-body); font-weight: 600; font-size: 13px;
 }
 .sq-ghost.ok  { background: rgba(90,158,90,0.24); border: 1px solid var(--green); color: #d8f0d8; }
 .sq-ghost.bad { background: rgba(192,57,43,0.26); border: 1px solid var(--red); }
@@ -179,7 +179,7 @@
 }
 .sq-lbtn {
   position: absolute; z-index: 9; cursor: var(--cur-pointer, pointer);
-  font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-size: 9px; letter-spacing: 1px;
   padding: 2px 4px; border-radius: 4px;
   border: 1px solid var(--gold-dim); background: #15120d; color: var(--gold);
   transition: all 0.12s;
@@ -200,16 +200,16 @@
   white-space: nowrap;
 }
 .sq-schip .sq-scn {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 9px; letter-spacing: 1.6px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 9px; letter-spacing: 1.6px;
   text-transform: uppercase; color: var(--gold); line-height: 1;
 }
 .sq-schip .sq-scv {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 13px; letter-spacing: 1px;
   line-height: 1;
 }
 #sq-banner {
   position: absolute; left: 0; right: 0; top: -2px; text-align: center; z-index: 12;
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 10px; letter-spacing: 2.5px;
+  font-family: var(--f-head); font-weight: 700; font-size: 10px; letter-spacing: 2.5px;
   text-transform: uppercase; color: var(--gold); pointer-events: none;
   text-shadow: 0 0 10px rgba(201,168,76,0.7), 0 2px 3px #000;
   opacity: 0; transition: opacity 0.16s;
@@ -235,12 +235,12 @@
 .sq-cd {
   position: absolute; top: -3px; right: -3px; font-size: 6px; line-height: 1.5;
   padding: 0 2px; border-radius: 3px; background: #a25cd8; color: #fff;
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
 }
 
 /* ── The three buttons ────────────────────────────────────────────────── */
 #btn-play.sq-confirm small, #btn-discard.sq-discard small {
-  display: block; font-family: 'Share Tech Mono', monospace; font-size: 6px;
+  display: block; font-family: var(--f-ui); font-size: 6px;
   letter-spacing: 0.5px; text-transform: none; opacity: 0.75; margin-top: 3px;
 }
 #swap-indicator.sq-end {
@@ -250,8 +250,8 @@
 #swap-indicator.sq-end:hover { background: var(--gold); color: #0e0c0a; }
 #swap-indicator.sq-end.sq-off { opacity: 0.35; cursor: var(--cur-no, not-allowed); border-color: var(--border); color: var(--cream-dim); }
 #swap-indicator.sq-end.sq-off:hover { background: #1a1510; color: var(--cream-dim); }
-.sq-endw { font-family: 'Cinzel', serif; font-size: 9px; letter-spacing: 1px; }
-.sq-ends { font-family: 'Share Tech Mono', monospace; font-size: 6px; opacity: 0.8; }
+.sq-endw { font-family: var(--f-ui); font-size: 9px; letter-spacing: 1px; }
+.sq-ends { font-family: var(--f-ui); font-size: 6px; opacity: 0.8; }
 
 /* ── The console. #event-panel's chrome, verbatim - indigo wash, plastic
       ring, scanlines, a sticky marquee bar with three idle lamps. ──────── */
@@ -280,7 +280,7 @@
   background-color: #17162a;
 }
 .sq-eyebrow {
-  font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 4px;
+  font-family: var(--f-ui); font-size: 9px; letter-spacing: 4px;
   text-transform: uppercase; color: #b39cf5; text-shadow: 0 0 10px rgba(179,156,245,0.6);
 }
 .sq-lamps { display: flex; gap: 5px; }
@@ -292,12 +292,12 @@
 .sq-lamps i:nth-child(3) { animation-delay: 0.7s; }
 @keyframes sq-lamp { 0%,100% { opacity: 0.22; } 50% { opacity: 0.95; } }
 .sq-title {
-  font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: 2.5px;
+  font-family: var(--f-head); font-weight: 800; font-size: 18px; letter-spacing: 2.5px;
   text-transform: uppercase; color: #fff; text-align: center; margin-bottom: 5px;
   text-shadow: 0 0 14px rgba(179,156,245,0.75), 0 2px 3px #000;
 }
 .sq-lead {
-  font-family: 'Crimson Pro', serif; font-size: 13px; line-height: 1.5;
+  font-family: var(--f-body); font-size: 13px; line-height: 1.5;
   color: rgba(240,230,200,0.72); text-align: center; max-width: 430px; margin-bottom: 14px;
 }
 .sq-lead:empty { margin-bottom: 0; }
@@ -309,7 +309,7 @@
 }
 .sq-foot:empty { display: none; }
 .sq-btn {
-  font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+  font-family: var(--f-ui); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
   padding: 9px 18px; border-radius: 6px; cursor: var(--cur-pointer, pointer); border: 1px solid #3a3560;
   background: rgba(140,110,230,0.10); color: #cbbcf7; transition: all 0.12s;
 }
@@ -323,8 +323,8 @@
   background: #100e1d; cursor: var(--cur-pointer, pointer); transition: all 0.14s;
 }
 .sq-opt:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 0 24px -6px rgba(201,168,76,0.6); }
-.sq-on { font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; color: var(--gold); margin-bottom: 8px; }
-.sq-od { font-family: 'Crimson Pro', serif; font-size: 12.5px; line-height: 1.5; color: rgba(240,230,200,0.75); }
+.sq-on { font-family: var(--f-ui); font-weight: 700; font-size: 13px; letter-spacing: 2px; color: var(--gold); margin-bottom: 8px; }
+.sq-od { font-family: var(--f-body); font-size: 12.5px; line-height: 1.5; color: rgba(240,230,200,0.75); }
 /* THREE OPTIONS, NOT TWO (r311). .sq-opts is a plain flex row sized for the
    two-option mode console; a third makes each ~190px on a 620px panel and about
    110px on a phone, which is narrower than the longest unbreakable word in the
@@ -341,20 +341,20 @@
   text-align: center; box-shadow: 0 0 30px -8px rgba(201,168,76,0.55);
 }
 .sq-bi {
-  font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 30px; line-height: 1;
+  font-family: var(--f-ui); font-weight: 800; font-size: 30px; line-height: 1;
   color: var(--gold); margin-bottom: 10px; text-shadow: 0 0 16px rgba(201,168,76,0.7);
 }
 .sq-bn {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 13px; letter-spacing: 2px;
   text-transform: uppercase; color: #fff; margin-bottom: 7px;
 }
 .sq-bd {
-  font-family: 'Crimson Pro', serif; font-size: 12.5px; line-height: 1.5;
+  font-family: var(--f-body); font-size: 12.5px; line-height: 1.5;
   color: rgba(240,230,200,0.78);
 }
 
 .sq-report {
-  font-family: 'Share Tech Mono', monospace; font-size: 11.5px; line-height: 1.65;
+  font-family: var(--f-ui); font-size: 11.5px; line-height: 1.65;
   white-space: pre-wrap; color: var(--cream-dim); width: 100%;
   max-height: 42vh; overflow: auto;
   background: #0a0913; border: 1px solid #2a2840; border-radius: 7px; padding: 12px 14px;
@@ -371,7 +371,7 @@
 .sq-rbtn {
   height: 32px; border: 1px solid #3a3560; border-radius: 4px; background: #100e1d;
   color: var(--cream); display: flex; align-items: center; justify-content: center;
-  font-family: 'Share Tech Mono', monospace; font-size: 12px; cursor: var(--cur-pointer, pointer); transition: all 0.1s;
+  font-family: var(--f-ui); font-size: 12px; cursor: var(--cur-pointer, pointer); transition: all 0.1s;
 }
 .sq-rbtn:hover, .sq-rbtn.on { background: var(--gold); color: #1a1509; border-color: var(--gold); }
 
@@ -512,7 +512,7 @@
 .sq-bline.dbl { border-color: rgba(201,168,76,0.9); }
 .sq-btag {
   position: absolute; right: -2px; bottom: -8px;
-  font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 9px; letter-spacing: 0.5px;
+  font-family: var(--f-ui); font-weight: 800; font-size: 9px; letter-spacing: 0.5px;
   padding: 1px 4px; border-radius: 4px; color: #1a1509; background: var(--gold);
   box-shadow: 0 1px 4px rgba(0,0,0,0.6);
 }
@@ -528,15 +528,15 @@
 
 #sq-paytable { max-width: min(300px, calc(100vw - 20px)); }
 .sq-pt-h {
-  font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px;
+  font-family: var(--f-head); font-size: 9px; letter-spacing: 2px;
   color: var(--gold); margin-bottom: 6px;
 }
-table.sq-pt { width: 100%; border-collapse: collapse; font-family: 'Share Tech Mono', monospace; font-size: 11px; }
+table.sq-pt { width: 100%; border-collapse: collapse; font-family: var(--f-ui); font-size: 11px; }
 table.sq-pt td { padding: 2px 0; color: var(--cream-dim); }
 table.sq-pt td:last-child { text-align: right; color: var(--gold); font-weight: 700; }
 table.sq-pt tr:first-child td { color: #fff; }
 .sq-pt-n {
-  font-family: 'Crimson Pro', serif; font-size: 11.5px; line-height: 1.45;
+  font-family: var(--f-body); font-size: 11.5px; line-height: 1.45;
   color: rgba(240,230,200,0.7); margin-top: 7px; padding-top: 6px; border-top: 1px solid #2a2840;
 }
 .sq-pt-n b { color: var(--cream); }
@@ -595,7 +595,7 @@ table.sq-pt tr:first-child td { color: #fff; }
 .sq-hdr {
   position: absolute; z-index: 6; cursor: var(--cur-default, default);
   display: flex; flex-direction: column; justify-content: center; overflow: hidden;
-  font-family: 'Share Tech Mono', monospace; line-height: 1.12;
+  font-family: var(--f-ui); line-height: 1.12;
   opacity: 0.95; transition: opacity 0.12s, color 0.12s;
 }
 .sq-hdr.row { align-items: flex-end; text-align: right; }
@@ -605,7 +605,7 @@ table.sq-pt tr:first-child td { color: #fff; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
 }
 .sq-hdr .sq-hv {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0.5px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 12px; letter-spacing: 0.5px;
   color: var(--gold);
 }
 /* A line with nothing in it is a placeholder, not a score of zero. */
@@ -634,11 +634,11 @@ table.sq-pt tr:first-child td { color: #fff; }
 }
 #sq-tip.show { display: block; }
 #sq-tip .sqt-h {
-  font-family: 'Share Tech Mono', monospace; font-size: 8.5px; letter-spacing: 2.5px;
+  font-family: var(--f-ui); font-size: 8.5px; letter-spacing: 2.5px;
   text-transform: uppercase; color: #b39cf5; margin-bottom: 5px;
 }
 #sq-tip .sqt-hand {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 12px; letter-spacing: 1px;
   text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
 }
 #sq-tip .sqt-faces { display: flex; gap: 4px; margin-bottom: 7px; flex-wrap: wrap; }
@@ -653,12 +653,12 @@ table.sq-pt tr:first-child td { color: #fff; }
 #sq-tip .sqt-faces i.suit-spades   { color: var(--suit-spades); }
 #sq-tip .sqt-faces i.suit-clubs    { color: var(--suit-clubs); }
 #sq-tip .sqt-sum, #sq-tip .sqt-foot {
-  font-family: 'Share Tech Mono', monospace; font-size: 10.5px; color: var(--cream-dim);
+  font-family: var(--f-ui); font-size: 10.5px; color: var(--cream-dim);
 }
 #sq-tip .sqt-tot {
-  font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 17px; color: #fff; margin-top: 2px;
+  font-family: var(--f-ui); font-weight: 700; font-size: 17px; color: #fff; margin-top: 2px;
 }
-#sq-tip .sqt-t { border-collapse: collapse; font-family: 'Share Tech Mono', monospace; font-size: 10px; }
+#sq-tip .sqt-t { border-collapse: collapse; font-family: var(--f-ui); font-size: 10px; }
 #sq-tip .sqt-t td { padding: 2px 7px 2px 0; color: var(--cream-dim); white-space: nowrap; }
 #sq-tip .sqt-t td.n { text-align: right; padding-right: 0; padding-left: 10px; }
 #sq-tip .sqt-t td.b { color: var(--gold); font-weight: 700; }

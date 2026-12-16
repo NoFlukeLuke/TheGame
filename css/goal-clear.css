@@ -43,19 +43,19 @@
 }
 
 #goal-banner .gb-kicker {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 9px; letter-spacing: 5px; text-transform: uppercase;
   color: rgba(53,213,155,0.75);
   margin-bottom: 2px;
 }
 #goal-banner .gb-title {
-  font-family: 'Orbitron', sans-serif; font-weight: 900;
+  font-family: var(--f-head); font-weight: 900;
   font-size: 26px; letter-spacing: 4px;
   color: #eafff5;
   text-shadow: 0 0 18px rgba(53,213,155,0.55);
 }
 #goal-banner .gb-num {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: var(--f-ui);
   font-size: 12px; letter-spacing: 2px;
   color: var(--c-yellow, #ffce2b);
   margin-top: 3px;
@@ -101,7 +101,7 @@ body.reduced-motion #goal-banner .gb-ring { display: none; }
    needs room - 5px of letter-spacing on "THE QUARANTINE" is wider than the stamp.
    Sized down and given its own colour so the line reads as a name, not a label. */
 #goal-banner.gb-boss .gb-kicker {
-  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  font-family: var(--f-head); font-weight: 700;
   font-size: 10px; letter-spacing: 2px;
   color: var(--c-yellow, #ffce2b);
   margin-bottom: 3px;
@@ -115,7 +115,7 @@ body.reduced-motion #goal-banner .gb-ring { display: none; }
   padding: 8px 12px 9px; pointer-events: none; opacity: 0; visibility: hidden;
   background: linear-gradient(90deg, rgba(10,13,6,0) 0%, rgba(10,13,6,.96) 8%, rgba(10,13,6,.96) 92%, rgba(10,13,6,0) 100%);
   border-top: 1px solid rgba(76,107,47,.55); border-bottom: 1px solid rgba(76,107,47,.55);
-  font-family: 'VT323 Local', 'VT323', monospace; color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55); text-align: left;
+  font-family: var(--f-text); color: var(--am); text-shadow: 0 0 6px rgba(255,176,46,.55); text-align: left;
 }
 #gb-grid.show { visibility: visible; animation: gbg-hold 1.7s ease forwards; }
 @keyframes gbg-hold { 0% { opacity: 0; clip-path: inset(50% 0 50% 0); } 10% { opacity: 1; clip-path: inset(0 0 0 0); } 80% { opacity: 1; } 100% { opacity: 0; } }

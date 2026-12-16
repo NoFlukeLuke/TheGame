@@ -446,9 +446,9 @@ async function improveAnimPreview(tiers) {
   if (!ent) return;
   const id = ent.id, was = entityTierOf(id);
   const descAt = t => { entityTier[id] = t; applyEntityTiers(); const o = (typeof ownedTrickObj === 'function' && ownedTrickObj(id)) || TRICK_POOL_ALL.find(x => x.id === id); return o ? o.desc : ''; };
-  const from = Math.min(was, Math.max(0, IMPROVE_MAX_TIER - n));
+  const _max = improveMaxTier(id), from = Math.min(was, Math.max(0, _max - n));
   const before = descAt(from);
-  const steps = []; for (let t = from + 1; t <= Math.min(IMPROVE_MAX_TIER, from + n); t++) steps.push({ tier: t, desc: descAt(t) });
+  const steps = []; for (let t = from + 1; t <= Math.min(_max, from + n); t++) steps.push({ tier: t, desc: descAt(t) });
   entityTier[id] = was; applyEntityTiers();
   if (!steps.length) return;
   _iaQueue.push({ id, from, to: steps[steps.length - 1].tier, before, steps });

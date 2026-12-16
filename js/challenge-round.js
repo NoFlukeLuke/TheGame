@@ -47,8 +47,14 @@ const CR_TELE_MS = { seq: 3000, flow: 15000, spot: 15000 };   // how long the ce
 // is a second the player can act in.
 
 const CR_FLOW_TIME = 60;                 // a Flow card's own clock
-const CR_FLOW_PER_CYCLE = 2;             // cards per boss cycle
+const CR_FLOW_PER_CYCLE = 2;             // cards per boss cycle (the random count only, crFlowFlat off)
 const CR_FLOW_LEVEL_CHANCE = 0.5;
+// r900 (owner): on the one-reward rule a challenge card comes on every CR_FLOW_EVERY-th
+// level of the run (2, 4, 6...; r903: by the level's number, never on a Line Quotas level), has ONE stage, pays +1 reward at the level-up of
+// the level it is finished in, and costs CR_FLOW_FAIL credits if its clock runs out.
+const CR_FLOW_EVERY = 2;
+const CR_FLOW_FAIL = 8;
+function crFlowFlat() { return typeof flowActive === 'function' && flowActive() && (typeof flowOneReward !== 'function' || flowOneReward()); }
 // r556: the Challenge Dial knack. +1 = more challenges, -1 = fewer, by
 // BAL.challenge_dial.pct of the chance either way. Flipped by a double-tap on
 // its tray chip (knackDoubleTap, js/hud.js). In SAVE_VARS; +1 on a new run.
@@ -69,7 +75,8 @@ function crModeHasCards() {
   return (typeof flowActive === 'function' && flowActive()) || (typeof isActMode === 'function' && isActMode());
 }        // r528: chance a Flow level opens with a card (while the cycle has room)
 const CR_FLOW_LEVEL_DELAY = [3, 8];      // ...whose warning appears this many live seconds into the level          // ...this many seconds after the first
-const CR_FLOW_BOSS_GAP = 60;             // no card within a minute of a boss
+const CR_FLOW_BOSS_GAP = 60;             // no card within a minute of a boss (10s on the one-reward rule: crFlowGap)
+function crFlowGap() { return crFlowFlat() ? 10 : CR_FLOW_BOSS_GAP; }
 const CR_FLOW_TIER_W = [45, 40, 15];     // how often a Flow card's ladder STARTS at difficulty 1 / 2 / 3
 // r671: a card whose stage 1 is difficulty CR_BONUS_D or more is HARD and pays
 // from the hard reward list; the rest are STANDARD (js/challenge-rewards.js).
@@ -206,6 +213,27 @@ const _crTouch = l => l.map(t => ({ d: Math.min(3, t.d + 1), n: t.n }));
 // Pair on every board, Run of 3 73%, Straight 34%, Flush 17%, Four of a Kind 1-2%).
 const CR_HAND_SIZE = { 'Pair': 2, 'Three of a Kind': 3, 'Run of 3': 3, 'Two Pair': 4, 'Run of 4': 4, 'Four of a Kind': 4,
                        'Straight': 5, 'Flush': 5, 'Full House': 5 };
+// r910 (owner): "play a hand with a K in it". The rank is one the board holds now
+// (a random board card's, so common ranks come up more), with two or more copies
+// in the deck. Wilds are not a rank. `n` different ranks, or null if the board
+// cannot name that many.
+function _crRankPick(n) {
+  const cnt = {};
+  (typeof everyDeckCard === 'function' ? everyDeckCard() : []).forEach(c => { if (crOrdinary(c) && !isWildCard(c)) cnt[c.rank] = (cnt[c.rank] || 0) + 1; });
+  const pool = [];
+  for (let r = 0; r < gridRows; r++) for (let c = 0; c < gridCols; c++) {
+    const cd = gridData[r]?.[c];
+    if (crOrdinary(cd) && !isWildCard(cd) && !cd._temp && (cnt[cd.rank] || 0) >= 2) pool.push(cd.rank);
+  }
+  const out = [];
+  while (out.length < n) {
+    const left = pool.filter(rk => !out.includes(rk));
+    if (!left.length) return null;
+    out.push(_crPick(left));
+  }
+  return out;
+}
+const _crLetters = () => typeof lettersOn === 'function' && lettersOn();
 // Every type the board can actually support right now, with its ladder.
 function crTypeDefs() {
   const sel = limits.selection.current, can = _crCanMake(), out = [];
@@ -213,8 +241,20 @@ function crTypeDefs() {
   // Every ask but the fall cards and "N hands touching" comes in both tiers.
   const both = t => { out.push({ ...t, touch: false }); out.push({ ...t, touch: true, ladder: _crTouch(t.ladder) }); };
   const tight = h => (CR_HAND_SIZE[h] || 3) >= sel;
-  const named = (list, easy, hard) => list.filter(h => can.has(h)).forEach(h => both({ kind: 'hand', hand: h, ladder: tight(h) ? hard(h) : easy(h) }));
+  // r910 (owner): a Letters run asks for no hand types (a word's type is not chosen).
+  const lt = _crLetters();
+  const named = (list, easy, hard) => { if (!lt) list.filter(h => can.has(h)).forEach(h => both({ kind: 'hand', hand: h, ladder: tight(h) ? hard(h) : easy(h) })); };
   out.push({ kind: 'touch', ladder: _crL([1, 3], [2, 5], [3, 7]) });
+  // r910 (owner): a hand holding a named rank (a letter, in Letters), anywhere on the
+  // board: never a touching tier. At Hand Limit 5+ a second card asks for two
+  // different ranks in one hand.
+  const r1 = _crRankPick(1), r2 = sel >= 5 ? _crRankPick(2) : null;
+  if (r1) out.push({ kind: 'rank', ranks: r1, ladder: _crL([1, 1], [2, 2]) });
+  if (r2) out.push({ kind: 'rank', ranks: r2, ladder: _crL([2, 1], [3, 2]) });
+  // A Letters run leans on the letter ask at every difficulty: 2 words with one
+  // letter, and 3 with another, so a harder card is still a letter card.
+  const r3 = lt ? _crRankPick(3) : null;
+  if (r3) { out.push({ kind: 'rank', ranks: [r3[1]], ladder: _crL([2, 2], [3, 3]) }); out.push({ kind: 'rank', ranks: [r3[2]], ladder: _crL([3, 3], [3, 4]) }); }
   named(CR_HANDS_LOW, () => _crL([1, 3], [2, 5], [3, 7]), () => _crL([1, 2], [2, 3], [3, 5]));
   named(CR_HANDS_MID, () => _crL([1, 2], [2, 3], [3, 5]), () => _crL([2, 1], [3, 2]));
   named(CR_HANDS_TOP, () => _crL([2, 1], [3, 2]), () => _crL([3, 1], [3, 2]));
@@ -222,7 +262,7 @@ function crTypeDefs() {
   // whole hand, owner: "crazy hard"); at 4 the hand has one spare card.
   if (sel >= 4) both({ kind: 'suit', suit: _crPick(suits), per: 3, ladder: sel === 4 ? _crL([2, 1], [3, 2]) : _crL([1, 1], [2, 2], [3, 3]) });
   if (sel >= 4) both({ kind: 'size', per: 4, ladder: sel === 4 ? _crL([2, 1], [3, 2]) : _crL([1, 2], [2, 4], [3, 6]) });
-  if (can.size >= 3) both({ kind: 'types', ladder: can.size >= 5 ? _crL([2, 3], [3, 5]) : _crL([2, 3], [3, can.size]).filter((t, i, a) => i === 0 || t.n > a[0].n) });
+  if (can.size >= 3 && !lt) both({ kind: 'types', ladder: can.size >= 5 ? _crL([2, 3], [3, 5]) : _crL([2, 3], [3, can.size]).filter((t, i, a) => i === 0 || t.n > a[0].n) });
   both({ kind: 'big', ladder: _crL([2, _crBigTarget(1.3)], [3, _crBigTarget(1.8)]) });
   out.push({ kind: 'colfall', ladder: _crL([1, 2], [2, 3], [3, 5]) });
   out.push({ kind: 'rowhit', ladder: _crL([1, 2], [2, 3], [3, 5]) });
@@ -246,9 +286,12 @@ function crRollReq(b) {
 const CR_HAND_W = { 'Two Pair': 0.8, 'Run of 4': 0.8, 'Straight': 0.6, 'Flush': 0.5, 'Full House': 0.5,
                     'Four of a Kind': 0.25 };
 const CR_UNPLAYED_W = 0.6, CR_UNPLAYED_AFTER = 5;
+// r910 (owner): how often a card names a rank. A Letters run leans on it.
+const CR_RANK_W = { letters: 5, other: 1 };
 function crReqWeight(t) {
   // r555: the two tiers of one ask share a little more than one ask's weight.
   const two = ('touch' in t) ? 0.6 : 1;
+  if (t.kind === 'rank') return _crLetters() ? CR_RANK_W.letters : CR_RANK_W.other;
   if (t.kind !== 'hand') return two;
   const plays = crHandPlays || {}, total = Object.values(plays).reduce((a, b) => a + b, 0);
   return two * (CR_HAND_W[t.hand] ?? 1) * (total >= CR_UNPLAYED_AFTER && !plays[t.hand] ? CR_UNPLAYED_W : 1);
@@ -272,15 +315,21 @@ function crHandShort(h) {
   if (l.fam === 'TWO') return '2 PAIR';
   return l.fam + (l.size ? (/^\d/.test(l.size) ? ' OF ' : ' ') + l.size : '');
 }
+// r910: what a hand and a card are called on a challenge card (a word and a letter
+// in a Letters run), and "a K" / "an A".
+function _crNoun(k) { const lt = _crLetters(); return k === 'hand' ? (lt ? 'word' : 'hand') : (lt ? 'letter' : 'card'); }
+function _crA(rk) { return ((_crLetters() ? /^[AEFHILMNORSX]$/ : /^(A|8)$/).test(String(rk)) ? 'an ' : 'a ') + rk; }
+function _crSuit(s) { return typeof lettersColorWord === 'function' ? lettersColorWord(s) : s; }
 function crReqShort(q) {
   if (!q) return '';
-  const n = crTarget(q);
+  const n = crTarget(q), H = _crNoun('hand').toUpperCase(), C = _crNoun('card').toUpperCase();
   switch (q.kind) {
-    case 'touch':   return `${n} HANDS TOUCHING`;
+    case 'touch':   return `${n} ${H}S TOUCHING`;
     case 'hand':    return n > 1 ? `${n}× ${crHandShort(q.hand)}` : crHandShort(q.hand);
-    case 'suit':    return `${q.per}${q.suit} IN A HAND`;
-    case 'size':    return `${n}× ${q.per}+ CARDS`;
-    case 'big':     return `${n.toLocaleString()} IN 1 HAND`;
+    case 'rank':    return `PLAY ${q.ranks.join('+')}${n > 1 ? ' ×' + n : ''}`;   // one line: a 5 x 5 card is small
+    case 'suit':    return _crLetters() ? `${q.per} ${String(_crSuit(q.suit)).toUpperCase()} IN A ${H}` : `${q.per}${q.suit} IN A HAND`;
+    case 'size':    return `${n}× ${q.per}+ ${C}S`;
+    case 'big':     return `${n.toLocaleString()} IN 1 ${H}`;
     case 'types':   return `${n} HAND TYPES`;
     case 'colfall':
     case 'rowhit':  return `IMPACT ${n}×`;
@@ -290,13 +339,15 @@ function crReqShort(q) {
 function crReqText(q, tier) {
   if (!q) return '';
   const n = q.ladder[tier == null ? q.tier : tier].n;
-  const T = q.touch ? ' The hand must touch this card.' : '';   // r555: the touching tier
+  const T = q.touch ? ` The ${_crNoun('hand')} must touch this card.` : '';   // r555: the touching tier
+  const H = _crNoun('hand'), C = _crNoun('card');
   switch (q.kind) {
-    case 'touch':   return `Score ${n} hands that touch this card.`;
+    case 'touch':   return `Score ${n} ${H}s that touch this card.`;
     case 'hand':    return (n > 1 ? `Score ${n} ${q.hand}s.` : `Score a ${q.hand}.`) + T;
-    case 'suit':    return `Score a hand with ${q.per} or more ${q.suit} cards.` + T;
-    case 'size':    return `Score ${n} hands of ${q.per} or more cards.` + T;
-    case 'big':     return `Score ${n.toLocaleString()} or more in one hand.` + T;
+    case 'rank':    return `Score ${n > 1 ? n + ' ' + H + 's' : 'a ' + H} with ${q.ranks.map(_crA).join(' and ')} in ${n > 1 ? 'each' : 'it'}.`;
+    case 'suit':    return `Score a ${H} with ${q.per} or more ${_crSuit(q.suit)} ${_crLetters() ? 'tiles' : 'cards'}.` + T;
+    case 'size':    return `Score ${n} ${H}s of ${q.per} or more ${C}s.` + T;
+    case 'big':     return `Score ${n.toLocaleString()} or more in one ${H}.` + T;
     case 'types':   return `Score ${n} different hand types.` + T;
     // r517 (owner): either kind takes an IMPACT both ways: the card falls, or a card lands on it.
     case 'colfall': return `Impact this card ${n} times: make it fall, or land a card on it. No discards in its column.`;
@@ -372,8 +423,85 @@ function crShowInfo(r, c) {
   const pays = (typeof crrInfoText === 'function') ? ' ' + crrInfoText(q) : '';
   showMessage(`⚑ ${crReqText(q)}${extra ? extra + '.' : ''}${ladder}${pays}`, 'var(--c-amber, #ffb347)', { ms: 4200 });
 }
+// ── The details screen (r911, owner) ────────────────────────────────────────
+// A tap on a challenge card PAUSES THE GAME and brings its details up on the board:
+// what it asks, the time left, the progress and the reward. The clock is held as a
+// claim on gameTimerPaused (the round tick, so the card's own clock too) and given
+// back when the screen closes, unless a screen between rounds has taken the board.
+// PLAY reads RESUME while it is up; the other two keys are idle.
+let _crInfo = null;   // { id, ctl, held, timer, sig }
+function crInfoOpenNow() { return !!_crInfo; }
+function _crClock(s) { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function crInfoHTML(cd) {
+  const q = cd.cr, [done, of] = crProg(q), id = crPayOf(q), r = CRR[id] || CRR.credits;
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const box = (title, main, small) => `<div class="cri-box"><b>${title}</b><span>${main}</span>${small ? `<small>${small}</small>` : ''}</div>`;
+  const stage = q.ladder.length > 1 ? `Stage ${q.tier + 1} of ${q.ladder.length}.` : '';
+  let prog;
+  if (q.kind === 'big') prog = done >= of ? 'Done' : `Best ${done.toLocaleString()} of ${of.toLocaleString()}`;
+  else prog = `${done} of ${of}`;
+  if (q.done === 'won' || crCleared(q)) prog = 'Cleared';
+  let boxes = '';
+  if (q.kind !== 'big' && of <= 8) { boxes = '<i class="cri-pips">'; for (let i = 0; i < of; i++) boxes += `<i class="${i < done ? 'on' : ''}"></i>`; boxes += '</i>'; }
+  const pen = crTimed(q.src) ? `Runs out: ${esc((r.penCan() ? r : CRR.credits).penSay)}.` : '';
+  const time = crTimed(q.src) ? _crClock(q.timeLeft) : _crClock(typeof clockToGo === 'function' ? clockToGo() : roundSeconds);
+  const timeNote = crTimed(q.src) ? pen : 'The level clock.';
+  const pays = esc(r.say(Math.max(0, q.tier))) + '.';
+  const raise = (q.ladder.length > 1 && q.tier === 0) ? `Raised to stage 2: ${esc(r.say(1))}.` : '';
+  return `<div class="cri-wrap">`
+       + box('REQUIREMENT', esc(crReqText(q)), stage)
+       + `<div class="cri-two">` + box('TIME LEFT', time, timeNote) + box('PROGRESS', prog + boxes, '') + `</div>`
+       + box('REWARD', pays, raise)
+       + `</div>`;
+}
+function crInfoClose() {
+  const h = _crInfo; if (!h) return;
+  _crInfo = null;
+  clearInterval(h.timer);
+  document.removeEventListener('keydown', h.onKey, true);
+  if (h.ctl) h.ctl.close(true);
+  if (typeof keysReturn === 'function' && h.keys) keysReturn();
+  // the clock is ours to give back only while no screen between rounds has the board
+  if (h.held && !roundEnded && !(typeof readHoldScreenUp === 'function' && readHoldScreenUp())
+      && !(typeof runIsOver === 'function' && runIsOver())) gameTimerPaused = false;
+  if (typeof sfxKeyClick === 'function') { try { sfxKeyClick('up'); } catch (e) {} }
+}
+function crInfoOpen(r, c) {
+  const cd = gridData[r]?.[c];
+  if (!cd || !cd.cr || !cd.cr.ladder || _crInfo) return;
+  const stageOk = typeof boardScreenOpen === 'function' && typeof bsStage === 'function' && bsStage();
+  if (!stageOk || roundEnded || (typeof runIsOver === 'function' && runIsOver())
+      || (typeof keysTaken === 'function' && keysTaken())) { crShowInfo(r, c); return; }
+  const h = { id: cd._id, held: false, keys: false };
+  const hold = () => { if (!roundEnded && !gameTimerPaused) { gameTimerPaused = true; h.held = true; } };
+  hold();
+  const ctl = boardScreenOpen({ head: '> CHALLENGE · GAME PAUSED', html: crInfoHTML(cd), cls: 'cri-screen',
+    keys: [{ label: 'RESUME', primary: true, fn: () => crInfoClose() }] });
+  if (!ctl) { if (h.held) gameTimerPaused = false; crShowInfo(r, c); return; }
+  h.ctl = ctl; _crInfo = h;
+  if (typeof keysTake === 'function') { keysTake({ play: { word: 'RESUME', fn: () => crInfoClose() } }); h.keys = true; }
+  // a tap on the glass once the header is typed resumes (the quarter screen's rule)
+  ctl.el.addEventListener('pointerdown', e => { if (!ctl.finishTyping && !e.target.closest('.bs-key')) crInfoClose(); }, true);
+  h.onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); crInfoClose(); } };
+  document.addEventListener('keydown', h.onKey, true);
+  // While it is up: hold the clock if something else let it go, follow the card,
+  // and leave when the card or the level is gone.
+  h.timer = setInterval(() => {
+    if (_crInfo !== h) return;
+    const hit = crFindById(h.id);
+    if (!hit || roundEnded || (typeof runIsOver === 'function' && runIsOver())
+        || (typeof readHoldScreenUp === 'function' && readHoldScreenUp())
+        || (typeof boardScreenOpenNow === 'function' && boardScreenOpenNow() !== ctl)) { crInfoClose(); return; }
+    hold();
+    const html = crInfoHTML(hit[2]);
+    if (html !== h.sig) { h.sig = html; ctl.body.innerHTML = html; }
+  }, 250);
+  h.sig = crInfoHTML(cd);
+}
+
 // A tap on a challenge card (input.js). On a cleared card: tap takes the banked
-// payout, double-tap raises. Otherwise it reads out what the card asks.
+// payout, double-tap raises. Otherwise (r911) it pauses the game and opens the
+// card's details (crInfoOpen).
 // r681 (owner): the take waits 0.15s longer for a second tap than a card's double-tap (0.35s).
 const CR_TAP_WAIT_MS = 500;
 let _crTapAt = 0, _crTapId = null, _crTapTimer = null;
@@ -381,7 +509,7 @@ function crTap(r, c) {
   const cd = gridData[r]?.[c];
   if (!cd || !cd.cr) return;
   if (crFxOn('press') && !cd.cr.done) crFxPress(cd);
-  if (!crCanRaise(cd.cr)) { if (crCompact() && !cd.cr.done) { cd.cr.bub = cd.cr.bub === false; crBubbleSync(); } else crShowInfo(r, c); return; }
+  if (!crCanRaise(cd.cr)) { if (!cd.cr.done) crInfoOpen(r, c); return; }
   const now = Date.now();
   if (_crTapId === cd._id && now - _crTapAt < CR_TAP_WAIT_MS) {
     clearTimeout(_crTapTimer); _crTapId = null;
@@ -424,8 +552,10 @@ function crBusy() {
 function crBeginArrival(src, tier, idx) {
   if (src === 'seq' && (!crLive() || crRound.solved >= CR_CARDS)) return;
   if (crBusy()) { setTimeout(() => crBeginArrival(src, tier, idx), 300); return; }
-  let q = crRollReq(tier), spots = crSpotsFor(q);
-  for (let k = 0; k < 6 && !spots.length; k++) { q = crRollReq(tier); spots = crSpotsFor(q); }
+  // r900: a Flow card on the one-reward rule has one stage (no take-or-raise).
+  const roll = () => { const x = crRollReq(tier); if (src === 'flow' && crFlowFlat()) x.ladder = x.ladder.slice(0, 1); return x; };
+  let q = roll(), spots = crSpotsFor(q);
+  for (let k = 0; k < 6 && !spots.length; k++) { q = roll(); spots = crSpotsFor(q); }
   if (!spots.length) { setTimeout(() => crBeginArrival(src, tier, idx), 600); return; }
   const [r, c] = _crPick(spots);
   const t = { r, c, src, tier, idx, q };
@@ -562,6 +692,8 @@ function crOnHand(hand, handCells, finalScore) {
     switch (q.kind) {
       case 'touch': if (touches(r, c)) { q.prog++; inc = true; } break;
       case 'hand':  if (hand === q.hand) { q.prog++; inc = true; } break;
+      // r910: every named rank is in the hand (a second rank counts; a wild is no rank)
+      case 'rank':  if ((q.ranks || []).every(rk => cards.some(x => !isWildCard(x) && (x.rank === rk || x.rank2 === rk)))) { q.prog++; inc = true; } break;
       case 'suit':  if (cards.filter(x => x.suit === q.suit && !isWildCard(x)).length >= q.per) { q.prog++; inc = true; } break;
       case 'size':  if (handCells.length >= q.per) { q.prog++; inc = true; } break;
       case 'big':   if (finalScore > q.prog) { q.prog = Math.round(finalScore); inc = true; } break;
@@ -609,7 +741,7 @@ function crDiscardLocked(cells) {
 // number and the progress boxes; the ask and the pay line are in a bubble two cells wide
 // beside the card, on the side where it covers the fewest cards (above, below, right, left;
 // inside the board). It is up when the card lands; a tap on the card or the bubble hides
-// it, a tap on the card brings it back (`cr.bub`, on the card's own state).
+// it, a tap on the card opens its details (r911 crInfoOpen); `cr.bub` false = hidden.
 const CR_COMPACT_W = 60, CR_COMPACT_H = 78;
 function crCompact() {
   if (document.getElementById('stage')?.classList.contains('landscape')) return false;
@@ -824,14 +956,14 @@ function crTick() {
 }
 
 // ── Flow spawning ───────────────────────────────────────────────────────────
-function crFlowState() { return crFlow || (crFlow = { at: null, used: 0, rolled: null, steps: [] }); }
+function crFlowState() { return crFlow || (crFlow = { at: null, used: 0, rolled: null, steps: [], qlv: 0, owed: 0, bonus: 0 }); }
 // May a Flow card arrive or keep pulsing right now? Never in a boss, the
 // walkthrough, or within a minute of either end of one.
 function crFlowMayRun() {
   if (typeof flowActive !== 'function' || !flowActive()) return false;
   if (typeof bossActive !== 'undefined' && bossActive) return false;
   if (typeof tutorialActive === 'function' && tutorialActive()) return false;
-  return (typeof clockToGo === 'function' ? clockToGo() : roundSeconds) >= CR_FLOW_TIME + CR_FLOW_BOSS_GAP;   // r872: time to the review's mark
+  return (typeof clockToGo === 'function' ? clockToGo() : roundSeconds) >= CR_FLOW_TIME + crFlowGap();   // r872: time to the review's mark
 }
 // r528 (owner): cards come near the start of a level. Once per level (startRoundTimer
 // also runs on resumes), while the cycle has room, roll CR_FLOW_LEVEL_CHANCE; a hit
@@ -842,17 +974,46 @@ function crFlowLevelStart() {
   if (typeof bossActive !== 'undefined' && bossActive) return;
   const st = crFlowState();
   if (st.rolled === level) return;
-  st.rolled = level; st.at = null;
+  st.rolled = level;
+  const [a, b] = CR_FLOW_LEVEL_DELAY;
+  if (crFlowFlat()) {
+    // r900 (owner): every CR_FLOW_EVERY-th level OWES a card. One at a time:
+    // a card owed while another is live arrives when that one is done (crFlowTick).
+    // The Challenge Dial: up, the levels in between owe one that often too; down, a due
+    // level skips it that often. None on the walkthrough or at the level cap.
+    st.qlv = (st.qlv || 0) + 1;   // counted on the walkthrough too, so the levels after it keep their places
+    if (typeof tutorialActive === 'function' && tutorialActive()) return;
+    if (typeof flowLevelCap === 'function' && level >= flowLevelCap()) return;
+    // r903 (owner): the EVEN levels of the run are the card levels, and a Line Quotas
+    // level (every fifth, js/level-types.js) takes the level: no card is owed on it.
+    if (typeof flowLinesLevel === 'function' && flowLinesLevel(level)) return;
+    const m = crChanceMult(), p = level % CR_FLOW_EVERY === 0 ? m : m - 1;
+    if (p > 0 && Math.random() < p) st.owed = (st.owed || 0) + 1;
+    if (st.owed > 0) st.at = roundSeconds - Math.round(a + Math.random() * (b - a));
+    return;
+  }
+  st.at = null;
   const S = (typeof flowSessionSeconds === 'function') ? flowSessionSeconds() : 300;
   if ((st.used || 0) >= CR_FLOW_PER_CYCLE || roundSeconds > S - CR_FLOW_BOSS_GAP) return;
   if (Math.random() >= CR_FLOW_LEVEL_CHANCE * crChanceMult()) return;
-  const [a, b] = CR_FLOW_LEVEL_DELAY;
   st.at = roundSeconds - Math.round(a + Math.random() * (b - a));
 }
 function crFlowTick() {
   if (typeof flowActive !== 'function' || !flowActive()) return;
   if (typeof bossActive !== 'undefined' && bossActive) return;
   const st = crFlowState();
+  if (crFlowFlat()) {
+    if (!(st.owed > 0) || roundEnded) return;
+    if (typeof roundQuota !== 'undefined' && roundQuota && roundQuota.kind === 'lines') return;   // r903: a Line Quotas level brings no card; one still owed waits for the next level
+    if (st.at != null && roundSeconds > st.at) return;
+    // The warning's seconds count too: the card must be able to run its whole clock before the review.
+    if (clockToGo() < CR_FLOW_TIME + crFlowGap() + Math.round(CR_TELE_MS.flow / 1000)) return;
+    if (crAnyLive()) { st.wait = 3; return; }
+    if (st.wait > 0) { st.wait--; return; }
+    st.at = null; st.owed--; st.used = (st.used || 0) + 1;
+    crFlowSpawn();
+    return;
+  }
   if (!crFlowMayRun() || roundEnded) return;
   if (st.at != null && roundSeconds <= st.at) {
     st.at = null;
@@ -877,9 +1038,11 @@ function crFlowCancel() {
   const st = crFlowState(); st.at = null;
 }
 // flowEndBoss: a fresh cycle. The level the boss interrupted does not roll again.
-function crFlowNewCycle() { const st = crFlowState(); st.used = 0; st.at = null; }
+function crFlowNewCycle() { const st = crFlowState(); st.used = 0; st.at = null; st.qlv = 0; st.owed = 0; st.wait = 0; }
 // flowrMaybeStart (r671): the picks Flow's challenge cards paid since the last
 // level-up, as reward chain steps ({ kind, floor }). Spent once.
+// r900: the extra rewards finished Flow cards have earned since the last level-up. Spent once.
+function crTakeFlowBonus() { const st = crFlowState(), n = st.bonus || 0; st.bonus = 0; return n; }
 function crTakeFlowSteps() {
   const st = crFlowState(), out = st.steps || [];
   st.steps = [];
@@ -1013,6 +1176,7 @@ function crTakePrize() {
   return won;
 }
 function crReset() {
+  if (_crInfo) crInfoClose();
   crFailGen++; crFailing.clear();   // drops a failed card's penalty bursts still to come
   crTele.forEach(t => { if (t.el) t.el.remove(); clearTimeout(t.timer); });
   crRound = null; crArmed = null; crFlow = null; crSpot = null; crHandPlays = {}; crTele = []; crQueue = []; crRecent = []; crFallSnap = null;

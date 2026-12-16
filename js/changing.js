@@ -24,7 +24,7 @@
 
 const CHG_TRICK_ID = 'changeling', CHG_SLEIGHT_ID = 'floater';
 const CHG_TRICK_OUT = new Set(['mirror', 'middle_man', 'compound_mult', 'acorns', 'fives_discard', 'tens_mult', 'more_better', 'feng_shui',
-  'relentless', 'quick_draw', 'expanse', 'little_guys', 'nines_mult', 'rising_tide', 'life_lessons', 'assembly_line']);
+  'relentless', 'quick_draw', 'expanse', 'little_guys', 'nines_mult', 'rising_tide', 'life_lessons', 'assembly_line', 'full_effort']);
 const CHG_SLEIGHT_OUT = new Set(['slow_burn', 'whetstone']);
 // Rolled state a form keeps on its tray object, cleared when the form changes.
 const CHG_FORM_FIELDS = ['_posAxis', '_posIndex', '_posDescBase', '_posAssigned', '_luckyRanks', '_luckySells', '_luckyFixed',
@@ -58,8 +58,8 @@ function chgFormHooks(t, form) {
   const tier = entityTierOf(form);
   const hook = IMPROVE_HOOKS[form];
   if (!hook || tier <= 0 || form === 'nines_mult') return;
-  const jump = hook(tier, t);
-  if (typeof jump === 'number' && jump > tier) { entityTier[form] = Math.min(IMPROVE_MAX_TIER, jump); applyEntityTiers(); hook(entityTier[form], t); }
+  const jump = hook(improvePlanTier(form, tier), t);   // r908: hooks read the ladder row; a jump is a row
+  if (typeof jump === 'number' && improveRowTier(form, jump) > tier) { entityTier[form] = improveRowTier(form, jump); applyEntityTiers(); hook(improvePlanTier(form, entityTier[form]), t); }
 }
 // A line form marks a random line, free if one is (District lets it share). It
 // does not move the run's row / column alternation.
@@ -183,16 +183,17 @@ IMPROVE_PLAN[CHG_TRICK_ID] = () => ({});
 IMPROVE_PLAN[CHG_SLEIGHT_ID] = () => ({});
 IMPROVE_HOOKS[CHG_TRICK_ID] = (tier, t) => {
   if (!t || !t._form) return;
-  entityTier[t._form] = tier; applyEntityTiers();
+  entityTier[t._form] = entityTierOf(CHG_TRICK_ID); applyEntityTiers();   // r908: Temp's own tier (the hook's argument is a ladder row)
   chgFormHooks(t, t._form);
   changelingDescApply(t);
 };
 // downgradeEntity runs no hook: the form's tier follows Temp's / Floater's here.
 function chgSyncTiers(id) {
   if (id === CHG_TRICK_ID) { const t = chgTrickObj(); if (t && t._form) { entityTier[t._form] = entityTierOf(CHG_TRICK_ID); applyEntityTiers(); changelingDescApply(t); } }
-  if (id === CHG_SLEIGHT_ID) IMPROVE_HOOKS[CHG_SLEIGHT_ID](entityTierOf(CHG_SLEIGHT_ID));
+  if (id === CHG_SLEIGHT_ID) IMPROVE_HOOKS[CHG_SLEIGHT_ID]();
 }
-IMPROVE_HOOKS[CHG_SLEIGHT_ID] = tier => {
+IMPROVE_HOOKS[CHG_SLEIGHT_ID] = () => {
+  const tier = entityTierOf(CHG_SLEIGHT_ID);   // r908: the Floater's own tier (the hook's argument is a ladder row)
   chgFloaterCards().forEach(c => { if (c.sleightId !== CHG_SLEIGHT_ID) entityTier[c.sleightId] = tier; });
   // r739: an improvement refills it, like every Sleight.
   allOwnedSleightCards().filter(c => c._floater || c.sleightId === CHG_SLEIGHT_ID).forEach(c => { c._floatLeft = BAL.floater ? BAL.floater.charges : 6; });

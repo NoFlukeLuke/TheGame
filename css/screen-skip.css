@@ -22,7 +22,7 @@
   display: inline-flex !important; align-items: center; gap: 4px;
   height: var(--sk-h) !important; width: auto !important; min-width: 0;
   margin: 0; padding: 0 6px 0 5px !important;
-  font-family: 'VT323 Local', 'VT323', 'Share Tech Mono', monospace !important;
+  font-family: var(--f-text) !important;
   font-size: 12px !important; line-height: 1 !important; font-weight: 400;
   letter-spacing: 1px !important; text-transform: uppercase; white-space: nowrap;
   font-size-adjust: none !important;

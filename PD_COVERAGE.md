@@ -75,10 +75,14 @@ the Early Finish Bonus.
 - [ ] Starting credits node?
 - [ ] A store node (one more shelf item, or a first free reroll of a shelf)?
 
-## 7. The clock
+## 7. The clock  (SETTLED unless the owner picks a pause idea)
 Nodes: Meal Prep (longer clock), Iron Will (half-rate time at max Focus).
-Not touched: rewinds and the rewind cap, pauses, the seconds a swap or discard costs on higher difficulties.
-- [ ] One node for rewinds or pauses?
+- [x] "Rewinds can take the clock past the limit" is a Knack unlock: the node unlocks Time Theft for
+      Morning Routine. Not a permanent effect.
+- [ ] Pauses: the owner leans to leave them alone. On the table: the owner's idea (any swap or discard
+      ends a pause by default; the node makes it plays only), or one of: the clock holds at a level's
+      start until your first action; pauses last 25% longer; the first pause of a level is not ended by
+      a play; a hand played in a pause makes +2 Focus; the node unlocks the pause Knacks for Morning Routine.
 
 ## 8. Rewards and the shape of a run
 Nodes: Morning Routine, Self Hypnosis.
@@ -134,3 +138,20 @@ closed between visits until the anytime node.
 - [ ] Second and third tiers on a few nodes at large prices
 - [ ] The five warm colours
 - [ ] Text triage export for the owner's rewrite
+
+### Group 11, the owner's calls so far (r916, nothing built)
+- [x] The store sells no Tricks and no Knacks.
+- [x] Row 1 CARDS: single cards (50% carry a buff) and packs (25% carry a buff): a run of 3, or 2 of one rank.
+- [x] Row 2 CARD EDITOR: cut, stamp, spread, buffs on chosen cards. Paid edits still roll to land.
+      A Knack (rare or epic) makes card edits always land.
+- [x] Row 3 SLEIGHTS: two Sleights and a double-wide Recharge.
+- [x] Row 4 ODD JOBS: one slot (limit raise, remove a curse card, Line Shift, the Editor, an event).
+      A second slot holds one upgrade, dear, never rerolled; it unlocks by paying (a flat price, or a
+      10 credit gamble at 15%) or at Q3. Row 4 itself is a Personal Development node.
+- [x] A limit raise costs more each time it is bought.
+- [x] SWAP no longer moves rows; it still swaps options. The row label still rerolls its row.
+- [x] Flow's deck editor reward stays, a couple of points rarer.
+- [ ] How Flow reaches the store (after each review; a Knack that buys entry for 10 on any reward screen).
+- [ ] The Benefits Package (prize grid) removed; the Balance Sheet after a boss instead.
+- [ ] Credit-balance entities weakened; scoring Knacks reviewed (owner, later).
+

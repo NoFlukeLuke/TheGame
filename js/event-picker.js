@@ -77,7 +77,7 @@ function evDeckPicker(parent, opts) {
     rw.list.sort((a, b) => rankIdx(a.rank) - rankIdx(b.rank));
     const r = document.createElement('div');
     r.className = 'edp-crow';
-    r.innerHTML = `<span class="edp-suit ${rw.cls}">${rw.label}<b>${rw.list.length}</b></span><div class="edp-fan"></div>`;
+    r.innerHTML = `<span class="edp-suit ${rw.cls}">${typeof lettersSuitMark === 'function' ? lettersSuitMark(rw.label) : rw.label}<b>${rw.list.length}</b></span><div class="edp-fan"></div>`;
     const fan = r.querySelector('.edp-fan');
     rw.list.forEach(card => fan.appendChild(slotOf(card)));
     view.appendChild(r);

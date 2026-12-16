@@ -1,4 +1,91 @@
-# CURSE CARDS - the four horsemen (r723), the parked conditions, the ten ideas
+# CURSE CARDS - the owner's r920 verdicts, the four horsemen (r723), the older notes
+
+## The owner's verdicts (r920), nothing built yet
+
+The owner filled in the Curse Card Sheet (an artifact written at r597, before the horsemen).
+These are the verdicts, set against the game as it stands at r919. Sections below this one
+are older and are superseded where they disagree.
+
+### Two words (the owner's direction)
+
+- **Curse card**: its own card. Cannot be played, swapped or discarded by hand. It works
+  against the cards around it or the board.
+- **Status**: a mark on one of your own cards. An event or tile that marks a card gives a
+  status, not a curse.
+- **No curse card and no status removes itself by being scored.** The "lifts after N
+  scores" rule goes.
+
+### Rules every curse card follows
+
+| rule | verdict |
+|---|---|
+| Locked in place | KEEP. Entities will change it for some. |
+| Time on the board | **90 seconds** (was 120), then it goes to the **played pile** (was back into the deck). Wording: curse cards and Sleights go to the played pile; DEFER puts cards back in the deck. |
+| Removal | Not undo only: the new shop's misc slot, and new entities that deal with curses. |
+| Random kind | KEEP: each kind equally likely. |
+
+### Curse cards
+
+| card | does | state |
+|---|---|---|
+| Leech | A hand next to it costs 2s. | KEEP. In code, retired since r723: comes back. |
+| Smog (to be renamed) | Hands next to it score x0.5 mult (was x0.8). | Owner's note stops at "call it". Name needed. In code, retired. |
+| Junk | A dead card. | KEEP. |
+| Toll | A hand next to it costs 1 credit. | KEEP, new. |
+| Cramp | Hands that touch it cannot be more than 3 cards. | KEEP, new. |
+| **Stagnant** (was Anchor) | Cards in its column cannot be swapped. | new |
+| **NDA** (was Fog) | Cards next to it are face down until you select one. | new. The name is free. |
+| Drain | While it is on the board, Focus fades 25% faster (was: fills 25% slower). | new |
+| **Techbane** (was Mute) | Tricks do not fire on cards next to it. | new |
+| Rot | Every **45s** on the board it puts Deadweight on a card next to it. | new |
+| Breeder | **33% chance to duplicate itself.** When is open (as it leaves the board is the plain reading). | new |
+
+Cut: Tax Man, Shackle, Dead Weight (the curse card), Short Fuse.
+Stone: "merge with junk". Since r723 the plain stone is War (it drops and crushes), so
+there is no plain stone left to merge; Junk is the one dead card.
+
+### Statuses
+
+| status | does | state |
+|---|---|---|
+| **Deadweight** (was Leaden) | Open, see below. No auto removal. | rename + rework |
+| Taxing | -3s every time it scores. No auto removal. | edit |
+| Snared | Cannot be swapped or discarded. | Owner: redundant beside the curse card rule. |
+
+Cut: Hollow, Sour, Heavy, Fickle.
+
+### Recommendations (Claude's, for the owner to rule on)
+
+1. **Deadweight.** Of the three options: "no card in the hand scores pips" zeroes the hand
+   (score is pips x mult), and -50 pips is a wipe early and nothing late. The x0.75 option
+   scales with the run and hits every build the same. Two x0.75s come to 56% of the score;
+   **"a hand with it scores x0.5 mult"** says the same thing in one number and matches
+   Smog's new x0.5.
+2. **One score status.** Make the renamed Smog the curse card that puts Deadweight on the
+   hands touching it while it is there, and Rot the one that leaves it on a card for good.
+   Then there is one score penalty to learn, one mark to draw and one thing to remove.
+3. **Snared folds into Stagnant.** A card in a Stagnant card's column cannot be swapped; a
+   card an event marks Stagnant cannot be swapped or discarded. One word for both.
+4. **Does "curse cards inflict statuses on nearby cards" fit?** It fits the small curse
+   cards (Smog, Stagnant, NDA, Techbane, Rot, Cramp). It does not describe Leech, Toll or
+   Drain (they charge you, mark nothing) or the horsemen (they act: crush, cut, take,
+   spread). A sentence that covers all of them: "A curse card cannot be played, swapped or
+   discarded, and works against you while it is on the board." Statuses are then only what
+   stays on a card after the curse card is gone (Deadweight, Taxing, Stagnant).
+5. **Removal stays two verbs at most:** "remove a curse card" and "clear a status". A
+   status that only holds while the curse card is beside it needs no removal of its own.
+
+### Open, the owner's call
+
+1. Smog's new name.
+2. Deadweight's number (recommended: x0.5 mult on the hand).
+3. The horsemen and the 90s rule. Today a deck horseman keeps its own clocks and leaves
+   the run after 4 / 6 draws by difficulty tier (r728). Does 90s apply to the horsemen, and
+   does "no auto removal" end the draws rule at the lower tiers?
+4. Who hands out which. Today the Balance Sheet's curse tile, the Mystery and Pairs hand out
+   horsemen (r726). With eleven small curse cards, do penalties hand out the small ones
+   and leave the horsemen to bosses and the difficulty tier's starting card?
+5. Breeder: when it rolls its 33%.
 
 ## Built (r723)
 

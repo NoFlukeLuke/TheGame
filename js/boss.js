@@ -1358,7 +1358,8 @@ function bossPeekHTML() {
        + `<div class="bp-note">${(typeof actBossId !== 'undefined' && actBossId && p.id === actBossId)
             ? 'Locked in for this quarter.'
             : 'Forecast. Gaining Tricks can change which boss is next.'}</div>`
-       + ((typeof flowActive === 'function' && flowActive()) ? `<div class="bp-note">Double-tap the skull on the clock to start it now.</div>` : '');
+       + ((typeof flowActive === 'function' && flowActive() && typeof flowBossQuota === 'function') ? `<div class="bp-note">Asks ${scoreTxt(flowBossQuota())} (level ${flowBossGoalLevel()}).</div>` : '')
+       + ((typeof flowActive === 'function' && flowActive()) ? `<div class="bp-note">Double-tap the skull on the clock to start it now${(typeof flowEarlyReviewCredits === 'function' && typeof clockToGo === 'function' && flowEarlyReviewCredits(clockToGo()) > 0 && !bossActive) ? ` for ${creditsTxt(flowEarlyReviewCredits(clockToGo()))}` : ''}. It also starts at level ${typeof flowLevelCap === 'function' ? flowLevelCap() : ''}.</div>` : '');
 }
 
 function showBossPeek(anchor) {

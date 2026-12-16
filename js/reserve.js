@@ -36,7 +36,7 @@ function rollEditorBuff() {
 function reserveRollCards(n) {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const card = makeTempCard(ACTIVE_RANKS[Math.floor(Math.random() * ACTIVE_RANKS.length)],
+    const card = makeTempCard(randomDeckRank(),
                               ACTIVE_SUITS[Math.floor(Math.random() * ACTIVE_SUITS.length)]);
     if (Math.random() < reserveCfg('buff_chance')) {
       const e = rollEditorBuff();

@@ -207,6 +207,16 @@ const BOSS_PRESETS = [
     params: { fee: 5 }
   },
   {
+    // r913 (owner): each swap or discard scales the mult of every later hand (bossDragMult, js/boss-effects.js). Working name.
+    id: 'the_micromanager',
+    name: 'THE MICROMANAGER',
+    flavor: 'Every adjustment is noted',
+    brief: 'Every swap and every discard cuts your mult by 15% for the rest of the level.',
+    objective: { type: 'score' },
+    modifiers: ['mult_drag'],
+    params: { rate: 0.15 }
+  },
+  {
     id: 'the_marker',
     name: 'THE MARKER',
     flavor: 'Some of these are no good',

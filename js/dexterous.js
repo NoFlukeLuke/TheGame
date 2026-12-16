@@ -100,7 +100,8 @@ function dexGrantStart() {
 }
 
 // 4x in every reward roll (the chain step, the pick of three, the shop shelf).
-function dexSleightOfferMult() { return dexterousOn() ? DEX_SLEIGHT_OFFER_MULT : (typeof ambidextrousOn === 'function' && ambidextrousOn()) ? DEX_KNACK_OFFER_MULT : 1; }
+// r897: Letters halves the result (lettersSleightMult), so every Sleight offer site reads one number.
+function dexSleightOfferMult() { return (dexterousOn() ? DEX_SLEIGHT_OFFER_MULT : (typeof ambidextrousOn === 'function' && ambidextrousOn()) ? DEX_KNACK_OFFER_MULT : 1) * (typeof lettersSleightMult === 'function' ? lettersSleightMult() : 1); }
 
 // ── What a played Sleight does ──────────────────────────────────────────────
 // Scores as a card always. These also fire their effect. Keyed by id; a Sleight

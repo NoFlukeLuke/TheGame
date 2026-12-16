@@ -20,7 +20,7 @@
 #blast-lab, #pmf-lab, #cas-lab {
   position: fixed; left: 8px; bottom: 8px; z-index: 650; max-width: 44vw;
   padding: 8px 10px; border-radius: 6px; background: rgba(12,10,6,.94); border: 1px solid #c9a84c;
-  font-family: 'VT323 Local', 'VT323', monospace; color: #f0e6c8; font-size: 15px;
+  font-family: var(--f-text); color: #f0e6c8; font-size: 15px;
 }
 @media (max-width: 700px) { #blast-lab, #pmf-lab, #cas-lab { left: 6px; right: 6px; max-width: none; bottom: 6px; } }
 :is(#blast-lab, #pmf-lab, #cas-lab) .bl-head { color: #ffce2b; letter-spacing: 2px; margin-bottom: 5px; }

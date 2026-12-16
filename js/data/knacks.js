@@ -37,6 +37,8 @@ const KNACK_POOL = [
   { id:'safety_net',      emoji:'🪢',  name:'Safety Net',       rarity:'rare',   desc:'Once per game: if you miss the level quota, the level goes on with 30s on the clock instead of failing.', tags:['shield','time','other','level'] },
   { id:'last_swap',       emoji:'🔀',  name:'Last Swap',        rarity:'rare',   desc:'End a level with exactly one swap left and you can trade two touching tiles on the ' + gridName('reward') + '. Double-tap a tile, then tap its neighbour. Uses the swap.', tags:['other','reward','level','cost'] },
   { id:'free_range_t',    emoji:'🔀',  name:'Jeitinho',       rarity:'rare',   desc:'Can swap any two non-adjacent cards. When taken, sets your Swap Limit to 2.', tags:['stock','other','swap','cost'] },
+  // r897 (owner; working name): tap cards in any order. In a Letters run a word may also be spelled in any order (js/letters.js).
+  { id:'free_assoc',      emoji:'🧩',  name:'Free Association', rarity:'rare',   desc:'Tap cards in any order. They only have to be connected when you play or discard them.', tags:['board','other','position'] },
   { id:'understudy',      emoji:'🎭',  name:'Understudy',       rarity:'rare',   desc:'Every 30 seconds one of your Tricks is primed.', tags:['retrigger','other','clock','tricks'] },
   { id:'hallmark',        emoji:'🔖',  name:'Hallmark',         rarity:'rare',   desc:'Once a level a card on the board is marked. Score it and it takes a random buff: +25 mult, +25 pips, an extra replay, rewind the clock 3s, pause the clock for 3s, or a trick primed or forced.', tags:['deck','card','position','scaling','chance'] },
   { id:'turnover',        emoji:'♻️',  name:'Turnover',         rarity:'rare',   desc:'Any card you leave alone for 45 seconds becomes Fodder until it leaves the board: swapping or discarding it, or a card beside it, costs no time and no stock.', tags:['stock','other','clock','swap','discard'] },
@@ -50,7 +52,7 @@ const KNACK_POOL = [
   { id:'overdrive',       emoji:'⚡',  name:'Overdrive',        rarity:'epic',   desc:'Double-tap the Focus bar: the board plays its best hand for 5 Focus, again and again until Focus runs out. Hand 1 scores x1.5 mult, hand 2 x2, and so on. These hands make no Focus of their own. Then 45 seconds to cool down. Replaces the Reserve.', tags:['xmult','focus','other','scores','cost'] },
   { id:'long_pause',      emoji:'⏸️',  name:'Long Pause',       rarity:'common', desc:'All clock pauses last 1.5× as long.', tags:['time','other','pause'] },
   { id:'sundial',         emoji:'🌇',  name:'Vertical Thinking',          rarity:'common', desc:'Hands where every card shares a column pause the clock for 8s.', tags:['time','hand','position'] },
-  { id:'metronome',       emoji:'🥁',  name:'Metronome',        rarity:'common', desc:'Each level a hand type you can make is chosen; playing that hand type pauses the clock for 5s.', tags:['time','hand','chance','start'] },
+  { id:'metronome',       emoji:'🥁',  name:'Metronome',        rarity:'common', desc:'Each level a hand type that takes your whole Hand Limit is chosen; playing that hand type pauses the clock for 5s.', tags:['time','hand','chance','start'] },
   // ── Rewind knacks ──
   { id:'time_slip',       emoji:'⏮️',  name:'Time Slip',        rarity:'common', desc:'Whenever the clock would pause, 5% chance to rewind the clock that many seconds instead.', tags:['time','other','pause','chance'] },
   { id:'replay_rewind',   emoji:'🔂',  name:'eeruh eeruh',     rarity:'common', desc:'Any time a card replays, 10% chance to rewind the clock 2s.', tags:['time','card','chance','replays'] },
@@ -113,7 +115,7 @@ const KNACK_POOL = [
   { id:'trade_winds',  emoji:'⛵',  name:'Trade Winds',   rarity:'rare', desc:'Your Focus Limit is 10 lower. At the end of each level, gain credits equal to half your current Focus.', tags:['credits','focus','other','level','cost'] },
   { id:'knock_on',     emoji:'🔗',  name:'Knock-On',      rarity:'rare', desc:'Whenever a limit other than the Focus Limit goes up, another random limit goes up too.', tags:['limit','other'] },
   { id:'four_by_four', emoji:'4️⃣',  name:'4x4',           rarity:'rare', desc:'Scored 4s have a 44% chance to force trigger the Trick in slot 4', tags:['retrigger','card','rank','chance','tricks'] },
-  { id:'growth_spurt', emoji:'🌱',  name:'Stretch Goal',  rarity:'rare', desc:'Each time you hit your Focus Limit, the limit drops by 5. If you hit it during a level, a random limit rises by 1 at the end of that level.', tags:['limit','focus','other','level','cost'] },
+  { id:'growth_spurt', emoji:'🌱',  name:'Stretch Goal',  rarity:'rare', desc:'Once per level when you hit your Focus Limit: earn a Limit Break reward at the end of the level. Lose all Focus and decrease your Focus Limit by a scaling -3. A reward is not earned if the Focus Limit cannot decrease sufficiently.', tags:['limit','focus','other','level','cost'] },
   // ── Focus-capacity knacks (r104) ──
   { id:'stimulants',      emoji:'💊',  name:'Stimulants',       rarity:'rare', desc:'+10 to your Focus Limit.', tags:['focus','other'] },
   // ── Focus RATE batch (r180) - these scale how fast Focus ACCRUES. Every knack

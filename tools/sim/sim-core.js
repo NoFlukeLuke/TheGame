@@ -444,14 +444,24 @@ function SIM_runFlow(goalFn) {
   roundGoal = goalFn(1);
   // r872: one clock a quarter. The bot plays the stretch before the review's mark, then the review on the rest.
   roundSeconds = flowQuarterSeconds() - flowBossMark();
+  // r900: one reward a level-up; the 2nd, 4th... level of a quarter carries a challenge card
+  // the bot finishes SIM_CFG.challengeDone (0.75) of the time for one more; reaching the
+  // level cap goes to the review at once (the seconds skipped pay credits).
+  const _one = typeof flowOneReward === 'function' && flowOneReward();
+  const _done = (SIM_CFG.challengeDone != null) ? SIM_CFG.challengeDone : 0.75;
+  let qlv = 0;
   for (let guard = 0; guard < 400; guard++) {
+    qlv++;
     const res = SIM_playRound();
     if (res.cleared && roundSeconds > 0) {
       let n = 1;
-      try { n = flowrRollCount(); } catch (e) {}
+      // r903: every fifth level is Line Quotas (+1, the bot is assumed to clear it); the other even levels carry the card.
+      if (_one) { const _ln = typeof flowLinesLevel === 'function' && flowLinesLevel(level); if (_ln || (level % 2 === 0 && Math.random() < _done)) n = 2; }
+      else { try { n = flowrRollCount(); } catch (e) {} }
       for (let i = 0; i < n; i++) { let k = 'pick3'; try { k = flowrRollKind(flowrOddsNow()); } catch (e) {} SIM_flowReward(k); }
       SIM_levelUp(goalFn);
-      continue;
+      if (!(_one && typeof flowLevelCap === 'function' && level >= flowLevelCap())) continue;
+      try { coins += flowEarlyReviewCredits(roundSeconds); } catch (e) {}
     }
     // the session is over: the boss, on a fresh deal with stock refilled (triggerBoss)
     score = 0;
@@ -470,6 +480,7 @@ function SIM_runFlow(goalFn) {
     flowRefillClock = true;   // flowEndBoss: the next level-up refills the session clock
     SIM_levelUp(goalFn);
     roundSeconds = flowQuarterSeconds() - flowBossMark();
+    qlv = 0;
   }
   return { win: false, diedLevel: level, bosses: survivalBossesBeaten };
 }
