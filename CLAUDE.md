@@ -7523,3 +7523,10 @@ lines marked at the top and no further upgrade offered; a Pair of Kings on each 
 Circuit pips 30 / mult 33 (plain 20 / 3), Right Place & Time pips 60, Lidar one replay each; a played
 Pair of Queens paused 10s on the main line and 4s on the second; a top Live Wire fused with Power Line
 left two lines. Golden: only the four fused Tricks moved; baseline rewritten (850 cases).
+
+## r923 - Live Wire and Short Circuit start at x1.25 pips a card, top x2.5 (owner)
+`LINE_XPIPS_LADDER` (js/improve.js) `[1.25, 1.5, 1.75, 2, 2.25, 2.5]` is the one ladder for Live Wire
+(`line_xpips`) and Short Circuit's pips half: x1.25 / 1.5 / 1.75 / 2, top (v5) x2.5, never more; the
+second line pays the base x1.25. Both were x1.5 to start (r817, r901). High Voltage and Advanced
+Interrogation (x mult a card) are unchanged at x1.5: the owner has not said. Golden: only Live Wire,
+Short Circuit and the trays holding them moved; baseline rewritten.

@@ -39,6 +39,8 @@
 
 const IMPROVE_MAX_TIER = 5;
 const RIGHT_TIME_PAUSE = [2, 3, 3.5, 4, 4.5, 5];   // r922: Right Time's and Right Place & Time's pause a card, by ladder row
+// r923 (owner): Live Wire and Short Circuit start at x1.25 pips a card and never pass x2.5 (a Trick reads rows 0-3, then 5).
+const LINE_XPIPS_LADDER = [1.25, 1.5, 1.75, 2, 2.25, 2.5];
 
 // r908 (owner): the top version is per TYPE. Tricks stop at v5 (4 upgrades); Sleights and Knacks
 // still run to v6 until the owner's upgrade triage settles them (Sleights are headed for v4, each
@@ -181,13 +183,13 @@ const IMPROVE_PLAN = {
   // r646 line Tricks (owner): +0.2x / +10% a tier for four tiers; the 5th marks a SECOND line at the base value (line2 / chance2)
   // r922 (owner): the four fused line Tricks climb their parts' ladders, and their top version marks a
   // second line at the parts' base values (rows 0-3 and 5 are read; a Trick tops out at v5, r908).
-  short_circuit:          t => ({ mult: 15 + 15 * improveSteps(t), pip_mult: 1.5 + 0.25 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0, mult2: t >= 5 ? 15 : 0 }),
+  short_circuit:          t => ({ mult: 15 + 15 * improveSteps(t), pip_mult: LINE_XPIPS_LADDER[t], line2: t >= 5 ? LINE_XPIPS_LADDER[0] : 0, mult2: t >= 5 ? 15 : 0 }),
   advanced_interrogation: t => ({ mult_mult: 1.5 + 0.25 * Math.min(4, t), chance: 0.25 + 0.1 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0, chance2: t >= 5 ? 0.25 : 0 }),
   right_place_time:       t => ({ flat_pips: 20 + 20 * improveSteps(t), pause_seconds: RIGHT_TIME_PAUSE[t], flat_pips2: t >= 5 ? 20 : 0, pause2: t >= 5 ? 2 : 0 }),
   lidar:                  t => ({ chance: [2/3, 0.78, 0.89, 1, 1, 1][t], chance2: t >= 5 ? 0.5 : 0, extra_line: t >= 5 ? 1 : 0 }),
   // r922 (owner): a pause is per card scored, so it tops out at 5s (the generic step reached 16s)
   right_time:             t => ({ pause_seconds: RIGHT_TIME_PAUSE[t] }),
-  line_xpips:       t => ({ pip_mult: 1.5 + 0.25 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0 }),
+  line_xpips:       t => ({ pip_mult: LINE_XPIPS_LADDER[t], line2: t >= 5 ? LINE_XPIPS_LADDER[0] : 0 }),
   line_xmult:       t => ({ mult_mult: 1.5 + 0.25 * Math.min(4, t), line2: t >= 5 ? 1.5 : 0 }),
   obligatory:       t => ({ chance: 0.25 + 0.1 * Math.min(4, t), chance2: t >= 5 ? 0.25 : 0 }),
   suggestive:       t => ({ chance: 0.35 + 0.1 * Math.min(4, t), chance2: t >= 5 ? 0.35 : 0 }),

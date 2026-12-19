@@ -1,4 +1,4 @@
-const BUILD = "2026-12-16 · r922 · the fused line Tricks climb their parts' ladders and mark a second line; Right Time tops out at 5s";
+const BUILD = "2026-12-19 · r923 · Live Wire and Short Circuit start at x1.25 pips a card, top x2.5";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

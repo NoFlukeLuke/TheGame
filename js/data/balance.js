@@ -15,7 +15,7 @@ const BAL = {
   rowcol_triple_pips: { flat_pips: 20 },   // r817 (owner, the averages pass): was 25
   rowcol_mult: { mult: 15 },              // r623: was 5, typed in scoring.js
   // r646 line Tricks (owner). The 5th improvement marks a SECOND line at the base value: line2 / chance2 hold it (0 = none yet).
-  line_xpips:  { pip_mult: 1.5, line2: 0 },   // r817 (owner, the averages pass): was x1.2
+  line_xpips:  { pip_mult: 1.25, line2: 0 },   // r923 (owner): x1.25, top x2.5 (r817 had x1.5)
   line_xmult:  { mult_mult: 1.5, line2: 0 },   // r817 (owner, the averages pass): was x1.2
   obligatory:  { chance: 0.25, chance2: 0 },
   suggestive:  { chance: 0.35, chance2: 0 },
@@ -25,7 +25,7 @@ const BAL = {
   // r651 (owner): the 21 fused Tricks. An `acts` row holds BOTH parts' keys (their code reads it through TB()).
   well_adjusted: { pips: 20, mult: 20 },
   right_place_time: { flat_pips: 20, pause_seconds: 2, flat_pips2: 0, pause2: 0 },   // r922 (owner): 20 like Right Place (r817 cut it, the fused row was left at 25)
-  short_circuit: { mult: 15, pip_mult: 1.5, line2: 0, mult2: 0 },   // r901 (owner): x1.5 like Live Wire; r922 its parts' ladders
+  short_circuit: { mult: 15, pip_mult: 1.25, line2: 0, mult2: 0 },   // r923 (owner): x1.25 like Live Wire, top x2.5; r922 its parts' ladders
   advanced_interrogation: { mult_mult: 1.5, line2: 0, chance: 0.25, chance2: 0 },   // r901 (owner): x1.5 like High Voltage; r922 its parts' ladders
   love_of_money: { per_credits: 100, pip_mult_per_10_credits: 0.1, max_pip_mult: 3 },
   penny_perfect: { every: 9, pips: 5, mult: 3 },   // retired r708, kept for saved runs
