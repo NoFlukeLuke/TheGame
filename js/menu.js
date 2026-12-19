@@ -1,4 +1,4 @@
-const BUILD = "2026-12-16 · r921 · the review is the boss meeting; BOSS_NAMES.md pick list";
+const BUILD = "2026-12-19 · r924 · the review is the boss meeting; BOSS_NAMES.md pick list";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

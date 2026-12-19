@@ -115,6 +115,8 @@ function inseparableFuse(pair) {
   if (typeof entityTier !== 'undefined') { entityTier[fused.id] = tier; delete entityTier[pa.id]; delete entityTier[pb.id]; if (typeof applyEntityTiers === 'function') applyEntityTiers(); }
   if (typeof selectTrick === 'function') selectTrick(fused, true);   // acquiredTricks, any mark (none today)
   if (typeof pruneRowColBonuses === 'function') pruneRowColBonuses();  // the parts' lines, if they had any
+  // r922: a fused line Trick fused at its top version marks its second line now (its hook only runs on an upgrade)
+  if (lineOf && typeof IMPROVE_HOOKS !== 'undefined' && IMPROVE_HOOKS[fused.id]) IMPROVE_HOOKS[fused.id]();
   if (typeof noteMessage === 'function') noteMessage(`${pa.name} + ${pb.name} are inseparable: ${fused.name}`, '#ff5a5a');
   if (typeof dbgEvent === 'function') dbgEvent(`[INSEPARABLE] ${pa.id} + ${pb.id} -> ${fused.id} (v${tier + 1})`);
   if (typeof inseparableAnimNote === 'function') inseparableAnimNote(pair, pa, pb, fused);

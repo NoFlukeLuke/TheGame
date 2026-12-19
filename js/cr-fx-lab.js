@@ -9,8 +9,8 @@
 // topped up; the card's own clock runs down to 6s and is refilled (r688: it used to be
 // refilled at 30s, so its drain was never seen), except in the CLOCK demo, which lets it out.
 const CRL_LOOKS = [
-  ['press',  'Instant tap response',   'In the game. The card dips and clicks the moment you tap it; a take waits 0.5s for a second tap.'],
-  ['prompt', 'Clearer cleared prompt', 'In the game. The cleared card reads TAP and 2-TAP with what each pays, over a bar that drains through the 6s before it takes the payout itself.'],
+  ['press',  'Instant tap response',   'In the game. The card dips and clicks the moment you tap it.'],
+  ['prompt', 'Clearer cleared prompt', 'In the game. The cleared card reads TAKE and RAISE with what each pays, over a bar that drains through the 6s before it takes the payout itself.'],
   ['take',   'Clearer take',           'In the game. A PAID stamp; the paid figure flies from the card’s pay line; the reward passed up is struck through.'],
   ['raise',  'Clearer raise',          'In the game. A STAGE 2 stamp; the ask rolls up and the new box drops in; the bigger reward lights; the border burns red while stage 1 is at risk.'],
   ['border', 'Clock on the border',    'Preview only. The 60s clock is a ring round the card that a hand sweeps away clockwise, red in the last 10s; the background stays lit. Off: the background drains.'],
@@ -79,13 +79,14 @@ async function crlDemo(kind) {
     }, 100);
     return;
   }
-  crlSay(kind === 'take' ? 'Demo: clear stage 1, then TAP.' : kind === 'raise' ? 'Demo: clear stage 1, then TAP TAP, then clear stage 2.' : 'Demo: clear stage 1, then wait.');
+  crlSay(kind === 'take' ? 'Demo: clear stage 1, tap, then TAKE.' : kind === 'raise' ? 'Demo: clear stage 1, tap, RAISE, then clear stage 2.' : 'Demo: clear stage 1, then wait.');
   try {
     await crlWait(1200, gen); crlClear();
     if (kind === 'wait') return;
     await crlWait(1900, gen); crlTap();
+    // r921: the tap opens the details screen; TAKE and RAISE are its keys
+    await crlWait(1500, gen); if (typeof crInfoAct === 'function') crInfoAct(kind === 'take' ? 'take' : 'raise');
     if (kind === 'take') return;
-    await crlWait(110, gen); crlTap();
     await crlWait(2600, gen); crlClear();
   } catch (e) { /* a newer card or demo took over */ }
 }
@@ -96,7 +97,7 @@ function crlOpen() {
   const p = document.createElement('div');
   p.id = 'crl';
   p.innerHTML = `<div class="crl-h">CHALLENGE CARD LOOKS</div>`
-    + `<div class="crl-note">Tap the card to take, double-tap to raise. Turn a look off to see what it adds.</div>`
+    + `<div class="crl-note">Tap a cleared card, then TAKE or RAISE. Turn a look off to see what it adds.</div>`
     + CRL_LOOKS.map(([k, name, what], i) => `<button class="crl-look" data-k="${k}"><span class="crl-sw"></span>`
       + `<span class="crl-t"><b>${i + 1}. ${name}</b><i>${what}</i></span></button>`).join('')
     + `<div class="crl-row"><button data-a="all">ALL ON</button><button data-a="none">TODAY'S LOOK</button></div>`

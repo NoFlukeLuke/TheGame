@@ -7482,7 +7482,55 @@ cards round it), a STATUS is a mark on one of your cards, and nothing lifts by b
 Curse cards sit 90s, then go to the played pile. Kept or new: Leech, Smog at x0.5 (name open), Junk, Toll,
 Cramp, Stagnant, NDA, Drain, Techbane, Rot, Breeder. Statuses: Deadweight (was Leaden, number open),
 Taxing. Five open calls are listed there (the horsemen against the 90s rule is the big one). Nothing built.
-## r921 (built as r893) - the review is the BOSS MEETING (owner)
+
+## r921 - a cleared challenge card is answered on its details screen: TAKE and RAISE (owner)
+Supersedes r465's tap = take, double-tap = raise (and r681's 0.5s wait). A tap on a cleared card with a
+stage left opens r911's details screen like any other tap (`crTap` -> `crInfoOpen`, which now returns
+whether the screen opened), headed "> STAGE n CLEARED · GAME PAUSED", with keys TAKE, RAISE and RESUME;
+the borrowed keys read PLAY = TAKE, DISCARD = RAISE, SWAP = RESUME. `crInfoAct('take' | 'raise')` closes
+the screen and runs `crCollect` / `crRaise`. The REWARD box spells the choice out ("Take: ...", "Raise:
+<the stage 2 ask> Pays ... instead. Miss it: ...") and TIME LEFT adds "Takes the reward itself in Ns"
+(the 6s `CR_CLEAR_HOLD` auto-take is unchanged, and held while the screen is up). TAKE and RAISE show
+only on a card that can be raised; any other card's screen has RESUME alone. The card's face reads
+TAKE / RAISE (was TAP / 2-TAP) and the cleared notice says "tap the card to take X or raise". The old
+tap / double-tap is kept only as the fallback where the screen cannot open (no stage, keys already
+borrowed). The `?crfx` demos tap the card and then call `crInfoAct`. The wording on the screen is mine.
+Measured in a served headless Chromium at 1440x820 (click) and 420x900 (tap), Classic spot card: the
+screen opened with three keys, both clocks and the 6s hold stood still for 3s; TAKE paid +8; RAISE (the
+DISCARD key) went to stage 2 with the count carried and stage 2 paid +20; RESUME (the SWAP key) took
+nothing and the card took +8 by itself 6s later; no hand, swap or discard spent; no page errors.
+
+## r922 - the fused line Tricks climb their parts' ladders and mark a second line (owner)
+Short Circuit, Advanced Interrogation, Right Place & Time and Lidar had generic or no ladders and never
+marked a second line (their parts do at the top). `IMPROVE_PLAN` rows (js/improve.js) now follow the
+parts row for row, and the top version (v5, row 5) marks a second line at the parts' base values
+(`IMPROVE_HOOKS` -> `markExtraLine`; a pair fused at its top version marks it at once, js/inseparable.js).
+- **Short Circuit**: Power Line's +15 a step (60 at v4, 120 at v5) and Live Wire's x1.5 to x2.5; the
+  second line +15 mult (`mult2`, read in calcScore's Power Line block) and x1.5 pips.
+- **Advanced Interrogation**: High Voltage's x1.5 to x2.5 and Obligatory's 25% to 65%; second line
+  x1.5 and 25%. (r901's `IMPROVE_STEP` rows for these two are gone.)
+- **Right Place & Time**: base +20 pips like Right Place (the fused row had kept r817's old 25), +20 a
+  step to 160; the pause `RIGHT_TIME_PAUSE` 2 / 3 / 3.5 / 4 / 5s a card (the generic step reached 16s);
+  the second line +20 pips (`flat_pips2`) and 2s (`pause2`). **Right Time** alone takes the same pause ladder.
+- **Lidar** could not be upgraded at all (none of its numbers was on the step lists). Now: one sure
+  replay and a 67 / 78 / 89% second, two sure at v4, and at v5 two sure plus two 50% rolls for one more,
+  with a second line whose cards replay once. Echo Location's roll now reads the MAIN line only
+  (`markedLineKind(...) === 'main'`), as Perfect Timing's second chance already did.
+- **Fix:** `lineHeld` kept a part's own second line under a FUSED Trick (r892's Temp exception), so
+  fusing a top-version Live Wire left three lines. The exception is Temp's alone now (`!t.fused`).
+Measured in headless Chromium at 1440x820 and 420x900 through `?lab`: every version's sentence, both
+lines marked at the top and no further upgrade offered; a Pair of Kings on each second line: Short
+Circuit pips 30 / mult 33 (plain 20 / 3), Right Place & Time pips 60, Lidar one replay each; a played
+Pair of Queens paused 10s on the main line and 4s on the second; a top Live Wire fused with Power Line
+left two lines. Golden: only the four fused Tricks moved; baseline rewritten (850 cases).
+
+## r923 - Live Wire and Short Circuit start at x1.25 pips a card, top x2.5 (owner)
+`LINE_XPIPS_LADDER` (js/improve.js) `[1.25, 1.5, 1.75, 2, 2.25, 2.5]` is the one ladder for Live Wire
+(`line_xpips`) and Short Circuit's pips half: x1.25 / 1.5 / 1.75 / 2, top (v5) x2.5, never more; the
+second line pays the base x1.25. Both were x1.5 to start (r817, r901). High Voltage and Advanced
+Interrogation (x mult a card) are unchanged at x1.5: the owner has not said. Golden: only Live Wire,
+Short Circuit and the trays holding them moved; baseline rewritten.
+## r924 (built as r893) - the review is the BOSS MEETING (owner)
 - **Boss names are the owner's to pick**: `BOSS_NAMES.md` lists every boss with what it does, overly wordy
   job titles and name ideas (very common 1970s names, slightly changed famous people of the decade, the
   Personal Development authors). Nothing is renamed yet. The Hollow's notice reads the preset's name.

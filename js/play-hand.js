@@ -757,7 +757,8 @@ function playHand() {
     if (_os > 0) rewindTime(_os, `⏱ Overtime - rewound ${_os}s`);
   }
   // Right Time: each card scored in its marked line pauses the clock (rewind conversion pending, task #10)
-  { const _rt = _scoredCells.reduce((n,[r,c]) => n + (cellHasRowColBonus(r, c, 'right_time') ? (_handRetrigByCell[r + '-' + c] || 1) : 0), 0); if (_rt > 0) pauseRound(TB('right_time').pause_seconds * _rt * trickFires('right_time'), 'right_time', 'trick'); }
+  // r922: a fused Trick's second line pauses its own seconds (pause2)
+  { const _rtB = TB('right_time'), _rt = _scoredCells.reduce((n,[r,c]) => { const k = markedLineKind(r, c, 'right_time'); return k ? n + ((k === 'extra' && _rtB.pause2) ? _rtB.pause2 : _rtB.pause_seconds) * (_handRetrigByCell[r + '-' + c] || 1) : n; }, 0); if (_rt > 0) pauseRound(_rt * trickFires('right_time'), 'right_time', 'trick'); }
   // Threepeat: hand pip-sum divisible by 3 → rewind (r183)
   {
     const _ps = handCells.reduce((s, cl) => s + (cellCard(cl) ? cardPips(cellCard(cl).rank) : 0), 0);
