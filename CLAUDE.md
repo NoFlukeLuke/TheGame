@@ -7543,3 +7543,9 @@ Short Circuit and the trays holding them moved; baseline rewritten.
   meeting".**
 - Not built: the owner's agenda idea (a finished Schedule slot turns into timesheet lines, 09:00 / 10:00,
   with % over quota, outcome and clean). Previewed by screenshot only; TODO.md section 1.
+
+## r925 - the owner's answers on the curse card calls (CURSE_CARDS.md, no code)
+Smog keeps its name at x0.5. The 90s rule covers the horsemen and the draws rule ends (three difficulty
+clauses to replace). Penalties hand out the small curse cards; horsemen come from bosses and the tier's
+starting card. Breeder rolls as it leaves. Deadweight is reopened as a forced-play status (recommended:
+Mandatory, every hand must include it, that hand x0.5 mult). Nothing built.
