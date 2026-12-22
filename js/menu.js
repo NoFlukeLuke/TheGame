@@ -1,4 +1,4 @@
-const BUILD = "2026-12-22 · r925 · CURSE_CARDS.md: the owner's answers on the curse card calls, nothing built";
+const BUILD = "2026-12-22 · r926 · the build synergy research report (reports/), nothing built";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -43,6 +43,7 @@ superseded is history, not current code. The other reference docs:
 | `CLEANUP.md` | the dead-code audit and removal log |
 | `CURSE_CARDS.md` | the four horsemen as built (r723), Pestilence's open call, the parked card conditions, the r722 survey |
 | `DIFFICULTY.md` | the eight difficulty tiers (r728), what follows from them, and whether the ladder is spaced well |
+| `reports/Build synergy design research.md` | r926: how seven other games make builds, three Focus shapes compared, a sealed-slot tray proposal, 30 numbered build ideas and 11 open questions for the owner; nothing built. Its source notes are in `research_notes/` |
 | `TRICK_AUDIT.md` | r804: every Trick against its rarity's average by bonus type, the +25 base buff, recommended numbers for the Tricks and Knacks that buff cards (not applied) |
 | `docs/archive/` | finished design docs, kept for reference |
 | `tools/sim/README.md` | the Monte Carlo bot that plays whole runs headlessly; rerun after any deck or hand-value change |
@@ -7549,3 +7550,15 @@ Smog keeps its name at x0.5. The 90s rule covers the horsemen and the draws rule
 clauses to replace). Penalties hand out the small curse cards; horsemen come from bosses and the tier's
 starting card. Breeder rolls as it leaves. Deadweight is reopened as a forced-play status (recommended:
 Mandatory, every hand must include it, that hand x0.5 mult). Nothing built.
+
+## r926 - the build synergy research report (owner, no code)
+`reports/Build synergy design research.md`, written from the five notes files in `research_notes/Build synergy
+design research/` (Balatro and Luck be a Landlord, Slay the Spire 1 and 2, Ballionaire / Nubby's Number Factory /
+Slots & Daggers / CloverPit, design theory, and a survey of this game at r923). Owner's brief: the game is too
+homogenous ("all you do is find the highest scoring trick"); core changes are tried as a protocol first. The
+report recommends: Focus on the Defect model (worth nothing for score unless the build makes it so; a Flat Rate
+Knack first, then a Zero Base protocol with a pick of 1 of 3 Focus jobs); a Hardwired protocol where even tray
+slots are sealed (a small special class fits only there and never takes primes or forced triggers); and 30
+numbered ideas by build goal (board machines 1-7, resource loops 8-17, deck shaping 18-24, set up then cash in
+25-30), 27 small and 3 protocol-first (Hardwired, Zero Base, Drip). Names and numbers are placeholders. Other
+games' item text is paraphrased. Nothing is built; the owner is going through the ideas.
