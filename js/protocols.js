@@ -70,7 +70,7 @@ function protocolsFor(base) { return PROTOCOLS.filter(p => !p.bases || p.bases.i
 function protocolFits(id, base) { const p = PROTOCOLS.find(x => x.id === id); return !!p && (!p.bases || p.bases.includes(base)); }
 function crunchSay() {
   const f = n => formatTime(n), c = CRUNCH_TILE_COST;
-  return `One clock for the quarter: ${f(CRUNCH_ACT_SECONDS)}. It does not refill between levels. A shop or a reward costs ${c.shop}s, an event or a raise ${c.event}s. Clearing a level in under ${f(CRUNCH_PAR_SECONDS)} pays credits. The review is fought on what is left. A new quarter adds ${f(Math.round(CRUNCH_ACT_SECONDS * CRUNCH_CARRY_FRACTION))}, up to ${f(CRUNCH_ACT_SECONDS)}.`;
+  return `One clock for the quarter: ${f(CRUNCH_ACT_SECONDS)}. It does not refill between levels. A shop or a reward costs ${c.shop}s, an event or a raise ${c.event}s. Clearing a level in under ${f(CRUNCH_PAR_SECONDS)} pays credits. The boss meeting is fought on what is left. A new quarter adds ${f(Math.round(CRUNCH_ACT_SECONDS * CRUNCH_CARRY_FRACTION))}, up to ${f(CRUNCH_ACT_SECONDS)}.`;
 }
 // r749 (owner): each protocol opens with a won run of the one before it, in this
 // order. A win in Flow or the Schedule counts for both (protoWon). An `open`
@@ -424,9 +424,9 @@ function turboOn() { return !!ACTIVE_MODE && ACTIVE_MODE.turbo === true; }
 function turboSay(base) {
   if (base === 'flow') {
     const t = Math.round(FLOW_SESSION_SECONDS * TURBO.clock), b = Math.round(t * FLOW_BOSS_SHARE);
-    return `Each quarter's clock starts at ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}. The review is its last ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}. Every reward comes twice: each reward screen is followed by another of the same kind.`;
+    return `Each quarter's clock starts at ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}. The boss meeting is its last ${Math.floor(b / 60)}:${String(b % 60).padStart(2, '0')}. Every reward comes twice: each reward screen is followed by another of the same kind.`;
   }
-  return `Book one obligation in each time slot, not two. A review unlocks at ${TURBO.reviewNeed} bookings in its two lanes.`;
+  return `Book one obligation in each time slot, not two. A boss meeting unlocks at ${TURBO.reviewNeed} bookings in its two lanes.`;
 }
 // Every step of a chain twice in a row, its rarity floor with it. A forced
 // penalty step is not a reward and is never doubled.

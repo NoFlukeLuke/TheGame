@@ -150,6 +150,12 @@ the store's upgrade shelf, Flow's UPGRADE step, Spin to Upgrade. The owner's upg
 
 ## 1. THE SCHEDULE - the owner's plan, in chunks (r656)
 
+**Agenda rows (r893, owner's idea, previewed by screenshot, not built).** A slot whose bookings are done
+stops being four tiles and becomes agenda lines, one a booking, an hour apart (09:00, 10:00; the next slot
+11:00, 12:00), each with the timesheet's columns: booking, % over quota, outcome, clean. Done rows take only
+the height of their lines, so the slots still to book get the room. The list would then BE the timesheet
+when the boss meeting is booked. Open: what a slot left early shows, and a two-slot event.
+
 The 4 x 4 to-do list shipped in r655 and its line items (idea 1) in r656. The owner's verdicts
 on the rest of `SCHEDULE_IDEAS.md`, taken one chunk at a time, questions first:
 
@@ -334,7 +340,7 @@ Ideas raised and deliberately not built, kept because they are still good:
   MONEY_AND_SELLING.md (r709) lists what exists and ten ideas for each, for the owner to pick.
 
 
-## 9. THE GRID IN EVENTS AND THE STORE (owner, r921) - ideas, nothing built
+## 9. THE GRID IN EVENTS AND THE STORE (owner, r926) - ideas, nothing built
 
 The grid is the same size everywhere and the owner likes that. Three places to use it more:
 
@@ -351,4 +357,4 @@ The grid is the same size everywhere and the owner likes that. Three places to u
   is a 6x6 store: overwhelming, and on a phone the tiles are 44 px wide. Owner's lean: cap the
   store (5x5 is the most a phone should show) and let Personal Development raise it ("raising
   the grid twice also raises the store by 1"). Open: whether the cap is the same on a desktop.
-  r921 only made small tiles tidier (price chip, arrow, card face); it did not cap anything.
+  r926 only made small tiles tidier (price chip, arrow, card face); it did not cap anything.

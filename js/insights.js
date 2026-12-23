@@ -243,7 +243,7 @@ const INSIGHTS = [
   // ── pressure ──────────────────────────────────────────────────────────────
   { id: 'boss', screen: 'any', title: 'You can read the brief again',
     anchor: ['#goal-display', '#run-progress'],
-    body: 'Tap the {GOAL} chip or the progress block during a review to see what it is doing to you.',
+    body: 'Tap the {GOAL} chip or the progress block during a boss meeting to see what it is doing to you.',
     when: () => typeof bossActive !== 'undefined' && bossActive
              && !document.querySelector('#boss-preamble.show') },
 
@@ -276,7 +276,7 @@ const INSIGHTS = [
 
   { id: 'mini_boss', screen: 'any', title: 'A one-on-one',
     anchor: ['#goal-display'],
-    body: 'A review\'s modifier at half strength, on a raised {GOAL}. Clearing it pays credits and an upgrade you pick.',
+    body: 'A boss meeting\'s modifier at half strength, on a raised {GOAL}. Clearing it pays credits and an upgrade you pick.',
     when: () => typeof miniBossActive !== 'undefined' && miniBossActive },
 ];
 

@@ -75,17 +75,37 @@ Cut: Hollow, Sour, Heavy, Fickle.
 5. **Removal stays two verbs at most:** "remove a curse card" and "clear a status". A
    status that only holds while the curse card is beside it needs no removal of its own.
 
-### Open, the owner's call
+### The owner's answers (r925)
 
-1. Smog's new name.
-2. Deadweight's number (recommended: x0.5 mult on the hand).
-3. The horsemen and the 90s rule. Today a deck horseman keeps its own clocks and leaves
-   the run after 4 / 6 draws by difficulty tier (r728). Does 90s apply to the horsemen, and
-   does "no auto removal" end the draws rule at the lower tiers?
-4. Who hands out which. Today the Balance Sheet's curse tile, the Mystery and Pairs hand out
-   horsemen (r726). With eleven small curse cards, do penalties hand out the small ones
-   and leave the horsemen to bosses and the difficulty tier's starting card?
-5. Breeder: when it rolls its 33%.
+1. **Smog keeps its name.** Nothing clashed: the sheet's note stopped mid-sentence. x0.5 mult.
+2. **The 90s rule applies to the horsemen, and the draws rule ends.** A deck horseman sits 90s,
+   goes to the played pile and comes back until it is removed; nothing leaves the run by being
+   drawn N times. This empties three clauses of the difficulty ladder (tier 2 "goes away after 4
+   draws", tier 5 "lasts 6 draws", tier 7 "until removed"): DIFFICULTY.md needs three new steps.
+3. **Penalties hand out the small curse cards** (probably); the horsemen come from bosses and
+   the difficulty tier's starting card. There are four horsemen: War is the stone, so it is
+   not in the curse card table with Death, Famine and Pestilence.
+4. **Breeder rolls its 33% as it leaves the board.**
+5. **Deadweight is open again.** Owner: nobody would ever play a card that halves the hand, so
+   make it a card that HAS to be played before anything else, under a new name (Forced,
+   Obligated).
+
+### Claude's recommendation on 5: one status, Mandatory
+
+"While this card is on the board, every hand you play must include it. A hand with it scores
+x0.5 mult." The forced rule is what makes the penalty land. The way out is a discard (stock
+and seconds), so it is a choice each time it is drawn: half a hand, or a discard.
+- Name: **Mandatory** (the owner's Forced / Obligated work too).
+- Taxing has the same hole (-3s when scored, so it is never played). Either it goes, or it is
+  the same forced rule with seconds as the cost. One status is the simpler game.
+- Edge to settle when built: a Mandatory card no hand can hold, with no discard left, would
+  lock the board. The rule stands down when the board has no hand that includes it.
+- Rot then leaves Mandatory on a neighbour every 45s; Smog is its own x0.5 on hands beside it.
+
+### Still open
+
+1. Mandatory: the name, and whether Taxing folds into it.
+2. The three difficulty steps that replace the draws clauses.
 
 ## Built (r723)
 

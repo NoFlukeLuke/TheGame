@@ -146,7 +146,7 @@ function flowEarlyReviewPay(secs, capped) {
   const pay = flowEarlyReviewCredits(secs);
   if (pay > 0) { if (typeof grantEntityCoins === 'function') grantEntityCoins(pay, 'flow_early', null); else { coins += pay; if (typeof updateCoinsUI === 'function') updateCoinsUI(); } }
   const cr = (typeof creditsTxt === 'function') ? creditsTxt(pay) : pay + ' credits';
-  const lead = capped ? `Work limit: level ${level} reached. Review now` : 'Early review';
+  const lead = capped ? `Work limit: level ${level} reached. Boss meeting now` : 'Early boss meeting';
   showMessage(pay > 0 ? `${lead}: +${cr} for ${Math.round(secs)}s left` : lead, 'var(--gold)');
   return pay;
 }

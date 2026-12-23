@@ -438,7 +438,7 @@
   </div>
   <div class="dev-section" data-group="map">
     <div class="dev-section-title">Schedule goal curve</div>
-    <div class="dev-note">The Schedule advances the level on every obligation, so it has its own, gentler growth rate. The review's quota is fixed when the map is drawn. Scale: <select id="dev-map-scale" onchange="setMapGoalScale(this.value); devRenderGoalPanel()"></select> (a table is read by the tile's level and ignores the growth rate below).</div>
+    <div class="dev-note">The Schedule advances the level on every obligation, so it has its own, gentler growth rate. The boss meeting's quota is fixed when the map is drawn. Scale: <select id="dev-map-scale" onchange="setMapGoalScale(this.value); devRenderGoalPanel()"></select> (a table is read by the tile's level and ignores the growth rate below).</div>
     <div id="dev-goal-map-rows"></div>
     <div id="dev-goal-map-preview" class="dev-preview"></div>
   </div>
@@ -977,7 +977,7 @@
     </label>
 
     <div class="dev-subtitle" style="margin-top:10px;">Portrait clock bar</div>
-    <div style="font-family:'Crimson Pro',serif;font-size:11px;color:var(--cream-dim);line-height:1.5;">The timer's track in the phone top bar. Thickness is capped below by the review mark beside it (18px), which is what the bands and level-up marks need to be legible.</div>
+    <div style="font-family:'Crimson Pro',serif;font-size:11px;color:var(--cream-dim);line-height:1.5;">The timer's track in the phone top bar. Thickness is capped below by the boss meeting mark beside it (18px), which is what the bands and level-up marks need to be legible.</div>
     <div id="dev-clockbar-rows"></div>
     <button class="dev-btn" onclick="resetClockBar()" style="margin-top:6px;">Reset the bar to 150 x 18</button>
 
@@ -1126,7 +1126,7 @@
       <label>slot step 4x4 <input type="number" min="1" max="6" style="width:40px" value="2" onchange="MAP_REVIEW_LEVEL.wide = +this.value || 2"></label>
       <label>3x6 <input type="number" min="1" max="6" style="width:40px" value="1" onchange="MAP_REVIEW_LEVEL.tall = +this.value || 1"></label>
       <label>harder round + <input type="number" min="0" max="4" style="width:40px" value="1" onchange="MAP_REVIEW_LEVEL.bump = +this.value || 0"></label>
-      <label>review + <input type="number" min="0" max="6" style="width:40px" value="1" onchange="MAP_REVIEW_LEVEL.review = +this.value || 0"></label>
+      <label>boss meeting + <input type="number" min="0" max="6" style="width:40px" value="1" onchange="MAP_REVIEW_LEVEL.review = +this.value || 0"></label>
     </div>
     <div style="font-family:'Crimson Pro',serif;font-size:11px;color:var(--cream-dim);margin-bottom:-2px;">Free branch (old rule only): move out from ANY tile you have already taken, not only the one you are standing on.</div>
     <label style="display:flex;align-items:center;gap:6px;font-family:'Crimson Pro',serif;font-size:13px;color:var(--cream);cursor: var(--cur-pointer, pointer);">
@@ -1414,7 +1414,7 @@
     <!-- Flow only (r376): the bar FILLS toward the skull as the session clock runs
          down. Tap it for the boss you are heading for. r771 (owner): the skull is
          INSIDE the bar, at its right end. -->
-    <div id="clock-bar-wrap"><div id="clock-bar"></div><button id="clock-boss" class="clock-boss" type="button" title="Manager review">&#9760;</button></div>
+    <div id="clock-bar-wrap"><div id="clock-bar"></div><button id="clock-boss" class="clock-boss" type="button" title="Boss meeting">&#9760;</button></div>
     <button id="skip-btn" type="button">Skip »</button>
   </div>
   <!-- The "Hands" counter was removed from the top bar (r160) - it is a
@@ -1548,12 +1548,12 @@
   </div>
 
   <!-- v7 landscape-only blocks (hidden in portrait) -->
-  <div id="vclock" class="v7-ls"><div id="vclock-fill"></div><button id="vclock-boss" class="clock-boss" type="button" title="Manager review">&#9760;</button></div>
+  <div id="vclock" class="v7-ls"><div id="vclock-fill"></div><button id="vclock-boss" class="clock-boss" type="button" title="Boss meeting">&#9760;</button></div>
   <div id="run-progress" class="v7-ls rp-block">
     <!-- r771 (owner): the level and the quarter, always, in every mode -->
     <div class="rp-top"><div class="rp-act">Q1</div><span class="rp-lnum">LV<b>1</b></span></div>
     <div class="rp-nodes"><span></span><span></span><span></span><span></span><span></span><span class="boss">&#9760;</span></div>
-    <!-- Flow: one pip a quarter (a review beaten is lit) -->
+    <!-- Flow: one pip a quarter (a boss meeting beaten is lit) -->
     <div class="rp-qpips"><span></span><span></span><span></span><span></span></div>
     <!-- On a boss round the node pips collapse into this single mark (see css/boss.css) -->
     <div class="rp-sigil">&#9760;</div>
