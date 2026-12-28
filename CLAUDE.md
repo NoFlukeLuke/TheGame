@@ -7612,13 +7612,9 @@ phone board showed, hid on a tap of the card, came back, hid on a tap of itself 
 Pairs made +1, +1, +6 Focus. Golden: retiring the Trick moves the harness's line placement (all 846 matched
 with it put back); baseline rewritten, 842 cases. No page errors.
 
-## r927 - a Knack is its icon, over a thin rarity diamond (owner)
-Supersedes r584 / r592 / r717's filled diamond. The icon fills its frame (the whole tray chip; 94% of a
-tile) and `.rwd-diamond` is now the upright square box it sits in, not the turned square. The rarity is
-`.rwd-diamond::after`: a three-cell diamond outline masked on the icons' own 32 grid, 24 cells point to point
-against the art's 28, in `--rc`, behind the icon. The sheet was already transparent (no half-transparent
-pixels either), so it shows through the gaps. Knack icons take a dark edge one cell wide so icon and
-outline do not run together. Desktop chips lost their dark plate. The fly-in leaves the diamond at half
-strength; a picked Knack glows round its shape. The finale's share image matches. **A nearly solid icon
-(slot machine, crate, suitcase, Joker card) hides most of its diamond**, so its rarity is hard to see in
-the tray; Free Association still has no pixel icon and draws its emoji.
+## r928 - a Knack is just its icon (owner)
+Supersedes r584 / r592 / r717's filled diamond (and r927's outline behind the icon, dropped the same day). The
+icon fills its frame: the whole tray chip, 94% of a tile. **Nothing on the object shows its rarity**; the
+tooltip and the pick's tile tint do. `.rwd-diamond` (name kept) is the upright square box the icon sits in.
+Desktop chips lost their dark plate. The fly-in leaves a dotted square in the rarity colour; a picked Knack
+glows round its shape. The finale's share image matches. Free Association still draws its emoji (no sheet cell).

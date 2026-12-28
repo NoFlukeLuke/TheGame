@@ -1,4 +1,4 @@
-const BUILD = "2026-12-28 · r927 · Knacks: a large icon over a thin rarity diamond";
+const BUILD = "2026-12-28 · r928 · Knacks are just their icon";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════

@@ -8,7 +8,7 @@
 .trick-tray-chip.efi-gone .reward-cell > *, .reward-cell.efi-gone > *,
 .trick-tray-chip.efi-gone .reward-cell::before, .trick-tray-chip.efi-gone .reward-cell::after,
 .reward-cell.efi-gone::before, .reward-cell.efi-gone::after { opacity: 0 !important; }
-.knack-chip.efi-gone .rwd-diamond::after { opacity: .5; }   /* r927: its own diamond outline is what stays */
+.knack-chip.efi-gone .rwd-diamond { outline: 2px dotted var(--rc, #9a8d70); outline-offset: -2px; }
 .knack-chip.efi-gone .rwd-diamond > * { opacity: 0 !important; }
 #grid .card.efi-gone { opacity: .22; outline: 2px dotted var(--c-cyan, #4fd1d9); outline-offset: -2px; }
 /* The tile a copy is flying to is hidden until it lands. */

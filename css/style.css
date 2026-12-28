@@ -3530,26 +3530,16 @@
     pointer-events: none;
   }
 
-  /* THE KNACK (r927, owner): the ICON is the object, as big as its frame, and its
-     rarity is a thin DIAMOND OUTLINE behind it, smaller than the icon, seen through
-     the icon's gaps (the sheet is transparent there). .rwd-diamond is the upright
-     square box both sit in; the outline is its ::after, a mask on the icons' own 32
-     grid (its points 4 cells in from the box, the art 2), painted in --rc. The icon
-     carries a dark edge one cell wide so it never runs into the outline.
-     ::before is free for a badge (the Challenge Dial). */
+  /* THE KNACK (r928, owner): just its icon, as big as its frame. No diamond, no
+     rarity mark; the tooltip says the rarity. .rwd-diamond (old name) is the
+     square box the icon sits in; its ::before is free for a badge (the Dial). */
   .rwd-diamond {
-    position: relative; isolation: isolate; width: 80%; aspect-ratio: 1; flex: none;
+    position: relative; width: 80%; aspect-ratio: 1; flex: none;
     container-type: inline-size;
     display: flex; align-items: center; justify-content: center;
   }
-  .rwd-diamond::after {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: var(--rc);
-    -webkit-mask: var(--knk) center / 100% 100% no-repeat; mask: var(--knk) center / 100% 100% no-repeat;
-    --knk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Cpath d='M15 4h2v1h-2zM14 5h4v1h-4zM13 6h6v1h-6zM12 7h3v1h-3zM17 7h3v1h-3zM11 8h3v1h-3zM18 8h3v1h-3zM10 9h3v1h-3zM19 9h3v1h-3zM9 10h3v1h-3zM20 10h3v1h-3zM8 11h3v1h-3zM21 11h3v1h-3zM7 12h3v1h-3zM22 12h3v1h-3zM6 13h3v1h-3zM23 13h3v1h-3zM5 14h3v1h-3zM24 14h3v1h-3zM4 15h3v1h-3zM25 15h3v1h-3zM4 16h3v1h-3zM25 16h3v1h-3zM5 17h3v1h-3zM24 17h3v1h-3zM6 18h3v1h-3zM23 18h3v1h-3zM7 19h3v1h-3zM22 19h3v1h-3zM8 20h3v1h-3zM21 20h3v1h-3zM9 21h3v1h-3zM20 21h3v1h-3zM10 22h3v1h-3zM19 22h3v1h-3zM11 23h3v1h-3zM18 23h3v1h-3zM12 24h3v1h-3zM17 24h3v1h-3zM13 25h6v1h-6zM14 26h4v1h-4zM15 27h2v1h-2z'/%3E%3C/svg%3E");
-  }
   .reward-cell.entity-knack .rwd-diamond { width: calc(min(100cqw, 100cqh) * .94); }
-  /* r391: the owned-Knack chip wears the pick screen's diamond. */
+  /* r391: the owned-Knack chip draws the pick screen's object. */
   .knack-chip.kc-obj { background: none !important; border: none !important; box-shadow: none !important; overflow: visible; }
   .knack-chip.kc-obj { container-type: size; }
   .knack-chip.kc-obj .rwd-diamond { width: min(100cqw, 100cqh); }
@@ -3559,10 +3549,7 @@
   .knack-chip.rar-legendary { --rc: var(--c-magenta); }
   .rwd-diamond-emoji { font-size: 100cqw; line-height: 1; display: flex; align-items: center; justify-content: center; }
   html.px-emoji .rwd-diamond-emoji { font-size: 74cqw; }
-  html:not(.px-emoji) .rwd-diamond-emoji .rwd-em.px-ico {
-    --o: var(--px-cell, .03125em); vertical-align: top;
-    filter: drop-shadow(var(--o) 0 0 #0d0b08) drop-shadow(calc(var(--o) * -1) 0 0 #0d0b08) drop-shadow(0 var(--o) 0 #0d0b08) drop-shadow(0 calc(var(--o) * -1) 0 #0d0b08);
-  }
+  .rwd-diamond-emoji .rwd-em.px-ico { vertical-align: top; }
   .rwd-diamond-emoji .rwd-em:not(.px-ico) { font-size: .74em; }   /* a glyph with no pixel icon: its ink fills the whole em */
 
   /* ══ SELECTION IS A WHOLE-CELL STATE (r281) ═══════════════════════════════

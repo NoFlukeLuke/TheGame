@@ -5,7 +5,7 @@
 // rows as it takes). Drawn by hand on a canvas (no html2canvas here): the amber
 // glass, VT323 (the local file), the owner's floppy art (`--fa-<rarity>`,
 // js/floppy-art.js) with the pixel icon on its label (the sheet, js/data/icons.js),
-// the Knack diamond and the Sleight card drawn as paths. Then the Web Share
+// the Knack icon and the Sleight card. Then the Web Share
 // sheet where the browser has one (a phone), or COPY to the clipboard and
 // SAVE PNG everywhere. The preview is the image itself.
 const FS_W = 1200, FS_H = 675, FS_M = 44;
@@ -26,12 +26,12 @@ function fsFont(px, hi) { return `${px}px "Righteous S", "VT323 Local", sans-ser
 function fsText(x, t, x0, y, px, color, align) { x.font = fsFont(px); x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, x0, y); }
 function fsFit(x, t, px, maxW) { x.font = fsFont(px); while (px > 10 && x.measureText(t).width > maxW) { px -= 1; x.font = fsFont(px); } return px; }
 // A pixel icon from the sheet; a light one gets a dark outline (r600's rule).
-function fsIcon(x, sheet, glyph, cx, cy, s, edge) {
+function fsIcon(x, sheet, glyph, cx, cy, s) {
   const ix = (typeof PX_ICONS !== 'undefined') ? PX_ICONS[glyph] : undefined;
   if (ix == null || !sheet) { fsText(x, glyph || '', cx, cy + s * .36, Math.round(s * .9), '#fff', 'center'); return; }
   const cell = (typeof PX_ICON_SIZE === 'number') ? PX_ICON_SIZE : 32;
   x.imageSmoothingEnabled = false;
-  const light = edge || (typeof PX_ICON_LIGHT !== 'undefined') && PX_ICON_LIGHT.includes(ix);
+  const light = (typeof PX_ICON_LIGHT !== 'undefined') && PX_ICON_LIGHT.includes(ix);
   if (light) { x.save(); x.filter = 'brightness(0)'; const o = Math.max(1, Math.round(s / cell)); [[o, 0], [-o, 0], [0, o], [0, -o]].forEach(([dx, dy]) => x.drawImage(sheet, ix * cell, 0, cell, cell, cx - s / 2 + dx, cy - s / 2 + dy, s, s)); x.restore(); }
   x.drawImage(sheet, ix * cell, 0, cell, cell, cx - s / 2, cy - s / 2, s, s);
   x.imageSmoothingEnabled = true;
@@ -55,13 +55,8 @@ function fsFloppy(x, art, sheet, glyph, rar, l, t, w, fused) {
   }
   fsIcon(x, sheet, glyph, l + w / 2, t + h * .67, w * .42);
 }
-// A Knack (r927): the icon, large, over a diamond outline in its rarity (css/style.css .rwd-diamond).
-function fsDiamond(x, sheet, glyph, rar, l, t, w) {
-  const cx = l + w / 2, cy = t + w * .475, s = w * .94, r = s * 10 / 32;
-  x.strokeStyle = FS_RC[rar] || FS_RC.common; x.lineWidth = Math.max(2, s / 15);
-  x.beginPath(); x.moveTo(cx, cy - r); x.lineTo(cx + r, cy); x.lineTo(cx, cy + r); x.lineTo(cx - r, cy); x.closePath(); x.stroke();
-  fsIcon(x, sheet, glyph, cx, cy, s, true);
-}
+// A Knack: its icon, large (css/style.css .rwd-diamond).
+function fsKnack(x, sheet, glyph, l, t, w) { fsIcon(x, sheet, glyph, l + w / 2, t + w * .475, w * .94); }
 // A Sleight: the business card in its rarity, the icon centred.
 function fsCard(x, sheet, glyph, rar, l, t, w) {
   const rc = FS_RC[rar] || FS_RC.common, h = w * .95, cw = w * .92, ch = h * .66, cl = l + (w - cw) / 2, ct = t + (h - ch) / 2;
@@ -121,7 +116,7 @@ async function finaleShareImage(F, opts) {
     const l = FS_M + col * pitch + (pitch - T) / 2, t = buildTop + 22 + r * rowH;
     const glyph = finaleGlyph(it.e, it.type), rar = finaleRarity(it.e, it.type);
     if (it.type === 'trick') fsFloppy(x, arts[rar], sheet, glyph, rar, l, t, T, !!it.e.fused);
-    else if (it.type === 'knack') fsDiamond(x, sheet, glyph, rar, l, t, T);
+    else if (it.type === 'knack') fsKnack(x, sheet, glyph, l, t, T);
     else fsCard(x, sheet, glyph, rar, l, t, T);
     const name = it.e.name || '';
     const px = fsFit(x, name, 20, pitch - 6);
