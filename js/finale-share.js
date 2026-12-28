@@ -26,12 +26,12 @@ function fsFont(px, hi) { return `${px}px "Righteous S", "VT323 Local", sans-ser
 function fsText(x, t, x0, y, px, color, align) { x.font = fsFont(px); x.fillStyle = color; x.textAlign = align || 'left'; x.textBaseline = 'alphabetic'; x.fillText(t, x0, y); }
 function fsFit(x, t, px, maxW) { x.font = fsFont(px); while (px > 10 && x.measureText(t).width > maxW) { px -= 1; x.font = fsFont(px); } return px; }
 // A pixel icon from the sheet; a light one gets a dark outline (r600's rule).
-function fsIcon(x, sheet, glyph, cx, cy, s) {
+function fsIcon(x, sheet, glyph, cx, cy, s, edge) {
   const ix = (typeof PX_ICONS !== 'undefined') ? PX_ICONS[glyph] : undefined;
   if (ix == null || !sheet) { fsText(x, glyph || '', cx, cy + s * .36, Math.round(s * .9), '#fff', 'center'); return; }
   const cell = (typeof PX_ICON_SIZE === 'number') ? PX_ICON_SIZE : 32;
   x.imageSmoothingEnabled = false;
-  const light = (typeof PX_ICON_LIGHT !== 'undefined') && PX_ICON_LIGHT.includes(ix);
+  const light = edge || (typeof PX_ICON_LIGHT !== 'undefined') && PX_ICON_LIGHT.includes(ix);
   if (light) { x.save(); x.filter = 'brightness(0)'; const o = Math.max(1, Math.round(s / cell)); [[o, 0], [-o, 0], [0, o], [0, -o]].forEach(([dx, dy]) => x.drawImage(sheet, ix * cell, 0, cell, cell, cx - s / 2 + dx, cy - s / 2 + dy, s, s)); x.restore(); }
   x.drawImage(sheet, ix * cell, 0, cell, cell, cx - s / 2, cy - s / 2, s, s);
   x.imageSmoothingEnabled = true;
@@ -55,15 +55,12 @@ function fsFloppy(x, art, sheet, glyph, rar, l, t, w, fused) {
   }
   fsIcon(x, sheet, glyph, l + w / 2, t + h * .67, w * .42);
 }
-// A Knack: the dark diamond in its rarity, the icon in it.
+// A Knack (r927): the icon, large, over a diamond outline in its rarity (css/style.css .rwd-diamond).
 function fsDiamond(x, sheet, glyph, rar, l, t, w) {
-  const rc = FS_RC[rar] || FS_RC.common, cx = l + w / 2, cy = t + w * .475, d = w * .64;
-  x.save(); x.translate(cx, cy); x.rotate(Math.PI / 4);
-  x.fillStyle = '#17120c'; x.fillRect(-d / 2, -d / 2, d, d);
-  x.strokeStyle = rc; x.lineWidth = Math.max(2, w * .035); x.strokeRect(-d / 2, -d / 2, d, d);
-  x.globalAlpha = .38; x.fillStyle = rc; x.fillRect(-d / 2, -d / 2, d, d); x.globalAlpha = 1;
-  x.restore();
-  fsIcon(x, sheet, glyph, cx, cy, d * .6);
+  const cx = l + w / 2, cy = t + w * .475, s = w * .94, r = s * 10 / 32;
+  x.strokeStyle = FS_RC[rar] || FS_RC.common; x.lineWidth = Math.max(2, s / 15);
+  x.beginPath(); x.moveTo(cx, cy - r); x.lineTo(cx + r, cy); x.lineTo(cx, cy + r); x.lineTo(cx - r, cy); x.closePath(); x.stroke();
+  fsIcon(x, sheet, glyph, cx, cy, s, true);
 }
 // A Sleight: the business card in its rarity, the icon centred.
 function fsCard(x, sheet, glyph, rar, l, t, w) {

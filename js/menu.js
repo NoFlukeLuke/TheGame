@@ -1,4 +1,4 @@
-const BUILD = "2026-12-23 · r926 · Trade In is a Sleight; end screen keys; dark veil; department colours; phone challenge bubble; hand outlines (built as r897)";
+const BUILD = "2026-12-28 · r927 · Knacks: a large icon over a thin rarity diamond";
 // ══════════════════════════════════════════════
 // MODES & FEATURE FLAGS
 // ══════════════════════════════════════════════
