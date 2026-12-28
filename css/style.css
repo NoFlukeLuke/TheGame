@@ -3246,12 +3246,11 @@
   .reward-cell.entity-knack {
     border: none; background: transparent; box-shadow: none;
     justify-content: center; gap: 8px; overflow: visible;
-    container-type: size;   /* r592: the diamond fits both axes (see .rwd-diamond) */
+    container-type: size;   /* r592: the icon fits both axes (see .rwd-diamond) */
   }
   .reward-cell.entity-knack::after, .reward-cell.entity-knack::before { content: none; }
   .reward-cell.entity-knack.selected .rwd-diamond {
-    box-shadow: 0 0 0 2px var(--plastic-deep), 0 0 16px 2px rgba(179,156,245,0.9),
-                inset 0 0 8px rgba(179,156,245,0.4);
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px rgba(179,156,245,0.95));
   }
 
   /* r234: the art is a BOUNDED BAND, not a glyph hung from a top offset.
@@ -3531,36 +3530,40 @@
     pointer-events: none;
   }
 
-  /* knack diamond: beige molded plastic + neon inset ring */
-  /* r584 (owner): a square diamond, no rounding, no colour inlay. The fill is
-     the rarity colour darkened; a 1px lighter edge keeps it off the tray. */
-  /* r592: no name under it, so the diamond takes the frame. Its corners reach
-     sqrt(2) x its side, so 64% of the frame's shorter side is 91% corner to
-     corner. It is a container so its icon can size against it. */
+  /* THE KNACK (r927, owner): the ICON is the object, as big as its frame, and its
+     rarity is a thin DIAMOND OUTLINE behind it, smaller than the icon, seen through
+     the icon's gaps (the sheet is transparent there). .rwd-diamond is the upright
+     square box both sit in; the outline is its ::after, a mask on the icons' own 32
+     grid (its points 4 cells in from the box, the art 2), painted in --rc. The icon
+     carries a dark edge one cell wide so it never runs into the outline.
+     ::before is free for a badge (the Challenge Dial). */
   .rwd-diamond {
-    position: relative; width: 58%; aspect-ratio: 1; transform: rotate(45deg); border-radius: 0;
+    position: relative; isolation: isolate; width: 80%; aspect-ratio: 1; flex: none;
     container-type: inline-size;
-    background: color-mix(in srgb, var(--rc) 38%, #0d0b08);
-    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--rc) 70%, #000), 0 5px 12px rgba(0,0,0,0.5), 0 0 12px -3px var(--rc);
     display: flex; align-items: center; justify-content: center;
   }
-  .rwd-diamond::after { content: none; }
-  .reward-cell.entity-knack .rwd-diamond { width: calc(min(100cqw, 100cqh) * .64); }
+  .rwd-diamond::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--rc);
+    -webkit-mask: var(--knk) center / 100% 100% no-repeat; mask: var(--knk) center / 100% 100% no-repeat;
+    --knk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Cpath d='M15 4h2v1h-2zM14 5h4v1h-4zM13 6h6v1h-6zM12 7h3v1h-3zM17 7h3v1h-3zM11 8h3v1h-3zM18 8h3v1h-3zM10 9h3v1h-3zM19 9h3v1h-3zM9 10h3v1h-3zM20 10h3v1h-3zM8 11h3v1h-3zM21 11h3v1h-3zM7 12h3v1h-3zM22 12h3v1h-3zM6 13h3v1h-3zM23 13h3v1h-3zM5 14h3v1h-3zM24 14h3v1h-3zM4 15h3v1h-3zM25 15h3v1h-3zM4 16h3v1h-3zM25 16h3v1h-3zM5 17h3v1h-3zM24 17h3v1h-3zM6 18h3v1h-3zM23 18h3v1h-3zM7 19h3v1h-3zM22 19h3v1h-3zM8 20h3v1h-3zM21 20h3v1h-3zM9 21h3v1h-3zM20 21h3v1h-3zM10 22h3v1h-3zM19 22h3v1h-3zM11 23h3v1h-3zM18 23h3v1h-3zM12 24h3v1h-3zM17 24h3v1h-3zM13 25h6v1h-6zM14 26h4v1h-4zM15 27h2v1h-2z'/%3E%3C/svg%3E");
+  }
+  .reward-cell.entity-knack .rwd-diamond { width: calc(min(100cqw, 100cqh) * .94); }
   /* r391: the owned-Knack chip wears the pick screen's diamond. */
   .knack-chip.kc-obj { background: none !important; border: none !important; box-shadow: none !important; overflow: visible; }
-  /* r717 (owner): the turned square's points reach 1.41x its side, so at 70% of the
-     chip's WIDTH they touched the chip's edges and the tray clipped them (top and
-     bottom on a phone, left and right on a desktop). Sized off the chip's shorter
-     side now, its points sit 7% inside it with room for the ring and the hover lift. */
   .knack-chip.kc-obj { container-type: size; }
-  .knack-chip.kc-obj .rwd-diamond { width: calc(min(100cqw, 100cqh) * .6); }
+  .knack-chip.kc-obj .rwd-diamond { width: min(100cqw, 100cqh); }
   .knack-chip.rar-common    { --rc: var(--c-mint); }
   .knack-chip.rar-rare      { --rc: var(--c-cyan); }
   .knack-chip.rar-epic      { --rc: var(--c-purple); }
   .knack-chip.rar-legendary { --rc: var(--c-magenta); }
-  /* The biggest upright square inside the turned one is 70.7% of its side; 60%
-     keeps the icon inside the diamond (r592; a fixed 26px before). */
-  .rwd-diamond-emoji { transform: rotate(-45deg); font-size: 60cqw; line-height: 1; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35)); }
+  .rwd-diamond-emoji { font-size: 100cqw; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  html.px-emoji .rwd-diamond-emoji { font-size: 74cqw; }
+  html:not(.px-emoji) .rwd-diamond-emoji .rwd-em.px-ico {
+    --o: var(--px-cell, .03125em); vertical-align: top;
+    filter: drop-shadow(var(--o) 0 0 #0d0b08) drop-shadow(calc(var(--o) * -1) 0 0 #0d0b08) drop-shadow(0 var(--o) 0 #0d0b08) drop-shadow(0 calc(var(--o) * -1) 0 #0d0b08);
+  }
+  .rwd-diamond-emoji .rwd-em:not(.px-ico) { font-size: .74em; }   /* a glyph with no pixel icon: its ink fills the whole em */
 
   /* ══ SELECTION IS A WHOLE-CELL STATE (r281) ═══════════════════════════════
      Owner: picking a Trick on the boss grid "doesn't highlight the whole cell
@@ -5016,12 +5019,7 @@
   #clock.urgent { color: var(--c-coral) !important; }
   #vclock-fill { background: linear-gradient(90deg, var(--c-mint), var(--c-cyan)) !important; box-shadow: 0 0 8px rgba(22,200,216,0.5); }
 
-  /* Knack chips → plastic. A knack chip IS the tile, so it carries the plate. */
-  #stage.landscape #knack-list .knack-chip {
-    background: linear-gradient(180deg, #241d12, #151009) !important; border:1px solid #000 !important;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07) !important;
-  }
-  /* r234: a TRICK chip does NOT. It is a frame around a .reward-cell which has
+  /* r234: a TRICK chip has no plate (nor, since r927, a Knack chip). It is a frame around a .reward-cell which has
      its own plate, border and rarity edge, so a second plate on the wrapper
      showed as a grey slab filling the chip's slot in the tray behind the tile -
      and as a bare slab under every tucked tile in the portrait fan. The tile is
@@ -6256,9 +6254,8 @@ body.reduced-motion .clock-boss { animation: none; }
 
 /* r556: the Challenge Dial's chip wears its direction */
 .knack-chip.kc-dial-up .rwd-diamond::before, .knack-chip.kc-dial-down .rwd-diamond::before {
-  content: '+'; position: absolute; right: -4px; top: -4px; z-index: 2; width: 12px; height: 12px; border-radius: 50%;
-  font: 700 10px/12px 'Orbitron', sans-serif; text-align: center; color: #111; background: var(--gold, #f5c042);
-  transform: rotate(-45deg);   /* the diamond is turned 45deg; the sign is not */
+  content: '+'; position: absolute; right: -3px; top: -2px; z-index: 2; width: 10px; height: 10px; border-radius: 50%;
+  font: 700 9px/10px 'Orbitron', sans-serif; text-align: center; color: #111; background: var(--gold, #f5c042);
 }
 .knack-chip.kc-dial-down .rwd-diamond::before { content: '\2212'; background: var(--red, #ff5a6a); color: #fff; }
 
